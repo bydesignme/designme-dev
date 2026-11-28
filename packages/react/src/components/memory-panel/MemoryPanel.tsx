@@ -1,10 +1,10 @@
 'use client';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 import { useControllable, useIsoLayoutEffect, useReducedMotion } from '../../lib/hooks';
 import { Icon, type IconName } from '../../lib/icons';
 import { Brand, type BrandName } from '../../lib/brands';
-import { Seg, Swap, SwapIcon, Tip, useGrow, useReflow } from '../../lib/motion';
+import { Swap, SwapIcon, Tip, UTabs, useGrow, useReflow } from '../../lib/motion';
 import { useHoverGlide } from '../../lib/glide';
 import '../../designme.css';
 import './memory-panel.css';
@@ -102,6 +102,7 @@ export function MemoryPanel({
   useHoverGlide(listRef, '.dm-mmx-m');
   const [list, setList] = useControllable(memories, defaultMemories, onMemoriesChange);
   const [f, setF] = useControllable(filter, defaultFilter, onFilterChange);
+  const tid = useId();
   const [gone, setGone] = useState<Gone[]>([]);
   const [editing, setEditing] = useState<MemoryItem['id'] | null>(null);
   const timers = useRef(new Map<MemoryItem['id'], ReturnType<typeof setTimeout>>());
@@ -183,11 +184,10 @@ export function MemoryPanel({
       <div className="dm-mmx-h">
         <span className="dm-mmx-ic"><Icon name={icon} /></span>
         <b className="dm-mmx-ht">{title}</b>
-        <div className="dm-mmx-tab" style={{ display: 'flex' }}>
-          <Seg label="Filter" value={f} onChange={setF} options={[{ value: 'all', label: allLabel }, ...kinds.map(k => ({ value: k.value, label: k.label }))]} />
-        </div>
       </div>
-      <div ref={listRef} className="dm-mmx-list dm-mx-glide">
+      {/* the filter: underline tabs under the head */}
+      <UTabs className="dm-mmx-ut" label="Filter" value={f} onChange={setF} idBase={tid} options={[{ value: 'all', label: allLabel }, ...kinds.map(k => ({ value: k.value, label: k.label }))]} />
+      <div ref={listRef} className="dm-mmx-list dm-mx-glide" role="tabpanel" aria-labelledby={`${tid}-${f}`}>
         {shown.map(r => {
           if (r.g) {
             const { m, leaving } = r.g;

@@ -1,9 +1,9 @@
 'use client';
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../../lib/cx';
-import { useControllable, useIsoLayoutEffect } from '../../lib/hooks';
+import { useControllable } from '../../lib/hooks';
 import { Icon, type IconName } from '../../lib/icons';
-import { Avatar, enter, Tip, useGrow } from '../../lib/motion';
+import { Avatar, enter, Tip, UTabs, useGrow } from '../../lib/motion';
 import { useHoverGlide } from '../../lib/glide';
 import '../../designme.css';
 import './notifications.css';
@@ -87,19 +87,7 @@ export function Notifications({ items, defaultItems = [], onItemsChange, onOpen,
   };
   const setRead = (id: string, read: boolean) => { if (list.some(x => x.id === id && !!x.read !== read)) setList(list.map(x => (x.id === id ? { ...x, read } : x))); };
   const open = (x: NotificationsItem) => { setRead(x.id, true); onOpen?.({ ...x, read: true }); };
-  // the filter's tabs: the line under them slides to the picked one (placed at once the first time); Left and Right move between them
-  const uid = useId(), tabsRef = useRef<HTMLDivElement>(null), placed = useRef(false);
-  const [line, setLine] = useState<CSSProperties>({});
-  useIsoLayoutEffect(() => {
-    const el = tabsRef.current; if (!el) return;
-    const place = () => { const t = el.querySelector<HTMLElement>('[aria-selected="true"]'); if (t && t.offsetWidth) { setLine({ left: t.offsetLeft, width: t.offsetWidth, transition: placed.current ? undefined : 'none' }); placed.current = true; } };
-    place(); const ro = new ResizeObserver(place); ro.observe(el); return () => ro.disconnect();
-  }, [cur, filters.length]);
-  const tabKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const d = ({ ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>)[e.key]; if (!d) return;
-    const i = filters.findIndex(f => f.value === cur), next = filters[(i + d + filters.length) % filters.length];
-    e.preventDefault(); setCur(next.value); tabsRef.current?.querySelector<HTMLElement>(`[data-v="${next.value}"]`)?.focus();
-  };
+  const uid = useId();
   // the card keeps no room for items to come: it eases taller as one arrives or a filter shows more, and shorter as it shows fewer
   const [root, inner] = useGrow();
   // Clean's one hover: a highlight that glides from item to item
@@ -117,10 +105,7 @@ export function Notifications({ items, defaultItems = [], onItemsChange, onOpen,
         <button type="button" className="dm-pill dm-ghost dm-sm dm-ntx-all" onClick={markAll}>{markAllLabel}</button>
       </div>
       {/* the filter: underline tabs under the head, on a hairline that runs edge to edge */}
-      <div className="dm-ntx-ut" role="tablist" aria-label="Filter" ref={tabsRef} onKeyDown={tabKey}>
-        <span className="dm-ntx-ui" aria-hidden="true" style={line} />
-        {filters.map(f => <button type="button" key={f.value} role="tab" id={`${uid}-${f.value}`} data-v={f.value} aria-selected={f.value === cur} tabIndex={f.value === cur ? 0 : -1} onClick={() => setCur(f.value)}>{f.label}</button>)}
-      </div>
+      <UTabs className="dm-ntx-ut" label="Filter" value={cur} onChange={setCur} options={filters} idBase={uid} />
       <div key={paint.filter} className="dm-ntx-list" role="tabpanel" aria-labelledby={`${uid}-${cur}`}>
         {shown.length ? shown.map(x => {
           const at = paint.ids.indexOf(x.id), e = at >= 0 ? enter(at * 40) : null;

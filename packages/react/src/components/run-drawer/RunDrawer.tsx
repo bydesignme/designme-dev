@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 import { useControllable, useIsoLayoutEffect, useReducedMotion } from '../../lib/hooks';
 import { Icon, type IconName } from '../../lib/icons';
-import { Seg, Spin, Tip } from '../../lib/motion';
+import { Seg, Spin, Tip, UTabs } from '../../lib/motion';
 import { hoverGlide, useHoverGlide } from '../../lib/glide';
 import '../../designme.css';
 import './run-drawer.css';
@@ -176,7 +176,7 @@ export function RunDrawer({ runId, label = 'Test run', state, time, tokens, cost
   const drawer = (
     <div className={cx('dm-rdr-dw', !open && 'dm-shut', anim && 'dm-anim', drag && 'dm-drag')} role="region" aria-label="Run" style={{ ['--dm-rdr-h' as string]: h + 'px' }}>
       <div className={cx('dm-rdr-grip', drag && 'dm-on')} role="separator" aria-orientation="horizontal" aria-label="Resize the run drawer" tabIndex={0} aria-valuemin={120} aria-valuemax={maxH()} aria-valuenow={h}
-        onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); setDrag({ y: e.clientY, h: open ? h : 45 }); if (!open) setOpen(true); }}
+        onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); setDrag({ y: e.clientY, h: open ? h : e.currentTarget.parentElement!.offsetHeight }); if (!open) setOpen(true); }}
         onPointerMove={e => { if (drag) size(drag.h - (e.clientY - drag.y)); }}
         onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}
         onKeyDown={e => { const d = ({ ArrowUp: 24, ArrowDown: -24 } as Record<string, number>)[e.key]; let v: number | null = d ? h + d : null; if (e.key === 'Home') v = 120; if (e.key === 'End') v = maxH(); if (v == null) return; e.preventDefault(); if (!open) fold(true); size(v); }}><i /></div>
@@ -187,12 +187,13 @@ export function RunDrawer({ runId, label = 'Test run', state, time, tokens, cost
         </button>
         <span className="dm-rdr-meta dm-num">{meta}</span>
         <span className="dm-rdr-sp" />
-        <Seg className="dm-rdr-tabs" label="Show" value={view} onChange={setView} options={[{ value: 'steps', label: 'Steps' }, { value: 'log', label: 'Log' }, { value: 'data', label: 'Data' }]} />
         {live && onStop && <Tip label="Stop the run"><button type="button" className="dm-pill dm-ghost dm-sm dm-rdr-stop dm-mx-press" aria-label="Stop the run" onClick={onStop}><Icon name="stop" size="xs" /><span>Stop</span></button></Tip>}
         {!live && onRunAgain && <Tip label="Run again"><button type="button" className="dm-pill dm-ghost dm-sm dm-rdr-again dm-mx-press" aria-label="Run again" onClick={onRunAgain}><Icon name="refresh" size="xs" /><span>Run again</span></button></Tip>}
         <Tip label={fol ? 'Follow the run' : 'Stay put'}><button type="button" className="dm-ib dm-rdr-follow dm-mx-press" aria-pressed={fol} aria-label="Follow the run" onClick={() => setFol(!fol)}><Icon name="target" /></button></Tip>
       </div>
-      <div className="dm-rdr-b" id={uid + '-b'} ref={body}>
+      {/* Steps, Log and Data: underline tabs under the head */}
+      <UTabs className="dm-rdr-ut" label="Show" value={view} onChange={setView} idBase={uid + '-t'} options={[{ value: 'steps', label: 'Steps' }, { value: 'log', label: 'Log' }, { value: 'data', label: 'Data' }]} />
+      <div className="dm-rdr-b" id={uid + '-b'} ref={body} role="tabpanel" aria-labelledby={`${uid}-t-${view}`}>
         <div className="dm-rdr-v" data-v="steps" hidden={view !== 'steps'}>
           <div className="dm-rdr-ax" aria-hidden="true"><span>Step</span><span className="dm-rdr-sc" ref={axis}>{Array.from({ length: Math.floor(span / tick) }, (_, i) => <span key={i} style={{ left: `${i * tick / span * 100}%` }}>{i * tick}s</span>)}</span><span className="dm-ms">Time</span></div>
           <div className="dm-rdr-rows dm-mx-glide" role="group" aria-label="Steps of the run" ref={rows} style={{ ['--dm-rdr-g' as string]: `${tick / span * 100}%` }}>

@@ -1,5 +1,5 @@
 'use client';
-import { useLayoutEffect, cloneElement, isValidElement, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from 'react';
+import { useLayoutEffect, cloneElement, isValidElement, useEffect, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from './cx';
 import { useIsoLayoutEffect, useReducedMotion } from './hooks';
@@ -135,6 +135,33 @@ export function Seg<T extends string>({ options, value, onChange, label, classNa
     <div className={cx('dm-seg2', className)} role="group" aria-label={label} ref={ref}>
       <span className="dm-knob" style={knob} />
       {options.map(o => <button type="button" key={o.value} aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.label}</button>)}
+    </div>
+  );
+}
+
+/* ---------- underline tabs ---------- */
+// a row of tabs under a card's head, on a hairline that runs edge to edge: the picked tab's 2px line slides to it (placed at once
+// the first time), and Left and Right move between the tabs. With idBase each tab's id is `${idBase}-${value}`, so a panel can
+// be labelled by the picked one
+export function UTabs<T extends string>({ options, value, onChange, label, className, idBase }: {
+  options: { value: NoInfer<T>; label: ReactNode }[]; value: T; onChange: (v: NoInfer<T>) => void; label: string; className?: string; idBase?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null), placed = useRef(false);
+  const [line, setLine] = useState<CSSProperties>({});
+  useIsoLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    const place = () => { const t = el.querySelector<HTMLElement>('[aria-selected="true"]'); if (t && t.offsetWidth) { setLine({ left: t.offsetLeft, width: t.offsetWidth, transition: placed.current ? undefined : 'none' }); placed.current = true; } };
+    place(); const ro = new ResizeObserver(place); ro.observe(el); return () => ro.disconnect();
+  }, [value, options.length]);
+  const key = (e: KeyboardEvent<HTMLDivElement>) => {
+    const d = ({ ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>)[e.key]; if (!d) return;
+    const i = options.findIndex(o => o.value === value), next = options[(i + d + options.length) % options.length];
+    e.preventDefault(); onChange(next.value); ref.current?.querySelector<HTMLElement>(`[data-v="${next.value}"]`)?.focus();
+  };
+  return (
+    <div className={cx('dm-utabs', className)} role="tablist" aria-label={label} ref={ref} onKeyDown={key}>
+      <span className="dm-utabs-i" aria-hidden="true" style={line} />
+      {options.map(o => <button type="button" key={o.value} role="tab" id={idBase ? `${idBase}-${o.value}` : undefined} data-v={o.value} aria-selected={o.value === value} tabIndex={o.value === value ? 0 : -1} onClick={() => onChange(o.value)}>{o.label}</button>)}
     </div>
   );
 }

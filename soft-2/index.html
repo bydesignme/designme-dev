@@ -322,6 +322,16 @@ th:last-child>.col-rz{display:none}
 .seg2 button[aria-pressed="true"]{color:var(--fg)}
 .seg2 .knob{position:absolute;top:2px;bottom:2px;border-radius:var(--r-pill);background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.08);transition:left var(--t) var(--ease),width var(--t) var(--ease)}
 .seg button:focus-visible,.seg2 button:focus-visible{outline-offset:-2px;border-radius:var(--r-pill)}
+/* underline tabs (owner, 28 Nov; Notifications first, then Run drawer and Memory panel): a row of tabs under a card's head, on a
+   hairline that runs edge to edge, the picked tab's 2px line sliding along it. A tab's words are muted, and the picked one (or
+   one under the pointer) is the text colour. Each component sets the row's margins so its hairline reaches its card's edges
+   and the first tab's words start on the content's 16px column. Clean puts the row in the head strip, on its off-white, and
+   the row's line is the strip's own. The core script's utabs() wires the clicks, Left and Right, and the line */
+.utabs{position:relative;display:flex;gap:var(--s-4);padding:0 var(--s-4);border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.utabs>button{position:relative;height:32px;padding:0;font-size:13px;color:var(--muted);white-space:nowrap;transition:color var(--t-fast) var(--ease)}
+.utabs>button:is(:hover,[aria-selected="true"]){color:var(--fg)}
+.utabs-i{position:absolute;bottom:-1px;left:0;height:2px;border-radius:2px 2px 0 0;background:var(--fg);transition:left var(--t) var(--ease),width var(--t) var(--ease)}
+:root[data-style="clean"] .utabs{background:var(--strip);border-bottom-color:var(--line)}
 /* demo stages: the component sits centred, the variant switcher sits at the foot of the stage under it */
 .stage:has(.dm)>.stage-in{align-self:stretch;display:flex}
 .dm{width:100%;min-height:328px;display:flex;flex-direction:column;align-items:center;gap:var(--s-8)}
@@ -1890,17 +1900,11 @@ th:last-child>.col-rz{display:none}
 .slx-wi{width:16px;height:16px;margin-top:1px;overflow:visible}
 .slx-wi .a{fill:var(--warn-mark);stroke:var(--warn-mark);stroke-width:2;stroke-linejoin:round}
 .slx-wi .b{fill:none;stroke:var(--surface);stroke-width:2.2;stroke-linecap:round}
-.slx-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px}
-/* its foot under a hairline (Soft, Blueprint); Clean gives it a foot strip */
-.slx-opt{border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);padding-top:var(--s-4)}
-:root[data-style="clean"] .slx-opt{margin:0 calc(-1*var(--s-4)) calc(-1*var(--s-4));padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
-.slx-sg button{font-size:12px;height:28px;padding:0 10px}
-/* narrow: the choice under its label, as wide as the bar, its three options sharing it */
-@container slx (max-width:360px){
-  .slx-opt{flex-direction:column;align-items:stretch;gap:var(--s-2)}
-  .slx-sg{display:flex}
-  .slx-sg button{flex:1;padding:0 6px}
-}
+/* what happens at the cap is one switch row in the foot (owner, 28 Nov): its words on the content's left edge and the library's
+   switch ending on its right edge, on by default. The foot sits under a hairline (Soft, Blueprint); Clean gives it a foot strip */
+.slx-ft{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);font-size:13px;line-height:20px;color:var(--fg);cursor:pointer}
+.slx-ft{border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);padding-top:var(--s-4)}
+:root[data-style="clean"] .slx-ft{margin:0 calc(-1*var(--s-4)) calc(-1*var(--s-4));padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
 :root[data-style="bp"] .slx-warn .w{border-radius:0}
 /* Clean (owner, 17 and 20 Nov): its content 16px from each edge; the bar has Clean's soft inner shadow, as Slider's rail does */
 :root[data-style="clean"] .slx.panel{padding:16px}
@@ -6676,7 +6680,7 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 /* ---------- Run drawer ---------- */
 /* the run of a workflow, in a drawer under its canvas that folds down to one line and drags taller. Its head says the run's
    state in colour (running in the accent, waiting amber, passed green, failed red, stopped grey), the time, the tokens and the
-   cost, then Steps, Log and Data, Stop and Follow the run. Steps is a timeline with each step's model and tool calls nested
+   cost, then Stop and Follow the run; under it, Steps, Log and Data are underline tabs (owner, 28 Nov). Steps is a timeline with each step's model and tool calls nested
    under it, each bar in its kind's colour, a failed try red and the wait before a retry hatched amber. Log is the run's lines
    with their levels in colour, filtered by level. Data is what each step took in and handed on, as JSON */
 .rdr{position:relative;width:100%;height:472px;container:rdrf/inline-size;display:flex;flex-direction:column;overflow:hidden;border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);text-align:left}
@@ -6713,7 +6717,9 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 .rdr [data-k="retry"],.rdr-dw [data-k="retry"]{--rdr-kb:var(--warn-bg);--rdr-kf:var(--warn);--rdr-kc:var(--warn-mark)}
 /* the drawer */
 .rdr-dw{position:relative;flex:none;height:var(--rdr-h,312px);display:flex;flex-direction:column;background:var(--surface);border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);container:rdr/inline-size}
-.rdr-dw.shut{height:45px}
+/* folded, the drawer is its head alone (--rdr-shut, the head and the drawer's top line) */
+.rdr-dw{--rdr-shut:45px}
+.rdr-dw.shut{height:var(--rdr-shut)}
 .rdr-dw.anim{transition:height var(--t) var(--ease)}
 .rdr-grip{position:absolute;left:0;right:0;top:-6px;z-index:3;height:12px;display:grid;place-items:center;cursor:ns-resize;touch-action:none;outline:0}
 .rdr-grip i{display:block;width:32px;height:4px;border-radius:var(--r-tiny,2px);background:var(--rail);opacity:0;transition:opacity var(--t-fast),background var(--t-fast)}
@@ -6723,7 +6729,7 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 /* the drawer's content sits 16px in from its edges, in every style: the toggle's chevron, the steps' marks, the headings and
    the log's words start on that edge, with the notice and the data blocks, and Follow, Stop, the times and the data blocks end
    on it. The toggle's and the rows' hover and picked fills reach 8px out round them, into the padding (owner, 26 Nov) */
-.rdr-h{flex:none;display:flex;align-items:center;gap:var(--s-2);height:44px;padding:0 var(--s-4)}
+.rdr-h{flex:none;display:flex;align-items:center;gap:var(--s-2);height:calc(var(--rdr-shut) - 1px);padding:0 var(--s-4)}
 .rdr-tg{flex:none;display:inline-flex;align-items:center;gap:var(--s-2);min-width:0;height:30px;margin-left:calc(-1 * var(--s-2));padding:0 var(--s-2);border-radius:var(--r-sm);font-size:13px;font-weight:500;white-space:nowrap;transition:background var(--t-fast)}
 .rdr-tg:hover{background:var(--row)}
 .rdr-tg>.i{color:var(--muted);transform:rotate(180deg);transition:transform var(--t) var(--ease)}
@@ -6734,8 +6740,9 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 :root[data-style="bp"] .rdr-st.run{background:color-mix(in srgb,var(--accent-mark) 20%,transparent)}
 .rdr-meta{min-width:0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rdr-sp{flex:1}
-.rdr-tabs{flex:none}
-.rdr-tabs button{padding:0 10px}
+/* Steps, Log and Data: the core's underline tabs under the head, their hairline from edge to edge and the first tab's words on
+   the content's 16px column */
+.rdr-ut{flex:none}
 .rdr-stop,.rdr-again{flex:none}
 .rdr-follow{width:28px;height:28px;flex:none;color:var(--muted)}
 /* on, Follow takes a fill a step stronger than the hover, so it reads as on */
@@ -6743,7 +6750,7 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 /* Clean: on, Follow takes Clean's one selected fill, a step stronger than the shared hover, so it never reads as a hover that
    stuck (owner, 22 Nov); its hover and Stop's are the shared ones */
 :root[data-style="clean"] .rdr-follow[aria-pressed="true"]{background:var(--row-on)}
-.rdr-dw.shut :is(.rdr-tabs,.rdr-follow){display:none}
+.rdr-dw.shut :is(.rdr-ut,.rdr-follow){display:none}
 .rdr-b{position:relative;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--rail) transparent;padding:0 var(--s-2);margin-bottom:var(--s-4)}
 /* (the room under the rows is outside the scroll box, so nothing scrolls into the card's bottom 16px) */
 .rdr-dw.shut .rdr-b{display:none}
@@ -6839,7 +6846,7 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
   .rdr-l .t{grid-column:1}
   .rdr-l .m{grid-column:1/-1}
 }
-@container rdr (max-width:440px){.rdr-tabs button{padding:0 6px}.rdr-follow,.rdr-tg>span:not(.rdr-st){display:none}.rdr-h{gap:var(--s-1)}}
+@container rdr (max-width:440px){.rdr-follow,.rdr-tg>span:not(.rdr-st){display:none}.rdr-h{gap:var(--s-1)}}
 
 @container rdrf (max-width:400px){.rdr-nd:not([aria-pressed="true"]) .t{max-width:0;opacity:0}}
 @media (prefers-reduced-motion:reduce){.rdr-r.in,.rdr-l.in,.rdr-ask.in,.rdr-r.run .rdr-bt i{animation:none!important}.rdr-dw.anim,.rdr-nd .t{transition:none}}
@@ -6857,6 +6864,10 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 :root[data-style="clean"] :is(.rdr-r,.rdr-ds button,.rdr-tg,.rdr-nd){transition:background-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
 :root[data-style="clean"] :is(.rdr-r[aria-pressed="true"],.rdr-ds button[aria-pressed="true"],.rdr-follow[aria-pressed="true"]){background:var(--row-on)}
 :root[data-style="clean"] .rdr-tg{border-radius:var(--r-pill)}
+/* the drawer's head is an off-white head strip, its controls 16px from the strip's top and from the tabs (--strip-y), and the
+   tabs end it, on its off-white, as Notifications' do (owner, 28 Nov). Folded, the strip is the drawer's last line */
+:root[data-style="clean"] .rdr .rdr-dw{--rdr-shut:calc(30px + 2 * var(--strip-y) + 1px)}
+:root[data-style="clean"] .rdr .rdr-h{background:var(--strip)}
 :root[data-style="clean"] .rdr-nd{border-radius:var(--r-in)}
 /* a step's node keeps its edge (its status colour while it runs, fails or waits) and takes the one hover as a fill inside
    it, the picked step the stronger fill (owner, 21 Nov: never a stronger edge) */
@@ -6880,15 +6891,15 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
    memories an answer uses pulse once with a quiet grey (never a hue) and say so. The card sits on two columns (owner, 18 Nov),
    its content 16px from every edge: the head's mark in a 28px column with each memory's mark centred under it, and the title,
    each memory and the footer's words 12px after it; a row's hover fill reaches 8px out round its content, and its Edit and
-   Forget end on the content's right edge, under the filter. The panel keeps no room for the memory still to come: it grows as
+   Forget end on the content's right edge. The filter is the core's underline tabs under the head (owner, 28 Nov). The panel keeps no room for the memory still to come: it grows as
    the new one opens its row (grow()) and stays centred in its stage */
 .mmx{padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-2);container:mmx/inline-size}
-.mmx-h{display:flex;align-items:center;gap:8px 12px}
+.mmx-h{display:flex;align-items:center;gap:8px 12px;padding-bottom:var(--s-2)}
 .mmx-ic{width:28px;height:28px;border-radius:calc(8px * var(--rk-m,var(--rk)));background:var(--pp-bg);color:var(--pp);display:grid;place-items:center;flex:none}
 .mmx-ht{flex:1 0 auto;min-width:0;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mmx-tab button{font-size:12px;height:26px;padding:0 9px}
-/* a narrow panel puts the filter on its own line under the title, from the content's left edge */
-@container mmx (max-width:330px){.mmx-h{display:grid;grid-template-columns:28px minmax(0,1fr)}.mmx-tab{grid-column:1/-1;justify-self:start}}
+/* the filter: underline tabs 16px under the head, their hairline from edge to edge and the first tab's words on the content's
+   16px column, the memories under them */
+.mmx-ut{margin:0 calc(-1 * var(--s-4))}
 /* a memory's mark sits on the head's tile column and its actions end on the content's 16px edge; its hover fill reaches 8px
    out round it, into the padding, in every style (owner, 26 Nov) */
 .mmx-list{display:flex;flex-direction:column;margin:0 calc(-1 * var(--s-2))}
@@ -6948,6 +6959,9 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
    strip, edge to edge, its mark and words on the card's columns */
 :root[data-style="clean"] .mmx-ic{color:var(--fg2);background:var(--chip);box-shadow:inset 0 0 0 1px var(--hair)}
 :root[data-style="clean"] .mmx-src{box-shadow:inset 0 0 0 1px var(--hair)}
+/* the head is an off-white head strip, its mark and title 16px from the strip's top and from the tabs (--strip-y), and the
+   tabs end it, on its off-white, as Notifications' do (owner, 28 Nov) */
+:root[data-style="clean"] .mmx-h{margin:calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) calc(-1 * var(--s-2));padding:var(--strip-y) var(--s-4);background:var(--strip);border-radius:var(--r-card) var(--r-card) 0 0}
 :root[data-style="clean"] :is(.mmx-m,.mmx-gone){border-radius:calc(var(--r-card) - 8px);transition:background-color var(--t-fast) var(--ease)}
 :root[data-style="clean"] .mmx-m .t[contenteditable="true"]{padding:1px 6px;margin:-1px -6px;border-radius:var(--r-field)}
 :root[data-style="clean"] .mmx-m .acts{transition:opacity var(--t-fast) var(--ease)}
@@ -9595,13 +9609,10 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
 /* Mark all read is a text button: its words end on the content's edge and its hover box reaches out round them */
 .ntx.panel .ntx-all.pill{padding:0 var(--s-2);margin-right:calc(-1 * var(--s-2))}
 /* the filter is a row of underline tabs under the head (owner, 28 Nov): the head keeps Mark all read top right and has no line
-   of its own; the tabs' row carries the hairline, edge to edge, and the picked tab's 2px line slides along it. A tab's words
-   are muted, and the picked one (or one under the pointer) is the text colour */
+   of its own; the tabs' row carries the hairline, edge to edge, and the picked tab's 2px line slides along it (the core's
+   underline tabs, .utabs) */
 .ntx.panel:has(.ntx-ut) .ntx-h{border-bottom:0;margin-bottom:0}
-.ntx-ut{position:relative;display:flex;gap:var(--s-4);margin:calc(-1 * var(--s-2)) calc(-1 * var(--s-4)) var(--s-2);padding:0 var(--s-4);border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
-.ntx-ut button{position:relative;height:32px;padding:0;font-size:13px;color:var(--muted);transition:color var(--t-fast) var(--ease)}
-.ntx-ut button:is(:hover,[aria-selected="true"]){color:var(--fg)}
-.ntx-ui{position:absolute;bottom:-1px;left:0;height:2px;border-radius:2px 2px 0 0;background:var(--fg);transition:left var(--t) var(--ease),width var(--t) var(--ease)}
+.ntx-ut{margin:calc(-1 * var(--s-2)) calc(-1 * var(--s-4)) var(--s-2)}
 /* an item is two buttons on one row: the item itself, which opens it and marks it read, and, at the unread dot's place, Mark as
    unread, a hollow dot that shows on a read item under the pointer or with the focus in the row */
 .ntx-o{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-3);text-align:left;color:inherit}
@@ -9633,8 +9644,6 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
    controls sit 16px from the strip's top and bottom (--strip-y, owner, 23 Nov) and on the content's 16px column */
 :root[data-style="clean"] .ntx.panel .ntx-h{margin:calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) var(--s-2);padding:var(--strip-y) var(--s-4);background:var(--strip);border-bottom:1px solid var(--line);border-radius:var(--r-card) var(--r-card) 0 0}
 :root[data-style="clean"] .ntx.panel:has(.ntx-ut) .ntx-h{margin-bottom:0;border-bottom:0}
-/* the tabs end the head strip: they sit on its off-white, and their row's line is the strip's own */
-:root[data-style="clean"] .ntx-ut{background:var(--strip);border-bottom-color:var(--line)}
 :root[data-style="clean"] .ntx.panel .ntx-n.new{animation:clpiece var(--t-slow) var(--ease) both}
 /* ---------- Banner ---------- */
 /* an announcement on a tint of its tone: an eyebrow, a title, a line of text and its actions on the left, and one of four line
@@ -13218,12 +13227,12 @@ button.pvb-row:focus-visible{outline-offset:-2px}
       <button class="rdr-tg mx-press" aria-expanded="true">{chev-u.xs}<span><span class="w">Test run </span><span class="rdr-id num">#2088</span></span><span class="rdr-st tag run"><span class="spin"></span>Running</span></button>
       <span class="rdr-meta num"></span>
       <span class="rdr-sp"></span>
-      <div class="seg2 rdr-tabs" role="group" aria-label="Show"><button aria-pressed="true" data-v="steps">Steps</button><button aria-pressed="false" data-v="log">Log</button><button aria-pressed="false" data-v="data">Data</button></div>
       <button class="pill ghost sm rdr-stop mx-press" aria-label="Stop the run" data-tip="Stop the run">{stop.xs}<span>Stop</span></button>
       <button class="pill ghost sm rdr-again mx-press" aria-label="Run again" data-tip="Run again" hidden>{refresh.xs}<span>Run again</span></button>
       <button class="ib rdr-follow mx-press" aria-pressed="true" aria-label="Follow the run" data-tip="Follow the run">{target}</button>
     </div>
-    <div class="rdr-b">
+    <div class="utabs rdr-ut" role="tablist" aria-label="Show"><span class="utabs-i" aria-hidden="true"></span><button role="tab" aria-selected="true" data-v="steps">Steps</button><button role="tab" aria-selected="false" tabindex="-1" data-v="log">Log</button><button role="tab" aria-selected="false" tabindex="-1" data-v="data">Data</button></div>
+    <div class="rdr-b" role="tabpanel">
       <div class="rdr-v" data-v="steps"><div class="rdr-ax" aria-hidden="true"><span>Step</span><span class="rdr-sc"></span><span class="ms">Time</span></div><div class="rdr-rows mx-glide" role="group" aria-label="Steps of the run"></div></div>
       <div class="rdr-v" data-v="log" hidden><div class="rdr-lf"><div class="seg2 rdr-lvs" role="group" aria-label="Level"><button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="warn">Warnings</button><button aria-pressed="false" data-v="error">Errors</button></div><span class="n num"></span></div><ol class="rdr-log" aria-label="Run log"></ol></div>
       <div class="rdr-v" data-v="data" hidden><div class="rdr-data"><div class="rdr-ds mx-glide" role="group" aria-label="Steps"></div><div class="rdr-io"></div></div></div>
@@ -13237,8 +13246,9 @@ button.pvb-row:focus-visible{outline-offset:-2px}
   <div class="card-h"><div><h3>Memory panel</h3><p>What the agent remembers about your team, editable and removable.</p></div></div>
   <div class="stage"><div class="stage-in"></div></div>
   <template><div class="mmx panel mx-grow mx-ic" data-reveal="flat">
-  <div class="mmx-h"><span class="mmx-ic"><svg class="i s"><use href="#i-book"/></svg></span><b class="mmx-ht">Team memory</b><div class="seg2 mmx-tab" role="group" aria-label="Filter"><button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="brand">Brand</button><button aria-pressed="false" data-v="process">Process</button></div></div>
-  <div class="mmx-list mx-glide"></div>
+  <div class="mmx-h"><span class="mmx-ic"><svg class="i s"><use href="#i-book"/></svg></span><b class="mmx-ht">Team memory</b></div>
+  <div class="utabs mmx-ut" role="tablist" aria-label="Filter"><span class="utabs-i" aria-hidden="true"></span><button role="tab" aria-selected="true" data-v="all">All</button><button role="tab" aria-selected="false" tabindex="-1" data-v="brand">Brand</button><button role="tab" aria-selected="false" tabindex="-1" data-v="process">Process</button></div>
+  <div class="mmx-list mx-glide" role="tabpanel"></div>
   <div class="mmx-f" aria-live="polite"><span class="mmx-fi" aria-hidden="true">{spark}</span><span class="mmx-ft">Used in 14 answers this week</span></div>
 </div></template>
   <div class="card-f"><span>Edit or forget a memory, watch it learn and get used</span><span class="sp"></span><button class="replay" aria-label="Replay Memory panel"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
@@ -13775,7 +13785,7 @@ button.pvb-row:focus-visible{outline-offset:-2px}
   <div class="stage"><div class="stage-in"></div></div>
   <template><div class="ntx panel">
   <div class="ntx-h"><span class="ntx-hi" aria-hidden="true"><svg class="i s"><use href="#i-bell"/></svg></span><b>Inbox</b><span class="ntx-ct num">0</span><span class="ntx-sp"></span><button class="pill ghost sm ntx-all">Mark all read</button></div>
-  <div class="ntx-ut" role="tablist" aria-label="Filter"><span class="ntx-ui" aria-hidden="true"></span><button role="tab" aria-selected="true" data-v="all">All</button><button role="tab" aria-selected="false" tabindex="-1" data-v="agent">Agent</button><button role="tab" aria-selected="false" tabindex="-1" data-v="men">Mentions</button></div>
+  <div class="utabs ntx-ut" role="tablist" aria-label="Filter"><span class="utabs-i" aria-hidden="true"></span><button role="tab" aria-selected="true" data-v="all">All</button><button role="tab" aria-selected="false" tabindex="-1" data-v="agent">Agent</button><button role="tab" aria-selected="false" tabindex="-1" data-v="men">Mentions</button></div>
   <div class="ntx-list" role="tabpanel"></div>
 </div></template>
   <div class="card-f"><span>Mark read, switch tabs, watch new ones arrive</span><span class="sp"></span><button class="replay" aria-label="Replay Notifications"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
@@ -13992,9 +14002,9 @@ button.pvb-row:focus-visible{outline-offset:-2px}
   <div class="slx-bar"><div class="slx-used"></div><div class="slx-fc"></div><button class="slx-k" role="slider" aria-label="Budget cap" aria-valuemin="50" aria-valuemax="500"></button></div>
   <div class="slx-lg muted"><span><i style="background:var(--accent-mark,var(--accent))"></i>Spent <b class="num slx-sp">$128</b></span><span><i class="fc"></i>Forecast <b class="num slx-fv">$184</b></span></div>
   <div class="slx-warn"></div>
-  <div class="slx-opt"><span class="muted">At the limit</span><div class="seg2 slx-sg" role="group" aria-label="At the limit"><button aria-pressed="true" data-v="pause">Pause runs</button><button aria-pressed="false" data-v="ask">Ask me</button><button aria-pressed="false" data-v="keep">Keep going</button></div></div>
+  <label class="slx-ft"><span>Pause runs at the cap</span><button class="toggle slx-tg" role="switch" aria-checked="true" aria-label="Pause runs at the cap"></button></label>
 </div></template>
-  <div class="card-f"><span>Drag the cap, pick what happens at the limit</span><span class="sp"></span><button class="replay" aria-label="Replay Set limit"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+  <div class="card-f"><span>Drag the cap, choose whether runs pause at it</span><span class="sp"></span><button class="replay" aria-label="Replay Set limit"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 <article class="card" data-c="progress" id="c-progress">
   <div class="card-h"><div><h3>Progress and meter</h3><p>An agent run's progress and what it costs, with a credits meter that warns as it fills.</p></div></div>
@@ -14709,6 +14719,23 @@ function seg(el, onChange){
   // is, and only a pick made on it slides the knob (owner, 4 Nov)
   requestAnimationFrame(() => { knob.style.transition = 'none'; place(); void knob.offsetWidth; knob.style.transition = ''; });
   new ResizeObserver(place).observe(el); return { place };
+}
+/* underline tabs (.utabs, role="tablist" with role="tab" buttons and a .utabs-i line): a click or Left and Right pick a tab,
+   the line slides to it (placed at once the first time) and onPick(value, tab) runs when the pick changes. A panel passed as
+   panel is labelled by the picked tab. Returns pick(value) for a script to pick one */
+function utabs(c, tl, onPick, panel){
+  const tabs = $$('[role="tab"]', tl), ui = $('.utabs-i', tl), uid = Math.random().toString(36).slice(2, 7);
+  tabs.forEach((t, i) => { t.id = t.id || `ut${i}-${uid}`; });
+  const under = () => { const t = tabs.find(x => x.getAttribute('aria-selected') === 'true'); if (t && t.offsetWidth){ ui.style.left = t.offsetLeft + 'px'; ui.style.width = t.offsetWidth + 'px'; } };
+  const pick = (t, focus) => { const was = tabs.find(x => x.getAttribute('aria-selected') === 'true');
+    tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; }); if (panel) panel.setAttribute('aria-labelledby', t.id);
+    under(); if (focus) t.focus({ preventScroll:true }); if (was !== t && onPick) onPick(t.dataset.v, t); };
+  tabs.forEach(t => c.on(t, 'click', () => pick(t)));
+  c.on(tl, 'keydown', e => { const i = tabs.indexOf(document.activeElement), d = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (i < 0 || !d) return; e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); });
+  const cur = tabs.find(x => x.getAttribute('aria-selected') === 'true') || tabs[0]; tabs.forEach(x => { x.tabIndex = x === cur ? 0 : -1; }); if (panel) panel.setAttribute('aria-labelledby', cur.id);
+  requestAnimationFrame(() => { ui.style.transition = 'none'; under(); void ui.offsetWidth; ui.style.transition = ''; });
+  const ro = new ResizeObserver(under); ro.observe(tl); c.offs.push(() => ro.disconnect());
+  return { pick:v => { const t = tabs.find(x => x.dataset.v === v); if (t) pick(t); }, under };
 }
 
 /* when the visitor last pressed a key or a pointer: a focus that comes with one (a Tab into a component) is theirs, and a
@@ -17103,7 +17130,7 @@ DM.def('stepper', (r, c) => {
 /* ---------- Set limit ---------- */
 DM.def('set-limit', (r, c) => {
   const bar = $('.slx-bar', r), k = $('.slx-k', r), v = $('.slx-v', r), used = $('.slx-used', r), fc = $('.slx-fc', r), warn = $('.slx-warn', r);
-  const MIN = 50, MAX = 500, SPENT = 128, FC = 184; let cap = 200, mode = 'pause';
+  const MIN = 50, MAX = 500, SPENT = 128, FC = 184; let cap = 200, pause = true;
   const pct = x => (x - MIN) / (MAX - MIN) * 100;
   const vin = $('.slx-in', r), fit = () => { vin.style.width = Math.max(1, vin.value.length) + 'ch'; };
   function upd(anim){
@@ -17112,16 +17139,17 @@ DM.def('set-limit', (r, c) => {
     if (document.activeElement !== vin){ vin.value = cap; fit(); }
     used.style.width = Math.min(100, SPENT / cap * pct(cap)) + '%'; fc.style.width = Math.min(pct(cap), FC / cap * pct(cap)) + '%';
     const over = FC > cap;
-    const h = over ? `<span class="w"><svg class="slx-wi" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M12 3.6 2.6 19.9h18.8z"/><path class="b" d="M12 9.6v4.4M12 17v.01"/></svg><span>Forecast passes your cap around Oct 27. Runs will ${mode === 'pause' ? 'pause' : mode === 'ask' ? 'wait for you' : 'keep going'}.</span></span>` : `<span class="o">${I('ok','xs')}<span>On track. About <span class="slx-left">$${cap - FC}</span> left at month end.</span></span>`;
+    const h = over ? `<span class="w"><svg class="slx-wi" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M12 3.6 2.6 19.9h18.8z"/><path class="b" d="M12 9.6v4.4M12 17v.01"/></svg><span>Forecast passes your cap around Oct 27. ${pause ? 'Runs will pause.' : 'Runs will keep going past it.'}</span></span>` : `<span class="o">${I('ok','xs')}<span>On track. About <span class="slx-left">$${cap - FC}</span> left at month end.</span></span>`;
     // a new message comes in with the entrance; while it stays the same, only the amount left follows the cap
-    if (warn.dataset.h !== String(over) + mode){ warn.dataset.h = String(over) + mode; warn.innerHTML = h; enter(warn.firstChild); }
+    if (warn.dataset.h !== String(over) + pause){ warn.dataset.h = String(over) + pause; warn.innerHTML = h; enter(warn.firstChild); }
     else if (!over) $('.slx-left', warn).textContent = '$' + (cap - FC);
   }
   const at = e => { glide++; const b = bar.getBoundingClientRect(); cap = Math.round((MIN + (MAX - MIN) * Math.max(0, Math.min(1, (e.clientX - b.left) / b.width))) / 10) * 10; upd(); };
   bar.onpointerdown = e => { bar.setPointerCapture(e.pointerId); k.classList.add('drag'); at(e); bar.onpointermove = at; };
   bar.onpointerup = bar.onpointercancel = () => { k.classList.remove('drag'); bar.onpointermove = null; };
   k.onkeydown = e => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp'){ cap = Math.min(MAX, cap + 10); upd(); e.preventDefault(); } if (e.key === 'ArrowLeft' || e.key === 'ArrowDown'){ cap = Math.max(MIN, cap - 10); upd(); e.preventDefault(); } };
-  seg($('.slx-sg', r), m => { mode = m; upd(); });
+  // the switch in the foot: on, runs pause at the cap; off, they keep going past it, and the warning says which
+  const tg = $('.slx-tg', r); tg.onclick = () => { pause = !pause; tg.setAttribute('aria-checked', pause); upd(); };
   // typing a budget: the cap glides to it while it's in range; Enter or leaving the field keeps it (held to the range), Escape goes back
   let glide = 0, before = cap;
   const goTo = n => { const id = ++glide, from = cap; tween(from, n, 450, x => { if (id === glide){ cap = Math.round(x); upd(); } }); };
@@ -22952,7 +22980,7 @@ DM.def('run-drawer', (r, c) => {
     if (b.matches('.rdr-nd') && tab === 'steps'){ const row = $(`.rdr-r[data-s="${b.dataset.s}"]`, rowsEl); if (row) bd.scrollTop = Math.max(0, topIn(row) - 34); }
   });
   // Steps, Log and Data; the log's level filter
-  const tabs = seg($('.rdr-tabs', r), v => { tab = v; $$('.rdr-v', r).forEach(x => x.hidden = x.dataset.v !== v); bd.scrollTop = 0; if (v === 'data') paintData(); if (v === 'log' && follow && R.st === 'run') bd.scrollTop = bd.scrollHeight; });
+  utabs(c, $('.rdr-ut', r), v => { tab = v; $$('.rdr-v', r).forEach(x => x.hidden = x.dataset.v !== v); bd.scrollTop = 0; if (v === 'data') paintData(); if (v === 'log' && follow && R.st === 'run') bd.scrollTop = bd.scrollHeight; }, bd);
   seg($('.rdr-lvs', r), v => { lvl = v; filterLog(true); });
   c.on(followB, 'click', () => { follow = !follow; followB.setAttribute('aria-pressed', String(follow)); followB.dataset.tip = follow ? 'Follow the run' : 'Stay put'; say(follow ? 'Following the run' : 'Staying put'); });
   // the drawer folds down to its head, and drags taller from its top edge (or the arrow keys on it)
@@ -22961,7 +22989,7 @@ DM.def('run-drawer', (r, c) => {
   const fold = open => { dw.classList.add('anim'); dw.classList.toggle('shut', !open); tg.setAttribute('aria-expanded', String(open)); c.later(REDUCE ? 0 : 500, () => dw.classList.remove('anim')); };
   c.on(tg, 'click', () => fold(dw.classList.contains('shut')));
   let g = null;
-  c.on(grip, 'pointerdown', e => { g = { y:e.clientY, h:dw.classList.contains('shut') ? 45 : dw.getBoundingClientRect().height }; grip.setPointerCapture(e.pointerId); grip.classList.add('on'); dw.classList.add('drag'); if (dw.classList.contains('shut')){ dw.classList.remove('shut'); tg.setAttribute('aria-expanded', 'true'); } });
+  c.on(grip, 'pointerdown', e => { g = { y:e.clientY, h:dw.classList.contains('shut') ? parseFloat(getComputedStyle(dw).getPropertyValue('--rdr-shut')) || 45 : dw.getBoundingClientRect().height }; grip.setPointerCapture(e.pointerId); grip.classList.add('on'); dw.classList.add('drag'); if (dw.classList.contains('shut')){ dw.classList.remove('shut'); tg.setAttribute('aria-expanded', 'true'); } });
   c.on(grip, 'pointermove', e => { if (g) setH(g.h - (e.clientY - g.y)); });
   const up = () => { g = null; grip.classList.remove('on'); dw.classList.remove('drag'); }; c.on(grip, 'pointerup', up); c.on(grip, 'pointercancel', up);
   c.on(grip, 'keydown', e => { const cur = dw.getBoundingClientRect().height, d = { ArrowUp:24, ArrowDown:-24 }[e.key]; let h = null;
@@ -22973,9 +23001,9 @@ DM.def('run-drawer', (r, c) => {
     await s.until(() => R.st === 'wait'); await s.beat(2.4);
     await s.tap($('.rdr-ask [data-a="yes"]', r));
     await s.until(() => R.st === 'ok'); await s.beat(1.6);
-    await s.tap($('.rdr-tabs [data-v="log"]', r)); await s.beat(2.4);
+    await s.tap($('.rdr-ut [data-v="log"]', r)); await s.beat(2.4);
     await s.tap($('.rdr-lvs [data-v="error"]', r)); await s.beat(2.4);
-    await s.tap($('.rdr-tabs [data-v="data"]', r)); await s.beat(1.4);
+    await s.tap($('.rdr-ut [data-v="data"]', r)); await s.beat(1.4);
     await s.tap($('.rdr-ds [data-s="research"]', r)); await s.beat(3);
   });
 });
@@ -23030,7 +23058,7 @@ DM.def('memory-panel', (r, c) => {
     el.animate([{ height:'0px', paddingTop:'0px', paddingBottom:'0px', marginBottom:-gap + 'px', opacity:0, filter:`blur(${blur}px)`, overflow:'hidden' }, { height:cs.height, paddingTop:cs.paddingTop, paddingBottom:cs.paddingBottom, marginBottom:'0px', opacity:1, filter:'blur(0px)', overflow:'hidden' }], { duration:560, easing:ease }); };
   // a filter moves the rows: the memories that stay glide to their new places, new ones rise in out of a short blur and the
   // ones that go fade where they were (reflow(), motion pieces), as the panel eases to its new height
-  seg($('.mmx-tab', r), v => { f = v; reflow(() => $$('.mmx-m', list), draw, { by:'data-id', root:list.closest('.mmx') || r, host:list, blur:true }); });
+  utabs(c, $('.mmx-ut', r), v => { f = v; reflow(() => $$('.mmx-m', list), draw, { by:'data-id', root:list.closest('.mmx') || r, host:list, blur:true }); }, list);
   count(); paint();
   // no room is kept for the memory still to come (owner, 17 Nov): the panel grows as the new one opens its row, and as a filter
   // or a forgotten memory changes the list (grow(), centred in its stage), once its entrance (which scales it) has ended
@@ -25604,15 +25632,7 @@ DM.def('notifications', (r, c) => {
     $$('.ntx-n', list).forEach((b, i) => wire(b, L[i]));
     if (anim) stagger($$('.ntx-n', list), 40); count(); }
   // the filter's tabs: a click or Left and Right pick one, and the line under the tabs slides to it (placed at once the first time)
-  const tl = $('.ntx-ut', r), tabs = $$('[role="tab"]', tl), ui = $('.ntx-ui', tl), uid = Math.random().toString(36).slice(2, 7);
-  tabs.forEach((t, i) => { t.id = `ntx-t${i}-${uid}`; });
-  const under = () => { const t = tabs.find(x => x.getAttribute('aria-selected') === 'true'); if (t && t.offsetWidth){ ui.style.left = t.offsetLeft + 'px'; ui.style.width = t.offsetWidth + 'px'; } };
-  const pick = (t, focus) => { tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; }); list.setAttribute('aria-labelledby', t.id); under(); if (focus) t.focus({ preventScroll:true }); if (f !== t.dataset.v){ f = t.dataset.v; paint(true); } };
-  tabs.forEach(t => t.addEventListener('click', () => pick(t)));
-  c.on(tl, 'keydown', e => { const i = tabs.indexOf(document.activeElement), d = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (i < 0 || !d) return; e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); });
-  list.setAttribute('aria-labelledby', tabs[0].id);
-  requestAnimationFrame(() => { ui.style.transition = 'none'; under(); void ui.offsetWidth; ui.style.transition = ''; });
-  const ro = new ResizeObserver(under); ro.observe(tl); c.offs.push(() => ro.disconnect());
+  utabs(c, $('.ntx-ut', r), v => { if (f !== v){ f = v; paint(true); } }, list);
   $('.ntx-all', r).onclick = () => { N.forEach(x => x.read = true); count(); $$('.ntx-n', list).forEach((b, i) => c.later(i * 50, () => { b.classList.add('read'); $('.ntx-sr', b).textContent = ''; })); };
   paint(true);
   // the card fits its items at every moment (owner, 17 and 18 Nov: no room kept for the ones to come): it eases taller as one

@@ -76,9 +76,9 @@ export default function RunDrawerDemo() {
 
   useStory(ref, async ({ wait, press }) => {
     await wait(10000); press('.dm-rdr-ask [data-a="yes"]');
-    await wait(2600); press('.dm-rdr-tabs button:nth-of-type(2)');
+    await wait(2600); press('.dm-rdr-ut button:nth-of-type(2)');
     await wait(1600); press('.dm-rdr-lvs button:nth-of-type(3)');
-    await wait(1600); press('.dm-rdr-tabs button:nth-of-type(3)');
+    await wait(1600); press('.dm-rdr-ut button:nth-of-type(3)');
     await wait(1000); setSelected('research');
   }, { hold: false });
 
