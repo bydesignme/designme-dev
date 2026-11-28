@@ -653,6 +653,23 @@ function seg(el, onChange){
   requestAnimationFrame(() => { knob.style.transition = 'none'; place(); void knob.offsetWidth; knob.style.transition = ''; });
   new ResizeObserver(place).observe(el); return { place };
 }
+/* underline tabs (.utabs, role="tablist" with role="tab" buttons and a .utabs-i line): a click or Left and Right pick a tab,
+   the line slides to it (placed at once the first time) and onPick(value, tab) runs when the pick changes. A panel passed as
+   panel is labelled by the picked tab. Returns pick(value) for a script to pick one */
+function utabs(c, tl, onPick, panel){
+  const tabs = $$('[role="tab"]', tl), ui = $('.utabs-i', tl), uid = Math.random().toString(36).slice(2, 7);
+  tabs.forEach((t, i) => { t.id = t.id || `ut${i}-${uid}`; });
+  const under = () => { const t = tabs.find(x => x.getAttribute('aria-selected') === 'true'); if (t && t.offsetWidth){ ui.style.left = t.offsetLeft + 'px'; ui.style.width = t.offsetWidth + 'px'; } };
+  const pick = (t, focus) => { const was = tabs.find(x => x.getAttribute('aria-selected') === 'true');
+    tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; }); if (panel) panel.setAttribute('aria-labelledby', t.id);
+    under(); if (focus) t.focus({ preventScroll:true }); if (was !== t && onPick) onPick(t.dataset.v, t); };
+  tabs.forEach(t => c.on(t, 'click', () => pick(t)));
+  c.on(tl, 'keydown', e => { const i = tabs.indexOf(document.activeElement), d = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (i < 0 || !d) return; e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); });
+  const cur = tabs.find(x => x.getAttribute('aria-selected') === 'true') || tabs[0]; tabs.forEach(x => { x.tabIndex = x === cur ? 0 : -1; }); if (panel) panel.setAttribute('aria-labelledby', cur.id);
+  requestAnimationFrame(() => { ui.style.transition = 'none'; under(); void ui.offsetWidth; ui.style.transition = ''; });
+  const ro = new ResizeObserver(under); ro.observe(tl); c.offs.push(() => ro.disconnect());
+  return { pick:v => { const t = tabs.find(x => x.dataset.v === v); if (t) pick(t); }, under };
+}
 
 /* when the visitor last pressed a key or a pointer: a focus that comes with one (a Tab into a component) is theirs, and a
    focus a script gives is not */
@@ -971,4 +988,4 @@ const mountAll = () => {
 document.addEventListener('DOMContentLoaded', mountAll);
 document.addEventListener('astro:page-load', mountAll);
 
-export { $, $$, AV, BRAND, DM, FLAG, FLAGS, GROW_SIZING, I, MODS, REDUCE, REVEAL, SPRITE, byKey, carousel, centre, closePops, cols, copied, ctl, enter, fitHits, giveBack, grow, growFit, hideTip, hold, hoverGlide, html, iconSwap, isMenu, lastInput, menuGlide, menuOpen, mxIn, mxMove, mxOut, mxT, mxWidth, openPop, placePop, placeTip, popFocus, popItems, popRoom, popStep, reflow, release, reveal, revealParts, seg, showTip, sizingIn, stagger, swap, tip, tipAt, tipFollow, tipFor, tipHid, tipNext, tipRaf, tipT, tipWatch, tween };
+export { $, $$, AV, BRAND, DM, FLAG, FLAGS, GROW_SIZING, I, MODS, REDUCE, REVEAL, SPRITE, byKey, carousel, centre, closePops, cols, copied, ctl, enter, fitHits, giveBack, grow, growFit, hideTip, hold, hoverGlide, html, iconSwap, isMenu, lastInput, menuGlide, menuOpen, mxIn, mxMove, mxOut, mxT, mxWidth, openPop, placePop, placeTip, popFocus, popItems, popRoom, popStep, reflow, release, reveal, revealParts, seg, showTip, sizingIn, stagger, swap, tip, tipAt, tipFollow, tipFor, tipHid, tipNext, tipRaf, tipT, tipWatch, tween, utabs };

@@ -653,6 +653,23 @@ function seg(el, onChange){
   requestAnimationFrame(() => { knob.style.transition = 'none'; place(); void knob.offsetWidth; knob.style.transition = ''; });
   new ResizeObserver(place).observe(el); return { place };
 }
+/* underline tabs (.utabs, role="tablist" with role="tab" buttons and a .utabs-i line): a click or Left and Right pick a tab,
+   the line slides to it (placed at once the first time) and onPick(value, tab) runs when the pick changes. A panel passed as
+   panel is labelled by the picked tab. Returns pick(value) for a script to pick one */
+function utabs(c, tl, onPick, panel){
+  const tabs = $$('[role="tab"]', tl), ui = $('.utabs-i', tl), uid = Math.random().toString(36).slice(2, 7);
+  tabs.forEach((t, i) => { t.id = t.id || `ut${i}-${uid}`; });
+  const under = () => { const t = tabs.find(x => x.getAttribute('aria-selected') === 'true'); if (t && t.offsetWidth){ ui.style.left = t.offsetLeft + 'px'; ui.style.width = t.offsetWidth + 'px'; } };
+  const pick = (t, focus) => { const was = tabs.find(x => x.getAttribute('aria-selected') === 'true');
+    tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; }); if (panel) panel.setAttribute('aria-labelledby', t.id);
+    under(); if (focus) t.focus({ preventScroll:true }); if (was !== t && onPick) onPick(t.dataset.v, t); };
+  tabs.forEach(t => c.on(t, 'click', () => pick(t)));
+  c.on(tl, 'keydown', e => { const i = tabs.indexOf(document.activeElement), d = { ArrowLeft:-1, ArrowRight:1 }[e.key]; if (i < 0 || !d) return; e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); });
+  const cur = tabs.find(x => x.getAttribute('aria-selected') === 'true') || tabs[0]; tabs.forEach(x => { x.tabIndex = x === cur ? 0 : -1; }); if (panel) panel.setAttribute('aria-labelledby', cur.id);
+  requestAnimationFrame(() => { ui.style.transition = 'none'; under(); void ui.offsetWidth; ui.style.transition = ''; });
+  const ro = new ResizeObserver(under); ro.observe(tl); c.offs.push(() => ro.disconnect());
+  return { pick:v => { const t = tabs.find(x => x.dataset.v === v); if (t) pick(t); }, under };
+}
 
 /* when the visitor last pressed a key or a pointer: a focus that comes with one (a Tab into a component) is theirs, and a
    focus a script gives is not */
@@ -3011,7 +3028,7 @@ DM.def('permission-gate', (r, c) => {
   });
 });
 /* ---------- the sections' components, loaded the first time a section comes near (DEF_PARTS in build.js) ---------- */
-const PARTS = {"files":{"s-status":"/assets/v2-status.47d1b96d91.js","s-product":"/assets/v2-product.5c60c870fe.js","s-review":"/assets/v2-review.c96370f639.js","s-data":"/assets/v2-data.80d1be531b.js","s-workspace":"/assets/v2-workspace.6d566e0c58.js","s-charts":"/assets/v2-charts.02e19c5a47.js","s-dates":"/assets/v2-dates.bfc16f53e3.js","s-forms":"/assets/v2-forms.ca28a006a8.js","s-collab":"/assets/v2-collab.5cbfa08d92.js"},"of":{"status-pill":"s-status","step-loader":"s-status","thinking-states":"s-status","reasoning-trail":"s-status","thinking":"s-status","context-meter":"s-status","toast":"s-status","toast-stack":"s-status","set-limit":"s-product","agent-run-timeline":"s-status","decision-prompt":"s-review","plan-review":"s-review","inline-text-diff":"s-review","source-stack":"s-data","terminal-stream":"s-data","citation-hover":"s-data","command-palette":"s-workspace","file-explorer":"s-workspace","tool-rail":"s-workspace","zoom-bar":"s-workspace","action-cards":"s-review","run-drawer":"s-workspace","memory-panel":"s-workspace","tool-connections":"s-workspace","knowledge-sources":"s-workspace","scheduled-runs":"s-workspace","health-score":"s-charts","stat-cards":"s-charts","date-picker":"s-dates","event-calendar":"s-dates","tooltip":"s-forms","search-input":"s-forms","form":"s-forms","comments":"s-collab","banner":"s-collab","context-menu":"s-collab","web-search":"s-status"},"all":[]};
+const PARTS = {"files":{"s-status":"/assets/v2-status.47d1b96d91.js","s-product":"/assets/v2-product.090ba87bb1.js","s-review":"/assets/v2-review.c96370f639.js","s-data":"/assets/v2-data.80d1be531b.js","s-workspace":"/assets/v2-workspace.f652e3e2a1.js","s-charts":"/assets/v2-charts.02e19c5a47.js","s-dates":"/assets/v2-dates.bfc16f53e3.js","s-forms":"/assets/v2-forms.ca28a006a8.js","s-collab":"/assets/v2-collab.5cbfa08d92.js"},"of":{"status-pill":"s-status","step-loader":"s-status","thinking-states":"s-status","reasoning-trail":"s-status","thinking":"s-status","context-meter":"s-status","toast":"s-status","toast-stack":"s-status","set-limit":"s-product","agent-run-timeline":"s-status","decision-prompt":"s-review","plan-review":"s-review","inline-text-diff":"s-review","source-stack":"s-data","terminal-stream":"s-data","citation-hover":"s-data","command-palette":"s-workspace","file-explorer":"s-workspace","tool-rail":"s-workspace","zoom-bar":"s-workspace","action-cards":"s-review","run-drawer":"s-workspace","memory-panel":"s-workspace","tool-connections":"s-workspace","knowledge-sources":"s-workspace","scheduled-runs":"s-workspace","health-score":"s-charts","stat-cards":"s-charts","date-picker":"s-dates","event-calendar":"s-dates","tooltip":"s-forms","search-input":"s-forms","form":"s-forms","comments":"s-collab","banner":"s-collab","context-menu":"s-collab","web-search":"s-status"},"all":[]};
 const partRun = src => eval(src);
 // the markup of the cards whose section has a file of its own comes with that file
 const TPLS = {};

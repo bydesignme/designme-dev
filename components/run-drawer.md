@@ -23,7 +23,7 @@ npx shadcn@latest add https://designme.dev/r/shadcn/astro/run-drawer.json  # Ast
 
 ## About
 
-Run drawer shows a workflow's run in a drawer under its canvas. Its head says the run's state in colour, with the time, the tokens and the cost, and switches between Steps, Log and Data. Steps is a timeline with each step's model and tool calls nested under it, Log is the run's lines with their levels in colour, and Data is what each step took in and handed on. It folds down to its head, drags taller, follows the run and stops it.
+Run drawer shows a workflow's run in a drawer under its canvas. Its head says the run's state in colour, with the time, the tokens and the cost, and underline tabs under it switch between Steps, Log and Data. Steps is a timeline with each step's model and tool calls nested under it, Log is the run's lines with their levels in colour, and Data is what each step took in and handed on. It folds down to its head, drags taller, follows the run and stops it.
 
 ### When to use it
 
@@ -34,7 +34,7 @@ Run drawer shows a workflow's run in a drawer under its canvas. Its head says th
 
 ### What it does
 
-- The head holds a fold button with the run's name and its state, in colour: running in the accent with a spinner, waiting amber, passed green, failed red, stopped grey. Beside it the time, the tokens and the cost so far, then Steps, Log and Data, Stop while the run goes (Run again once it has ended) and Follow the run.
+- The head holds a fold button with the run's name and its state, in colour: running in the accent with a spinner, waiting amber, passed green, failed red, stopped grey. Beside it the time, the tokens and the cost so far, then Stop while the run goes (Run again once it has ended) and Follow the run. Under the head, Steps, Log and Data are underline tabs on a hairline that runs edge to edge, the picked tab's line sliding to it. Folded, the drawer is its head alone.
 - Steps is a timeline on an axis that grows with the run. Each step is a row with its tile, and its model and tool calls sit under it, indented. Each bar has its kind's colour: the trigger orange, AI steps and their model calls violet, tools teal, app steps and outputs blue, a branch yellow, an approval green. In Clean the tiles are one neutral grey and so are the bars, the top steps darker than the calls under them, and the running step's bar is in the accent (white in dark mode, as every Clean loader is). A failed try is red and says Failed, and the wait before a retry is hatched amber.
 - A step that waits for a person shows a hatched amber bar that grows while it waits, and under it a warning notice: a faint amber tint with the filled warning sign, the question in the text colour, Reject in white and Approve in the warning tint. Approving lets the run carry on; rejecting fails it.
 - Log lists the run's lines with their times and levels in colour (debug grey, info blue, warn amber, error red), an error line on a red tint (in Clean, its red level and words on the row as it is). The switch over it shows all of them, the warnings or the errors, with a count.
@@ -48,7 +48,7 @@ Run drawer shows a workflow's run in a drawer under its canvas. Its head says th
 
 - The drawer is a region labelled Run. The fold button has `aria-expanded` and `aria-controls`, and its name includes the run's state.
 - The top edge is a `separator` with `aria-orientation="horizontal"` and its height as `aria-valuenow`; the up and down arrows change it by 24 pixels, and Home and End go to the smallest and largest.
-- Stop, Run again and Follow the run are labelled and show tooltips; Follow the run is a toggle with `aria-pressed`. Steps, Log and Data and the log's levels are switches with `aria-pressed`.
+- Stop, Run again and Follow the run are labelled and show tooltips; Follow the run is a toggle with `aria-pressed`. Steps, Log and Data are a `tablist`: each tab reports `aria-selected`, Left and Right move between them, and the drawer's content is its `tabpanel`. The log's levels are a switch with `aria-pressed`.
 - Each timeline row is a button labelled with its name, its state and its time, like "Company lookup, failed, 1.5s". The steps on the strip are buttons labelled with their names.
 - The JSON blocks can take the focus, so they scroll from the keyboard.
 - A polite live region (HTML) says when the run starts, waits for you, carries on, passes, fails or stops.
@@ -141,9 +141,9 @@ export default function RunDrawerDemo() {
 
   useStory(ref, async ({ wait, press }) => {
     await wait(10000); press('.dm-rdr-ask [data-a="yes"]');
-    await wait(2600); press('.dm-rdr-tabs button:nth-of-type(2)');
+    await wait(2600); press('.dm-rdr-ut button:nth-of-type(2)');
     await wait(1600); press('.dm-rdr-lvs button:nth-of-type(3)');
-    await wait(1600); press('.dm-rdr-tabs button:nth-of-type(3)');
+    await wait(1600); press('.dm-rdr-ut button:nth-of-type(3)');
     await wait(1000); setSelected('research');
   }, { hold: false });
 
@@ -232,7 +232,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
 import { useControllable, useIsoLayoutEffect, useReducedMotion } from '../lib/hooks';
 import { Icon, type IconName } from '../lib/icons';
-import { Seg, Spin, Tip } from '../lib/motion';
+import { Seg, Spin, Tip, UTabs } from '../lib/motion';
 import { hoverGlide, useHoverGlide } from '../lib/glide';
 import '../designme.css';
 import './run-drawer.css';
@@ -405,7 +405,7 @@ export function RunDrawer({ runId, label = 'Test run', state, time, tokens, cost
   const drawer = (
     <div className={cx('dm-rdr-dw', !open && 'dm-shut', anim && 'dm-anim', drag && 'dm-drag')} role="region" aria-label="Run" style={{ ['--dm-rdr-h' as string]: h + 'px' }}>
       <div className={cx('dm-rdr-grip', drag && 'dm-on')} role="separator" aria-orientation="horizontal" aria-label="Resize the run drawer" tabIndex={0} aria-valuemin={120} aria-valuemax={maxH()} aria-valuenow={h}
-        onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); setDrag({ y: e.clientY, h: open ? h : 45 }); if (!open) setOpen(true); }}
+        onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); setDrag({ y: e.clientY, h: open ? h : e.currentTarget.parentElement!.offsetHeight }); if (!open) setOpen(true); }}
         onPointerMove={e => { if (drag) size(drag.h - (e.clientY - drag.y)); }}
         onPointerUp={() => setDrag(null)} onPointerCancel={() => setDrag(null)}
         onKeyDown={e => { const d = ({ ArrowUp: 24, ArrowDown: -24 } as Record<string, number>)[e.key]; let v: number | null = d ? h + d : null; if (e.key === 'Home') v = 120; if (e.key === 'End') v = maxH(); if (v == null) return; e.preventDefault(); if (!open) fold(true); size(v); }}><i /></div>
@@ -416,12 +416,13 @@ export function RunDrawer({ runId, label = 'Test run', state, time, tokens, cost
         </button>
         <span className="dm-rdr-meta dm-num">{meta}</span>
         <span className="dm-rdr-sp" />
-        <Seg className="dm-rdr-tabs" label="Show" value={view} onChange={setView} options={[{ value: 'steps', label: 'Steps' }, { value: 'log', label: 'Log' }, { value: 'data', label: 'Data' }]} />
         {live && onStop && <Tip label="Stop the run"><button type="button" className="dm-pill dm-ghost dm-sm dm-rdr-stop dm-mx-press" aria-label="Stop the run" onClick={onStop}><Icon name="stop" size="xs" /><span>Stop</span></button></Tip>}
         {!live && onRunAgain && <Tip label="Run again"><button type="button" className="dm-pill dm-ghost dm-sm dm-rdr-again dm-mx-press" aria-label="Run again" onClick={onRunAgain}><Icon name="refresh" size="xs" /><span>Run again</span></button></Tip>}
         <Tip label={fol ? 'Follow the run' : 'Stay put'}><button type="button" className="dm-ib dm-rdr-follow dm-mx-press" aria-pressed={fol} aria-label="Follow the run" onClick={() => setFol(!fol)}><Icon name="target" /></button></Tip>
       </div>
-      <div className="dm-rdr-b" id={uid + '-b'} ref={body}>
+      {/* Steps, Log and Data: underline tabs under the head */}
+      <UTabs className="dm-rdr-ut" label="Show" value={view} onChange={setView} idBase={uid + '-t'} options={[{ value: 'steps', label: 'Steps' }, { value: 'log', label: 'Log' }, { value: 'data', label: 'Data' }]} />
+      <div className="dm-rdr-b" id={uid + '-b'} ref={body} role="tabpanel" aria-labelledby={`${uid}-t-${view}`}>
         <div className="dm-rdr-v" data-v="steps" hidden={view !== 'steps'}>
           <div className="dm-rdr-ax" aria-hidden="true"><span>Step</span><span className="dm-rdr-sc" ref={axis}>{Array.from({ length: Math.floor(span / tick) }, (_, i) => <span key={i} style={{ left: `${i * tick / span * 100}%` }}>{i * tick}s</span>)}</span><span className="dm-ms">Time</span></div>
           <div className="dm-rdr-rows dm-mx-glide" role="group" aria-label="Steps of the run" ref={rows} style={{ ['--dm-rdr-g' as string]: `${tick / span * 100}%` }}>

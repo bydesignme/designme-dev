@@ -201,11 +201,11 @@ Project files, with the ones the agent touched marked.
 
 **RunDrawer** · `run-drawer/RunDrawer.tsx`  
 A workflow's run under its canvas: the steps, the log and the data.  
-`runId`, `label`, `state: 'running' | 'waiting' | 'passed' | 'failed' | 'stopped'`, `time`, `tokens`, `cost`, `steps: { id, title, kind, icon?, input?, output? }[]`, `spans: { id, step, name, kind, icon?, level?: 0 | 1, start, end?, state?: 'ok' | 'bad' | 'wait' | 'stop' }[]` (a kind of `retry` is the hatched wait before a retry), `log: { at, level: 'debug' | 'info' | 'warn' | 'error', title, message? }[]`, `waiting: { step, title, detail? }` with `onApprove` / `onReject`, `onStop`, `onRunAgain`, `tab` / `defaultTab` / `onTabChange`, `level` / `defaultLevel` / `onLevelChange` (the log's filter), `follow` / `defaultFollow` / `onFollowChange`, `expanded` / `defaultExpanded` / `onExpandedChange`, `height` / `defaultHeight` / `onHeightChange`, `selected` / `defaultSelected` / `onSelectedChange`, `canvas` (what sits over the drawer: the steps as a strip by default, `null` for the drawer alone).
+`runId`, `label`, `state: 'running' | 'waiting' | 'passed' | 'failed' | 'stopped'`, `time`, `tokens`, `cost`, `steps: { id, title, kind, icon?, input?, output? }[]`, `spans: { id, step, name, kind, icon?, level?: 0 | 1, start, end?, state?: 'ok' | 'bad' | 'wait' | 'stop' }[]` (a kind of `retry` is the hatched wait before a retry), `log: { at, level: 'debug' | 'info' | 'warn' | 'error', title, message? }[]`, `waiting: { step, title, detail? }` with `onApprove` / `onReject`, `onStop`, `onRunAgain`, `tab` / `defaultTab` / `onTabChange` (Steps, Log and Data, underline tabs under the head; Left and Right move between them), `level` / `defaultLevel` / `onLevelChange` (the log's filter), `follow` / `defaultFollow` / `onFollowChange`, `expanded` / `defaultExpanded` / `onExpandedChange`, `height` / `defaultHeight` / `onHeightChange`, `selected` / `defaultSelected` / `onSelectedChange`, `canvas` (what sits over the drawer: the steps as a strip by default, `null` for the drawer alone).
 
 **MemoryPanel** · `memory-panel/MemoryPanel.tsx`  
 What the agent remembers about your team, editable and removable.  
-`title`, `icon`, `kinds: { value, label, color }[]`, `memories` / `defaultMemories` / `onMemoriesChange` (`{ id, kind, text, source?, isNew? }[]`), `filter` / `defaultFilter` / `onFilterChange`, `allLabel`, `countLabel(n)`, `editedSource`, `onEdit`, `onForget`, `onRestore`, `undoFor`, `bare`. Edit in place; Forget leaves an Undo row for a few seconds.
+`title`, `icon`, `kinds: { value, label, color }[]`, `memories` / `defaultMemories` / `onMemoriesChange` (`{ id, kind, text, source?, isNew? }[]`), `filter` / `defaultFilter` / `onFilterChange` (underline tabs under the head; Left and Right move between them), `allLabel`, `countLabel(n)`, `editedSource`, `onEdit`, `onForget`, `onRestore`, `undoFor`, `bare`. Edit in place; Forget leaves an Undo row for a few seconds.
 
 **ToolConnections** · `tool-connections/ToolConnections.tsx`  
 The tools the agent can reach, and how much it may do with each.  
@@ -279,7 +279,7 @@ A menu on right-click, long-press, Shift+F10 or the Menu key, with a submenu.
 
 **SetLimit** · `set-limit/SetLimit.tsx`  
 A monthly agent budget with a draggable cap and a forecast.  
-`value` / `defaultValue` / `onValueChange` (the cap), `min`, `max`, `step`, `spent` and `forecast` (the solid and striped bars), `mode` / `defaultMode` / `onModeChange` (`'pause' | 'ask' | 'keep'`, what happens at the limit), `title`, `subtitle`, `passesOn`, `format`, `message({ over, cap, left, mode })`, `capLabel` ("Cap"), `editable` (on by default: the cap is a small labelled field with the currency in front; type a figure, Enter keeps it, Escape goes back). Drag on the bar or use the arrow keys on the knob as the second way.
+`value` / `defaultValue` / `onValueChange` (the cap), `min`, `max`, `step`, `spent` and `forecast` (the solid and striped bars), `pauseAtCap` / `defaultPauseAtCap` / `onPauseAtCapChange` (the switch in the foot, on by default: runs pause at the cap; off, they keep going past it), `pauseLabel` ("Pause runs at the cap"), `title`, `subtitle`, `passesOn`, `format`, `message({ over, cap, left, pauseAtCap })`, `capLabel` ("Cap"), `editable` (on by default: the cap is a small labelled field with the currency in front; type a figure, Enter keeps it, Escape goes back). Drag on the bar or use the arrow keys on the knob as the second way.
 
 ## Examples
 

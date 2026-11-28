@@ -1,5 +1,5 @@
 // Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync.
-import { $, $$, DM, I, REDUCE, hoverGlide, html, seg } from '../core/core.js';
+import { $, $$, DM, I, REDUCE, hoverGlide, html, seg, utabs } from '../core/core.js';
 DM.def('run-drawer', (r, c) => {
   r.innerHTML = r.innerHTML.replace(/\{([\w-]+)(?:\.(xs))?\}/g, (m, k, z) => I(k, z || 's'));
   const uid = 'rdr' + Math.random().toString(36).slice(2, 7);
@@ -148,7 +148,7 @@ DM.def('run-drawer', (r, c) => {
     if (b.matches('.rdr-nd') && tab === 'steps'){ const row = $(`.rdr-r[data-s="${b.dataset.s}"]`, rowsEl); if (row) bd.scrollTop = Math.max(0, topIn(row) - 34); }
   });
   // Steps, Log and Data; the log's level filter
-  const tabs = seg($('.rdr-tabs', r), v => { tab = v; $$('.rdr-v', r).forEach(x => x.hidden = x.dataset.v !== v); bd.scrollTop = 0; if (v === 'data') paintData(); if (v === 'log' && follow && R.st === 'run') bd.scrollTop = bd.scrollHeight; });
+  utabs(c, $('.rdr-ut', r), v => { tab = v; $$('.rdr-v', r).forEach(x => x.hidden = x.dataset.v !== v); bd.scrollTop = 0; if (v === 'data') paintData(); if (v === 'log' && follow && R.st === 'run') bd.scrollTop = bd.scrollHeight; }, bd);
   seg($('.rdr-lvs', r), v => { lvl = v; filterLog(true); });
   c.on(followB, 'click', () => { follow = !follow; followB.setAttribute('aria-pressed', String(follow)); followB.dataset.tip = follow ? 'Follow the run' : 'Stay put'; say(follow ? 'Following the run' : 'Staying put'); });
   // the drawer folds down to its head, and drags taller from its top edge (or the arrow keys on it)
@@ -157,7 +157,7 @@ DM.def('run-drawer', (r, c) => {
   const fold = open => { dw.classList.add('anim'); dw.classList.toggle('shut', !open); tg.setAttribute('aria-expanded', String(open)); c.later(REDUCE ? 0 : 500, () => dw.classList.remove('anim')); };
   c.on(tg, 'click', () => fold(dw.classList.contains('shut')));
   let g = null;
-  c.on(grip, 'pointerdown', e => { g = { y:e.clientY, h:dw.classList.contains('shut') ? 45 : dw.getBoundingClientRect().height }; grip.setPointerCapture(e.pointerId); grip.classList.add('on'); dw.classList.add('drag'); if (dw.classList.contains('shut')){ dw.classList.remove('shut'); tg.setAttribute('aria-expanded', 'true'); } });
+  c.on(grip, 'pointerdown', e => { g = { y:e.clientY, h:dw.classList.contains('shut') ? parseFloat(getComputedStyle(dw).getPropertyValue('--dm-rdr-shut')) || 45 : dw.getBoundingClientRect().height }; grip.setPointerCapture(e.pointerId); grip.classList.add('on'); dw.classList.add('drag'); if (dw.classList.contains('shut')){ dw.classList.remove('shut'); tg.setAttribute('aria-expanded', 'true'); } });
   c.on(grip, 'pointermove', e => { if (g) setH(g.h - (e.clientY - g.y)); });
   const up = () => { g = null; grip.classList.remove('on'); dw.classList.remove('drag'); }; c.on(grip, 'pointerup', up); c.on(grip, 'pointercancel', up);
   c.on(grip, 'keydown', e => { const cur = dw.getBoundingClientRect().height, d = { ArrowUp:24, ArrowDown:-24 }[e.key]; let h = null;
@@ -169,9 +169,9 @@ DM.def('run-drawer', (r, c) => {
     await s.until(() => R.st === 'wait'); await s.beat(2.4);
     await s.tap($('.rdr-ask [data-a="yes"]', r));
     await s.until(() => R.st === 'ok'); await s.beat(1.6);
-    await s.tap($('.rdr-tabs [data-v="log"]', r)); await s.beat(2.4);
+    await s.tap($('.rdr-ut [data-v="log"]', r)); await s.beat(2.4);
     await s.tap($('.rdr-lvs [data-v="error"]', r)); await s.beat(2.4);
-    await s.tap($('.rdr-tabs [data-v="data"]', r)); await s.beat(1.4);
+    await s.tap($('.rdr-ut [data-v="data"]', r)); await s.beat(1.4);
     await s.tap($('.rdr-ds [data-s="research"]', r)); await s.beat(3);
   });
 });

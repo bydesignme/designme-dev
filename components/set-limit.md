@@ -23,13 +23,13 @@ npx shadcn@latest add https://designme.dev/r/shadcn/astro/set-limit.json  # Astr
 
 ## About
 
-Set limit is a budget card for capping what an agent can spend in a month. A bar shows what has been spent so far and where spending is forecast to land, and the cap sits in the head as a labelled field ("Cap $170"): the person types a new figure there or drags the knob along the bar. A line under the bar warns when the forecast will pass the cap, and a switch decides whether runs pause, ask first or keep going at the limit.
+Set limit is a budget card for capping what an agent can spend in a month. A bar shows what has been spent so far and where spending is forecast to land, and the cap sits in the head as a labelled field ("Cap $170"): the person types a new figure there or drags the knob along the bar. A line under the bar warns when the forecast will pass the cap, and a switch in the foot, Pause runs at the cap, decides whether runs pause there or keep going past it. It is on by default.
 
 ### When to use it
 
 - When agent runs cost money and a team needs a monthly ceiling
 - When people should see whether their current pace will go over before it happens
-- When the team must choose what the agent does at the limit: stop, ask, or continue
+- When the team must choose what the agent does at the cap: pause, or keep going past it
 - When a cap needs to be adjusted quickly by typing an exact amount or dragging the bar
 
 ### What it does
@@ -37,8 +37,8 @@ Set limit is a budget card for capping what an agent can spend in a month. A bar
 - The bar shows `spent` as a solid fill and `forecast` as a striped fill up to the cap; the legend's swatches are the same fill and stripes.
 - Dragging along the bar snaps the cap to `step`, and the knob glides to new values set any other way.
 - The cap is labelled (`capLabel`, "Cap" by default) and shows as a small field with the currency in front, white with a quiet grey edge that steps up one grey while typing. Clicking it selects the figure, so typing replaces it; Enter or leaving the field keeps it within `min` and `max`, and Escape restores the old value. With `editable` off it is the figure alone.
-- When the forecast passes the cap, the line under the bar becomes a warning notice, a faint warning tint with the filled warning sign, that says "Forecast passes your cap around Oct 27" and what runs will do; otherwise it is a plain line with the green tick and the amount left. The card grows and shrinks with it.
-- The At the limit switch sets `mode` to pause, ask or keep, and `message` can replace the line under the bar.
+- When the forecast passes the cap, the line under the bar becomes a warning notice, a faint warning tint with the filled warning sign, that says "Forecast passes your cap around Oct 27" and what runs will do: pause, or keep going past it; otherwise it is a plain line with the green tick and the amount left. The card grows and shrinks with it.
+- The foot's switch, "Pause runs at the cap" (`pauseLabel`), sets `pauseAtCap`, on by default, and `message` can replace the line under the bar.
 - `format` controls how amounts are written, and the symbols around the number stay in place while typing.
 
 ### Accessibility
@@ -46,7 +46,7 @@ Set limit is a budget card for capping what an agent can spend in a month. A bar
 - The knob is a `slider` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and a formatted `aria-valuetext`.
 - Arrow keys move the cap by `step`, on the slider and in the typed figure.
 - The warning line is an `aria-live="polite"` region, so going over or back on track is announced.
-- The At the limit switch is a labelled `group` with `aria-pressed` on each choice.
+- The foot's switch is a labelled `switch` with `aria-checked`; its words toggle it too.
 
 ## Usage in React
 
@@ -93,9 +93,10 @@ export default function SetLimitDemo() {
 | `step` (optional) | `number` | How far one arrow key press or slider notch moves the cap |
 | `spent` (optional) | `number` | Spent so far this period, the solid part of the bar |
 | `forecast` (optional) | `number` | Where spending is headed by the end of the period, the striped part of the bar |
-| `mode` (optional) | `SetLimitMode` | What happens at the cap. Leave it out to let the switch set it |
-| `defaultMode` (optional) | `SetLimitMode` |  |
-| `onModeChange` (optional) | `(mode: SetLimitMode) => void` |  |
+| `pauseAtCap` (optional) | `boolean` | Whether runs pause at the cap (the switch in the foot); off, they keep going past it. Leave it out to let the switch set it |
+| `defaultPauseAtCap` (optional) | `boolean` | On by default |
+| `onPauseAtCapChange` (optional) | `(pause: boolean) => void` |  |
+| `pauseLabel` (optional) | `string` | The switch's words, "Pause runs at the cap" by default |
 | `title` (optional) | `string` |  |
 | `subtitle` (optional) | `string` | The quiet line under the title, like "Resets Nov 1" |
 | `passesOn` (optional) | `string` | When the forecast passes the cap, like "Oct 27" |
@@ -120,7 +121,7 @@ It plays its demo; change `set-limit.js` to show your own data. `data-style="sof
 
 **Does this component stop the agent when the cap is reached?**
 
-No. It shows and sets the cap and the at-the-limit choice. Read them from `onValueChange` and `onModeChange` and enforce them where your runs are billed.
+No. It shows and sets the cap and whether runs pause at it. Read them from `onValueChange` and `onPauseAtCapChange` and enforce them where your runs are billed.
 
 **How do I show amounts in another currency?**
 
@@ -128,7 +129,7 @@ Pass `format`, like `n => n + ' €'`. The text around the number stays fixed wh
 
 **Can I write my own warning text?**
 
-Yes. `message` receives whether the forecast is over, the cap, what is left and the mode, and returns what to show under the bar.
+Yes. `message` receives whether the forecast is over, the cap, what is left and whether runs pause at the cap (`pauseAtCap`), and returns what to show under the bar.
 
 ## Source
 
@@ -140,12 +141,9 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, typ
 import { cx } from '../lib/cx';
 import { useControllable, useTween } from '../lib/hooks';
 import { Icon } from '../lib/icons';
-import { Seg, useGrow } from '../lib/motion';
+import { useGrow } from '../lib/motion';
 import '../designme.css';
 import './set-limit.css';
-
-/** What happens when spending reaches the cap */
-export type SetLimitMode = 'pause' | 'ask' | 'keep';
 
 export interface SetLimitMessage {
   /** True when the forecast goes past the cap */
@@ -153,7 +151,8 @@ export interface SetLimitMessage {
   cap: number;
   /** The cap minus the forecast, what is left at the end of the period */
   left: number;
-  mode: SetLimitMode;
+  /** True when runs pause at the cap, false when they keep going past it */
+  pauseAtCap: boolean;
 }
 
 export interface SetLimitProps {
@@ -171,10 +170,13 @@ export interface SetLimitProps {
   spent?: number;
   /** Where spending is headed by the end of the period, the striped part of the bar */
   forecast?: number;
-  /** What happens at the cap. Leave it out to let the switch set it */
-  mode?: SetLimitMode;
-  defaultMode?: SetLimitMode;
-  onModeChange?: (mode: SetLimitMode) => void;
+  /** Whether runs pause at the cap (the switch in the foot); off, they keep going past it. Leave it out to let the switch set it */
+  pauseAtCap?: boolean;
+  /** On by default */
+  defaultPauseAtCap?: boolean;
+  onPauseAtCapChange?: (pause: boolean) => void;
+  /** The switch's words, "Pause runs at the cap" by default */
+  pauseLabel?: string;
   title?: string;
   /** The quiet line under the title, like "Resets Nov 1" */
   subtitle?: string;
@@ -191,14 +193,11 @@ export interface SetLimitProps {
   className?: string;
 }
 
-const MODES: { value: SetLimitMode; label: string }[] = [{ value: 'pause', label: 'Pause runs' }, { value: 'ask', label: 'Ask me' }, { value: 'keep', label: 'Keep going' }];
-const WILL: Record<SetLimitMode, string> = { pause: 'pause', ask: 'wait for you', keep: 'keep going' };
-
-/** A spending cap on a bar that shows what is spent and what is forecast, with what to do at the limit. */
-export function SetLimit({ value, defaultValue = 200, onValueChange, min = 50, max = 500, step = 10, spent = 128, forecast = 184, mode, defaultMode = 'pause', onModeChange,
+/** A spending cap on a bar that shows what is spent and what is forecast, with a switch for whether runs pause at the cap. */
+export function SetLimit({ value, defaultValue = 200, onValueChange, min = 50, max = 500, step = 10, spent = 128, forecast = 184, pauseAtCap, defaultPauseAtCap = true, onPauseAtCapChange, pauseLabel = 'Pause runs at the cap',
   title = 'Monthly agent budget', subtitle = 'Resets Nov 1', passesOn = 'Oct 27', format = n => '$' + n, capLabel = 'Cap', editable = true, message, className }: SetLimitProps) {
   const [capRaw, setCap] = useControllable(value, defaultValue, onValueChange);
-  const [atLimit, setMode] = useControllable(mode, defaultMode, onModeChange);
+  const [pause, setPause] = useControllable(pauseAtCap, defaultPauseAtCap, onPauseAtCapChange);
   const cap = Math.max(min, Math.min(max, capRaw));
   const [drag, setDrag] = useState(false);
   // the bars fill in a moment after the card appears
@@ -234,8 +233,8 @@ export function SetLimit({ value, defaultValue = 200, onValueChange, min = 50, m
   const used = ready ? Math.min(100, spent / shown * pct(shown)) : 0;
   const fc = ready ? Math.min(pct(shown), forecast / shown * pct(shown)) : 0;
   const figure = draft ?? String(Math.round(shown));
-  const line = message ? message({ over, cap, left, mode: atLimit })
-    : over ? <span>Forecast passes your cap around {passesOn}. Runs will {WILL[atLimit]}.</span>
+  const line = message ? message({ over, cap, left, pauseAtCap: pause })
+    : over ? <span>Forecast passes your cap around {passesOn}. {pause ? 'Runs will pause.' : 'Runs will keep going past it.'}</span>
       : <span>On track. About {format(left)} left at month end.</span>;
 
   return (
@@ -276,17 +275,18 @@ export function SetLimit({ value, defaultValue = 200, onValueChange, min = 50, m
         <span><i className="dm-fc" />Forecast <b className="dm-num">{format(forecast)}</b></span>
       </div>
       <div className="dm-slx-warn" aria-live="polite">
-        {/* the line comes in again when it changes between on track and over, or the choice at the limit changes */}
+        {/* the line comes in again when it changes between on track and over, or the switch changes */}
         {/* on track: a neutral line with the green tick; over: a warning notice, a faint warning tint, the filled warning sign and
             the words in the text colour */}
-        {ready && <span key={String(over) + atLimit} className={cx(over ? 'dm-w' : 'dm-o', 'dm-enter')}>
+        {ready && <span key={String(over) + pause} className={cx(over ? 'dm-w' : 'dm-o', 'dm-enter')}>
           {over ? <svg className="dm-slx-wi" viewBox="0 0 24 24" aria-hidden="true"><path className="dm-a" d="M12 3.6 2.6 19.9h18.8z" /><path className="dm-b" d="M12 9.6v4.4M12 17v.01" /></svg> : <Icon name="ok" size="xs" />}{line}
         </span>}
       </div>
-      <div className="dm-slx-opt">
-        <span className="dm-muted">At the limit</span>
-        <Seg className="dm-slx-sg" label="At the limit" value={atLimit} onChange={setMode} options={MODES} />
-      </div>
+      {/* the foot: one switch row, its words on the left and the switch on the right edge */}
+      <label className="dm-slx-ft">
+        <span>{pauseLabel}</span>
+        <button type="button" className="dm-toggle dm-slx-tg" role="switch" aria-checked={pause} aria-label={pauseLabel} onClick={() => setPause(!pause)} />
+      </label>
     </div></div>
   );
 }

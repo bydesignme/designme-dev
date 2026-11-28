@@ -35,7 +35,7 @@ A list of the things an agent remembers about a team, such as brand rules and wo
 
 ### What it does
 
-- Filter tabs for All plus one per entry in `kinds`. Under each memory its kind's `label` is written in the kind's `color`, followed by its `source`, like "A thread in #design-system, Sep 4". Switching tabs moves the list: the memories that stay glide to their new places, the ones that go fade where they were and the new ones come in after one another.
+- Underline tabs under the head filter the list: All plus one per entry in `kinds`, on a hairline that runs edge to edge, the picked tab's line sliding to it. Under each memory its kind's `label` is written in the kind's `color`, followed by its `source`, like "A thread in #design-system, Sep 4". Switching tabs moves the list: the memories that stay glide to their new places, the ones that go fade where they were and the new ones come in after one another.
 - Each memory shows where it came from: `brand` for an app's own mark (google, github, figma, slack, notion, linear, gmail or drive), or `icon` for anything else.
 - `learning` shimmers a memory's text, shows a spinner where its source goes and hides Edit and Forget. When it is learned, the text crossfades to the rule and the source's mark comes in.
 - A memory marked `isNew` has a New tag (`newLabel`), and grows into the list when it arrives while the panel is open.
@@ -49,7 +49,7 @@ A list of the things an agent remembers about a team, such as brand rules and wo
 
 ### Accessibility
 
-- The filter tabs are a role="group" labelled "Filter", with aria-pressed on the active tab.
+- The filter is a `tablist` labelled "Filter": each tab reports `aria-selected`, Left and Right move between them, and the list is its `tabpanel`.
 - Each memory's kind, source and tags are written as text; the source marks are `aria-hidden`, so the colours and logos are never the only way to tell them apart.
 - The line at the foot is `aria-live="polite"`, so a change in what the agent is doing is read out.
 - The Edit and Forget icon buttons have aria-labels and tooltips that also show on keyboard focus, and are disabled while a memory is still being learned.
@@ -184,12 +184,12 @@ Yes. Pass `kinds` with a value, a tab label and a colour for each; every memory 
 
 ```tsx
 'use client';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
 import { useControllable, useIsoLayoutEffect, useReducedMotion } from '../lib/hooks';
 import { Icon, type IconName } from '../lib/icons';
 import { Brand, type BrandName } from '../lib/brands';
-import { Seg, Swap, SwapIcon, Tip, useGrow, useReflow } from '../lib/motion';
+import { Swap, SwapIcon, Tip, UTabs, useGrow, useReflow } from '../lib/motion';
 import { useHoverGlide } from '../lib/glide';
 import '../designme.css';
 import './memory-panel.css';
@@ -287,6 +287,7 @@ export function MemoryPanel({
   useHoverGlide(listRef, '.dm-mmx-m');
   const [list, setList] = useControllable(memories, defaultMemories, onMemoriesChange);
   const [f, setF] = useControllable(filter, defaultFilter, onFilterChange);
+  const tid = useId();
   const [gone, setGone] = useState<Gone[]>([]);
   const [editing, setEditing] = useState<MemoryItem['id'] | null>(null);
   const timers = useRef(new Map<MemoryItem['id'], ReturnType<typeof setTimeout>>());
@@ -368,11 +369,10 @@ export function MemoryPanel({
       <div className="dm-mmx-h">
         <span className="dm-mmx-ic"><Icon name={icon} /></span>
         <b className="dm-mmx-ht">{title}</b>
-        <div className="dm-mmx-tab" style={{ display: 'flex' }}>
-          <Seg label="Filter" value={f} onChange={setF} options={[{ value: 'all', label: allLabel }, ...kinds.map(k => ({ value: k.value, label: k.label }))]} />
-        </div>
       </div>
-      <div ref={listRef} className="dm-mmx-list dm-mx-glide">
+      {/* the filter: underline tabs under the head */}
+      <UTabs className="dm-mmx-ut" label="Filter" value={f} onChange={setF} idBase={tid} options={[{ value: 'all', label: allLabel }, ...kinds.map(k => ({ value: k.value, label: k.label }))]} />
+      <div ref={listRef} className="dm-mmx-list dm-mx-glide" role="tabpanel" aria-labelledby={`${tid}-${f}`}>
         {shown.map(r => {
           if (r.g) {
             const { m, leaving } = r.g;

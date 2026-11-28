@@ -270,6 +270,16 @@ th:last-child>.col-rz{display:none}
 .seg2 button[aria-pressed="true"]{color:var(--dm-fg)}
 .seg2 .knob{position:absolute;top:2px;bottom:2px;border-radius:var(--dm-r-pill);background:var(--dm-surface);box-shadow:0 1px 2px rgba(0,0,0,.08);transition:left var(--dm-t) var(--dm-ease),width var(--dm-t) var(--dm-ease)}
 .seg2 button:focus-visible{outline-offset:-2px;border-radius:var(--dm-r-pill)}
+/* underline tabs (owner, 28 Nov; Notifications first, then Run drawer and Memory panel): a row of tabs under a card's head, on a
+   hairline that runs edge to edge, the picked tab's 2px line sliding along it. A tab's words are muted, and the picked one (or
+   one under the pointer) is the text colour. Each component sets the row's margins so its hairline reaches its card's edges
+   and the first tab's words start on the content's 16px column. Clean puts the row in the head strip, on its off-white, and
+   the row's line is the strip's own. The core script's utabs() wires the clicks, Left and Right, and the line */
+.utabs{position:relative;display:flex;gap:var(--dm-s-4);padding:0 var(--dm-s-4);border-bottom:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent)}
+.utabs>button{position:relative;height:32px;padding:0;font-size:13px;color:var(--dm-muted);white-space:nowrap;transition:color var(--dm-t-fast) var(--dm-ease)}
+@media (hover:hover) and (pointer:fine){.utabs>button:is(:hover,[aria-selected="true"]){color:var(--dm-fg)}}
+.utabs-i{position:absolute;bottom:-1px;left:0;height:2px;border-radius:2px 2px 0 0;background:var(--dm-fg);transition:left var(--dm-t) var(--dm-ease),width var(--dm-t) var(--dm-ease)}
+:root[data-style="clean"] .utabs,:root [data-style="clean"] .utabs,:root [data-style="clean"].utabs{background:var(--dm-strip);border-bottom-color:var(--dm-line)}
 /* demo stages: the component sits centred, the variant switcher sits at the foot of the stage under it */
 .stage-in:has(>.dm){align-self:stretch;display:flex}
 .dm{width:100%;min-height:328px;display:flex;flex-direction:column;align-items:center;gap:var(--dm-s-8)}

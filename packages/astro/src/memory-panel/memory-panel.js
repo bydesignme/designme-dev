@@ -1,5 +1,5 @@
 // Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync.
-import { $, $$, BRAND, DM, I, REDUCE, enter, grow, hoverGlide, html, iconSwap, reflow, seg, stagger, swap } from '../core/core.js';
+import { $, $$, BRAND, DM, I, REDUCE, enter, grow, hoverGlide, html, iconSwap, reflow, stagger, swap, utabs } from '../core/core.js';
 DM.def('memory-panel', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{book}', I('book')).replace('{spark}', I('spark','xs'));
   // where a memory came from: an app's own mark, or an icon for something said in chat or an edit
@@ -50,7 +50,7 @@ DM.def('memory-panel', (r, c) => {
     el.animate([{ height:'0px', paddingTop:'0px', paddingBottom:'0px', marginBottom:-gap + 'px', opacity:0, filter:`blur(${blur}px)`, overflow:'hidden' }, { height:cs.height, paddingTop:cs.paddingTop, paddingBottom:cs.paddingBottom, marginBottom:'0px', opacity:1, filter:'blur(0px)', overflow:'hidden' }], { duration:560, easing:ease }); };
   // a filter moves the rows: the memories that stay glide to their new places, new ones rise in out of a short blur and the
   // ones that go fade where they were (reflow(), motion pieces), as the panel eases to its new height
-  seg($('.mmx-tab', r), v => { f = v; reflow(() => $$('.mmx-m', list), draw, { by:'data-id', root:list.closest('.mmx') || r, host:list, blur:true }); });
+  utabs(c, $('.mmx-ut', r), v => { f = v; reflow(() => $$('.mmx-m', list), draw, { by:'data-id', root:list.closest('.mmx') || r, host:list, blur:true }); }, list);
   count(); paint();
   // no room is kept for the memory still to come (owner, 17 Nov): the panel grows as the new one opens its row, and as a filter
   // or a forgotten memory changes the list (grow(), centred in its stage), once its entrance (which scales it) has ended
