@@ -6755,9 +6755,13 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 /* (the room under the rows is outside the scroll box, so nothing scrolls into the card's bottom 16px) */
 .rdr-dw.shut .rdr-b{display:none}
 .rdr-v[hidden]{display:none}
+/* every panel starts with the same thin column-header row (owner, 29 Nov): muted words on the content's 16px column, one
+   half-strength hairline under them, the same height in Steps, Log and Data. The tab already names the panel, so Steps' row
+   has no "Step" over its names, only the time axis and Time */
+.rdr-hd{position:sticky;top:0;z-index:2;display:grid;align-items:center;gap:var(--s-2);height:29px;padding:0 var(--s-2) 1px;background:linear-gradient(color-mix(in srgb,var(--line) 50%,var(--surface)),color-mix(in srgb,var(--line) 50%,var(--surface))) var(--s-2) 100%/calc(100% - 2 * var(--s-2)) 1px no-repeat,var(--surface);font-size:12px;color:var(--muted)}
 /* Steps: the timeline */
 .rdr-ax,.rdr-r{display:grid;grid-template-columns:minmax(0,15fr) minmax(0,14fr) 56px;align-items:center;gap:var(--s-2);padding:0 var(--s-2)}
-.rdr-ax{position:sticky;top:0;z-index:2;height:29px;padding-bottom:1px;background:linear-gradient(color-mix(in srgb,var(--line) 50%,var(--surface)),color-mix(in srgb,var(--line) 50%,var(--surface))) var(--s-2) 100%/calc(100% - 2 * var(--s-2)) 1px no-repeat,var(--surface);font-size:12px;color:var(--muted)}
+.rdr-ax{padding-bottom:1px}
 .rdr-ax .ms{text-align:right}
 .rdr-sc{position:relative;height:16px}
 .rdr-sc span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
@@ -6800,9 +6804,15 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 .rdr-ask .pill.line{background:var(--surface);color:var(--fg);box-shadow:var(--on-tint-btn)}
 .rdr-ask .pill.line:hover{box-shadow:var(--on-tint-btn-h)}
 /* Log: the lines, their levels in colour */
-.rdr-lf{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-2) 6px;background:var(--surface)}
-.rdr-lf .n{margin-left:auto;font-size:12px;color:var(--muted)}
-.rdr-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+/* its head row: Time over the times, Message over the levels and lines, and the level filter, a small menu button whose words
+   end on the content's right edge (its hover fill reaches out round them) */
+.rdr-lf{grid-template-columns:62px minmax(0,1fr) auto}
+.rdr-lvt{display:inline-flex;align-items:center;gap:var(--s-1);height:24px;margin-right:calc(-1 * var(--s-2));padding:0 var(--s-2);border-radius:var(--r-sm);font-size:12px;color:var(--fg2);white-space:nowrap;transition:background var(--t-fast),color var(--t-fast)}
+.rdr-lvt>svg{color:var(--muted);transition:transform var(--t) var(--ease)}
+.rdr-lvt:hover,.rdr-lvt[aria-expanded="true"]{background:var(--row);color:var(--fg)}
+.rdr-lvt[aria-expanded="true"]>svg{transform:rotate(180deg)}
+.rdr-lvm{min-width:176px}
+.rdr-log{list-style:none;margin:0;padding:var(--s-1) 0 0;display:flex;flex-direction:column}
 .rdr-l{display:grid;grid-template-columns:62px 56px minmax(0,1fr);align-items:baseline;gap:var(--s-2);padding:5px var(--s-2);border-radius:calc(8px * var(--rk-m,var(--rk)));font-size:12.5px;line-height:1.45}
 .rdr-l.in{animation:enter var(--t) var(--ease) backwards}
 .rdr-l .t{font-size:12px;color:var(--muted)}
@@ -6817,18 +6827,22 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 .rdr-l[data-l="error"]{background:color-mix(in srgb,var(--bad-bg) 45%,transparent)}
 .rdr-le{margin:0;padding:var(--s-4) var(--s-2);font-size:12.5px;color:var(--muted)}
 /* Data: each step's input and output */
-.rdr-data{display:grid;grid-template-columns:176px minmax(0,1fr);gap:var(--s-3);padding-top:var(--s-2)}
+/* its head row: Field and Value over each step's input and output (the step list beside them is the tab's own) */
+.rdr-dh{grid-template-columns:calc(176px - var(--s-2)) minmax(0,1fr);column-gap:var(--s-3)}
+.rdr-dh>.kv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--s-2)}
+.rdr-data{display:grid;grid-template-columns:176px minmax(0,1fr);gap:var(--s-3);padding-top:var(--s-1)}
 .rdr-ds{display:flex;flex-direction:column;gap:var(--s-1);min-width:0}
 .rdr-ds button{display:flex;align-items:center;gap:var(--s-2);width:100%;min-width:0;height:30px;padding:0 var(--s-2);border-radius:var(--r-sm);font-size:12.5px;text-align:left;transition:background var(--t-fast)}
 .rdr-ds button:hover{background:var(--row)}
 .rdr-ds button[aria-pressed="true"]{background:var(--accent-bg);font-weight:500}
 .rdr-ds button span:last-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rdr-io{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;padding-right:var(--s-2)}
-.rdr-io h4{margin:0;font-size:12px;font-weight:500;color:var(--muted)}
-.rdr-json{margin:0;padding:var(--s-4);border-radius:var(--r-in);background:var(--wash);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 50%,transparent);font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--fg);white-space:pre;overflow-x:auto;scrollbar-width:thin}
-.rdr-json .k{color:var(--pb)}
-.rdr-json .s{color:var(--pm)}
-.rdr-json .n{color:var(--pl)}
+.rdr-io{display:flex;flex-direction:column;min-width:0;padding-right:var(--s-2)}
+.rdr-io h4{margin:0;padding:6px 0 2px;font-size:12px;line-height:18px;font-weight:500;color:var(--muted)}
+.rdr-kv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 var(--s-2);margin:0 0 var(--s-2);font-size:12.5px;line-height:18px}
+.rdr-kv>div{display:contents}
+.rdr-kv :is(dt,dd){min-width:0;margin:0;padding:5px 0;overflow-wrap:anywhere}
+.rdr-kv dt{color:var(--fg2)}
+.rdr-kv dd{color:var(--fg)}
 .rdr-de{margin:0;padding:var(--s-4) var(--s-2);font-size:12.5px;color:var(--muted)}
 .rdr-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* a narrow drawer keeps the run's state and its switch, and gives up the details */
@@ -6840,9 +6854,11 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
   /* the notice on two lines is a small card: its content 16px from its edges */
   .rdr-ask{grid-template-columns:18px minmax(0,1fr);padding:var(--s-4) var(--s-2)}.rdr-ask .acts{grid-area:2/1/3/3;justify-content:flex-end}
   .rdr-data{grid-template-columns:minmax(0,1fr)}
+  .rdr-dh{grid-template-columns:minmax(0,1fr)}.rdr-dh>span:first-child{display:none}
+  .rdr-io{padding-left:var(--s-2)}
   .rdr-ds{flex-direction:row;overflow-x:auto;scrollbar-width:none}
   .rdr-ds button{flex:none;width:auto}
-  .rdr-l{grid-template-columns:auto minmax(0,1fr);row-gap:2px}
+  .rdr-l{grid-template-columns:62px minmax(0,1fr);row-gap:2px}
   .rdr-l .t{grid-column:1}
   .rdr-l .m{grid-column:1/-1}
 }
@@ -6864,10 +6880,16 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 :root[data-style="clean"] :is(.rdr-r,.rdr-ds button,.rdr-tg,.rdr-nd){transition:background-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
 :root[data-style="clean"] :is(.rdr-r[aria-pressed="true"],.rdr-ds button[aria-pressed="true"],.rdr-follow[aria-pressed="true"]){background:var(--row-on)}
 :root[data-style="clean"] .rdr-tg{border-radius:var(--r-pill)}
+:root[data-style="clean"] .rdr-lvt{border-radius:var(--r-pill);transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+:root[data-style="clean"] .rdr-lvt[aria-expanded="true"]{background:var(--row-on)}
 /* the drawer's head is an off-white head strip, its controls 16px from the strip's top and from the tabs (--strip-y), and the
    tabs end it, on its off-white, as Notifications' do (owner, 28 Nov). Folded, the strip is the drawer's last line */
 :root[data-style="clean"] .rdr .rdr-dw{--rdr-shut:calc(30px + 2 * var(--strip-y) + 1px)}
 :root[data-style="clean"] .rdr .rdr-h{background:var(--strip)}
+/* open, the tabs sit close under the head row as one strip (owner, 29 Nov): the row keeps its 16px from the strip's top, and
+   only 4px under it before the tabs; folded, it has its 16px under it again */
+:root[data-style="clean"] .rdr .rdr-dw:not(.shut) .rdr-h{height:calc(30px + var(--strip-y) + var(--s-1));padding-top:calc(var(--strip-y) - var(--s-1))}
+:root[data-style="clean"] .rdr .rdr-dw.anim .rdr-h{transition:height var(--t) var(--ease),padding var(--t) var(--ease)}
 :root[data-style="clean"] .rdr-nd{border-radius:var(--r-in)}
 /* a step's node keeps its edge (its status colour while it runs, fails or waits) and takes the one hover as a fill inside
    it, the picked step the stronger fill (owner, 21 Nov: never a stronger edge) */
@@ -6881,7 +6903,6 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 :root[data-style="clean"] .rdr-ask .pill.line:hover{color:var(--fg);background:linear-gradient(180deg,var(--btn2-1),var(--btn2-2));box-shadow:var(--btn2-depth)}
 :root[data-style="clean"] .rdr-ask .pill.line:hover{box-shadow:var(--btn2-hover)}
 :root[data-style="clean"] .rdr-ask .pill.line:active{box-shadow:var(--btn2-press)}
-:root[data-style="clean"] .rdr-json{background:var(--wash);box-shadow:inset 0 0 0 1px var(--hair)}
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov) */
 :is(.rdr,.rdr-dw) :is(.ib,.pill):active,:root[data-style="clean"] :is(.rdr,.rdr-dw) .ib:active{transform:none}
 /* ---------- Memory panel ---------- */
@@ -13233,13 +13254,14 @@ button.pvb-row:focus-visible{outline-offset:-2px}
     </div>
     <div class="utabs rdr-ut" role="tablist" aria-label="Show"><span class="utabs-i" aria-hidden="true"></span><button role="tab" aria-selected="true" data-v="steps">Steps</button><button role="tab" aria-selected="false" tabindex="-1" data-v="log">Log</button><button role="tab" aria-selected="false" tabindex="-1" data-v="data">Data</button></div>
     <div class="rdr-b" role="tabpanel">
-      <div class="rdr-v" data-v="steps"><div class="rdr-ax" aria-hidden="true"><span>Step</span><span class="rdr-sc"></span><span class="ms">Time</span></div><div class="rdr-rows mx-glide" role="group" aria-label="Steps of the run"></div></div>
-      <div class="rdr-v" data-v="log" hidden><div class="rdr-lf"><div class="seg2 rdr-lvs" role="group" aria-label="Level"><button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="warn">Warnings</button><button aria-pressed="false" data-v="error">Errors</button></div><span class="n num"></span></div><ol class="rdr-log" aria-label="Run log"></ol></div>
-      <div class="rdr-v" data-v="data" hidden><div class="rdr-data"><div class="rdr-ds mx-glide" role="group" aria-label="Steps"></div><div class="rdr-io"></div></div></div>
+      <div class="rdr-v" data-v="steps"><div class="rdr-hd rdr-ax" aria-hidden="true"><span></span><span class="rdr-sc"></span><span class="ms">Time</span></div><div class="rdr-rows mx-glide" role="group" aria-label="Steps of the run"></div></div>
+      <div class="rdr-v" data-v="log" hidden><div class="rdr-hd rdr-lf"><span aria-hidden="true">Time</span><span aria-hidden="true">Message</span><button class="rdr-lvt" data-pop=".rdr-lvm" data-pop-align="end" aria-haspopup="menu" aria-expanded="false" aria-label="Show: All levels"><span class="t">All levels</span>{chev-d.xs}</button></div><ol class="rdr-log" aria-label="Run log"></ol></div>
+      <div class="rdr-v" data-v="data" hidden><div class="rdr-hd rdr-dh" aria-hidden="true"><span></span><span class="kv"><span>Field</span><span>Value</span></span></div><div class="rdr-data"><div class="rdr-ds mx-glide" role="group" aria-label="Steps"></div><div class="rdr-io"></div></div></div>
     </div>
     <p class="rdr-live" aria-live="polite"></p>
   </div>
-</div></template>
+</div>
+<div class="pop rdr-lvm mx-pop mx-rows mx-glide" role="menu" aria-label="Show"><button class="mi mx-press" role="menuitemradio" aria-checked="true" data-close data-v="all" tabindex="-1"><span>All levels</span><span class="r num"></span></button><button class="mi mx-press" role="menuitemradio" aria-checked="false" data-close data-v="warn" tabindex="-1"><span>Warnings</span><span class="r num"></span></button><button class="mi mx-press" role="menuitemradio" aria-checked="false" data-close data-v="error" tabindex="-1"><span>Errors</span><span class="r num"></span></button></div></template>
   <div class="card-f"><span>Approve the step it waits on, then read the log</span><span class="sp"></span><button class="replay" aria-label="Replay Run drawer"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 <article class="card" data-c="memory-panel" id="c-memory-panel">
@@ -22839,7 +22861,7 @@ DM.def('run-drawer', (r, c) => {
   // where a row sits in the scrolling body (its offsets add up to the body: the list, which the gliding highlight positions, is
   // an offset parent of its own)
   const topIn = el => { let y = 0; for (let e = el; e && e !== bd && bd.contains(e); e = e.offsetParent) y += e.offsetTop; return y; };
-  const bd = $('.rdr-b', r), rowsEl = $('.rdr-rows', r), sc = $('.rdr-sc', r), logEl = $('.rdr-log', r), cnt = $('.rdr-lf .n', r), ds = $('.rdr-ds', r), io = $('.rdr-io', r);
+  const bd = $('.rdr-b', r), rowsEl = $('.rdr-rows', r), sc = $('.rdr-sc', r), logEl = $('.rdr-log', r), lvt = $('.rdr-lvt', r), lvm = $('.rdr-lvm', r), ds = $('.rdr-ds', r), io = $('.rdr-io', r);
   // its motion pieces (26 Nov): one highlight glides from step to step in both lists, in every style; the picked step keeps its
   // own fill
   if (!r.closest('.ahx')) ['.rdr-rows', '.rdr-ds'].forEach(s => c.offs.push(hoverGlide($(s, r), s === '.rdr-rows' ? '.rdr-r' : 'button', { keep:'[aria-pressed="true"]' })));
@@ -22939,17 +22961,21 @@ DM.def('run-drawer', (r, c) => {
     if (tab === 'data' && (force || Math.floor(t * 2) !== R.dq)){ R.dq = Math.floor(t * 2); paintData(); }
   }
   function filterLog(anim){ let n = 0; $$('.rdr-l', logEl).forEach(li => { const show = lvl === 'all' || li.dataset.l === lvl; if (li.hidden === show){ li.hidden = !show; if (show && anim && !REDUCE){ li.classList.remove('in'); void li.offsetWidth; li.classList.add('in'); } } if (show) n++; });
-    cnt.textContent = `${n} ${n === 1 ? 'line' : 'lines'}`;
+    // the level menu counts the lines at each level
+    const all = $$('.rdr-l', logEl); $$('.mi', lvm).forEach(m => { const v = m.dataset.v; $('.r', m).textContent = v === 'all' ? all.length : all.filter(li => li.dataset.l === v).length; });
     let e = $('.rdr-le', logEl.parentElement); if (!n && !e){ logEl.insertAdjacentHTML('afterend', `<p class="rdr-le">No ${lvl === 'warn' ? 'warnings' : 'errors'} in this run.</p>`); } if (n && e) e.remove(); }
-  // the data each finished step took in and handed on, as JSON
-  const json = o => JSON.stringify(o, null, 2).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/("[^"]*")(\s*:)?|\b(-?\d+(?:\.\d+)?|true|false|null)\b/g, (m, s, colon, n) => s ? (colon ? `<span class="k">${s}</span>${colon}` : `<span class="s">${s}</span>`) : `<span class="n">${n}</span>`);
+  // the data each finished step took in and handed on, a field and its value a row (a list is its items, a nested object
+  // its JSON on one line)
+  const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const val = v => esc(Array.isArray(v) ? v.join(', ') : v && typeof v === 'object' ? JSON.stringify(v) : v);
+  const kv = (o, label) => `<dl class="rdr-kv" aria-label="${label}">${Object.entries(o).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${val(v)}</dd></div>`).join('')}</dl>`;
   function paintData(){
     const t = R.t, done = STEPS.filter(x => R.sp.some(p => p.s === x.id && p.lv === 0 && p.e != null && p.e <= t + 1e-6 && p.st === 'ok'));
     if (!done.length){ ds.innerHTML = ''; io.innerHTML = '<p class="rdr-de">No step has finished yet.</p>'; return; }
     const cur = done.find(x => x.id === picked) || done[done.length - 1];
     ds.innerHTML = done.map(x => `<button data-s="${x.id}" aria-pressed="${x === cur}"><span class="rdr-ti" data-k="${x.k}" aria-hidden="true">${I(x.ic, 'xs')}</span><span>${x.t}</span></button>`).join('');
     const out = x => x.id === 'approve' ? { decision:R.ok === false ? 'Rejected' : 'Approved', by:'You' } : x.out;
-    io.innerHTML = `<h4>Input</h4><pre class="rdr-json" tabindex="0" aria-label="${cur.t} input">${json(cur.in)}</pre><h4>Output</h4><pre class="rdr-json" tabindex="0" aria-label="${cur.t} output">${json(out(cur))}</pre>`;
+    io.innerHTML = `<h4>Input</h4>${kv(cur.in, cur.t + ' input')}<h4>Output</h4>${kv(out(cur), cur.t + ' output')}`;
   }
   const pick = id => { picked = id; $$('.rdr-r', rowsEl).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id))); $$('.rdr-nd', flow).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id))); if (tab === 'data') paintData(); };
   function decide(ok){
@@ -22981,7 +23007,9 @@ DM.def('run-drawer', (r, c) => {
   });
   // Steps, Log and Data; the log's level filter
   utabs(c, $('.rdr-ut', r), v => { tab = v; $$('.rdr-v', r).forEach(x => x.hidden = x.dataset.v !== v); bd.scrollTop = 0; if (v === 'data') paintData(); if (v === 'log' && follow && R.st === 'run') bd.scrollTop = bd.scrollHeight; }, bd);
-  seg($('.rdr-lvs', r), v => { lvl = v; filterLog(true); });
+  const LV = { all:'All levels', warn:'Warnings', error:'Errors' };
+  const level = v => { lvl = v; $$('.mi', lvm).forEach(m => m.setAttribute('aria-checked', String(m.dataset.v === v))); $('.t', lvt).textContent = LV[v]; lvt.setAttribute('aria-label', 'Show: ' + LV[v]); filterLog(true); };
+  $$('.mi', lvm).forEach(m => c.on(m, 'click', () => level(m.dataset.v)));
   c.on(followB, 'click', () => { follow = !follow; followB.setAttribute('aria-pressed', String(follow)); followB.dataset.tip = follow ? 'Follow the run' : 'Stay put'; say(follow ? 'Following the run' : 'Staying put'); });
   // the drawer folds down to its head, and drags taller from its top edge (or the arrow keys on it)
   const maxH = () => Math.max(160, frame.clientHeight - 64);
@@ -23002,7 +23030,8 @@ DM.def('run-drawer', (r, c) => {
     await s.tap($('.rdr-ask [data-a="yes"]', r));
     await s.until(() => R.st === 'ok'); await s.beat(1.6);
     await s.tap($('.rdr-ut [data-v="log"]', r)); await s.beat(2.4);
-    await s.tap($('.rdr-lvs [data-v="error"]', r)); await s.beat(2.4);
+    await s.tap(lvt); await s.beat(1.2);
+    await s.tap($('.mi[data-v="error"]', lvm)); await s.beat(2.4);
     await s.tap($('.rdr-ut [data-v="data"]', r)); await s.beat(1.4);
     await s.tap($('.rdr-ds [data-s="research"]', r)); await s.beat(3);
   });

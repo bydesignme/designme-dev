@@ -237,10 +237,10 @@ body:has(.wf) .dmf{display:none}
    so nothing vanishes before the drawer has closed over it */
 .wf .rdr-dw .rdr-b{transition:opacity var(--dm-t) var(--dm-ease)}
 .wf .rdr-dw.shut .rdr-b{display:block;visibility:hidden;opacity:0;transition:opacity var(--dm-t-fast) var(--dm-ease),visibility 0s var(--dm-t)}
-.wf .rdr-dw:not(.shut) :is(.rdr-tabs,.rdr-follow),.wf .rdr-stop:not([hidden]){animation:wffade var(--dm-t) var(--dm-ease) backwards}
-.wf .rdr-dw.shut.anim .rdr-tabs{display:inline-flex}
+.wf .rdr-dw:not(.shut) :is(.rdr-ut,.rdr-follow),.wf .rdr-stop:not([hidden]){animation:wffade var(--dm-t) var(--dm-ease) backwards}
+.wf .rdr-dw.shut.anim .rdr-ut{display:flex}
 .wf .rdr-dw.shut.anim .rdr-follow{display:inline-grid}
-.wf .rdr-dw.shut :is(.rdr-tabs,.rdr-follow){opacity:0;transition:opacity var(--dm-t-fast) var(--dm-ease)}
+.wf .rdr-dw.shut :is(.rdr-ut,.rdr-follow){opacity:0;transition:opacity var(--dm-t-fast) var(--dm-ease)}
 .wf.drag-dr{user-select:none;cursor:ns-resize}
 /* the agent's column opens beside the steps as its card arrives (the card keeps its width and is uncovered, not squeezed) and
    closes once it has gone */
@@ -550,7 +550,7 @@ body:has(.wf) .dmf{display:none}
   .wf-toasts{right:var(--dm-s-2);top:auto;bottom:var(--dm-s-2);width:calc(100% - 16px)}
 }
 @media (prefers-reduced-motion:reduce){
-  .wf-over,.wf-cmd .cpl,.wf-pubd .fmx,.wfx-node.add,.wfx-st,.wf-pv.in,.wf .rdr-dw :is(.rdr-tabs,.rdr-follow,.rdr-stop),.wfx-app.new,.wfx-tl.new,.wfx-tick{animation:none!important}
+  .wf-over,.wf-cmd .cpl,.wf-pubd .fmx,.wfx-node.add,.wfx-st,.wf-pv.in,.wf .rdr-dw :is(.rdr-ut,.rdr-follow,.rdr-stop),.wfx-app.new,.wfx-tl.new,.wfx-tick{animation:none!important}
   .wf-panel,.wf-panel>*,.wf-side.ahx-side,.wfx-ins,.wfx-node,.wfx-svg path.e,.wfx-cv.anim .wfx-world,.wfx-cv.anim .wfx-vp,.wf .rdr-dw .rdr-b,.wf-steps,.wfx-app-b>.i{transition:none!important}
   .wf-test.busy .i{animation:none}
 }
@@ -707,11 +707,11 @@ body:has(.wf) .dmf{display:none}
 }
 /* Blueprint dark: the rows that stick to the top of the run bar's views and the versions' markers are the frame's tone, and
    menus are the chips' fill with the grid's edge */
-:root:not([data-style="soft"],[data-style="clean"])[data-theme="dark"] .wf .rdr-dw :is(.rdr-ax,.rdr-lf){background:var(--dm-stage)}
+:root:not([data-style="soft"],[data-style="clean"])[data-theme="dark"] .wf .rdr-dw .rdr-hd{background-color:var(--dm-stage)}
 :root:not([data-style="soft"],[data-style="clean"])[data-theme="dark"] .wf-panel .wfx-ver-m{background:var(--dm-stage)}
 :root:not([data-style="soft"],[data-style="clean"])[data-theme="dark"] .wf .pop{background:var(--dm-surface)}
 @media (prefers-color-scheme:dark){
-  :root:not([data-style="soft"],[data-style="clean"]):not([data-theme="light"]) .wf .rdr-dw :is(.rdr-ax,.rdr-lf){background:var(--dm-stage)}
+  :root:not([data-style="soft"],[data-style="clean"]):not([data-theme="light"]) .wf .rdr-dw .rdr-hd{background-color:var(--dm-stage)}
   :root:not([data-style="soft"],[data-style="clean"]):not([data-theme="light"]) .wf-panel .wfx-ver-m{background:var(--dm-stage)}
   :root:not([data-style="soft"],[data-style="clean"]):not([data-theme="light"]) .wf .pop{background:var(--dm-surface)}
 }
@@ -751,8 +751,6 @@ body:has(.wf) .dmf{display:none}
 /* Soft's and Clean's sidebar sits on the ground (--wf-ground), where the row grey doesn't show (on Clean's grey and in dark mode)
    or barely shows (on Soft light's white): its hover is a step darker than the ground */
 @media (hover:hover) and (pointer:fine){:root:is([data-style="soft"],[data-style="clean"]) .wf-side :is(.ahx-cv,.ahx-wsb):not([aria-current="true"]):hover{background:color-mix(in srgb,var(--dm-fg) 5%,transparent)}}
-/* the reviewer's pass (owner, 12 Nov): the run bar's switch is the 28px of the buttons beside it */
-.wf .rdr-tabs button{height:24px}
 /* the step panel's head and its Runs filter start and end on its content's edges (16px in), as the Step tab's sections do */
 .wf-ph{padding-left:var(--dm-s-4)}
 .wf-pbar{padding-left:var(--dm-s-4);padding-right:var(--dm-s-4)}
@@ -765,8 +763,4 @@ body:has(.wf) .dmf{display:none}
 :root[data-style="soft"] .wf-split .wf-testm{box-shadow:inset 1px 0 0 color-mix(in srgb,var(--dm-line) 35%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--dm-line) 35%,transparent)}
 :root[data-style="soft"][data-theme="dark"] .wf-split :is(.wf-test,.wf-testm){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-fg) 22%,var(--dm-surface))}
 @media (prefers-color-scheme:dark){:root[data-style="soft"]:not([data-theme="light"]) .wf-split :is(.wf-test,.wf-testm){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-fg) 22%,var(--dm-surface))}}
-/* the run drawer's Log: its level switch has even room above it (from the head's switch) and below it (to the first line's tag
-   and words), measured at 14.5px and 15px (owner, 21 Nov: "a lot of space up top and not enough at the bottom"). The head is
-   49px in Soft and Clean beside the sidebar and 57px everywhere else */
-.wf .rdr-dw .rdr-lf{padding:0 0 10px}
-@media (min-width:1024px){:root:is([data-style="soft"],[data-style="clean"]) .wf .rdr-dw .rdr-lf{padding-top:4px}}
+

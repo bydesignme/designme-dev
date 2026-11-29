@@ -3,7 +3,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 import { useControllable, useIsoLayoutEffect, useReducedMotion } from '../../lib/hooks';
 import { Icon, type IconName } from '../../lib/icons';
-import { Seg, Spin, Tip, UTabs } from '../../lib/motion';
+import { Spin, Tip, UTabs } from '../../lib/motion';
+import { usePopover } from '../../lib/popover';
 import { hoverGlide, useHoverGlide } from '../../lib/glide';
 import '../../designme.css';
 import './run-drawer.css';
@@ -18,7 +19,7 @@ export interface RunDrawerStep {
   title: string;
   kind: RunKind;
   icon?: IconName;
-  /** What the step took in and handed on, shown as JSON in Data */
+  /** What the step took in and handed on, shown in Data a field and its value a row */
   input?: unknown;
   output?: unknown;
 }
@@ -97,17 +98,13 @@ const secs = (v: number) => (v < 10 ? v.toFixed(1) : String(Math.round(v))) + 's
 const stamp = (v: number) => { const m = Math.floor(v / 60), s = v - m * 60; return String(m).padStart(2, '0') + ':' + s.toFixed(2).padStart(5, '0'); };
 const Tile = ({ kind, icon }: { kind: RunKind; icon?: IconName }) => <span className="dm-rdr-ti" data-k={kind} aria-hidden="true"><Icon name={icon ?? KIND_ICON[kind]} size="xs" /></span>;
 const TAG: Record<RunDrawerState, [string, string]> = { running: ['dm-run', 'Running'], waiting: ['dm-warn', 'Waiting'], passed: ['dm-ok', 'Passed'], failed: ['dm-bad', 'Failed'], stopped: ['', 'Stopped'] };
-function Json({ value, label }: { value: unknown; label: string }) {
-  const text = JSON.stringify(value ?? {}, null, 2) ?? '';
-  const parts: ReactNode[] = []; let last = 0, i = 0;
-  for (const m of text.matchAll(/("[^"]*")(\s*:)?|\b(-?\d+(?:\.\d+)?|true|false|null)\b/g)) {
-    parts.push(text.slice(last, m.index));
-    parts.push(m[1] ? (m[2] ? <span key={i++}><span className="dm-k">{m[1]}</span>{m[2]}</span> : <span key={i++} className="dm-s">{m[1]}</span>) : <span key={i++} className="dm-n">{m[3]}</span>);
-    last = (m.index ?? 0) + m[0].length;
-  }
-  parts.push(text.slice(last));
-  return <pre className="dm-rdr-json" tabIndex={0} aria-label={label}>{parts}</pre>;
+// a step's data, a field and its value a row: a list is its items, a nested object its JSON on one line
+const val = (v: unknown) => Array.isArray(v) ? v.join(', ') : v && typeof v === 'object' ? JSON.stringify(v) : String(v);
+function Fields({ value, label }: { value: unknown; label: string }) {
+  const o = value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : { value };
+  return <dl className="dm-rdr-kv" aria-label={label}>{Object.entries(o).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{val(v)}</dd></div>)}</dl>;
 }
+const LEVELS: { value: 'all' | 'warn' | 'error'; label: string }[] = [{ value: 'all', label: 'All levels' }, { value: 'warn', label: 'Warnings' }, { value: 'error', label: 'Errors' }];
 
 /** A workflow's run in a drawer under its canvas: its state, time, tokens and cost, then a timeline of its steps with their
     model and tool calls nested, the log with its levels, and each step's data; Stop, Follow the run, a fold and a drag. */
@@ -145,6 +142,8 @@ export function RunDrawer({ runId, label = 'Test run', state, time, tokens, cost
   const cur = done.find(x => x.id === pick) ?? done[done.length - 1];
   // its motion pieces: one highlight glides from step to step in both lists, in every style; the picked step keeps its own fill
   const ds = useRef<HTMLDivElement>(null);
+  // the log's level filter: a small menu button at the end of the log's head row
+  const lvMenu = usePopover({ align: 'end' });
   useHoverGlide(rows, '.dm-rdr-r', { keep: '[aria-pressed="true"]' });
   useEffect(() => hoverGlide(ds.current, 'button', { keep: '[aria-pressed="true"]' }), [!!cur]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -195,7 +194,7 @@ export function RunDrawer({ runId, label = 'Test run', state, time, tokens, cost
       <UTabs className="dm-rdr-ut" label="Show" value={view} onChange={setView} idBase={uid + '-t'} options={[{ value: 'steps', label: 'Steps' }, { value: 'log', label: 'Log' }, { value: 'data', label: 'Data' }]} />
       <div className="dm-rdr-b" id={uid + '-b'} ref={body} role="tabpanel" aria-labelledby={`${uid}-t-${view}`}>
         <div className="dm-rdr-v" data-v="steps" hidden={view !== 'steps'}>
-          <div className="dm-rdr-ax" aria-hidden="true"><span>Step</span><span className="dm-rdr-sc" ref={axis}>{Array.from({ length: Math.floor(span / tick) }, (_, i) => <span key={i} style={{ left: `${i * tick / span * 100}%` }}>{i * tick}s</span>)}</span><span className="dm-ms">Time</span></div>
+          <div className="dm-rdr-hd dm-rdr-ax" aria-hidden="true"><span /><span className="dm-rdr-sc" ref={axis}>{Array.from({ length: Math.floor(span / tick) }, (_, i) => <span key={i} style={{ left: `${i * tick / span * 100}%` }}>{i * tick}s</span>)}</span><span className="dm-ms">Time</span></div>
           <div className="dm-rdr-rows dm-mx-glide" role="group" aria-label="Steps of the run" ref={rows} style={{ ['--dm-rdr-g' as string]: `${tick / span * 100}%` }}>
             {shown.map(s => {
               const st = stOf(s), e = s.end == null ? time : Math.min(s.end, time);
@@ -223,22 +222,27 @@ export function RunDrawer({ runId, label = 'Test run', state, time, tokens, cost
           </div>
         </div>
         <div className="dm-rdr-v" data-v="log" hidden={view !== 'log'}>
-          <div className="dm-rdr-lf">
-            <Seg className="dm-rdr-lvs" label="Level" value={lvl} onChange={setLvl} options={[{ value: 'all', label: 'All' }, { value: 'warn', label: 'Warnings' }, { value: 'error', label: 'Errors' }]} />
-            <span className="dm-n dm-num">{seen.length} {seen.length === 1 ? 'line' : 'lines'}</span>
+          <div className="dm-rdr-hd dm-rdr-lf">
+            <span aria-hidden="true">Time</span><span aria-hidden="true">Message</span>
+            <button type="button" className="dm-rdr-lvt" {...lvMenu.trigger} aria-label={`Show: ${LEVELS.find(x => x.value === lvl)?.label}`}><span className="dm-t">{LEVELS.find(x => x.value === lvl)?.label}</span><Icon name="chev-d" size="xs" /></button>
           </div>
           {seen.length ? <ol className="dm-rdr-log" aria-label="Run log">
             {seen.map((l, i) => <li key={l.at + l.title + i} className={cx('dm-rdr-l', !reduce && 'dm-in')} data-l={l.level}><span className="dm-t dm-num">{stamp(l.at)}</span><span className="dm-lv dm-tag" data-l={l.level}>{l.level}</span><span className="dm-m"><b>{l.title}</b> {l.message && <span>{l.message}</span>}</span></li>)}
           </ol> : <p className="dm-rdr-le">No {lvl === 'warn' ? 'warnings' : lvl === 'error' ? 'errors' : 'lines'} in this run yet.</p>}
         </div>
         <div className="dm-rdr-v" data-v="data" hidden={view !== 'data'}>
+          <div className="dm-rdr-hd dm-rdr-dh" aria-hidden="true"><span /><span className="dm-kv"><span>Field</span><span>Value</span></span></div>
           {cur ? <div className="dm-rdr-data">
             <div ref={ds} className="dm-rdr-ds dm-mx-glide" role="group" aria-label="Steps">
               {done.map(x => <button type="button" key={x.id} aria-pressed={x === cur} onClick={() => setPick(x.id)}><Tile kind={x.kind} icon={x.icon} /><span>{x.title}</span></button>)}
             </div>
-            <div className="dm-rdr-io"><h4>Input</h4><Json value={cur.input} label={`${cur.title} input`} /><h4>Output</h4><Json value={cur.output} label={`${cur.title} output`} /></div>
+            <div className="dm-rdr-io"><h4>Input</h4><Fields value={cur.input} label={`${cur.title} input`} /><h4>Output</h4><Fields value={cur.output} label={`${cur.title} output`} /></div>
           </div> : <p className="dm-rdr-de">No step has finished yet.</p>}
         </div>
+      </div>
+      <div {...lvMenu.pop} className={cx(lvMenu.pop.className, 'dm-rdr-lvm dm-mx-pop dm-mx-rows dm-mx-glide')} role="menu" aria-label="Show">
+        {LEVELS.map(o => <button key={o.value} type="button" className="dm-mi dm-mx-press" role="menuitemradio" aria-checked={lvl === o.value} tabIndex={-1} onClick={() => { setLvl(o.value); lvMenu.closeSoon(); }}>
+          <span>{o.label}</span><span className="dm-r dm-num">{o.value === 'all' ? lines.length : lines.filter(l => l.level === o.value).length}</span></button>)}
       </div>
     </div>
   );

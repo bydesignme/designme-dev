@@ -917,7 +917,7 @@
 
   /* ---------- the run drawer: Run drawer, its timeline, its log and its data ---------- */
   const dr = $('.wf-dr', app), drT = $('.rdr-tg', dr), drMeta = $('.rdr-meta', dr), drTg = $('.rdr-tg', dr), drNote = $('.wfx-dr-note', dr), drB = $('.rdr-b', dr);
-  const trRows = $('.rdr-rows', dr), trSc = $('.rdr-sc', dr), logEl = $('.rdr-log', dr), logN0 = $('.rdr-lf .n', dr), stopB = $('.rdr-stop', dr), followB = $('.rdr-follow', dr);
+  const trRows = $('.rdr-rows', dr), trSc = $('.rdr-sc', dr), logEl = $('.rdr-log', dr), lvT = $('.rdr-lvt', dr), lvM = $('#wf-p-lvl', app), stopB = $('.rdr-stop', dr), followB = $('.rdr-follow', dr);
   let drTab = 'steps', dataTab = null, follow = true, lvl = 'all';
   // the agent's card beside the steps: it fades in as its column opens (or, on a narrow drawer, as it opens its room over the
   // steps), and fades out before the column closes
@@ -935,12 +935,19 @@
   // the drawer slides open and shut (Run drawer's own height transition), its body fading with it
   function openDrawer(on){ if (dr.classList.contains('shut') === on) settle(); clearTimeout(dr._anim); dr.classList.add('anim'); dr.classList.toggle('shut', !on); app.classList.toggle('dro', on); drTg.setAttribute('aria-expanded', String(on)); drTg.setAttribute('aria-label', on ? 'Hide the run' : 'Show the run'); dr._anim = setTimeout(() => dr.classList.remove('anim'), REDUCE ? 0 : MT('--dm-t') + 50); }
   drTg.onclick = () => openDrawer(dr.classList.contains('shut'));
-  const drSeg = seg($('.rdr-tabs', dr), v => setDrTab(v));
-  function setDrTab(v){ drTab = v; $$('.rdr-tabs button', dr).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); drSeg.place(); $$('.rdr-v', dr).forEach(x => x.hidden = x.dataset.v !== v); if (v === 'data') paintData(); }
+  // Steps, Log and Data: Run drawer's underline tabs (the core's utabs(), with a small stand-in for a component's controller)
+  const drTabs = utabs({ on:(el, t, f) => el.addEventListener(t, f), offs:[] }, $('.rdr-ut', dr), v => showDrTab(v), drB);
+  function showDrTab(v){ drTab = v; $$('.rdr-v', dr).forEach(x => x.hidden = x.dataset.v !== v); if (v === 'data') paintData(); }
+  function setDrTab(v){ if (v !== drTab) drTabs.pick(v); }
   // the log's levels: all of them, the warnings or the errors
   // lines a level hides fade where they were and the rest close up; lines it brings back fade in
-  seg($('.rdr-lvs', dr), v => { lvl = v; reflow(() => $$('.rdr-l', logEl), filterLog, { root:logEl.parentElement }); });
-  function filterLog(){ let n = 0; $$('.rdr-l', logEl).forEach(li => { li.hidden = lvl !== 'all' && li.dataset.l !== lvl; if (!li.hidden) n++; }); logN0.textContent = `${n} ${n === 1 ? 'line' : 'lines'}`;
+  // the log's level filter: Run drawer's small menu button at the end of the log's head row, its menu counting each level
+  const LV = { all:'All levels', warn:'Warnings', error:'Errors' };
+  $$('.mi', lvM).forEach(m => m.addEventListener('click', () => { const v = m.dataset.v; if (v === lvl) return; lvl = v;
+    $$('.mi', lvM).forEach(x => x.setAttribute('aria-checked', String(x === m))); $('.t', lvT).textContent = LV[v]; lvT.setAttribute('aria-label', 'Show: ' + LV[v]);
+    reflow(() => $$('.rdr-l', logEl), filterLog, { root:logEl.parentElement }); }));
+  function filterLog(){ let n = 0; $$('.rdr-l', logEl).forEach(li => { li.hidden = lvl !== 'all' && li.dataset.l !== lvl; if (!li.hidden) n++; });
+    const all = $$('.rdr-l', logEl); $$('.mi', lvM).forEach(m => { $('.r', m).textContent = m.dataset.v === 'all' ? all.length : all.filter(li => li.dataset.l === m.dataset.v).length; });
     const e = $('.rdr-le', logEl.parentElement); if (!n && !e) logEl.insertAdjacentHTML('afterend', `<p class="rdr-le">${R ? `No ${lvl === 'warn' ? 'warnings' : lvl === 'error' ? 'errors' : 'lines'} in this run yet.` : 'Run a test to see its log.'}</p>`); if (n && e) e.remove(); }
   followB.onclick = () => { follow = !follow; followB.setAttribute('aria-pressed', String(follow)); followB.dataset.tip = follow ? 'Follow the run' : 'Stay put'; };
   // the drawer's height: drag its top edge, or use the arrow keys on it
@@ -1096,8 +1103,9 @@
     drMeta.textContent = [R.only ? byId(R.only)?.t : R.L ? R.L.n + ', ' + R.L.co : 'Sample data', secs(R.now), tokNow ? `${(tokNow / 1000).toFixed(1)}k tokens, $${(tokNow * .0000045).toFixed(3)}` : ''].filter(Boolean).join(', ');
   }
   trRows.addEventListener('click', e => { const b = e.target.closest('.rdr-r'); if (!b) return; select(b.dataset.node, { open:true }); $$('.rdr-r', trRows).forEach(r => r.setAttribute('aria-pressed', String(r.dataset.node === b.dataset.node))); });
-  // what each step took in and handed on, as JSON
-  const jsonHTML = o => esc(JSON.stringify(o, null, 2)).replace(/(&quot;[^&]*?&quot;)(\s*:)?|\b(-?\d+(?:\.\d+)?|true|false|null)\b/g, (m, s, colon, n) => s ? (colon ? `<span class="k">${s}</span>${colon}` : `<span class="s">${s}</span>`) : `<span class="n">${n}</span>`);
+  // what each step took in and handed on, a field and its value a row, as Run drawer shows it (a list is its items, a nested
+  // object its JSON on one line)
+  const kvHTML = (o, label) => `<dl class="rdr-kv" aria-label="${esc(label)}">${Object.entries(o || {}).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(Array.isArray(v) ? v.join(', ') : v && typeof v === 'object' ? JSON.stringify(v) : String(v))}</dd></div>`).join('')}</dl>`;
   const dsEl = $('.rdr-ds', dr), ioEl = $('.rdr-io', dr);
   // a step's input: what its fields were mapped from, as they were in this run
   const inOf = (n, C) => { if (n.type === 'trigger') return C.L ? { lead:C.L.n, email:C.L.email, company:C.L.co } : { source:n.cfg.source };
@@ -1111,7 +1119,7 @@
     if (!ready.some(n => n.ref === dataTab)) dataTab = ready[ready.length - 1].ref;
     dsEl.innerHTML = ready.map(n => `<button data-ref="${n.ref}" aria-pressed="${n.ref === dataTab}"><span class="rdr-ti" data-k="${kindOf(n)}" aria-hidden="true">${I(n.ic, 'xs')}</span><span>${esc(n.t)}</span></button>`).join('');
     const n = byRef(dataTab);
-    ioEl.innerHTML = `<h4>Input</h4><pre class="rdr-json" tabindex="0" aria-label="${esc(n.t)} input">${jsonHTML(inOf(n, R.C))}</pre><h4>Output</h4><pre class="rdr-json" tabindex="0" aria-label="${esc(n.t)} output">${jsonHTML(R.C.out[dataTab])}</pre>`;
+    ioEl.innerHTML = `<h4>Input</h4>${kvHTML(inOf(n, R.C), n.t + ' input')}<h4>Output</h4>${kvHTML(R.C.out[dataTab], n.t + ' output')}`;
   }
   dsEl.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dataTab = b.dataset.ref; paintData(); });
   // in a test run the person approving is you: Run drawer's question, under the step that waits, with the drafted reply
@@ -1368,21 +1376,21 @@
     LIM.used = used; paintLim();
   }
   /* ---------- the month's run limit: Set limit, opened from the sidebar's meter. The cap is dragged or typed (1,000 to the
-     plan's 5,000, in steps of 100), and what happens at it is picked; the meter's dashed line and its words follow ---------- */
-  const LIM = { cap:4500, used:3140, fc:4620, mode:'pause', MIN:1000, MAX:5000 }, lp = $('#wf-p-lim', app);
+     plan's 5,000, in steps of 100), and Set limit's switch says whether runs pause at it or keep going; the meter's dashed
+     line and its words follow ---------- */
+  const LIM = { cap:4500, used:3140, fc:4620, pause:true, MIN:1000, MAX:5000 }, lp = $('#wf-p-lim', app);
   const lk = $('.slx-k', lp), lbar = $('.slx-bar', lp), lin = $('.slx-in', lp), lwarn = $('.slx-warn', lp);
   const lpct = x => (x - LIM.MIN) / (LIM.MAX - LIM.MIN) * 100, n0 = x => x.toLocaleString('en-US');
-  const LMODE = { pause:'pause', ask:'wait for you', keep:'keep going' };
   function paintLim(){
-    const { cap, used, fc, mode } = LIM, over = fc > cap;
+    const { cap, used, fc, pause } = LIM, over = fc > cap, mode = pause ? 'pause' : 'keep';
     lk.style.left = lpct(cap) + '%'; $('.slx-tt', lp).textContent = n0(cap); lk.setAttribute('aria-valuenow', cap); lk.setAttribute('aria-valuetext', `${n0(cap)} runs`);
     if (document.activeElement !== lin){ lin.value = n0(cap); lin.style.width = Math.max(1, n0(cap).length) + 'ch'; }
     $('.slx-used', lp).style.width = Math.min(100, used / cap * lpct(cap)) + '%'; $('.slx-fc', lp).style.width = Math.min(lpct(cap), fc / cap * lpct(cap)) + '%';
     $('.slx-sp', lp).textContent = n0(used);
-    const h = over ? `<span class="w">${I('alert', 'xs')}Forecast passes your limit around Nov 27. Runs will ${LMODE[mode]}.</span>` : `<span class="o">${I('ok', 'xs')}<span>On track, about ${n0(cap - fc)} runs to spare.</span></span>`;
+    const h = over ? `<span class="w">${I('alert', 'xs')}Forecast passes your limit around Nov 27. ${pause ? 'Runs will pause.' : 'Runs will keep going past it.'}</span>` : `<span class="o">${I('ok', 'xs')}<span>On track, about ${n0(cap - fc)} runs to spare.</span></span>`;
     if (lwarn.dataset.h !== String(over) + mode + (over ? '' : cap)){ const fresh = lwarn.dataset.h === undefined || lwarn.dataset.h.slice(0, 5) !== String(over).slice(0, 5); lwarn.dataset.h = String(over) + mode + (over ? '' : cap); lwarn.innerHTML = h; if (fresh) enter(lwarn.firstChild); }
     // the sidebar's meter: the dashed line where the limit is, and what it says
-    const th = $('.wf-usage .th.stop', app), bt = $('.wf-usage', app), say = mode === 'keep' ? `Runs keep going past ${n0(cap)}` : mode === 'ask' ? `You're asked at ${n0(cap)} runs` : `Runs pause at ${n0(cap)}`;
+    const th = $('.wf-usage .th.stop', app), bt = $('.wf-usage', app), say = pause ? `Runs pause at ${n0(cap)}` : `Runs keep going past ${n0(cap)}`;
     th.style.left = (cap / LIM.MAX * 100) + '%';
     bt.setAttribute('aria-label', `Runs this month: ${n0(used)} of 5,000. ${say}. Set the limit`);
   }
@@ -1391,7 +1399,7 @@
   lbar.onpointerup = lbar.onpointercancel = () => { lk.classList.remove('drag'); lbar.onpointermove = null; };
   let lsay = 0; const lflash = () => { lk.classList.add('say'); clearTimeout(lsay); lsay = setTimeout(() => lk.classList.remove('say'), 1200); };
   lk.onkeydown = e => { const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 100 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -100 : 0; if (!d) return; e.preventDefault(); LIM.cap = clamp(LIM.cap + d, LIM.MIN, LIM.MAX); paintLim(); lflash(); };
-  seg($('.slx-sg', lp), m => { LIM.mode = m; paintLim(); });
+  const ltg = $('.slx-tg', lp); ltg.onclick = () => { LIM.pause = !LIM.pause; ltg.setAttribute('aria-checked', String(LIM.pause)); paintLim(); };
   let lbefore = LIM.cap;
   $('.slx-v', lp).addEventListener('pointerdown', e => { if (document.activeElement !== lin){ e.preventDefault(); lin.focus({ preventScroll:true }); } });
   lin.onfocus = () => { lbefore = LIM.cap; lin.select(); };
