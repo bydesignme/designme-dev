@@ -78,9 +78,13 @@
 /* (the room under the rows is outside the scroll box, so nothing scrolls into the card's bottom 16px) */
 .dm-rdr-dw.dm-shut .dm-rdr-b{display:none}
 .dm-rdr-v[hidden]{display:none}
+/* every panel starts with the same thin column-header row (owner, 29 Nov): muted words on the content's 16px column, one
+   half-strength hairline under them, the same height in Steps, Log and Data. The tab already names the panel, so Steps' row
+   has no "Step" over its names, only the time axis and Time */
+.dm-rdr-hd{position:sticky;top:0;z-index:2;display:grid;align-items:center;gap:var(--dm-s-2);height:29px;padding:0 var(--dm-s-2) 1px;background:linear-gradient(color-mix(in srgb,var(--dm-line) 50%,var(--dm-surface)),color-mix(in srgb,var(--dm-line) 50%,var(--dm-surface))) var(--dm-s-2) 100%/calc(100% - 2 * var(--dm-s-2)) 1px no-repeat,var(--dm-surface);font-size:12px;color:var(--dm-muted)}
 /* Steps: the timeline */
 .dm-rdr-ax,.dm-rdr-r{display:grid;grid-template-columns:minmax(0,15fr) minmax(0,14fr) 56px;align-items:center;gap:var(--dm-s-2);padding:0 var(--dm-s-2)}
-.dm-rdr-ax{position:sticky;top:0;z-index:2;height:29px;padding-bottom:1px;background:linear-gradient(color-mix(in srgb,var(--dm-line) 50%,var(--dm-surface)),color-mix(in srgb,var(--dm-line) 50%,var(--dm-surface))) var(--dm-s-2) 100%/calc(100% - 2 * var(--dm-s-2)) 1px no-repeat,var(--dm-surface);font-size:12px;color:var(--dm-muted)}
+.dm-rdr-ax{padding-bottom:1px}
 .dm-rdr-ax .dm-ms{text-align:right}
 .dm-rdr-sc{position:relative;height:16px}
 .dm-rdr-sc span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
@@ -123,9 +127,16 @@
 .dm-rdr-ask .dm-pill.dm-line{background:var(--dm-surface);color:var(--dm-fg);box-shadow:var(--dm-on-tint-btn)}
 @media (hover:hover) and (pointer:fine){.dm-rdr-ask .dm-pill.dm-line:hover{box-shadow:var(--dm-on-tint-btn-h)}}
 /* Log: the lines, their levels in colour */
-.dm-rdr-lf{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:var(--dm-s-2);padding:var(--dm-s-2) var(--dm-s-2) 6px;background:var(--dm-surface)}
-.dm-rdr-lf .dm-n{margin-left:auto;font-size:12px;color:var(--dm-muted)}
-.dm-rdr-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+/* its head row: Time over the times, Message over the levels and lines, and the level filter, a small menu button whose words
+   end on the content's right edge (its hover fill reaches out round them) */
+.dm-rdr-lf{grid-template-columns:62px minmax(0,1fr) auto}
+.dm-rdr-lvt{display:inline-flex;align-items:center;gap:var(--dm-s-1);height:24px;margin-right:calc(-1 * var(--dm-s-2));padding:0 var(--dm-s-2);border-radius:var(--dm-r-sm);font-size:12px;color:var(--dm-fg2);white-space:nowrap;transition:background var(--dm-t-fast),color var(--dm-t-fast)}
+.dm-rdr-lvt>svg{color:var(--dm-muted);transition:transform var(--dm-t) var(--dm-ease)}
+.dm-rdr-lvt[aria-expanded="true"]{background:var(--dm-row);color:var(--dm-fg)}
+@media (hover:hover) and (pointer:fine){.dm-rdr-lvt:hover{background:var(--dm-row);color:var(--dm-fg)}}
+.dm-rdr-lvt[aria-expanded="true"]>svg{transform:rotate(180deg)}
+.dm-rdr-lvm{min-width:176px}
+.dm-rdr-log{list-style:none;margin:0;padding:var(--dm-s-1) 0 0;display:flex;flex-direction:column}
 .dm-rdr-l{display:grid;grid-template-columns:62px 56px minmax(0,1fr);align-items:baseline;gap:var(--dm-s-2);padding:5px var(--dm-s-2);border-radius:calc(8px * var(--dm-rk-m,var(--dm-rk)));font-size:12.5px;line-height:1.45}
 .dm-rdr-l.dm-in{animation:dm-enter var(--dm-t) var(--dm-ease) backwards}
 .dm-rdr-l .dm-t{font-size:12px;color:var(--dm-muted)}
@@ -140,18 +151,22 @@
 .dm-rdr-l[data-l="error"]{background:color-mix(in srgb,var(--dm-bad-bg) 45%,transparent)}
 .dm-rdr-le{margin:0;padding:var(--dm-s-4) var(--dm-s-2);font-size:12.5px;color:var(--dm-muted)}
 /* Data: each step's input and output */
-.dm-rdr-data{display:grid;grid-template-columns:176px minmax(0,1fr);gap:var(--dm-s-3);padding-top:var(--dm-s-2)}
+/* its head row: Field and Value over each step's input and output (the step list beside them is the tab's own) */
+.dm-rdr-dh{grid-template-columns:calc(176px - var(--dm-s-2)) minmax(0,1fr);column-gap:var(--dm-s-3)}
+.dm-rdr-dh>.dm-kv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--dm-s-2)}
+.dm-rdr-data{display:grid;grid-template-columns:176px minmax(0,1fr);gap:var(--dm-s-3);padding-top:var(--dm-s-1)}
 .dm-rdr-ds{display:flex;flex-direction:column;gap:var(--dm-s-1);min-width:0}
 .dm-rdr-ds button{display:flex;align-items:center;gap:var(--dm-s-2);width:100%;min-width:0;height:30px;padding:0 var(--dm-s-2);border-radius:var(--dm-r-sm);font-size:12.5px;text-align:left;transition:background var(--dm-t-fast)}
 @media (hover:hover) and (pointer:fine){.dm-rdr-ds button:hover{background:var(--dm-row)}}
 .dm-rdr-ds button[aria-pressed="true"]{background:var(--dm-accent-bg);font-weight:500}
 .dm-rdr-ds button span:last-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dm-rdr-io{display:flex;flex-direction:column;gap:var(--dm-s-2);min-width:0;padding-right:var(--dm-s-2)}
-.dm-rdr-io h4{margin:0;font-size:12px;font-weight:500;color:var(--dm-muted)}
-.dm-rdr-json{margin:0;padding:var(--dm-s-4);border-radius:var(--dm-r-in);background:var(--dm-wash);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-line) 50%,transparent);font-family:var(--dm-mono);font-size:12px;line-height:1.6;color:var(--dm-fg);white-space:pre;overflow-x:auto;scrollbar-width:thin}
-.dm-rdr-json .dm-k{color:var(--dm-pb)}
-.dm-rdr-json .dm-s{color:var(--dm-pm)}
-.dm-rdr-json .dm-n{color:var(--dm-pl)}
+.dm-rdr-io{display:flex;flex-direction:column;min-width:0;padding-right:var(--dm-s-2)}
+.dm-rdr-io h4{margin:0;padding:6px 0 2px;font-size:12px;line-height:18px;font-weight:500;color:var(--dm-muted)}
+.dm-rdr-kv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 var(--dm-s-2);margin:0 0 var(--dm-s-2);font-size:12.5px;line-height:18px}
+.dm-rdr-kv>div{display:contents}
+.dm-rdr-kv :is(dt,dd){min-width:0;margin:0;padding:5px 0;overflow-wrap:anywhere}
+.dm-rdr-kv dt{color:var(--dm-fg2)}
+.dm-rdr-kv dd{color:var(--dm-fg)}
 .dm-rdr-de{margin:0;padding:var(--dm-s-4) var(--dm-s-2);font-size:12.5px;color:var(--dm-muted)}
 .dm-rdr-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* a narrow drawer keeps the run's state and its switch, and gives up the details */
@@ -163,9 +178,11 @@
   /* the notice on two lines is a small card: its content 16px from its edges */
   .dm-rdr-ask{grid-template-columns:18px minmax(0,1fr);padding:var(--dm-s-4) var(--dm-s-2)}.dm-rdr-ask .dm-acts{grid-area:2/1/3/3;justify-content:flex-end}
   .dm-rdr-data{grid-template-columns:minmax(0,1fr)}
+  .dm-rdr-dh{grid-template-columns:minmax(0,1fr)}.dm-rdr-dh>span:first-child{display:none}
+  .dm-rdr-io{padding-left:var(--dm-s-2)}
   .dm-rdr-ds{flex-direction:row;overflow-x:auto;scrollbar-width:none}
   .dm-rdr-ds button{flex:none;width:auto}
-  .dm-rdr-l{grid-template-columns:auto minmax(0,1fr);row-gap:2px}
+  .dm-rdr-l{grid-template-columns:62px minmax(0,1fr);row-gap:2px}
   .dm-rdr-l .dm-t{grid-column:1}
   .dm-rdr-l .dm-m{grid-column:1/-1}
 }
@@ -187,10 +204,16 @@
 :root[data-style="clean"] :is(.dm-rdr-r,.dm-rdr-ds button,.dm-rdr-tg,.dm-rdr-nd),:root [data-style="clean"] :is(.dm-rdr-r,.dm-rdr-ds button,.dm-rdr-tg,.dm-rdr-nd),:root [data-style="clean"]:is(.dm-rdr-r,.dm-rdr-ds button,.dm-rdr-tg,.dm-rdr-nd){transition:background-color var(--dm-t-fast) var(--dm-ease),box-shadow var(--dm-t-fast) var(--dm-ease)}
 :root[data-style="clean"] :is(.dm-rdr-r[aria-pressed="true"],.dm-rdr-ds button[aria-pressed="true"],.dm-rdr-follow[aria-pressed="true"]),:root [data-style="clean"] :is(.dm-rdr-r[aria-pressed="true"],.dm-rdr-ds button[aria-pressed="true"],.dm-rdr-follow[aria-pressed="true"]),:root [data-style="clean"]:is(.dm-rdr-r[aria-pressed="true"],.dm-rdr-ds button[aria-pressed="true"],.dm-rdr-follow[aria-pressed="true"]){background:var(--dm-row-on)}
 :root[data-style="clean"] .dm-rdr-tg,:root [data-style="clean"] .dm-rdr-tg,:root [data-style="clean"].dm-rdr-tg{border-radius:var(--dm-r-pill)}
+:root[data-style="clean"] .dm-rdr-lvt,:root [data-style="clean"] .dm-rdr-lvt,:root [data-style="clean"].dm-rdr-lvt{border-radius:var(--dm-r-pill);transition:background-color var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease)}
+:root[data-style="clean"] .dm-rdr-lvt[aria-expanded="true"],:root [data-style="clean"] .dm-rdr-lvt[aria-expanded="true"],:root [data-style="clean"].dm-rdr-lvt[aria-expanded="true"]{background:var(--dm-row-on)}
 /* the drawer's head is an off-white head strip, its controls 16px from the strip's top and from the tabs (--dm-strip-y), and the
    tabs end it, on its off-white, as Notifications' do (owner, 28 Nov). Folded, the strip is the drawer's last line */
 :root[data-style="clean"] .dm-rdr .dm-rdr-dw,:root [data-style="clean"] .dm-rdr .dm-rdr-dw,:root [data-style="clean"].dm-rdr .dm-rdr-dw{--dm-rdr-shut:calc(30px + 2 * var(--dm-strip-y) + 1px)}
 :root[data-style="clean"] .dm-rdr .dm-rdr-h,:root [data-style="clean"] .dm-rdr .dm-rdr-h,:root [data-style="clean"].dm-rdr .dm-rdr-h{background:var(--dm-strip)}
+/* open, the tabs sit close under the head row as one strip (owner, 29 Nov): the row keeps its 16px from the strip's top, and
+   only 4px under it before the tabs; folded, it has its 16px under it again */
+:root[data-style="clean"] .dm-rdr .dm-rdr-dw:not(.dm-shut) .dm-rdr-h,:root [data-style="clean"] .dm-rdr .dm-rdr-dw:not(.dm-shut) .dm-rdr-h,:root [data-style="clean"].dm-rdr .dm-rdr-dw:not(.dm-shut) .dm-rdr-h{height:calc(30px + var(--dm-strip-y) + var(--dm-s-1));padding-top:calc(var(--dm-strip-y) - var(--dm-s-1))}
+:root[data-style="clean"] .dm-rdr .dm-rdr-dw.dm-anim .dm-rdr-h,:root [data-style="clean"] .dm-rdr .dm-rdr-dw.dm-anim .dm-rdr-h,:root [data-style="clean"].dm-rdr .dm-rdr-dw.dm-anim .dm-rdr-h{transition:height var(--dm-t) var(--dm-ease),padding var(--dm-t) var(--dm-ease)}
 :root[data-style="clean"] .dm-rdr-nd,:root [data-style="clean"] .dm-rdr-nd,:root [data-style="clean"].dm-rdr-nd{border-radius:var(--dm-r-in)}
 /* a step's node keeps its edge (its status colour while it runs, fails or waits) and takes the one hover as a fill inside
    it, the picked step the stronger fill (owner, 21 Nov: never a stronger edge) */
@@ -204,6 +227,5 @@
 @media (hover:hover) and (pointer:fine){:root[data-style="clean"] .dm-rdr-ask .dm-pill.dm-line:hover,:root [data-style="clean"] .dm-rdr-ask .dm-pill.dm-line:hover,:root [data-style="clean"].dm-rdr-ask .dm-pill.dm-line:hover{color:var(--dm-fg);background:linear-gradient(180deg,var(--dm-btn2-1),var(--dm-btn2-2));box-shadow:var(--dm-btn2-depth)}}
 @media (hover:hover) and (pointer:fine){:root[data-style="clean"] .dm-rdr-ask .dm-pill.dm-line:hover,:root [data-style="clean"] .dm-rdr-ask .dm-pill.dm-line:hover,:root [data-style="clean"].dm-rdr-ask .dm-pill.dm-line:hover{box-shadow:var(--dm-btn2-hover)}}
 :root[data-style="clean"] .dm-rdr-ask .dm-pill.dm-line:active,:root [data-style="clean"] .dm-rdr-ask .dm-pill.dm-line:active,:root [data-style="clean"].dm-rdr-ask .dm-pill.dm-line:active{box-shadow:var(--dm-btn2-press)}
-:root[data-style="clean"] .dm-rdr-json,:root [data-style="clean"] .dm-rdr-json,:root [data-style="clean"].dm-rdr-json{background:var(--dm-wash);box-shadow:inset 0 0 0 1px var(--dm-hair)}
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov) */
 :is(.dm-rdr,.dm-rdr-dw) :is(.dm-ib,.dm-pill):active,:root[data-style="clean"] :is(.dm-rdr,.dm-rdr-dw) .dm-ib:active,:root [data-style="clean"] :is(.dm-rdr,.dm-rdr-dw) .dm-ib:active,:root [data-style="clean"]:is(.dm-rdr,.dm-rdr-dw) .dm-ib:active{transform:none}

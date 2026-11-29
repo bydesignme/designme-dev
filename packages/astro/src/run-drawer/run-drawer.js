@@ -1,5 +1,5 @@
 // Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync.
-import { $, $$, DM, I, REDUCE, hoverGlide, html, seg, utabs } from '../core/core.js';
+import { $, $$, DM, I, REDUCE, hoverGlide, html, utabs } from '../core/core.js';
 DM.def('run-drawer', (r, c) => {
   r.innerHTML = r.innerHTML.replace(/\{([\w-]+)(?:\.(xs))?\}/g, (m, k, z) => I(k, z || 's'));
   const uid = 'rdr' + Math.random().toString(36).slice(2, 7);
@@ -7,7 +7,7 @@ DM.def('run-drawer', (r, c) => {
   // where a row sits in the scrolling body (its offsets add up to the body: the list, which the gliding highlight positions, is
   // an offset parent of its own)
   const topIn = el => { let y = 0; for (let e = el; e && e !== bd && bd.contains(e); e = e.offsetParent) y += e.offsetTop; return y; };
-  const bd = $('.rdr-b', r), rowsEl = $('.rdr-rows', r), sc = $('.rdr-sc', r), logEl = $('.rdr-log', r), cnt = $('.rdr-lf .n', r), ds = $('.rdr-ds', r), io = $('.rdr-io', r);
+  const bd = $('.rdr-b', r), rowsEl = $('.rdr-rows', r), sc = $('.rdr-sc', r), logEl = $('.rdr-log', r), lvt = $('.rdr-lvt', r), lvm = $('.rdr-lvm', r), ds = $('.rdr-ds', r), io = $('.rdr-io', r);
   // its motion pieces (26 Nov): one highlight glides from step to step in both lists, in every style; the picked step keeps its
   // own fill
   if (!r.closest('.ahx')) ['.rdr-rows', '.rdr-ds'].forEach(s => c.offs.push(hoverGlide($(s, r), s === '.rdr-rows' ? '.rdr-r' : 'button', { keep:'[aria-pressed="true"]' })));
@@ -107,17 +107,21 @@ DM.def('run-drawer', (r, c) => {
     if (tab === 'data' && (force || Math.floor(t * 2) !== R.dq)){ R.dq = Math.floor(t * 2); paintData(); }
   }
   function filterLog(anim){ let n = 0; $$('.rdr-l', logEl).forEach(li => { const show = lvl === 'all' || li.dataset.l === lvl; if (li.hidden === show){ li.hidden = !show; if (show && anim && !REDUCE){ li.classList.remove('in'); void li.offsetWidth; li.classList.add('in'); } } if (show) n++; });
-    cnt.textContent = `${n} ${n === 1 ? 'line' : 'lines'}`;
+    // the level menu counts the lines at each level
+    const all = $$('.rdr-l', logEl); $$('.mi', lvm).forEach(m => { const v = m.dataset.v; $('.r', m).textContent = v === 'all' ? all.length : all.filter(li => li.dataset.l === v).length; });
     let e = $('.rdr-le', logEl.parentElement); if (!n && !e){ logEl.insertAdjacentHTML('afterend', `<p class="rdr-le">No ${lvl === 'warn' ? 'warnings' : 'errors'} in this run.</p>`); } if (n && e) e.remove(); }
-  // the data each finished step took in and handed on, as JSON
-  const json = o => JSON.stringify(o, null, 2).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/("[^"]*")(\s*:)?|\b(-?\d+(?:\.\d+)?|true|false|null)\b/g, (m, s, colon, n) => s ? (colon ? `<span class="k">${s}</span>${colon}` : `<span class="s">${s}</span>`) : `<span class="n">${n}</span>`);
+  // the data each finished step took in and handed on, a field and its value a row (a list is its items, a nested object
+  // its JSON on one line)
+  const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const val = v => esc(Array.isArray(v) ? v.join(', ') : v && typeof v === 'object' ? JSON.stringify(v) : v);
+  const kv = (o, label) => `<dl class="rdr-kv" aria-label="${label}">${Object.entries(o).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${val(v)}</dd></div>`).join('')}</dl>`;
   function paintData(){
     const t = R.t, done = STEPS.filter(x => R.sp.some(p => p.s === x.id && p.lv === 0 && p.e != null && p.e <= t + 1e-6 && p.st === 'ok'));
     if (!done.length){ ds.innerHTML = ''; io.innerHTML = '<p class="rdr-de">No step has finished yet.</p>'; return; }
     const cur = done.find(x => x.id === picked) || done[done.length - 1];
     ds.innerHTML = done.map(x => `<button data-s="${x.id}" aria-pressed="${x === cur}"><span class="rdr-ti" data-k="${x.k}" aria-hidden="true">${I(x.ic, 'xs')}</span><span>${x.t}</span></button>`).join('');
     const out = x => x.id === 'approve' ? { decision:R.ok === false ? 'Rejected' : 'Approved', by:'You' } : x.out;
-    io.innerHTML = `<h4>Input</h4><pre class="rdr-json" tabindex="0" aria-label="${cur.t} input">${json(cur.in)}</pre><h4>Output</h4><pre class="rdr-json" tabindex="0" aria-label="${cur.t} output">${json(out(cur))}</pre>`;
+    io.innerHTML = `<h4>Input</h4>${kv(cur.in, cur.t + ' input')}<h4>Output</h4>${kv(out(cur), cur.t + ' output')}`;
   }
   const pick = id => { picked = id; $$('.rdr-r', rowsEl).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id))); $$('.rdr-nd', flow).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id))); if (tab === 'data') paintData(); };
   function decide(ok){
@@ -149,7 +153,9 @@ DM.def('run-drawer', (r, c) => {
   });
   // Steps, Log and Data; the log's level filter
   utabs(c, $('.rdr-ut', r), v => { tab = v; $$('.rdr-v', r).forEach(x => x.hidden = x.dataset.v !== v); bd.scrollTop = 0; if (v === 'data') paintData(); if (v === 'log' && follow && R.st === 'run') bd.scrollTop = bd.scrollHeight; }, bd);
-  seg($('.rdr-lvs', r), v => { lvl = v; filterLog(true); });
+  const LV = { all:'All levels', warn:'Warnings', error:'Errors' };
+  const level = v => { lvl = v; $$('.mi', lvm).forEach(m => m.setAttribute('aria-checked', String(m.dataset.v === v))); $('.t', lvt).textContent = LV[v]; lvt.setAttribute('aria-label', 'Show: ' + LV[v]); filterLog(true); };
+  $$('.mi', lvm).forEach(m => c.on(m, 'click', () => level(m.dataset.v)));
   c.on(followB, 'click', () => { follow = !follow; followB.setAttribute('aria-pressed', String(follow)); followB.dataset.tip = follow ? 'Follow the run' : 'Stay put'; say(follow ? 'Following the run' : 'Staying put'); });
   // the drawer folds down to its head, and drags taller from its top edge (or the arrow keys on it)
   const maxH = () => Math.max(160, frame.clientHeight - 64);
@@ -170,7 +176,8 @@ DM.def('run-drawer', (r, c) => {
     await s.tap($('.rdr-ask [data-a="yes"]', r));
     await s.until(() => R.st === 'ok'); await s.beat(1.6);
     await s.tap($('.rdr-ut [data-v="log"]', r)); await s.beat(2.4);
-    await s.tap($('.rdr-lvs [data-v="error"]', r)); await s.beat(2.4);
+    await s.tap(lvt); await s.beat(1.2);
+    await s.tap($('.mi[data-v="error"]', lvm)); await s.beat(2.4);
     await s.tap($('.rdr-ut [data-v="data"]', r)); await s.beat(1.4);
     await s.tap($('.rdr-ds [data-s="research"]', r)); await s.beat(3);
   });

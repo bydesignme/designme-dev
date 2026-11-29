@@ -34,11 +34,11 @@ Run drawer shows a workflow's run in a drawer under its canvas. Its head says th
 
 ### What it does
 
-- The head holds a fold button with the run's name and its state, in colour: running in the accent with a spinner, waiting amber, passed green, failed red, stopped grey. Beside it the time, the tokens and the cost so far, then Stop while the run goes (Run again once it has ended) and Follow the run. Under the head, Steps, Log and Data are underline tabs on a hairline that runs edge to edge, the picked tab's line sliding to it. Folded, the drawer is its head alone.
-- Steps is a timeline on an axis that grows with the run. Each step is a row with its tile, and its model and tool calls sit under it, indented. Each bar has its kind's colour: the trigger orange, AI steps and their model calls violet, tools teal, app steps and outputs blue, a branch yellow, an approval green. In Clean the tiles are one neutral grey and so are the bars, the top steps darker than the calls under them, and the running step's bar is in the accent (white in dark mode, as every Clean loader is). A failed try is red and says Failed, and the wait before a retry is hatched amber.
+- The head holds a fold button with the run's name and its state, in colour: running in the accent with a spinner, waiting amber, passed green, failed red, stopped grey. Beside it the time, the tokens and the cost so far, then Stop while the run goes (Run again once it has ended) and Follow the run. Under the head, Steps, Log and Data are underline tabs on a hairline that runs edge to edge, the picked tab's line sliding to it. Each tab's panel starts with the same thin row of column names, muted, over a hairline. Folded, the drawer is its head alone.
+- Steps is a timeline on an axis that grows with the run, its time ticks and Time in the panel's head row. Each step is a row with its tile, and its model and tool calls sit under it, indented. Each bar has its kind's colour: the trigger orange, AI steps and their model calls violet, tools teal, app steps and outputs blue, a branch yellow, an approval green. In Clean the tiles are one neutral grey and so are the bars, the top steps darker than the calls under them, and the running step's bar is in the accent (white in dark mode, as every Clean loader is). A failed try is red and says Failed, and the wait before a retry is hatched amber.
 - A step that waits for a person shows a hatched amber bar that grows while it waits, and under it a warning notice: a faint amber tint with the filled warning sign, the question in the text colour, Reject in white and Approve in the warning tint. Approving lets the run carry on; rejecting fails it.
-- Log lists the run's lines with their times and levels in colour (debug grey, info blue, warn amber, error red), an error line on a red tint (in Clean, its red level and words on the row as it is). The switch over it shows all of them, the warnings or the errors, with a count.
-- Data lists the steps that have finished; pick one to see its input and output as JSON, keys, strings and numbers each in their colour.
+- Log lists the run's lines with their times and levels in colour (debug grey, info blue, warn amber, error red), an error line on a red tint (in Clean, its red level and words on the row as it is). Its head row names Time and Message, and ends in a small menu button, All levels, whose menu shows all the lines, the warnings or the errors, each with its count.
+- Data lists the steps that have finished; pick one to see its input and output under Field and Value, one field a row (a list shows its items, a nested object its JSON on one line).
 - Over the drawer, the workflow's steps sit as a strip of tiles in their colours (grey in Clean), linked by grey wires: the step under way is ringed in the accent (amber while it waits or retries), done steps are ticked, and the running step shows its name. Picking a tile, a row or a step in Data picks that step everywhere.
 - Follow the run (on by default) keeps the newest row and line in view, and the running step in the middle of the strip. Turn it off to read without the view moving. On, it sits on a quiet grey fill (a step stronger than a hover in Clean).
 - The fold button folds the drawer down to its head and opens it again. The drawer's top edge drags it taller or shorter, and the arrow keys do the same on it.
@@ -48,9 +48,9 @@ Run drawer shows a workflow's run in a drawer under its canvas. Its head says th
 
 - The drawer is a region labelled Run. The fold button has `aria-expanded` and `aria-controls`, and its name includes the run's state.
 - The top edge is a `separator` with `aria-orientation="horizontal"` and its height as `aria-valuenow`; the up and down arrows change it by 24 pixels, and Home and End go to the smallest and largest.
-- Stop, Run again and Follow the run are labelled and show tooltips; Follow the run is a toggle with `aria-pressed`. Steps, Log and Data are a `tablist`: each tab reports `aria-selected`, Left and Right move between them, and the drawer's content is its `tabpanel`. The log's levels are a switch with `aria-pressed`.
+- Stop, Run again and Follow the run are labelled and show tooltips; Follow the run is a toggle with `aria-pressed`. Steps, Log and Data are a `tablist`: each tab reports `aria-selected`, Left and Right move between them, and the drawer's content is its `tabpanel`. The log's level filter is a menu button (`aria-haspopup="menu"`, `aria-expanded`) named for what it shows; its menu's items are `menuitemradio`s with `aria-checked`, and the up and down arrows move through them.
 - Each timeline row is a button labelled with its name, its state and its time, like "Company lookup, failed, 1.5s". The steps on the strip are buttons labelled with their names.
-- The JSON blocks can take the focus, so they scroll from the keyboard.
+- Each step's input and output is a description list labelled with the step's name, a field and its value a row.
 - A polite live region (HTML) says when the run starts, waits for you, carries on, passes, fails or stops.
 - With reduced motion new rows and lines appear without their entrance, the running bar holds still, the drawer folds without sliding and the strip jumps to the running step.
 
@@ -232,7 +232,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
 import { useControllable, useIsoLayoutEffect, useReducedMotion } from '../lib/hooks';
 import { Icon, type IconName } from '../lib/icons';
-import { Seg, Spin, Tip, UTabs } from '../lib/motion';
+import { Spin, Tip, UTabs } from '../lib/motion';
+import { usePopover } from '../lib/popover';
 import { hoverGlide, useHoverGlide } from '../lib/glide';
 import '../designme.css';
 import './run-drawer.css';
@@ -247,7 +248,7 @@ export interface RunDrawerStep {
   title: string;
   kind: RunKind;
   icon?: IconName;
-  /** What the step took in and handed on, shown as JSON in Data */
+  /** What the step took in and handed on, shown in Data a field and its value a row */
   input?: unknown;
   output?: unknown;
 }
@@ -326,17 +327,13 @@ const secs = (v: number) => (v < 10 ? v.toFixed(1) : String(Math.round(v))) + 's
 const stamp = (v: number) => { const m = Math.floor(v / 60), s = v - m * 60; return String(m).padStart(2, '0') + ':' + s.toFixed(2).padStart(5, '0'); };
 const Tile = ({ kind, icon }: { kind: RunKind; icon?: IconName }) => <span className="dm-rdr-ti" data-k={kind} aria-hidden="true"><Icon name={icon ?? KIND_ICON[kind]} size="xs" /></span>;
 const TAG: Record<RunDrawerState, [string, string]> = { running: ['dm-run', 'Running'], waiting: ['dm-warn', 'Waiting'], passed: ['dm-ok', 'Passed'], failed: ['dm-bad', 'Failed'], stopped: ['', 'Stopped'] };
-function Json({ value, label }: { value: unknown; label: string }) {
-  const text = JSON.stringify(value ?? {}, null, 2) ?? '';
-  const parts: ReactNode[] = []; let last = 0, i = 0;
-  for (const m of text.matchAll(/("[^"]*")(\s*:)?|\b(-?\d+(?:\.\d+)?|true|false|null)\b/g)) {
-    parts.push(text.slice(last, m.index));
-    parts.push(m[1] ? (m[2] ? <span key={i++}><span className="dm-k">{m[1]}</span>{m[2]}</span> : <span key={i++} className="dm-s">{m[1]}</span>) : <span key={i++} className="dm-n">{m[3]}</span>);
-    last = (m.index ?? 0) + m[0].length;
-  }
-  parts.push(text.slice(last));
-  return <pre className="dm-rdr-json" tabIndex={0} aria-label={label}>{parts}</pre>;
+// a step's data, a field and its value a row: a list is its items, a nested object its JSON on one line
+const val = (v: unknown) => Array.isArray(v) ? v.join(', ') : v && typeof v === 'object' ? JSON.stringify(v) : String(v);
+function Fields({ value, label }: { value: unknown; label: string }) {
+  const o = value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : { value };
+  return <dl className="dm-rdr-kv" aria-label={label}>{Object.entries(o).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{val(v)}</dd></div>)}</dl>;
 }
+const LEVELS: { value: 'all' | 'warn' | 'error'; label: string }[] = [{ value: 'all', label: 'All levels' }, { value: 'warn', label: 'Warnings' }, { value: 'error', label: 'Errors' }];
 
 /** A workflow's run in a drawer under its canvas: its state, time, tokens and cost, then a timeline of its steps with their
     model and tool calls nested, the log with its levels, and each step's data; Stop, Follow the run, a fold and a drag. */
@@ -374,6 +371,8 @@ export function RunDrawer({ runId, label = 'Test run', state, time, tokens, cost
   const cur = done.find(x => x.id === pick) ?? done[done.length - 1];
   // its motion pieces: one highlight glides from step to step in both lists, in every style; the picked step keeps its own fill
   const ds = useRef<HTMLDivElement>(null);
+  // the log's level filter: a small menu button at the end of the log's head row
+  const lvMenu = usePopover({ align: 'end' });
   useHoverGlide(rows, '.dm-rdr-r', { keep: '[aria-pressed="true"]' });
   useEffect(() => hoverGlide(ds.current, 'button', { keep: '[aria-pressed="true"]' }), [!!cur]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -424,7 +423,7 @@ export function RunDrawer({ runId, label = 'Test run', state, time, tokens, cost
       <UTabs className="dm-rdr-ut" label="Show" value={view} onChange={setView} idBase={uid + '-t'} options={[{ value: 'steps', label: 'Steps' }, { value: 'log', label: 'Log' }, { value: 'data', label: 'Data' }]} />
       <div className="dm-rdr-b" id={uid + '-b'} ref={body} role="tabpanel" aria-labelledby={`${uid}-t-${view}`}>
         <div className="dm-rdr-v" data-v="steps" hidden={view !== 'steps'}>
-          <div className="dm-rdr-ax" aria-hidden="true"><span>Step</span><span className="dm-rdr-sc" ref={axis}>{Array.from({ length: Math.floor(span / tick) }, (_, i) => <span key={i} style={{ left: `${i * tick / span * 100}%` }}>{i * tick}s</span>)}</span><span className="dm-ms">Time</span></div>
+          <div className="dm-rdr-hd dm-rdr-ax" aria-hidden="true"><span /><span className="dm-rdr-sc" ref={axis}>{Array.from({ length: Math.floor(span / tick) }, (_, i) => <span key={i} style={{ left: `${i * tick / span * 100}%` }}>{i * tick}s</span>)}</span><span className="dm-ms">Time</span></div>
           <div className="dm-rdr-rows dm-mx-glide" role="group" aria-label="Steps of the run" ref={rows} style={{ ['--dm-rdr-g' as string]: `${tick / span * 100}%` }}>
             {shown.map(s => {
               const st = stOf(s), e = s.end == null ? time : Math.min(s.end, time);
@@ -452,22 +451,27 @@ export function RunDrawer({ runId, label = 'Test run', state, time, tokens, cost
           </div>
         </div>
         <div className="dm-rdr-v" data-v="log" hidden={view !== 'log'}>
-          <div className="dm-rdr-lf">
-            <Seg className="dm-rdr-lvs" label="Level" value={lvl} onChange={setLvl} options={[{ value: 'all', label: 'All' }, { value: 'warn', label: 'Warnings' }, { value: 'error', label: 'Errors' }]} />
-            <span className="dm-n dm-num">{seen.length} {seen.length === 1 ? 'line' : 'lines'}</span>
+          <div className="dm-rdr-hd dm-rdr-lf">
+            <span aria-hidden="true">Time</span><span aria-hidden="true">Message</span>
+            <button type="button" className="dm-rdr-lvt" {...lvMenu.trigger} aria-label={`Show: ${LEVELS.find(x => x.value === lvl)?.label}`}><span className="dm-t">{LEVELS.find(x => x.value === lvl)?.label}</span><Icon name="chev-d" size="xs" /></button>
           </div>
           {seen.length ? <ol className="dm-rdr-log" aria-label="Run log">
             {seen.map((l, i) => <li key={l.at + l.title + i} className={cx('dm-rdr-l', !reduce && 'dm-in')} data-l={l.level}><span className="dm-t dm-num">{stamp(l.at)}</span><span className="dm-lv dm-tag" data-l={l.level}>{l.level}</span><span className="dm-m"><b>{l.title}</b> {l.message && <span>{l.message}</span>}</span></li>)}
           </ol> : <p className="dm-rdr-le">No {lvl === 'warn' ? 'warnings' : lvl === 'error' ? 'errors' : 'lines'} in this run yet.</p>}
         </div>
         <div className="dm-rdr-v" data-v="data" hidden={view !== 'data'}>
+          <div className="dm-rdr-hd dm-rdr-dh" aria-hidden="true"><span /><span className="dm-kv"><span>Field</span><span>Value</span></span></div>
           {cur ? <div className="dm-rdr-data">
             <div ref={ds} className="dm-rdr-ds dm-mx-glide" role="group" aria-label="Steps">
               {done.map(x => <button type="button" key={x.id} aria-pressed={x === cur} onClick={() => setPick(x.id)}><Tile kind={x.kind} icon={x.icon} /><span>{x.title}</span></button>)}
             </div>
-            <div className="dm-rdr-io"><h4>Input</h4><Json value={cur.input} label={`${cur.title} input`} /><h4>Output</h4><Json value={cur.output} label={`${cur.title} output`} /></div>
+            <div className="dm-rdr-io"><h4>Input</h4><Fields value={cur.input} label={`${cur.title} input`} /><h4>Output</h4><Fields value={cur.output} label={`${cur.title} output`} /></div>
           </div> : <p className="dm-rdr-de">No step has finished yet.</p>}
         </div>
+      </div>
+      <div {...lvMenu.pop} className={cx(lvMenu.pop.className, 'dm-rdr-lvm dm-mx-pop dm-mx-rows dm-mx-glide')} role="menu" aria-label="Show">
+        {LEVELS.map(o => <button key={o.value} type="button" className="dm-mi dm-mx-press" role="menuitemradio" aria-checked={lvl === o.value} tabIndex={-1} onClick={() => { setLvl(o.value); lvMenu.closeSoon(); }}>
+          <span>{o.label}</span><span className="dm-r dm-num">{o.value === 'all' ? lines.length : lines.filter(l => l.level === o.value).length}</span></button>)}
       </div>
     </div>
   );

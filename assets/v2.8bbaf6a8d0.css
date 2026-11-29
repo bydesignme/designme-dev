@@ -6749,9 +6749,13 @@
 /* (the room under the rows is outside the scroll box, so nothing scrolls into the card's bottom 16px) */
 .v2 .rdr-dw.shut .rdr-b{display:none}
 .v2 .rdr-v[hidden]{display:none}
+/* every panel starts with the same thin column-header row (owner, 29 Nov): muted words on the content's 16px column, one
+   half-strength hairline under them, the same height in Steps, Log and Data. The tab already names the panel, so Steps' row
+   has no "Step" over its names, only the time axis and Time */
+.v2 .rdr-hd{position:sticky;top:0;z-index:2;display:grid;align-items:center;gap:var(--s-2);height:29px;padding:0 var(--s-2) 1px;background:linear-gradient(color-mix(in srgb,var(--line) 50%,var(--surface)),color-mix(in srgb,var(--line) 50%,var(--surface))) var(--s-2) 100%/calc(100% - 2 * var(--s-2)) 1px no-repeat,var(--surface);font-size:12px;color:var(--muted)}
 /* Steps: the timeline */
 .v2 .rdr-ax,.v2 .rdr-r{display:grid;grid-template-columns:minmax(0,15fr) minmax(0,14fr) 56px;align-items:center;gap:var(--s-2);padding:0 var(--s-2)}
-.v2 .rdr-ax{position:sticky;top:0;z-index:2;height:29px;padding-bottom:1px;background:linear-gradient(color-mix(in srgb,var(--line) 50%,var(--surface)),color-mix(in srgb,var(--line) 50%,var(--surface))) var(--s-2) 100%/calc(100% - 2 * var(--s-2)) 1px no-repeat,var(--surface);font-size:12px;color:var(--muted)}
+.v2 .rdr-ax{padding-bottom:1px}
 .v2 .rdr-ax .ms{text-align:right}
 .v2 .rdr-sc{position:relative;height:16px}
 .v2 .rdr-sc span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
@@ -6794,9 +6798,16 @@
 .v2 .rdr-ask .pill.line{background:var(--surface);color:var(--fg);box-shadow:var(--on-tint-btn)}
 @media (hover:hover) and (pointer:fine){.v2 .rdr-ask .pill.line:hover{box-shadow:var(--on-tint-btn-h)}}
 /* Log: the lines, their levels in colour */
-.v2 .rdr-lf{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:var(--s-2);padding:var(--s-2) var(--s-2) 6px;background:var(--surface)}
-.v2 .rdr-lf .n{margin-left:auto;font-size:12px;color:var(--muted)}
-.v2 .rdr-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+/* its head row: Time over the times, Message over the levels and lines, and the level filter, a small menu button whose words
+   end on the content's right edge (its hover fill reaches out round them) */
+.v2 .rdr-lf{grid-template-columns:62px minmax(0,1fr) auto}
+.v2 .rdr-lvt{display:inline-flex;align-items:center;gap:var(--s-1);height:24px;margin-right:calc(-1 * var(--s-2));padding:0 var(--s-2);border-radius:var(--r-sm);font-size:12px;color:var(--fg2);white-space:nowrap;transition:background var(--t-fast),color var(--t-fast)}
+.v2 .rdr-lvt>svg{color:var(--muted);transition:transform var(--t) var(--ease)}
+.v2 .rdr-lvt[aria-expanded="true"]{background:var(--row);color:var(--fg)}
+@media (hover:hover) and (pointer:fine){.v2 .rdr-lvt:hover{background:var(--row);color:var(--fg)}}
+.v2 .rdr-lvt[aria-expanded="true"]>svg{transform:rotate(180deg)}
+.v2 .rdr-lvm{min-width:176px}
+.v2 .rdr-log{list-style:none;margin:0;padding:var(--s-1) 0 0;display:flex;flex-direction:column}
 .v2 .rdr-l{display:grid;grid-template-columns:62px 56px minmax(0,1fr);align-items:baseline;gap:var(--s-2);padding:5px var(--s-2);border-radius:calc(8px * var(--rk-m,var(--rk)));font-size:12.5px;line-height:1.45}
 .v2 .rdr-l.in{animation:v2-enter var(--t) var(--ease) backwards}
 .v2 .rdr-l .t{font-size:12px;color:var(--muted)}
@@ -6811,18 +6822,22 @@
 .v2 .rdr-l[data-l="error"]{background:color-mix(in srgb,var(--bad-bg) 45%,transparent)}
 .v2 .rdr-le{margin:0;padding:var(--s-4) var(--s-2);font-size:12.5px;color:var(--muted)}
 /* Data: each step's input and output */
-.v2 .rdr-data{display:grid;grid-template-columns:176px minmax(0,1fr);gap:var(--s-3);padding-top:var(--s-2)}
+/* its head row: Field and Value over each step's input and output (the step list beside them is the tab's own) */
+.v2 .rdr-dh{grid-template-columns:calc(176px - var(--s-2)) minmax(0,1fr);column-gap:var(--s-3)}
+.v2 .rdr-dh>.kv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--s-2)}
+.v2 .rdr-data{display:grid;grid-template-columns:176px minmax(0,1fr);gap:var(--s-3);padding-top:var(--s-1)}
 .v2 .rdr-ds{display:flex;flex-direction:column;gap:var(--s-1);min-width:0}
 .v2 .rdr-ds button{display:flex;align-items:center;gap:var(--s-2);width:100%;min-width:0;height:30px;padding:0 var(--s-2);border-radius:var(--r-sm);font-size:12.5px;text-align:left;transition:background var(--t-fast)}
 @media (hover:hover) and (pointer:fine){.v2 .rdr-ds button:hover{background:var(--row)}}
 .v2 .rdr-ds button[aria-pressed="true"]{background:var(--accent-bg);font-weight:500}
 .v2 .rdr-ds button span:last-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.v2 .rdr-io{display:flex;flex-direction:column;gap:var(--s-2);min-width:0;padding-right:var(--s-2)}
-.v2 .rdr-io h4{margin:0;font-size:12px;font-weight:500;color:var(--muted)}
-.v2 .rdr-json{margin:0;padding:var(--s-4);border-radius:var(--r-in);background:var(--wash);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 50%,transparent);font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--fg);white-space:pre;overflow-x:auto;scrollbar-width:thin}
-.v2 .rdr-json .k{color:var(--pb)}
-.v2 .rdr-json .s{color:var(--pm)}
-.v2 .rdr-json .n{color:var(--pl)}
+.v2 .rdr-io{display:flex;flex-direction:column;min-width:0;padding-right:var(--s-2)}
+.v2 .rdr-io h4{margin:0;padding:6px 0 2px;font-size:12px;line-height:18px;font-weight:500;color:var(--muted)}
+.v2 .rdr-kv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 var(--s-2);margin:0 0 var(--s-2);font-size:12.5px;line-height:18px}
+.v2 .rdr-kv>div{display:contents}
+.v2 .rdr-kv :is(dt,dd){min-width:0;margin:0;padding:5px 0;overflow-wrap:anywhere}
+.v2 .rdr-kv dt{color:var(--fg2)}
+.v2 .rdr-kv dd{color:var(--fg)}
 .v2 .rdr-de{margin:0;padding:var(--s-4) var(--s-2);font-size:12.5px;color:var(--muted)}
 .v2 .rdr-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* a narrow drawer keeps the run's state and its switch, and gives up the details */
@@ -6834,9 +6849,11 @@
   /* the notice on two lines is a small card: its content 16px from its edges */
   .v2 .rdr-ask{grid-template-columns:18px minmax(0,1fr);padding:var(--s-4) var(--s-2)}.v2 .rdr-ask .acts{grid-area:2/1/3/3;justify-content:flex-end}
   .v2 .rdr-data{grid-template-columns:minmax(0,1fr)}
+  .v2 .rdr-dh{grid-template-columns:minmax(0,1fr)}.v2 .rdr-dh>span:first-child{display:none}
+  .v2 .rdr-io{padding-left:var(--s-2)}
   .v2 .rdr-ds{flex-direction:row;overflow-x:auto;scrollbar-width:none}
   .v2 .rdr-ds button{flex:none;width:auto}
-  .v2 .rdr-l{grid-template-columns:auto minmax(0,1fr);row-gap:2px}
+  .v2 .rdr-l{grid-template-columns:62px minmax(0,1fr);row-gap:2px}
   .v2 .rdr-l .t{grid-column:1}
   .v2 .rdr-l .m{grid-column:1/-1}
 }
@@ -6858,10 +6875,16 @@
 :root[data-style="clean"] .v2 :is(.rdr-r,.rdr-ds button,.rdr-tg,.rdr-nd){transition:background-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
 :root[data-style="clean"] .v2 :is(.rdr-r[aria-pressed="true"],.rdr-ds button[aria-pressed="true"],.rdr-follow[aria-pressed="true"]){background:var(--row-on)}
 :root[data-style="clean"] .v2 .rdr-tg{border-radius:var(--r-pill)}
+:root[data-style="clean"] .v2 .rdr-lvt{border-radius:var(--r-pill);transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+:root[data-style="clean"] .v2 .rdr-lvt[aria-expanded="true"]{background:var(--row-on)}
 /* the drawer's head is an off-white head strip, its controls 16px from the strip's top and from the tabs (--strip-y), and the
    tabs end it, on its off-white, as Notifications' do (owner, 28 Nov). Folded, the strip is the drawer's last line */
 :root[data-style="clean"] .v2 .rdr .rdr-dw{--rdr-shut:calc(30px + 2 * var(--strip-y) + 1px)}
 :root[data-style="clean"] .v2 .rdr .rdr-h{background:var(--strip)}
+/* open, the tabs sit close under the head row as one strip (owner, 29 Nov): the row keeps its 16px from the strip's top, and
+   only 4px under it before the tabs; folded, it has its 16px under it again */
+:root[data-style="clean"] .v2 .rdr .rdr-dw:not(.shut) .rdr-h{height:calc(30px + var(--strip-y) + var(--s-1));padding-top:calc(var(--strip-y) - var(--s-1))}
+:root[data-style="clean"] .v2 .rdr .rdr-dw.anim .rdr-h{transition:height var(--t) var(--ease),padding var(--t) var(--ease)}
 :root[data-style="clean"] .v2 .rdr-nd{border-radius:var(--r-in)}
 /* a step's node keeps its edge (its status colour while it runs, fails or waits) and takes the one hover as a fill inside
    it, the picked step the stronger fill (owner, 21 Nov: never a stronger edge) */
@@ -6875,7 +6898,6 @@
 @media (hover:hover) and (pointer:fine){:root[data-style="clean"] .v2 .rdr-ask .pill.line:hover{color:var(--fg);background:linear-gradient(180deg,var(--btn2-1),var(--btn2-2));box-shadow:var(--btn2-depth)}}
 @media (hover:hover) and (pointer:fine){:root[data-style="clean"] .v2 .rdr-ask .pill.line:hover{box-shadow:var(--btn2-hover)}}
 :root[data-style="clean"] .v2 .rdr-ask .pill.line:active{box-shadow:var(--btn2-press)}
-:root[data-style="clean"] .v2 .rdr-json{background:var(--wash);box-shadow:inset 0 0 0 1px var(--hair)}
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov) */
 .v2 :is(.rdr,.rdr-dw) :is(.ib,.pill):active,:root[data-style="clean"] .v2 :is(.rdr,.rdr-dw) .ib:active{transform:none}
 /* ---------- Memory panel ---------- */
