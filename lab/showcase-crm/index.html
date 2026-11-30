@@ -28,6 +28,10 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
 .sc-ptr .hand{opacity:0}
 .sc-ptr.hand .hand{opacity:1}.sc-ptr.hand .arrow{opacity:0}
 @media (prefers-reduced-motion:reduce){.sc-ptr{display:none}}
+/* ?square (owner, 30 Nov: every video square): the same stage in a 1680x1680 frame, the app centred with 120px sides and
+   348px above and below; the camera and everything it drives are unchanged */
+.sq .sc-fit{height:1680px}
+.sq .sc-win{top:348px}
 </style>
 </head>
 <body>
@@ -42,7 +46,11 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
 </div>
 <script>
 (() => {
-  const W = 1680, H = 1144, APP = { x:120, y:80 }, L = 10.6, Z = 1.7;
+  // ?square moves the app down by half the extra height (268px), and the camera's aim with it, so the zoom keeps the
+  // landscape cut's top edge and shows more of the list below
+  const SQ = new URLSearchParams(location.search).has('square'), OFF = SQ ? (1680 - 1144) / 2 : 0;
+  if (SQ) document.documentElement.classList.add('sq');
+  const W = 1680, H = 1144 + 2 * OFF, APP = { x:120, y:80 + OFF }, L = 10.6, Z = 1.7;
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fit = document.getElementById('fit'), cam = document.getElementById('cam'), ptr = document.getElementById('ptr'), frame = document.getElementById('crm');
   const fitStage = () => { const k = Math.min(innerWidth / W, innerHeight / H); fit.style.transform = `scale(${k}) translate(-50%,-50%)`; };
@@ -59,7 +67,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
   const PTR_EASE = bez(.45, 0, .2, 1);           // the pointer's glide between targets, a smooth ease-in-out
 
   /* the camera: where the 1.7x shot looks (a region of the stage, top-left corner), and when it moves */
-  const SHOT = { x:560, y:100 };                 // the toolbar's search, filter, sort and Board/List, over the list's columns
+  const SHOT = { x:560, y:100 + OFF };                 // the toolbar's search, filter, sort and Board/List, over the list's columns
   const MOVES = [ { t:2.57, d:.90, to:1 }, { t:5.97, d:.96, to:0 }, { t:7.30, d:.80, to:1 }, { t:9.32, d:.96, to:0 } ];
   function zoomAt(t){
     let z = 0;
