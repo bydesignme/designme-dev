@@ -348,6 +348,11 @@ every session and every agent.
   Blueprint; Clean gives it its own foot strip (owner, 21 Nov: "multiple text layers and no segmentation"). A row whose
   trailing control is missing (no chevron) ends its words on the content's right edge rather than leaving the control's room.
 - A menu or popover is never cut off by its stage or page: it opens upwards when there is no room below (`placePop`).
+- Nested corners are concentric, in every style (owner, 30 Nov: "we HAVE to make sure these are perfectly matched"): an
+  inner shape's radius is the outer radius less the gap between them. Menus do it with `--pop-r` / `--pop-p` (`.pop .mi`);
+  a menu that sets its own radius or padding sets those two with them. Same for an avatar or icon inside a pill.
+- A picked row that shows a tick has no fill in Soft and Blueprint (the tick says it); Clean's picked row keeps its stronger
+  fill. When the visitor takes over a demo, whatever its pointer left lit goes dark, so only one row ever looks hovered.
 - A mouse click or tap never leaves a focus ring, even when a modifier key (a screenshot shortcut) follows.
 - No tinted band behind the active row: a pulsing icon and a spinner or "Working" chip say what is running.
 - A chip laid over coloured or hatched areas is opaque and neutral and hides what sits under it; nothing overlaps it.
