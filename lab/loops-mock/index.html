@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en" data-style="soft" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Loop mocks · Designme.dev lab</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<!-- 30 Nov: static key frames for two social loops, for the owner to approve before anything is built or animated (tokens
+     first). The principle comes from a post the owner liked (watch the real thing being made instead of an abstract bar);
+     nothing of its look is used. Each frame is a 1080x1080 square in Soft light, drawn small. The components are their real
+     markup with the installs' CSS, read from r/*.json at load; pieces marked .lm-* are new and would need building. Nothing
+     here ships -->
+<style>
+@font-face{font-family:"Inter";font-weight:400;font-display:swap;src:url(../../fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:500;font-display:swap;src:url(../../fonts/inter-latin-500-normal.woff2) format("woff2")}
+:root{--lm-page:#f2f2f2}
+html,body{margin:0;background:var(--lm-page);color:#171717;font-family:"Inter",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+main{width:max-content;margin:0 auto;padding:40px 24px 64px}
+.sheet{padding:24px;background:var(--lm-page)}
+.sheet+.sheet{margin-top:24px}
+.sheet h2{font-size:14px;font-weight:500;margin:0 0 4px}
+.sheet>p{font-size:13px;line-height:1.55;color:#5c5c5c;margin:0 0 20px;max-width:760px}
+.frames{display:grid;grid-template-columns:repeat(3,367px);gap:24px 20px}
+.fr{margin:0;display:flex;flex-direction:column;gap:10px}
+/* a 1080 square, drawn at a third */
+.sq{width:1080px;height:1080px;zoom:.34;display:grid;place-items:center;background:var(--dm-stage,#fafafa);border-radius:36px;box-shadow:0 0 0 3px rgba(0,0,0,.06);overflow:hidden}
+.zm{width:400px}
+.fr figcaption{font-size:12.5px;line-height:1.5;color:#5c5c5c}
+.fr figcaption b{font-weight:500;color:#171717}
+/* static: nothing animates on this sheet */
+.sq *,.sq *::before,.sq *::after{animation-play-state:paused!important;transition:none!important}
+
+/* ---------- new pieces (would need building) ---------- */
+/* Knowledge sources: the passage strip under the source being read. Its page sits in the marks' 28px column, under the
+   PDF's tile; its slots start on the words' column and end on the content's right edge */
+.ksx-s .lm-ix{grid-column:1/-1;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:var(--dm-s-3);padding-top:var(--dm-s-3);position:relative}
+.lm-pg{justify-self:center;width:22px;height:29px;border-radius:3px;background:var(--dm-surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-line-strong) 50%,transparent);padding:5px 4px;display:flex;flex-direction:column;gap:3px}
+.lm-pg i{display:block;height:2px;border-radius:1px;background:var(--dm-line-strong)}
+.lm-pg i.out{visibility:hidden}
+/* a page that has been read keeps its lines, faint */
+.lm-pg i.rd{background:var(--dm-faint)}
+.lm-slots{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px 4px;align-content:center}
+.lm-slots i{height:4px;border-radius:var(--dm-r-tiny,2px);background:color-mix(in srgb,var(--dm-line) 70%,transparent)}
+.lm-slots i.f{background:var(--dm-line-strong)}
+.lm-slots i.n{background:var(--dm-accent-mark)}
+.lm-slots i.hit{background:var(--dm-accent-mark)}
+.lm-slots i.dim{opacity:.35}
+/* a sliver on its way from the page to its slot (drawn where it is at this frame) */
+.lm-fly{position:absolute;height:4px;border-radius:var(--dm-r-tiny,2px);background:var(--dm-accent-mark)}
+.lm-q{grid-column:2;margin:0 0 var(--dm-s-2)}
+.lm-q .ksx-in{margin:0;height:32px}
+.lm-q .ksx-in .v{flex:1;font-size:13px;color:var(--dm-fg)}
+.lm-hitline{grid-column:2;margin-top:var(--dm-s-2);font-size:12px;line-height:18px;color:var(--dm-fg2)}
+.lm-hitline mark{background:var(--dm-sel);color:var(--dm-accent-fg);border-radius:3px;padding:0 2px}
+.lm-hitline .p{color:var(--dm-muted)}
+
+/* Context meter under the composer: the meter's pill lines up with the composer's left edge and its panel opens below it */
+.lm-chat{display:flex;flex-direction:column;gap:var(--dm-s-3);width:420px}
+.lm-chat .ctm{max-width:none;margin:0}
+/* the bar as blocks, one per message: grey, the newest in the accent, and the summary a hatched grey */
+.ctm-bar.lm-b{justify-content:flex-start}
+.ctm-bar.lm-b i{background:var(--dm-line-strong)}
+.ctm-bar.lm-b i.n{background:var(--dm-accent-mark)}
+.ctm-bar.lm-b i.s,.ctm-l .sw.s{background:repeating-linear-gradient(135deg,var(--dm-muted) 0 1.5px,var(--dm-line-strong) 1.5px 3px)}
+/* squeezing: the old blocks press together into the summary */
+.ctm-bar.lm-b.sq-on{gap:2px}
+.ctm-bar.lm-b i.z{background:var(--dm-line-strong);margin-left:-2px;box-shadow:-1px 0 0 var(--dm-surface)}
+.ctm-l .sw.g{background:var(--dm-line-strong)}
+.ctm-l .sw.n{background:var(--dm-accent-mark)}
+</style>
+</head>
+<body>
+<main>
+
+<section class="sheet" id="knowledge-sources">
+  <h2>Knowledge sources: indexing, but you watch the PDF become searchable</h2>
+  <p>A loop of about 9 seconds in Soft light, 1080 square, the card at 2x. Everything moves inside the card. New pieces: the passage strip under the source being read (a page in the marks' column, 48 slots on the words' column), the head's count ticking per chunk, and the test search at the end.</p>
+  <div class="frames" data-loop="ks"></div>
+</section>
+
+<section class="sheet" id="context-meter">
+  <h2>Context meter: you watch the chat fill it</h2>
+  <p>A loop of about 9 seconds in Soft light, 1080 square, shown at 1.45x under the chat's Composer, its panel open below the pill. New pieces: the bar as blocks, one per message (grey, the newest in the accent, the summary hatched), the legend in the same three colours, and the squeeze.</p>
+  <div class="frames" data-loop="cm"></div>
+</section>
+
+</main>
+<script>
+// real installs' CSS (r/*.json), and the core's icon sprite; no component script runs, so nothing mounts or plays
+(async () => {
+  const names = ['core', 'knowledge-sources', 'context-meter', 'composer'];
+  const packs = await Promise.all(names.map(n => fetch('../../r/' + n + '.json').then(r => r.json())));
+  packs.forEach(p => p.files.forEach(f => {
+    if (f.path.endsWith('.css')){ const s = document.createElement('style'); s.textContent = f.content; document.head.appendChild(s); }
+  }));
+  const core = packs[0].files.find(f => f.path.endsWith('.js')).content;
+  const m = core.match(/const SPRITE = ("(?:[^"\\]|\\.)*");/);
+  if (m) document.body.insertAdjacentHTML('afterbegin', JSON.parse(m[1]));
+  document.documentElement.dataset.ready = '1';
+})();
+
+const I = (n, c = 's') => `<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
+const frame = (inner, cap, zoom = 2, w) => `<figure class="fr"><div class="sq"><div class="zm" style="zoom:${zoom}${w ? ';width:' + w + 'px' : ''}">${inner}</div></div><figcaption>${cap}</figcaption></figure>`;
+
+/* ---------- Knowledge sources ---------- */
+const KIND = { files:['file-text','p'], folder:['folder','m'] };
+const row = (x, extra = '') => {
+  const [ic, k] = KIND[x.kind];
+  const d = x.st === 'indexing'
+    ? `<span class="ksx-bar" role="progressbar"><i style="width:${x.done / x.n * 100}%"></i></span><span class="num shim">${x.done} of ${x.n} ${x.unit}</span>`
+    : x.st === 'queued' ? `${I('clock','xs')}<span>Queued</span>` : `${I('ok','xs')}<span>${x.n} ${x.unit} · Synced ${x.ago}</span>`;
+  return `<div class="ksx-s" role="listitem" data-st="${x.st}"><span class="ic" style="background:var(--dm-av-${k});color:var(--dm-av-${k}-ink)" aria-hidden="true">${I(ic,'xs')}</span><span class="t"><span class="nm">${x.name}</span><span class="d">${d}</span></span><button class="ib ksx-more" aria-label="More">${I('more')}</button>${extra}</div>`;
+};
+const DOCS = { kind:'folder', name:'Product docs', n:86, unit:'pages', st:'ready', ago:'2m ago' };
+const PLAY = { kind:'files', name:'Sales playbooks', n:18, unit:'files', st:'ready', ago:'1h ago' };
+const card = (count, rows) => `<div data-c="knowledge-sources"><div class="ksx panel mx-grow"><div class="ksx-h"><span class="ksx-hi" aria-hidden="true">${I('book','xs')}</span><div><b>Knowledge sources</b><span class="muted ksx-st">${count} chunks indexed</span></div></div><div class="ksx-list" role="list">${rows}</div><div class="ksx-ft"><button class="ksx-add">${I('plus','xs')}Add source</button></div></div></div>`;
+// the passage strip: 48 slots (24 pages, two chunks a page). f = filled, n = newest (accent), lines = the page's lines left
+const strip = ({ filled = 0, fresh = 0, lines = 6, out = [], read = false, fly = [], hit = -1, q = '', hitline = '' }) => {
+  const slots = Array.from({ length:48 }, (_, i) => {
+    let c = i < filled - fresh ? 'f' : i < filled ? 'n' : '';
+    if (hit >= 0) c = i === hit ? 'hit' : 'f dim';
+    return `<i class="${c}"></i>`; }).join('');
+  const pg = Array.from({ length:lines }, (_, i) => `<i class="${read ? 'rd' : out.includes(i) ? 'out' : ''}" style="width:${[100, 86, 100, 72, 100, 58][i]}%"></i>`).join('');
+  const flies = fly.map(([l, t, w]) => `<span class="lm-fly" style="left:${l}px;top:${t}px;width:${w}px"></span>`).join('');
+  return `<div class="lm-ix">${q ? `<span></span><div class="lm-q"><div class="ksx-in">${I('search','xs')}<span class="v">${q}</span></div></div>` : ''}<span class="lm-pg" aria-hidden="true">${pg}</span><div class="lm-slots">${slots}</div>${hitline ? `<span></span><div class="lm-hitline">${hitline}</div>` : ''}${flies}</div>`;
+};
+const PDF = (o) => Object.assign({ kind:'files', name:'Brand book 2024.pdf', n:24, unit:'pages' }, o);
+const KS = [
+  [card('960', row(DOCS) + row(PLAY)),
+   '<b>1 · 0.0–1.0s</b> Rest. Two sources indexed, 960 chunks. Nothing moves.'],
+  [card('960', row(DOCS) + row(PLAY) + row(PDF({ st:'queued' }))),
+   '<b>2 · 1.0–1.8s</b> Brand book 2024.pdf joins the list: its row rises in on the spring and the card grows with it. Queued.'],
+  [card('978', row(DOCS) + row(PLAY) + row(PDF({ st:'indexing', done:9 }), strip({ filled:18, fresh:3, lines:6, out:[0, 1], fly:[[30, 18, 14], [214, 16, 20]] }))),
+   '<b>3 · 1.8–5.6s</b> The strip opens under the PDF. Each page splits into lines that slide right into the next free slots, about 80ms apart; the newest land in the accent and settle to grey. The bar, “9 of 24 pages” and the head count (960 → 978) tick with them.'],
+  [card('1,008', row(DOCS) + row(PLAY) + row(PDF({ st:'ready', ago:'just now' }), strip({ filled:48, fresh:0, lines:6, read:true }))),
+   '<b>4 · 5.6–6.4s</b> The last line lands, the read page goes faint, every slot settles grey. The tick takes the bar’s place (a neutral row, no fill); the head lands on 1,008.'],
+  [card('1,008', row(DOCS) + row(PLAY) + row(PDF({ st:'ready', ago:'just now' }), strip({ filled:48, lines:6, read:true, hit:13, q:'logo clear space', hitline:'<span class="p">p. 7 ·</span> Keep <mark>clear space</mark> round the logo equal to the D’s height.' }))),
+   '<b>5 · 6.4–8.4s</b> Finish: a test search types into the strip, the other slots dim and the one matching passage lights in the accent, its words under it. 8.4–9.0s: the strip folds, the PDF row folds out, the count eases back to 960. Loop.']
+];
+document.querySelector('[data-loop="ks"]').innerHTML = KS.map(([h, c]) => frame(h, c, 2)).join('');
+
+/* ---------- Context meter under the Composer ---------- */
+const bub = (t, file) => `<div class="bub">${file ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span class="fchip">${I('clip','xs')}${file}</span></div>` : ''}${t}</div>`;
+const ag = (t, wk) => wk ? `<div class="cpx-ag wk"><span class="think on"><i></i><i></i><i></i><i></i></span><span class="shim">${t}</span></div>` : `<div class="cpx-ag"><span>${t}</span></div>`;
+const composer = thread => `<div data-c="composer"><div class="cpx"><div class="cpx-thread">${thread}</div><div class="cpx-box" data-mode="idle"><div class="cpx-att"></div><textarea class="cpx-ta" rows="1" aria-label="Message" placeholder="Ask the design agent, or attach a frame"></textarea><div class="cpx-rows"><div class="cpx-bar"><button class="ib cpx-add" aria-label="Attach">${I('clip')}</button><button class="chip cpx-ctx">${I('figma')}<span class="cpx-ctx-n">Pricing v4</span>${I('chev-d','xs')}</button><span class="sp"></span><button class="chip cpx-mode">${I('eye')}<span class="cpx-mode-n">Ask</span>${I('chev-d','xs')}</button><button class="ib cpx-mic" aria-label="Dictate">${I('mic')}</button><button class="cpx-send" aria-label="Send" disabled>${I('up')}</button></div></div></div></div></div>`;
+const WARN = '<svg class="ctm-wi" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M12 3.6 2.6 19.9h18.8z"/><path class="b" d="M12 9.6v4.4M12 17v.01"/></svg>';
+const k = v => v.toFixed(1) + 'k';
+// blocks: [tokens in k, kind] with kind s (summary), g (grey), n (newest), z (squeezing)
+const meter = ({ blocks, warn = false, msg = '', tone = '', foot = 'Compact', hint = 'Summarises older turns', run = false, hl = false, shown }) => {
+  const all = blocks.reduce((t, b) => t + b[0], 0), tot = shown ?? all, pct = Math.round(tot / 200 * 100);
+  const sum = kd => blocks.filter(b => b[1] === kd).reduce((t, b) => t + b[0], 0);
+  const legRows = [['s', 'Summary', sum('s')], ['g', 'Earlier turns', sum('g') + sum('z')], ['n', 'Latest turn', sum('n')]].filter(r => r[2] > 0);
+  const msgH = msg ? `<div class="ctm-msg on ${tone}"><span>${tone === 'warn' ? WARN : I('ok','xs')}<span>${msg}</span></span></div>` : '<div class="ctm-msg"><span></span></div>';
+  const btn = run ? '<span class="ctm-run" role="status"><span class="spin"></span><span class="shim">Compacting…</span></span>'
+    : `<button class="pill ${warn ? 'warn' : 'line'} sm ctm-go">${foot}</button>`;
+  return `<div data-c="context-meter"><div class="ctm${warn ? ' hot' : ''}" data-open="1" data-pos="down">
+    <button class="ctm-tg" aria-expanded="true"><span class="ctm-ring" aria-hidden="true"><svg viewBox="0 0 20 20"><circle class="tr" cx="10" cy="10" r="7.5"/><circle class="fl" cx="10" cy="10" r="7.5" pathLength="100" style="stroke-dasharray:${pct} 100"/><circle class="fw" cx="10" cy="10" r="7.5" pathLength="100" style="${warn ? `opacity:1;stroke-dasharray:${pct} 100` : ''}"/><circle class="hl" cx="10" cy="10" r="7.5" pathLength="100" style="${hl ? `opacity:.9;stroke-dasharray:9 200;stroke-dashoffset:-${Math.max(0, pct - 12)}` : ''}"/></svg></span><span><span class="ctm-pc num">${pct}%</span> of context used</span>${I('chev-d','xs')}</button>
+    <div class="ctm-pop panel" role="region"><div class="ctm-ph"><span>In context</span><span class="num"><b class="ctm-tot">${k(tot)}</b> of 200k tokens</span></div>
+    <div class="ctm-bar lm-b" aria-hidden="true">${blocks.map(([v, kd]) => `<i class="${kd}" style="width:${v / 200 * 100}%"></i>`).join('')}</div>
+    <div class="ctm-leg">${legRows.map(([kd, l, v]) => `<div class="ctm-l"><span class="sw ${kd}"></span>${l}<span class="v num">${k(v)}</span></div>`).join('')}</div>
+    ${msgH}<div class="ctm-f"><span class="ctm-hint">${hint}</span>${btn}</div></div></div></div>`;
+};
+const chat = (thread, m) => `<div class="lm-chat">${composer(thread)}${meter(m)}</div>`;
+const T1 = bub('Run a contrast check on all 48 frames') + ag('All 48 frames pass 4.5:1.') + bub('Tighten the spacing on the plan cards') + ag('Done. Every card sits 16px in from its edges.');
+const T2 = bub('Tighten the spacing on the plan cards') + ag('Done. Every card sits 16px in from its edges.') + bub('Match the type scale in the brand guide', 'brand-guide.pdf') + ag('Read the guide, then searched the web for type scales.');
+const T3 = bub('Match the type scale in the brand guide', 'brand-guide.pdf') + ag('Read the guide, then searched the web for type scales.') + bub('Run a contrast check on all 48 frames') + ag('Checking contrast on 48 frames', true);
+const T4 = bub('Match the type scale in the brand guide', 'brand-guide.pdf') + ag('Read the guide, then searched the web for type scales.') + bub('Run a contrast check on all 48 frames') + ag('All 48 frames pass 4.5:1.');
+const B1 = [[22, 's'], [4, 'g'], [6, 'n']];
+const CM = [
+  [chat(T1, { blocks:B1 }),
+   '<b>1 · 0.0–1.2s</b> A short chat. The meter reads 16%: the summary, then one block per message, the newest in the accent.'],
+  [chat(T2, { blocks:[[22, 's'], [4, 'g'], [6, 'g'], [22, 'g'], [36, 'n']] }),
+   '<b>2 · 1.2–4.0s</b> Each message lands in the thread and its block grows in at the end of the bar (about 0.6s apart); the previous newest turns grey. The ring takes a step and the % and tokens count up, to 45%.'],
+  [chat(T3, { blocks:[[22, 's'], [4, 'g'], [6, 'g'], [22, 'g'], [36, 'g'], [2, 'g'], [80, 'n']], warn:true, msg:'86% full. Older turns start to drop at 200k', tone:'warn' }),
+   '<b>3 · 4.0–5.4s</b> The tool output’s big block pushes it past 85%: the warning mark wipes along the ring (0.2s), the pill nudges once, the notice opens and Compact takes the warning tint.'],
+  [chat(T4, { blocks:[[22, 's'], [2, 'z'], [3, 'z'], [9, 'z'], [14, 'z'], [1, 'z'], [20, 'z']], shown:96, run:true, hint:'<span class="shim">Summarising 48 turns</span>' }),
+   '<b>4 · 5.4–6.6s</b> Compact is pressed. The old blocks press together and slide left into the summary, their gaps closing; the ring wipes back to the accent and the count runs down.'],
+  [chat(T4, { blocks:[[22, 's']], msg:'Freed 150.0k tokens. 9 decisions kept', tone:'ok', foot:'Undo', hint:'Older turns are now a summary' }),
+   '<b>5 · 6.6–7.8s</b> One summary block is left, 11%. The notice turns into the result with the green tick; Undo comes in where Compact was.'],
+  [chat(T1, { blocks:B1, hl:true }),
+   '<b>6 · 7.8–9.0s</b> Finish: the chat goes on, two new blocks grow in after the summary and the ring’s thin highlight runs once along its arc. It lands back on frame 1 at 16%. Loop.']
+];
+document.querySelector('[data-loop="cm"]').innerHTML = CM.map(([h, c]) => frame(h, c, 1.45, 420)).join('');
+</script>
+</body>
+</html>
