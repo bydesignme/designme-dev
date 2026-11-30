@@ -4,7 +4,7 @@ React versions of the [designme.dev](https://designme.dev) components, for Next.
 
 They use the same markup and the same CSS as the site, so they look and move exactly like the previews on designme.dev, in all three styles (Blueprint, Soft and Clean) and in light and dark. The difference is that each one takes props, so you drive it from your own state instead of a scripted demo.
 
-All 50 components are here, from Live answer to Set limit, each with an example that replays its demo from the site.
+All 55 components are here, from Live answer to Set limit, each with an example that replays its demo from the site.
 
 Each one has a page on designme.dev with its demo, its React usage, its props and its code, at `https://designme.dev/components/<name>`. To see them all running locally, run `npm run dev` here.
 
@@ -229,6 +229,10 @@ Undo, redo, zoom and fit in one floating bar for a canvas.
 
 ### Charts and tables
 
+**LineChart** · `line-chart/LineChart.tsx`  
+Two series over time with a hover readout and toggles.  
+`label`, `series: { key, label, values, color? }[]` (the first is the main line with the fill, the others dashed), `points` (a name per point, for the readout), `axis`, `range`, `unit`, `compareLabel`, `format`, `visible` / `defaultVisible` / `onVisibleChange` (keys; one series always stays on). The lines draw in while the number counts up; hovering shows a readout.
+
 **HealthScore** · `health-score/HealthScore.tsx`  
 An account's health: a score ring, four factors that open, and the agent's next move.  
 `account: { name?, segment?, factors, score?, previous?, suggestion? }` (pass another account, or the same one changed, and the ring sweeps, the score counts and what changed crossfades), with `factors: { key, label, status: 'ok' | 'warn' | 'bad', value, unit?, summary, points, max, detail? }[]` (one row each; the score defaults to the points added up; the weakest factor off track is labelled Weakest; `trend` is still accepted but ignored) and `suggestion: { text, action, icon?, done?, doneText?, doneLabel? }`, `label` ("Account health"), `period` ("30 days"), `bands` (`[70, 50]`: Healthy, Watch, At risk), `verdicts`, `open` / `defaultOpen` / `onOpenChange` (the open factor's key, or null), `onAction(account)` (return a promise to spin until it settles, then pass the account back with `suggestion.done`). Fits a 440px details sheet.
@@ -243,9 +247,17 @@ Four headline numbers with sparklines and a period switch.
 A field that opens a calendar, with quick picks and natural language.  
 `value` / `defaultValue` / `onValueChange` (`Date | null`), `month` / `defaultMonth` / `onMonthChange`, `open` / `defaultOpen` / `onOpenChange`, `query` / `defaultQuery` / `onQueryChange` (typed text like "next friday" or "in 2 weeks" picks a day), `parse`, `today` (pass it when rendering on a server), `placeholder`, `queryPlaceholder`, `presets: { label, days }[]`, `format`, `locale`, `weekStartsOn: 0 | 1`. Arrow keys, Home, End and Page Up / Page Down move around the calendar.
 
+**SegmentedControl** · `segmented-control/SegmentedControl.tsx`  
+Switch between views of the same thing, with a sliding indicator.  
+`options: { value, label, title? }[]` (`title` names an icon-only option: its aria-label and tooltip), `value` / `defaultValue` / `onValueChange`, `label` (names the group), `as: 'tabs' | 'radio'` (tabs by default, for switching a panel: give the panel `id="<id>-panel"` and `aria-labelledby="<id>-<value>"`), `id`. ← and → move and pick, Home and End jump to the ends.
+
 **EventCalendar** · `event-calendar/EventCalendar.tsx`  
 A week view where the agent finds a free slot for you.  
 `events` / `defaultEvents` / `onEventsChange` (`{ id, title, start: Date, end: Date, tone?, people? }[]`), `week` (the first day shown), `days`, `startHour`, `hours`, `title`, `now`, `selected` / `defaultSelected` / `onSelectedChange` (the event whose card is open), `onPrepNotes(event)`, `onJoin`, `newEvent`, `askLabel` and `onAsk`, `finding`, `suggestions: { id, title, start, end }[]`, `onBook`, `onSkip`, `status`. Drag events in 15-minute steps, click free time to add one, click an event for its details.
+
+**MeetingCard** · `meeting-card/MeetingCard.tsx`  
+The next meeting from countdown to wrap-up, with the time already gone hatched out and a join that stays open.  
+`title`, `subtitle`, `start`, `end`, `now` (24-hour "HH:MM"; the status chip, the now line and the hatch follow `now`), `from` / `to` (the track's ends, half an hour either side by default), `people: { initials, color, name }[]`, `max` (avatars before "+N", 4), `status`, `provider` (defaults to "Google Meet"), `mark`, `link`, `href`, `onJoin` (left out, the link opens in a new tab), `onCopy`, `joinLabel`, `copyLabel`, `copiedLabel`, `actions: { key, label, icon?, done? }[]` (the menu under the chevron beside Join: Send invite, Add to calendar and Copy invitation by default; `[]` hides it), `onAction`.
 
 ### Forms and inputs
 
@@ -267,9 +279,17 @@ A project brief with inline checks and an agent that drafts the rest.
 A design thread where you can @mention the agent and it replies.  
 `title`, `pin`, `comments: { id, author: { name, initials, color, handle? }, text, time, agent?, thinking?, actions?: { label, primary?, onClick }[], resolution?, agrees? }[]` (the first starts the thread, the rest are replies indented under it), `people` (handles for the @ menu), `value` / `defaultValue` / `onValueChange` (the reply), `onSend(text)`, `placeholder`, `resolved` / `defaultResolved` / `onResolvedChange`, `agreed` / `defaultAgreed` / `onAgreedChange` (ids of the comments you agreed with). Each comment's Agree button shows on hover or keyboard focus. An agent reply's words fade in as `text` grows.
 
+**Notifications** · `notifications/Notifications.tsx`  
+An inbox where agent updates and mentions arrive live.  
+`items` / `defaultItems` / `onItemsChange` (`{ id, kind, text, time, icon? and color?, or avatar?, read? }[]`, newest first), `onOpen(item)` (a click opens an item and marks it read), `filters` (underline tabs under the head), `filter` / `defaultFilter` / `onFilterChange`, `title`, `markAllLabel`, `markUnreadLabel` (the row action on a read item, shown on hover and keyboard focus), `emptyLabel`, `emptyDetail`. A new item drops in at the top and bumps the count.
+
 **Banner** · `banner/Banner.tsx`  
 An announcement on a tint of its tone, with its own line drawing and a dismiss.  
 `tone: 'accent' | 'neutral' | 'blue' | 'violet' | 'green' | 'amber'` (the tint, and the colour of the eyebrow and the drawing), `art: 'layers' | 'steps' | 'tools' | 'path'` or your own SVG element (shown at 240 by 160 and cropped by its area; give its lines `className="dm-ln"` and `pathLength={1}` to draw them in), or `null` for none, `eyebrow`, `title`, `description`, `action: { label, onClick?, href? }` (the primary button, on the accent), `secondary` (the same, as a quieter link), `onDismiss`, `dismissible`, `open` / `defaultOpen` / `onOpenChange`, `undo` (after a dismiss a line with Undo keeps its place; a string changes its words, `false` leaves nothing), `label`. The drawing draws itself in, and shows at once with reduced motion; in a column narrower than 480px it becomes a strip across the top.
+
+**ProfileMenu** · `profile-menu/ProfileMenu.tsx`  
+The account menu behind an avatar: switch workspace, theme, shortcuts and sign out.  
+`user: { name, email, initials?, color? }`, `workspaces: { id, name, detail?, initial?, tint? }[]`, `workspace` / `defaultWorkspace` / `onWorkspaceChange`, `context` (the line under the workspace name), `theme` / `defaultTheme` / `onThemeChange` (`'system' | 'light' | 'dark'`, the Theme row's three-way choice; it only reports, apply the theme yourself), `themeLabel` ("Theme"), `shortcuts: { keys, label }[]` (defaults to the menu's own keys), `shortcutsOpen` / `defaultShortcutsOpen` / `onShortcutsOpenChange`, `signedIn` / `defaultSignedIn` / `onSignedInChange`, `note`, `open` / `defaultOpen` / `onOpenChange`. A `role="menu"` with `menuitemradio` workspaces and a Theme group of three `menuitemradio` choices; the arrow keys, Home and End move through it (Left and Right between the themes), Escape closes it and gives the focus back to the avatar, and ? opens the shortcuts.
 
 **ContextMenu** · `context-menu/ContextMenu.tsx`  
 A menu on right-click, long-press, Shift+F10 or the Menu key, with a submenu.  

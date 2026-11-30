@@ -254,6 +254,7 @@ export function StatCards({ title, stats, periods, period, defaultPeriod = 0, on
 
 ## More in Charts and tables
 
+- [Line chart](https://designme.dev/components/line-chart.md): Today so far and projected, against yesterday, with a range switch, a project picker, toggles and a readout.
 - [Health score](https://designme.dev/components/health-score.md): An account's health: a score ring, four factors that open, and the agent's next move.
 
 All components: https://designme.dev/llms.txt

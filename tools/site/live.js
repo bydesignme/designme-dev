@@ -16,4 +16,6 @@ module.exports = [
   'date-picker', 'set-limit', 'stat-cards', 'form', 'context-menu',
   // batch 2, approved (owner, 28 Nov)
   'tooltip', 'search-input', 'banner', 'comments', 'health-score',
+  // batches 3 to 6, approved (owner, 30 Nov)
+  'profile-menu', 'meeting-card', 'notifications', 'line-chart', 'segmented-control',
 ];

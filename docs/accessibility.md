@@ -13,10 +13,10 @@ Components use the ARIA pattern that fits what they do. For example:
 | Menus | A `menu` of `menuitem` rows. The button that opens one reports `aria-expanded` | [Model picker](https://designme.dev/components/model-picker.md) |
 | Lists you pick from | A `listbox` of `option` rows. The search box that drives one is a `combobox` | [Command palette](https://designme.dev/components/command-palette.md) |
 | A single choice | A `radiogroup` | [Decision prompt](https://designme.dev/components/decision-prompt.md) |
-| Tabs | `tablist`, `tab` and `aria-selected` | [Terminal stream](https://designme.dev/components/terminal-stream.md) |
+| Tabs | `tablist`, `tab` and `aria-selected` | [Terminal stream](https://designme.dev/components/terminal-stream.md), [Segmented control](https://designme.dev/components/segmented-control.md) |
 | File trees | A `tree` of `treeitem` rows | [File explorer](https://designme.dev/components/file-explorer.md) |
 | Popovers | A labelled `dialog`, like the calendar | [Date picker](https://designme.dev/components/date-picker.md), [Citation hover card](https://designme.dev/components/citation-hover-card.md) |
-| Toggle and icon buttons | Toggles report their state with `aria-pressed`. Icon-only buttons have a label | [Answer action bar](https://designme.dev/components/answer-action-bar.md) |
+| Toggle and icon buttons | Toggles report their state with `aria-pressed`. Icon-only buttons have a label | [Line chart](https://designme.dev/components/line-chart.md), [Answer action bar](https://designme.dev/components/answer-action-bar.md) |
 
 ## Live updates
 
@@ -30,10 +30,10 @@ Decorative motion, like status glyphs and the wires of a canvas, is `aria-hidden
 | --- | --- | --- |
 | Esc | Closes menus and popovers | [Composer](https://designme.dev/components/composer.md), [Date picker](https://designme.dev/components/date-picker.md) |
 | Esc | Also returns focus to the button or field that opened them | [Date picker](https://designme.dev/components/date-picker.md), [Model picker](https://designme.dev/components/model-picker.md) |
-| Enter Space ↓ | Open a menu with the focus on its picked or first item; ↑ opens it on its last | [Model picker](https://designme.dev/components/model-picker.md) |
-| Tab | Closes a menu and moves on | [Model picker](https://designme.dev/components/model-picker.md) |
+| Enter Space ↓ | Open a menu with the focus on its picked or first item; ↑ opens it on its last | [Profile menu](https://designme.dev/components/profile-menu.md), [Model picker](https://designme.dev/components/model-picker.md) |
+| Tab | Closes a menu and moves on | [Profile menu](https://designme.dev/components/profile-menu.md), [Model picker](https://designme.dev/components/model-picker.md) |
 | ↑ ↓ ← → | Move through lists, menus and toolbars, wrapping at the ends | [Command palette](https://designme.dev/components/command-palette.md), [Answer action bar](https://designme.dev/components/answer-action-bar.md) |
-| Home End | Go to the first and last item of a menu | [Model picker](https://designme.dev/components/model-picker.md) |
+| Home End | Go to the first and last item of a menu | [Profile menu](https://designme.dev/components/profile-menu.md), [Model picker](https://designme.dev/components/model-picker.md) |
 | ← → ↑ ↓ | In the date pickers, move a day or a week | [Date picker](https://designme.dev/components/date-picker.md) |
 | Home End | Go to the start and end of the week | [Date picker](https://designme.dev/components/date-picker.md) |
 | Page Up Page Down | Move a month, or a year with Shift | [Date picker](https://designme.dev/components/date-picker.md) |

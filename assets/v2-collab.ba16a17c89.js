@@ -1,4 +1,6 @@
 TPLS["context-menu"] = "<div class=\"cxm\">\n  <div class=\"cxm-msg panel\" tabindex=\"0\" aria-haspopup=\"menu\" aria-label=\"Agent reply. Press Shift+F10 for actions\">\n    <div class=\"cxm-hd\"><span class=\"cxm-av\"><svg class=\"i s\"><use href=\"#v2i-spark\"/></svg></span><span class=\"cxm-ht\"><b>Agent</b><span class=\"muted num\">2:14 pm</span></span><span class=\"cxm-ok\" hidden></span><span class=\"cxm-pin\" hidden><svg class=\"i s\"><use href=\"#v2i-pin\"/></svg>Pinned</span></div>\n    <p class=\"cxm-tx\">Most of the checkout drop-off is on mobile. 61% of the people who leave do it at the address step, where the keyboard covers the Continue button. Moving Continue above the keyboard should win back about 300 orders a week.</p>\n    <div class=\"cxm-out\" aria-live=\"polite\"></div>\n  </div>\n  <p class=\"cxm-note\" aria-live=\"polite\"></p>\n  <div class=\"pop cxm-pop\" role=\"menu\" aria-label=\"Reply actions\">\n    <button class=\"mi\" role=\"menuitem\" data-a=\"copy\">{copy}Copy text<span class=\"r\">⌘C</span></button>\n    <button class=\"mi\" role=\"menuitem\" data-a=\"quote\">{quote}Quote in reply<span class=\"r\">R</span></button>\n    <button class=\"mi\" role=\"menuitem\" data-a=\"pin\">{pin}<span class=\"t\">Pin to thread</span><span class=\"r\">P</span></button>\n    <div class=\"sep\" role=\"separator\"></div>\n    <button class=\"mi cxm-sub\" role=\"menuitem\" aria-haspopup=\"menu\" aria-expanded=\"false\" data-a=\"ask\">{spark}Ask the agent<span class=\"r\">{chev-r}</span></button>\n    <button class=\"mi\" role=\"menuitemcheckbox\" aria-checked=\"false\" data-a=\"follow\">{bell}Follow replies<span class=\"ck\">{check}</span></button>\n    <div class=\"sep\" role=\"separator\"></div>\n    <button class=\"mi cxm-del\" role=\"menuitem\" data-a=\"del\">{trash}<span class=\"t\">Delete reply</span><span class=\"r\">⌫</span></button>\n  </div>\n  <div class=\"pop cxm-pop2\" role=\"menu\" aria-label=\"Ask the agent\">\n    <button class=\"mi\" role=\"menuitem\" data-a=\"explain\">{info}Explain</button>\n    <button class=\"mi\" role=\"menuitem\" data-a=\"sum\">{list}Summarise</button>\n    <button class=\"mi\" role=\"menuitem\" data-a=\"rewrite\">{edit}Rewrite shorter</button>\n  </div>\n</div>";
+TPLS["profile-menu"] = "<div class=\"pfm\">\n  <div class=\"pfm-bar panel\">\n    <span class=\"pfm-lg pfm-cur\"></span><span class=\"pfm-ws\"><b class=\"pfm-wn\"></b><span class=\"muted\">Pricing refresh</span></span>\n    <button class=\"pfm-tr\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-label=\"Account menu, Maya Kim\" data-pop-align=\"end\" data-pop-pos=\"down\"><span class=\"av\" data-pic=\"MK-g03\">MK</span>{chev}</button>\n    <button class=\"pill line sm pfm-in\" hidden>Sign in</button>\n  </div>\n  <div class=\"pop pfm-pop\" role=\"menu\">\n    <div class=\"pfm-me\" role=\"none\"><span class=\"av\" data-pic=\"MK-g03\">MK</span><span class=\"t\"><b class=\"pfm-nm\">Maya Kim</b><span class=\"muted pfm-em\">maya@northwind.studio</span></span></div>\n    <div class=\"sep\" role=\"separator\"></div>\n    <div class=\"pfm-grp\" role=\"group\"><div class=\"ph pfm-gl\" role=\"none\">Workspaces</div><div class=\"pfm-wsl\"></div></div>\n    <div class=\"sep\" role=\"separator\"></div>\n    <div class=\"pfm-th\" role=\"group\" aria-label=\"Theme\">{moon}<span aria-hidden=\"true\">Theme</span><span class=\"seg2 pfm-ths\"><button class=\"pfm-tho\" role=\"menuitemradio\" aria-checked=\"true\" tabindex=\"-1\" data-v=\"system\" aria-label=\"System\" data-tip=\"System\">{th-sys}</button><button class=\"pfm-tho\" role=\"menuitemradio\" aria-checked=\"false\" tabindex=\"-1\" data-v=\"light\" aria-label=\"Light\" data-tip=\"Light\">{th-light}</button><button class=\"pfm-tho\" role=\"menuitemradio\" aria-checked=\"false\" tabindex=\"-1\" data-v=\"dark\" aria-label=\"Dark\" data-tip=\"Dark\">{th-dark}</button></span></div>\n    <button class=\"mi pfm-ky\" role=\"menuitem\" tabindex=\"-1\">{keyboard}<span>Keyboard shortcuts</span><span class=\"kbd\" aria-hidden=\"true\">?</span></button>\n    <div class=\"sep\" role=\"separator\"></div>\n    <button class=\"mi pfm-out\" role=\"menuitem\" tabindex=\"-1\">{logout}<span>Sign out</span></button>\n  </div>\n  <div class=\"fold shut pfm-kf\"><div><div class=\"pfm-keys panel\" role=\"region\" aria-label=\"Keyboard shortcuts\">\n    <div class=\"pfm-kh\"><b>Keyboard shortcuts</b><button class=\"ib pfm-kx\" aria-label=\"Close shortcuts\" data-tip=\"Close\">{x}</button></div>\n    <dl class=\"pfm-kl\"><div><dt><span class=\"kbd\">↑</span><span class=\"kbd\">↓</span></dt><dd>Move through the menu</dd></div><div><dt><span class=\"kbd\">Home</span><span class=\"kbd\">End</span></dt><dd>First or last item</dd></div><div><dt><span class=\"kbd\">Esc</span></dt><dd>Close the menu</dd></div><div><dt><span class=\"kbd\">?</span></dt><dd>Show these shortcuts</dd></div></dl>\n  </div></div></div>\n  <p class=\"pfm-note\" aria-live=\"polite\"></p>\n</div>";
+TPLS["notifications"] = "<div class=\"ntx panel\">\n  <div class=\"ntx-h\"><span class=\"ntx-hi\" aria-hidden=\"true\"><svg class=\"i s\"><use href=\"#v2i-bell\"/></svg></span><b>Inbox</b><span class=\"ntx-ct num\">0</span><span class=\"ntx-sp\"></span><button class=\"pill ghost sm ntx-all\">Mark all read</button></div>\n  <div class=\"utabs ntx-ut\" role=\"tablist\" aria-label=\"Filter\"><span class=\"utabs-i\" aria-hidden=\"true\"></span><button role=\"tab\" aria-selected=\"true\" data-v=\"all\">All</button><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" data-v=\"agent\">Agent</button><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" data-v=\"men\">Mentions</button></div>\n  <div class=\"ntx-list\" role=\"tabpanel\"></div>\n</div>";
 TPLS["comments"] = "<div class=\"cmx panel\">\n  <div class=\"cmx-h\"><span class=\"cmx-pin\" aria-hidden=\"true\">1</span><b>Pricing, frame 2</b><span class=\"cmx-st num\"></span><button class=\"ib cmx-res\" aria-label=\"Resolve thread\" aria-pressed=\"false\" data-tip=\"Resolve thread\">{check}</button></div>\n  <div class=\"cmx-th\" aria-live=\"polite\"></div>\n  <div class=\"cmx-in\"><div class=\"cmx-box\"><input placeholder=\"Reply, or @agent to ask\" aria-label=\"Reply\" spellcheck=\"false\" autocomplete=\"off\"><button class=\"cmx-go\" aria-label=\"Send\" disabled>{up}</button></div><div class=\"pop cmx-men\" role=\"listbox\"></div></div>\n</div>";
 TPLS["banner"] = "<div class=\"dm bnx-dm\"><div class=\"dm-main bnx-slot\">\n  <div class=\"bnx\" role=\"region\" data-tone=\"accent\" data-art=\"layers\" aria-label=\"Announcement\">\n    <div class=\"bnx-art\" aria-hidden=\"true\"></div>\n    <div class=\"bnx-tx\">\n      <span class=\"bnx-eb\"><span>New</span></span>\n      <p class=\"bnx-t\"><span>Memory that carries across threads</span></p>\n      <p class=\"bnx-d\"><span>Agents keep what they learn about your project, so you only explain things once.</span></p>\n      <div class=\"bnx-acts\"><button class=\"pill primary sm bnx-go\"><span>Turn on memory</span></button><button class=\"bnx-lk\"><span>What it keeps</span></button></div>\n    </div>\n  </div>\n</div>\n<div class=\"demo\"><div class=\"seg2\" role=\"group\" aria-label=\"Banner style\"><button aria-pressed=\"true\" data-v=\"0\">Accent</button><button aria-pressed=\"false\" data-v=\"1\">Violet</button><button aria-pressed=\"false\" data-v=\"2\">Green</button><button aria-pressed=\"false\" data-v=\"3\">Warning</button></div></div>\n</div>";
 
@@ -75,6 +77,41 @@ DM.def('comments', (r, c) => {
   const free = async () => { while (r.matches(':hover')) await c.step(200); };
   c.auto(1000, () => c.run(async () => { await free(); await c.type(inp, '@agent can you keep it outlined but darker?', { ms:28, each:() => inp.oninput(), keep:true }); shut(); await c.step(300); await free(); send(); }));
 });
+/* ---------- Notifications ---------- */
+DM.def('notifications', (r, c) => {
+  r.innerHTML = r.innerHTML.replace('{bell}', I('bell'));
+  // Clean's one hover: a highlight that glides from row to row (hoverGlide)
+  c.offs.push(hoverGlide($('.ntx', r), '.ntx-n'));
+  // what the agent did shows its icon on its status's tint (tone: ok, warn, bad, accent or neutral); people show their avatar
+  let N = [
+    { k:'agent', ic:'ok', tone:'ok', t:'<b>Pricing audit</b> finished. 2 fixes ready to review', w:'4 min ago' },
+    { k:'men', av:['MK','var(--av-l)','MK-g03'], t:'<b>Maya</b> mentioned you in Checkout flow', w:'20 min ago' },
+    { k:'agent', ic:'alert', tone:'warn', t:'<b>Token export</b> paused at the $5 cap', w:'1 hour ago' },
+    { k:'men', av:['JO','var(--av-m)','JO-g01'], t:'<b>Jon</b> asked for your review on PR #284', w:'2 hours ago', read:true }
+  ];
+  const root = r.classList.contains('ntx') ? r : $('.ntx', r), list = $('.ntx-list', r), ct = $('.ntx-ct', r); let f = 'all';
+  const count = (bump) => { const n = N.filter(x => !x.read).length; ct.textContent = n; ct.classList.toggle('z', !n); if (bump){ ct.classList.remove('bump'); void ct.offsetWidth; ct.classList.add('bump'); } };
+  const row = x => `<div class="ntx-n${x.read ? ' read' : ''}"><button class="ntx-o"><span class="ic"${x.ic ? ` data-tone="${x.tone || 'neutral'}"` : ''}>${x.ic ? I(x.ic,'xs') : AV(x.av[0], x.av[1], x.av[2])}</span><span class="t">${x.t}<span>${x.w}</span></span><span class="ntx-sr">${x.read ? '' : 'Unread'}</span></button><span class="ntx-m"><span class="u" aria-hidden="true"></span><button class="ib ntx-u" aria-label="Mark as unread" data-tip="Mark as unread"><i></i></button></span></div>`;
+  // clicking an item opens it (onOpen in React) and marks it read; Mark as unread, on the row, takes it back
+  const mark = (b, x, read) => { if (x.read === read) return; x.read = read; b.classList.toggle('read', read); $('.ntx-sr', b).textContent = read ? '' : 'Unread'; count(); };
+  const wire = (b, x) => { $('.ntx-o', b).onclick = () => mark(b, x, true); $('.ntx-u', b).onclick = () => { hideTip(); mark(b, x, false); $('.ntx-o', b).focus({ preventScroll:true }); }; };
+  // an empty filter shows Clean's empty state: a small sketch of a list, a title and one muted line
+  const EMPTY = '<div class="ntx-em"><span class="ntx-em-art" aria-hidden="true"></span><b>Nothing here yet</b><span>New updates and mentions show up here</span></div>';
+  function paint(anim){ const L = N.filter(x => f === 'all' || x.k === f); list.innerHTML = L.length ? L.map(row).join('') : EMPTY;
+    $$('.ntx-n', list).forEach((b, i) => wire(b, L[i]));
+    if (anim) stagger($$('.ntx-n', list), 40); count(); }
+  // the filter's tabs: a click or Left and Right pick one, and the line under the tabs slides to it (placed at once the first time)
+  utabs(c, $('.ntx-ut', r), v => { if (f !== v){ f = v; paint(true); } }, list);
+  $('.ntx-all', r).onclick = () => { N.forEach(x => x.read = true); count(); $$('.ntx-n', list).forEach((b, i) => c.later(i * 50, () => { b.classList.add('read'); $('.ntx-sr', b).textContent = ''; })); };
+  paint(true);
+  // the card fits its items at every moment (owner, 17 and 18 Nov: no room kept for the ones to come): it eases taller as one
+  // arrives or a filter shows more, and shorter as one shows fewer, centred in its stage (grow(), once its entrance has ended)
+  if (root) Promise.resolve().then(() => Promise.all(root.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && root.isConnected) c.offs.push(grow(root)); });
+  const incoming = [{ k:'agent', ic:'spark', tone:'accent', t:'<b>Weekly design QA</b> started on 12 frames', w:'Just now' }, { k:'men', av:['AR','var(--av-p)','AR-g02'], t:'<b>Ari</b> replied: “Looks great, ship it”', w:'Just now' }];
+  // two items arrive while you watch; once you click or type in the inbox the preview leaves it to you, so a tab you
+  // picked or a Mark all read stays as you left it
+  incoming.forEach((x, i) => c.later(2200 + i * 2600, () => { if (c.mine) return; N.unshift(x); if (f === 'all' || f === x.k){ const el = html(row(x)); el.classList.add('new'); list.prepend(el); $('.ntx-em', list)?.remove(); wire(el, x); } count(true); }));
+});
 /* ---------- Banner ---------- */
 /* the four drawings, each 240 by 160 and written as plain paths, all in one isometric view on a floor grid, with their
    drawn box centred in it: layers (three plates of a stack, pulled apart, the bottom one standing on the floor), steps (a staircase climbing to a flag, on a floor
@@ -136,6 +173,116 @@ DM.def('banner', (r, c) => {
   // it where it is; a click, a key or the focus of yours stops it for good. With reduced motion it doesn't play
   if (r === c.st && c.card && !REDUCE) c.run(async () => {
     for (let k = 1; k <= P.length * 2; k++){ await c.step(4000); pick(k % P.length); }
+  });
+});
+/* ---------- Profile menu ---------- */
+DM.def('profile-menu', (r, c) => {
+  r.innerHTML = r.innerHTML.replace('{chev}', I('chev-d','xs')).replace('{moon}', I('moon')).replace('{th-sys}', I('monitor','s')).replace('{th-light}', I('sun','s')).replace('{th-dark}', I('moon','s')).replace('{keyboard}', I('keyboard')).replace('{logout}', I('logout')).replace('{x}', I('x','xs'));
+  // the workspaces this account belongs to: initial, name, plan and the tint of its tile
+  const WS = [['N', 'Northwind', 'Pro, 12 members', 'pb'], ['A', 'Acme Labs', 'Free, 3 members', 'pk'], ['P', 'Personal', 'Just you', 'pl']];
+  const uid = Math.random().toString(36).slice(2, 7);
+  const tr = $('.pfm-tr', r), pop = $('.pfm-pop', r), wsl = $('.pfm-wsl', r), th = $('.pfm-th', r), ths = $('.pfm-ths', r), tho = $$('.pfm-tho', r), note = $('.pfm-note', r), kf = $('.pfm-kf', r), sin = $('.pfm-in', r), cur = $('.pfm-cur', r), wn = $('.pfm-wn', r);
+  // the menu is named by the account it belongs to, and the workspaces by their heading
+  $('.pfm-nm', r).id = 'pfm-nm-' + uid; $('.pfm-em', r).id = 'pfm-em-' + uid; $('.pfm-gl', r).id = 'pfm-gl-' + uid;
+  pop.setAttribute('aria-labelledby', `pfm-nm-${uid} pfm-em-${uid}`); $('.pfm-grp', r).setAttribute('aria-labelledby', 'pfm-gl-' + uid);
+  wsl.innerHTML = WS.map((w, i) => `<button class="mi" role="menuitemradio" aria-checked="${!i}" tabindex="-1" data-i="${i}"><span class="pfm-lg" data-t="${w[3]}">${w[0]}</span><span>${w[1]}<span class="d">${w[2]}</span></span><span class="ck">${I('check','xs')}</span></button>`).join('');
+  const rows = $$('.mi', wsl);
+  // the arrow keys stop once on the theme row, on its picked choice (or the one with the focus); Left and Right move between its three
+  const items = () => $$('.mi, .pfm-tho', pop).filter(x => !x.matches('.pfm-tho') || (th.contains(document.activeElement) ? x === document.activeElement : x.getAttribute('aria-checked') === 'true'));
+  // the theme choice starts from the page's own theme: System when the page follows the device
+  const root = document.documentElement;
+  const pageTheme = () => root.dataset.theme === 'dark' || root.dataset.theme === 'light' ? root.dataset.theme : 'system';
+  let ws = 0, theme = pageTheme();
+  // the knob slides under the picked choice, placed at once the first time
+  const knob = document.createElement('span'); knob.className = 'knob'; ths.prepend(knob);
+  const place = () => { const b = tho.find(x => x.getAttribute('aria-checked') === 'true'); if (b && b.offsetWidth){ knob.style.left = b.offsetLeft + 'px'; knob.style.width = b.offsetWidth + 'px'; } };
+  const ro = new ResizeObserver(place); ro.observe(ths); c.offs.push(() => ro.disconnect());
+  // what changed is said to screen readers; the bar and the menu show it, so it has no line of its own under the bar
+  const say = t => { note.textContent = t || ''; };
+  function paint(){
+    const w = WS[ws]; cur.textContent = w[0]; cur.dataset.t = w[3];
+    rows.forEach((m, i) => m.setAttribute('aria-checked', i === ws)); tho.forEach(x => x.setAttribute('aria-checked', x.dataset.v === theme)); place();
+  }
+  // the workspace name in the bar crossfades to the new one. Each switch replaces the one before it, so switching again
+  // before the fade has finished (or straight back) still ends on the workspace you picked, never on an empty line
+  let named = WS[0][1], nameT = 0;
+  const setName = t => {
+    clearTimeout(nameT); wn.classList.add('sw');
+    if (t === named){ wn.textContent = t; wn.classList.remove('out'); return; }
+    wn.classList.add('out');
+    nameT = setTimeout(() => { named = t; wn.textContent = t; wn.classList.remove('out'); }, REDUCE ? 0 : 170);
+  };
+  c.offs.push(() => clearTimeout(nameT));
+  wn.textContent = named; paint();
+  // the menu opens and closes on its own rather than through the page's shared popover, so a story playing in the card
+  // beside it can't close it. Closing it while the focus is inside gives the focus back to the avatar
+  const isOpen = () => pop.classList.contains('open');
+  // the focus is the one highlight: a row the demo's pointer left lit goes dark
+  const focusItem = m => { if (!m) return; items().forEach(x => { x.tabIndex = x === m ? 0 : -1; x.classList.remove('hl'); }); m.focus({ preventScroll:true }); };
+  function show(on, focus){
+    if (on && !isOpen()){ hideTip(); placePop(tr, pop); knob.style.transition = 'none'; place(); void knob.offsetWidth; knob.style.transition = ''; }
+    pop.classList.toggle('open', on); pop.inert = !on; tr.setAttribute('aria-expanded', on);
+    if (on && focus){ const all = items(); focusItem(focus === 'last' ? all[all.length - 1] : all[0]); }
+    if (!on){ items().forEach(x => x.classList.remove('hl')); if (pop.contains(document.activeElement)) tr.focus({ preventScroll:true }); }
+  }
+  show(false);
+  // the menu opens over whatever sits under the bar, so the component keeps room for it below the bar: centred in a
+  // stage, the open menu still ends inside it
+  const room = () => { const el = $('.pfm', r); el.style.minHeight = Math.ceil($('.pfm-bar', r).offsetHeight + 6 + pop.offsetHeight) + 'px'; };
+  room(); if (document.fonts) document.fonts.ready.then(() => { if (!c.dead) room(); });
+  c.on(window, 'resize', room);
+  // the avatar opens it with a click, Enter, Space or the down arrow, and the focus goes to the first item; the up arrow
+  // opens it on the last. A story's tap opens it without moving the focus
+  c.on(tr, 'click', e => show(!isOpen(), e.isTrusted && 'first'));
+  c.on(tr, 'keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); show(true, e.key === 'ArrowUp' ? 'last' : 'first'); } });
+  c.on(document, 'pointerdown', e => { if (isOpen() && !pop.contains(e.target) && !tr.contains(e.target)) show(false); });
+  c.on(window, 'resize', e => { if (e.isTrusted) show(false); });
+  // inside the menu: the arrow keys move and wrap, Home and End jump to the ends, Escape closes it, Tab leaves it
+  c.on(pop, 'keydown', e => {
+    const all = items(), i = all.indexOf(document.activeElement);
+    const go = { ArrowDown:all[(i + 1) % all.length], ArrowUp:all[(i - 1 + all.length) % all.length], Home:all[0], End:all[all.length - 1] }[e.key];
+    const t = tho.indexOf(document.activeElement), side = { ArrowLeft:-1, ArrowRight:1 }[e.key];
+    if (go){ e.preventDefault(); focusItem(go); }
+    else if (t >= 0 && side){ e.preventDefault(); focusItem(tho[(t + side + 3) % 3]); }
+    else if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); show(false); }
+    else if (e.key === 'Tab') setTimeout(() => show(false));
+  });
+  rows.forEach((m, i) => m.addEventListener('click', () => {
+    show(false); if (i === ws) return;
+    ws = i; paint(); setName(WS[ws][1]); say(`Switched to ${WS[ws][1]}`);
+  }));
+  // the theme is a three-way choice: the menu stays open so the change shows where it was made. A real click sets the page's
+  // theme too (System follows the device again); the preview's story only moves the choice, so the page doesn't flash between
+  // themes while the demo loops
+  tho.forEach(b => b.addEventListener('click', e => {
+    if (b.dataset.v === theme) return;
+    theme = b.dataset.v; paint(); say(`Theme set to ${b.getAttribute('aria-label')}`);
+    if (!e.isTrusted) return;
+    if (theme === 'system'){ delete root.dataset.theme; try { localStorage.removeItem('dmui-theme'); } catch(err){} }
+    else { root.dataset.theme = theme; try { localStorage.setItem('dmui-theme', theme); } catch(err){} }
+  }));
+  // and when the page's theme changes from anywhere else, the choice follows it
+  const mo = new MutationObserver(() => { if (pageTheme() !== theme){ theme = pageTheme(); paint(); } });
+  mo.observe(root, { attributes:true, attributeFilter:['data-theme'] }); c.offs.push(() => mo.disconnect());
+  // Keyboard shortcuts, or ? anywhere in the component, opens the list of the keys the menu answers to
+  const keys = on => { kf.classList.toggle('shut', !on); kf.inert = !on; };
+  keys(false);
+  $('.pfm-ky', r).addEventListener('click', () => { const had = pop.contains(document.activeElement); show(false); keys(true); if (had) $('.pfm-kx', r).focus({ preventScroll:true }); });
+  $('.pfm-kx', r).onclick = () => { keys(false); tr.focus({ preventScroll:true }); };
+  c.on(r, 'keydown', e => { if (e.key === '?' && !e.target.matches('input,textarea')){ e.preventDefault(); show(false); keys(kf.classList.contains('shut')); } });
+  // signing out swaps the avatar for Sign in, which brings it back
+  $('.pfm-out', r).addEventListener('click', () => { const had = pop.contains(document.activeElement); show(false); tr.hidden = true; sin.hidden = false; if (had) sin.focus({ preventScroll:true }); say(`Signed out of ${WS[ws][1]}`); });
+  sin.onclick = () => { sin.hidden = true; tr.hidden = false; tr.focus({ preventScroll:true }); say('Signed in as Maya Kim'); };
+  // the preview's story: open the menu, look over the workspaces, switch to Acme Labs, then open it again and pick Dark
+  c.story(async s => {
+    const hl = el => items().forEach(x => x.classList.toggle('hl', x === el));
+    await s.beat(3); await s.tap(tr); await s.beat(2);
+    hl(rows[2]); await s.point(rows[2]); await s.beat(2);
+    hl(rows[1]); await s.point(rows[1]); await s.beat(2);
+    await s.tap(rows[1]); s.away(); await s.beat(4);
+    await s.tap(tr); await s.beat(2);
+    await s.tap(tho[2]); await s.beat(3);
+    await s.tap(tr); s.away(); await s.beat(3);
   });
 });
 /* ---------- Context menu ---------- */

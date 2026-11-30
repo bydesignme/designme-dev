@@ -1,0 +1,77 @@
+/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
+/* ---------- Segmented control ---------- */
+/* one choice from a few views of the same thing: the picked one sits on a white knob that slides to it. It is a tab
+   list, so the arrow keys move along it and the panel under it changes with it. The demo (owner, 28 Nov) is a month of a
+   pricing launch: a one-line head, the month as the title between two quiet chevrons on the left and the switch on the right,
+   two icons on the grey track (List and Calendar, each named and with a tooltip) */
+.sgc{width:100%;max-width:400px;margin:0 auto;padding:var(--dm-s-4);display:flex;flex-direction:column;gap:14px;transition:padding-bottom var(--dm-t) cubic-bezier(.23,1,.32,1)}
+/* in the list, the last row's hover room makes up the foot, so its words still end 16px from the card's bottom */
+.sgc.panel[data-v="list"]{padding-bottom:calc(var(--dm-s-4) - 7px)}
+.sgc-h{display:flex;align-items:center;justify-content:space-between;gap:var(--dm-s-3)}
+/* the first chevron's box starts on the content's left edge, its hover circle round it */
+.sgc-mt{display:flex;align-items:center;gap:2px;min-width:0}
+.sgc-mt .ib{width:28px;height:28px;color:var(--dm-fg2)}
+.sgc-mt b{font-size:14px;font-weight:500;padding:0 var(--dm-s-1);white-space:nowrap}
+.sgc-seg{position:relative;display:inline-flex;padding:3px;border-radius:var(--dm-r-pill);background:var(--dm-chip);flex:none}
+.sgc-k{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:var(--dm-r-pill);background:var(--dm-raised);box-shadow:var(--dm-seg-k-shadow,var(--dm-shadow));transition:left .42s var(--dm-ease),width .42s var(--dm-ease)}
+.sgc-seg button{position:relative;z-index:1;height:30px;padding:0 14px;border-radius:var(--dm-r-pill);font-size:13px;color:var(--dm-fg2);outline:0;transition:color .2s}
+.sgc-seg button:has(>.i:only-child){width:36px;padding:0;display:grid;place-items:center}
+.sgc-seg button[aria-selected="true"],.sgc-seg button[aria-checked="true"]{color:var(--dm-fg)}
+@media (hover:hover) and (pointer:fine){.sgc-seg button:hover{color:var(--dm-fg)}}
+.sgc-seg button:focus-visible{box-shadow:0 0 0 2px var(--dm-focus)}
+/* the panel is as tall as the view on show, and eases to the next one's height (grow()) */
+.sgc-p{position:relative;border-radius:var(--dm-r-in);outline:0}
+.sgc-p.growing{overflow-clip-margin:10px}
+.sgc-p:focus-visible{box-shadow:0 0 0 2px var(--dm-focus)}
+/* a new view crossfades over the one it replaces, so the panel is never empty between them; its days or rows come in one after
+   another (mxIn), on Clean's ease in every style. With reduced motion it only swaps */
+.sgc-in{--dm-ease:cubic-bezier(.23,1,.32,1)}
+.sgc-in.fresh{animation:sgcin .22s var(--dm-ease) both}
+.sgc-in.gone{position:absolute;inset:0 0 auto;pointer-events:none;animation:sgcout .22s var(--dm-ease) both}
+@keyframes sgcin{from{opacity:0}}
+@keyframes sgcout{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sgc-in.fresh,.sgc-in.gone{animation:none}}
+/* nothing in it grows or shrinks when it is pressed (owner, 18 Nov) */
+.sgc :is(.ib,.pill):active,:root[data-style="clean"] .sgc .ib:active,:root [data-style="clean"] .sgc .ib:active,:root [data-style="clean"].sgc .ib:active{transform:none}
+/* the calendar: a calm month. A grey dot only on a day with something on, the launch day's dot the one accent mark; today a
+   quiet grey ring; the picked day a small accent circle. Under a hairline, the picked day's line: its date, its event and time */
+.sgc-cal{display:flex;flex-direction:column;gap:14px}
+.sgc-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px var(--dm-s-1);font-size:12px;text-align:center}
+.sgc-mo .w{font-size:11px;color:var(--dm-muted);padding-bottom:2px}
+.sgc-mo .d{position:relative;height:32px;display:grid;place-items:center;color:var(--dm-fg2)}
+.sgc-mo .d b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:400;transition:background-color var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease),box-shadow var(--dm-t-fast) var(--dm-ease)}
+@media (hover:hover) and (pointer:fine){.sgc-mo .d:not(.on):hover b{background:var(--dm-row)}}
+.sgc-mo .d:focus-visible{outline:0}
+.sgc-mo .d:focus-visible b{box-shadow:0 0 0 2px var(--dm-focus)}
+.sgc-mo .d.e::after{content:"";position:absolute;bottom:0;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--dm-faint)}
+.sgc-mo .d.x::after{background:var(--dm-accent-mark,var(--dm-accent))}
+.sgc-mo .d.now b{color:var(--dm-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-line-strong) 50%,transparent)}
+.sgc-mo .d.on b{background:var(--dm-accent);color:var(--dm-on-accent);font-weight:500;box-shadow:none}
+.sgc-mo .d.on::after{opacity:0}
+.sgc-sel{display:flex;align-items:center;gap:var(--dm-s-3);padding-top:var(--dm-s-3);border-top:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent);font-size:13px;line-height:18px}
+.sgc-sel .num{width:44px;flex:none;color:var(--dm-muted)}
+.sgc-sel i,.sgc-lr i{width:6px;height:6px;border-radius:50%;flex:none}
+.sgc-sel i.x,.sgc-lr i.x{background:var(--dm-accent-mark,var(--dm-accent))}
+.sgc-sel .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgc-sel .t span,.sgc-sel .t.none{color:var(--dm-muted)}
+/* the list: the month's events as rows, a muted date, the event and its time on the right; no lines between them, a quiet
+   hover fill that reaches 8px out round the words, and the launch keeps its one accent dot */
+.sgc-ls{display:flex;flex-direction:column}
+.sgc-lr{display:flex;align-items:center;gap:var(--dm-s-3);width:calc(100% + 16px);height:32px;margin:0 -8px;padding:0 8px;border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;text-align:left;color:var(--dm-fg);transition:background-color var(--dm-t-fast) var(--dm-ease)}
+@media (hover:hover) and (pointer:fine){.sgc-lr:hover{background:var(--dm-row)}}
+.sgc-lr:focus-visible{outline:0;box-shadow:0 0 0 2px var(--dm-focus)}
+.sgc-lr>.num:first-child{width:44px;flex:none;color:var(--dm-muted)}
+.sgc-lr .t{flex:1;min-width:0;display:flex;align-items:center;gap:var(--dm-s-2);white-space:nowrap}
+.sgc-lr .t span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sgc-lr .tm{flex:none;color:var(--dm-muted)}
+.sgc-none{padding:var(--dm-s-3) 0 calc(var(--dm-s-3) - 7px);font-size:13px;color:var(--dm-muted)}
+/* Clean (owner, 17, 18 and 21 Nov): the head is an off-white strip under a hairline, the switch Clean's monochrome one, the
+   chevrons ghost circles; the rows take Clean's 10px corners under one gliding highlight (hoverGlide), and a day's hover is a
+   pill. The picked day is the accent in light and white in dark, as every Clean accent */
+:root[data-style="clean"] .sgc.panel,:root [data-style="clean"] .sgc.panel,:root [data-style="clean"].sgc.panel{padding:0 16px 16px}
+:root[data-style="clean"] .sgc.panel[data-v="list"],:root [data-style="clean"] .sgc.panel[data-v="list"],:root [data-style="clean"].sgc.panel[data-v="list"]{padding-bottom:calc(16px - 7px)}
+:root[data-style="clean"] .sgc-h,:root [data-style="clean"] .sgc-h,:root [data-style="clean"].sgc-h{min-height:calc(28px + 2 * var(--dm-strip-y) + 1px);margin:0 -16px;padding:var(--dm-strip-y) 16px;background:var(--dm-strip);border-bottom:1px solid var(--dm-line);border-radius:var(--dm-r-card) var(--dm-r-card) 0 0}
+:root[data-style="clean"] .sgc-mt .ib,:root [data-style="clean"] .sgc-mt .ib,:root [data-style="clean"].sgc-mt .ib{border-radius:50%}
+:root[data-style="clean"] :is(.sgc-lr>.num,.sgc-sel .num,.sgc-lr .tm),:root [data-style="clean"] :is(.sgc-lr>.num,.sgc-sel .num,.sgc-lr .tm),:root [data-style="clean"]:is(.sgc-lr>.num,.sgc-sel .num,.sgc-lr .tm){font-variant-numeric:tabular-nums}
+:root[data-style="clean"] .sgc-lr,:root [data-style="clean"] .sgc-lr,:root [data-style="clean"].sgc-lr{border-radius:10px}
+:root[data-style="clean"] .sgc-mo .d b,:root [data-style="clean"] .sgc-mo .d b,:root [data-style="clean"].sgc-mo .d b{border-radius:var(--dm-r-pill)}

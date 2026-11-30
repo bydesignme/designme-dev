@@ -344,5 +344,7 @@ export function ContextMenu({ items, onSelect, label = 'Actions', targetLabel = 
 
 - [Banner](https://designme.dev/components/banner.md): An announcement on a tint of its tone, with its own line drawing.
 - [Comments](https://designme.dev/components/comments.md): A design thread where you can @mention the agent and it replies.
+- [Notifications](https://designme.dev/components/notifications.md): An inbox where agent updates and mentions arrive live.
+- [Profile menu](https://designme.dev/components/profile-menu.md): The account menu behind an avatar: switch workspace, theme, shortcuts and sign out.
 
 All components: https://designme.dev/llms.txt

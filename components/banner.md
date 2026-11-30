@@ -303,6 +303,8 @@ export function Banner({ tone = 'accent', art = 'layers', eyebrow, title, descri
 ## More in Collaboration
 
 - [Comments](https://designme.dev/components/comments.md): A design thread where you can @mention the agent and it replies.
+- [Notifications](https://designme.dev/components/notifications.md): An inbox where agent updates and mentions arrive live.
+- [Profile menu](https://designme.dev/components/profile-menu.md): The account menu behind an avatar: switch workspace, theme, shortcuts and sign out.
 - [Context menu](https://designme.dev/components/context-menu.md): Right-click an agent reply for its actions, with a submenu that asks the agent about it.
 
 All components: https://designme.dev/llms.txt

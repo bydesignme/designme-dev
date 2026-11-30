@@ -390,6 +390,7 @@ export function HealthScore({ account, label = 'Account health', period = '30 da
 
 ## More in Charts and tables
 
+- [Line chart](https://designme.dev/components/line-chart.md): Today so far and projected, against yesterday, with a range switch, a project picker, toggles and a readout.
 - [Stat cards](https://designme.dev/components/stat-cards.md): Four headline numbers with sparklines and a period switch.
 
 All components: https://designme.dev/llms.txt

@@ -1,4 +1,6 @@
+TPLS["meeting-card"] = "<div class=\"mtx panel\">\n  <div class=\"mtx-h\">\n    <b class=\"mtx-t\">Pricing review</b><span class=\"mtx-sub num\">Today, 10:30 to 11:15</span>\n    <span class=\"tag mtx-st\"><span>{clock}In <span class=\"mtx-roll num\"><i>10</i></span> min</span></span>\n  </div>\n  <div class=\"mtx-track\" role=\"img\" aria-label=\"Now 10:20. The meeting runs 10:30 to 11:15\">\n    <span class=\"mtx-blk\"><span class=\"mtx-bp\"></span><span class=\"num\">10:30</span><span class=\"num\">11:15</span></span>\n    <span class=\"mtx-now\"><i></i></span>\n  </div>\n  <div class=\"mtx-f\">\n    <div class=\"mtx-who\"><span class=\"av\" style=\"background:var(--av-l);color:var(--av-l-ink)\" role=\"img\" aria-label=\"Maya Kim\" data-tip=\"Maya Kim\" data-pic=\"MK-g03\">MK</span><span class=\"av\" style=\"background:var(--av-b);color:var(--av-b-ink)\" role=\"img\" aria-label=\"Jon Ortiz\" data-tip=\"Jon Ortiz\" data-pic=\"JO-g01\">JO</span><span class=\"av mtx-wide\" style=\"background:var(--av-k);color:var(--av-k-ink)\" role=\"img\" aria-label=\"Ari Reyes\" data-tip=\"Ari Reyes\" data-pic=\"AR-g02\">AR</span><span class=\"av mtx-wide\" style=\"background:var(--av-r);color:var(--av-r-ink)\" role=\"img\" aria-label=\"Sam Lee\" data-tip=\"Sam Lee\" data-pic=\"SL-g09\">SL</span><span class=\"av mtx-more mtx-wide\" role=\"img\" aria-label=\"Dev Kapoor, Lena Novak\" data-tip=\"Dev Kapoor, Lena Novak\">+2</span><span class=\"av mtx-more mtx-narrow\" role=\"img\" aria-label=\"Ari Reyes, Sam Lee, Dev Kapoor, Lena Novak\" data-tip=\"Ari Reyes, Sam Lee, Dev Kapoor, Lena Novak\">+4</span></div>\n    <span class=\"sp\"></span>\n    <button class=\"ib mtx-cp\" aria-label=\"Copy Google Meet link\" data-tip=\"Copy meet.google.com/nax-wqkf-stu\">{link}</button>\n    <div class=\"mtx-jg\"><button class=\"pill primary mtx-join\"><span class=\"mk\">{meet}</span><span class=\"lb\">Join</span></button><button class=\"pill primary mtx-jm\" aria-label=\"More for this meeting\" data-pop=\".mtx-pop\" data-pop-align=\"end\" aria-haspopup=\"menu\">{chev-d}</button><div class=\"pop mtx-pop\" role=\"menu\"><button class=\"mi\" role=\"menuitem\" data-close data-a=\"Invite sent\">{mail}Send invite</button><button class=\"mi\" role=\"menuitem\" data-close data-a=\"Added to calendar\">{cal}Add to calendar</button><button class=\"mi\" role=\"menuitem\" data-close data-a=\"Invitation copied\">{copy}Copy invitation</button></div></div>\n  </div>\n</div>";
 TPLS["event-calendar"] = "<div class=\"ecx panel\">\n  <div class=\"ecx-h\"><b>Oct 19 – 23, 2026</b><span class=\"ecx-sp\"></span><span class=\"ecx-msg muted\"></span><button class=\"pill soft sm ecx-ask mx-w\">{spark}Find 45 min for a design review</button></div>\n  <div class=\"ecx-days\" role=\"group\" aria-label=\"Day\"></div>\n  <div class=\"ecx-sc\"><div class=\"ecx-grid\"><div class=\"ecx-tm\"></div></div></div>\n</div>";
+TPLS["segmented-control"] = "<div class=\"sgc panel\">\n  <div class=\"sgc-h\"><div class=\"sgc-mt\"><button class=\"ib sgc-pv\" aria-label=\"Previous month\" data-tip=\"Previous month\">{chev-l}</button><b class=\"sgc-r\" aria-live=\"polite\">October 2026</b><button class=\"ib sgc-nx\" aria-label=\"Next month\" data-tip=\"Next month\">{chev-r}</button></div>\n    <div class=\"sgc-seg\" role=\"tablist\" aria-label=\"View\"><span class=\"sgc-k\" aria-hidden=\"true\"></span><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" data-v=\"list\" aria-label=\"List\" data-tip=\"List\">{list}</button><button role=\"tab\" aria-selected=\"true\" data-v=\"cal\" aria-label=\"Calendar\" data-tip=\"Calendar\">{cal}</button></div></div>\n  <div class=\"sgc-p\" role=\"tabpanel\" tabindex=\"0\"><div class=\"sgc-in\"></div></div>\n</div>";
 TPLS["date-picker"] = "<div class=\"dpk\">\n  <button class=\"dpk-f\" data-pop=\".dpk-pop\" data-pop-pos=\"down\">{cal}<span class=\"dpk-val\">Pick a launch date</span>{chev}</button>\n  <div class=\"pop dpk-pop\" role=\"dialog\" aria-label=\"Choose a date\">\n    <input class=\"dpk-nl\" placeholder=\"Try “next friday” or “in 2 weeks”\" spellcheck=\"false\">\n    <div class=\"dpk-qk\"><button class=\"chip sm\" data-d=\"0\">Today</button><button class=\"chip sm\" data-d=\"1\">Tomorrow</button><button class=\"chip sm\" data-d=\"7\">In a week</button></div>\n    <div class=\"dpk-mh\"><button class=\"ib dpk-pv\" aria-label=\"Previous month\">{l}</button><b class=\"dpk-m\"></b><button class=\"ib dpk-nx\" aria-label=\"Next month\">{r}</button></div>\n    <div class=\"dpk-wd muted\"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>\n    <div class=\"dpk-vp\"><div class=\"dpk-g\"></div></div>\n  </div>\n</div>";
 
 /* ---------- Date picker ---------- */
@@ -73,6 +75,77 @@ DM.def('date-picker', (r, c) => {
     for (const ch of 'next friday'){ await shown(); await c.step(70); typed += ch; i.value = typed; i.oninput({ target:i }); }
     typed = '';
     await shown(); await c.step(2400); if (isOpen()) closePops(); }));
+});
+/* ---------- Segmented control ---------- */
+DM.def('segmented-control', (r, c) => {
+  r.innerHTML = r.innerHTML.replace('{chev-l}', I('chev-l','xs')).replace('{chev-r}', I('chev-r','xs')).replace('{list}', I('list','s')).replace('{cal}', I('cal','s'));
+  const uid = Math.random().toString(36).slice(2, 7);
+  const seg = $('.sgc-seg', r), knob = $('.sgc-k', r), tabs = $$('[role="tab"]', seg), panel = $('.sgc-p', r), title = $('.sgc-r', r), root = $('.sgc', r) || r;
+  root.dataset.v = 'cal';
+  // Clean's one hover: a highlight that glides from row to row in the list (a day's hover is its own circle)
+  c.offs.push(hoverGlide(panel, '.sgc-lr'));
+  let inner = $('.sgc-in', r);
+  tabs.forEach(t => { t.id = `sgc-${t.dataset.v}-${uid}`; t.setAttribute('aria-controls', 'sgc-p-' + uid); });
+  panel.id = 'sgc-p-' + uid;
+  // a pricing launch in October 2026: today is Friday the 23rd, and the launch on the 28th is the one accent mark
+  const TODAY = new Date(2026, 9, 23, 12);
+  const EV = [['2026-10-06', 'Kickoff', '10:00'], ['2026-10-09', 'Brief review', '14:00'], ['2026-10-14', 'Copy review', '11:00'], ['2026-10-20', 'Design sign-off', '16:00'], ['2026-10-26', 'QA pass', '09:30'], ['2026-10-28', 'Pricing goes live', '10:00', 1]];
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const day = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+  const fmt = (d, o) => d.toLocaleDateString('en-US', o), short = d => fmt(d, { month:'short', day:'numeric' });
+  const ev = k => EV.find(e => e[0] === k);
+  let cur = 'cal', month = new Date(2026, 9, 1, 12), sel = day('2026-10-28');
+  // a month's picked day when you step to it: the launch, else its first event, else the 1st
+  const firstPick = m => { const L = EV.filter(e => e[0].startsWith(iso(m).slice(0, 7))); return day((L.find(e => e[3]) || L[0] || [iso(m)])[0]); };
+  const selLine = () => { const e = ev(iso(sel)); return `<span class="num">${short(sel)}</span><i${e && e[3] ? ' class="x"' : ''}></i>` + (e ? `<span class="t">${e[1]} <span>· ${e[2]}</span></span>` : '<span class="t none">Nothing planned</span>'); };
+  const V = {
+    cal:() => { const a = month, lead = (a.getDay() + 6) % 7, len = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate();
+      return `<div class="sgc-cal"><div class="sgc-mo">${['M','T','W','T','F','S','S'].map(w => `<span class="w" aria-hidden="true">${w}</span>`).join('')}${'<span></span>'.repeat(lead)}${Array.from({ length:len }, (_, i) => { const x = new Date(a.getFullYear(), a.getMonth(), i + 1, 12), k = iso(x), e = ev(k), on = k === iso(sel);
+        return `<button class="d num${e ? ' e' : ''}${e && e[3] ? ' x' : ''}${k === iso(TODAY) ? ' now' : ''}${on ? ' on' : ''}" data-d="${k}" aria-pressed="${on}" aria-label="${fmt(x, { weekday:'long', month:'long', day:'numeric' })}, ${e ? e[1] : 'nothing planned'}"><b>${i + 1}</b></button>`; }).join('')}</div><div class="sgc-sel" aria-live="polite">${selLine()}</div></div>`; },
+    list:() => { const L = EV.filter(e => e[0].startsWith(iso(month).slice(0, 7)));
+      return L.length ? `<div class="sgc-ls">${L.map(e => `<button class="sgc-lr" data-d="${e[0]}"><span class="num">${short(day(e[0]))}</span><span class="t"><i${e[3] ? ' class="x"' : ''}></i><span>${e[1]}</span></span><span class="num tm">${e[2]}</span></button>`).join('')}</div>` : '<div class="sgc-none">Nothing planned this month</div>'; }
+  };
+  // the knob slides to the picked tab and takes its width
+  const place = () => { const t = tabs.find(x => x.getAttribute('aria-selected') === 'true'); knob.style.left = t.offsetLeft + 'px'; knob.style.width = t.offsetWidth + 'px'; };
+  // picking a day moves the small accent circle to it and the line under the hairline changes to it; a row in the list opens
+  // its day in the calendar
+  const choose = k => { sel = day(k); $$('.sgc-mo .d', inner).forEach(b => { const on = b.dataset.d === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); const l = $('.sgc-sel', inner); if (l) swap(l, selLine(), true); };
+  const bind = el => { $$('.sgc-mo .d', el).forEach(b => b.onclick = () => choose(b.dataset.d)); $$('.sgc-lr', el).forEach(b => b.onclick = () => { sel = day(b.dataset.d); pick(tabs[1]); }); };
+  // shows the view: the new one crossfades in over the old, which stays until it has faded, so no frame is empty; its days or
+  // rows come in one after another, and the panel eases to the new view's height (grow())
+  function show(){
+    const old = inner; inner = html(`<div class="sgc-in fresh">${V[cur]()}</div>`); bind(inner);
+    $$('.sgc-in.gone', panel).forEach(x => x.remove());
+    old.classList.remove('fresh'); old.classList.add('gone'); old.inert = true; old.setAttribute('aria-hidden', 'true');
+    old.parentElement.appendChild(inner);
+    c.later(REDUCE ? 0 : 240, () => old.remove());
+    if (!REDUCE){ const days = $$('.sgc-mo .d', inner); if (days.length) mxIn([...days, $('.sgc-sel', inner)], { ms:300, step:6, y:4, blur:0 }); else mxIn($$('.sgc-lr', inner), { ms:300, step:40, y:4, blur:0 }); }
+  }
+  function pick(t, focus){
+    tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; });
+    panel.setAttribute('aria-labelledby', t.id); place(); hideTip();
+    if (focus) t.focus({ preventScroll:true });
+    if (t.dataset.v === cur) return; cur = t.dataset.v; root.dataset.v = cur; show();
+  }
+  // previous and next step a month; the title eases over to the new one
+  const step = k => { month = new Date(month.getFullYear(), month.getMonth() + k, 1, 12); sel = firstPick(month); swap(title, fmt(month, { month:'long', year:'numeric' })); show(); };
+  $('.sgc-pv', r).onclick = () => step(-1); $('.sgc-nx', r).onclick = () => step(1);
+  tabs.forEach(t => t.onclick = () => pick(t));
+  // the arrow keys move along the tabs and pick as they go; Home and End jump to the ends
+  seg.onkeydown = e => {
+    const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    const go = { ArrowRight:i + 1, ArrowLeft:i - 1, Home:0, End:tabs.length - 1 }[e.key]; if (go === undefined) return;
+    e.preventDefault(); pick(tabs[(go + tabs.length) % tabs.length], true);
+  };
+  inner.innerHTML = V.cal(); bind(inner); pick(tabs[1]); c.offs.push(grow(panel));
+  knob.style.transition = 'none'; requestAnimationFrame(() => { place(); requestAnimationFrame(() => { knob.style.transition = ''; }); });
+  const ro = new ResizeObserver(place); ro.observe(seg); c.offs.push(() => ro.disconnect());
+  // the preview's story, on a calm loop: the calendar, the list, and back to the calendar
+  c.story(async s => {
+    await s.beat(4);
+    await s.tap(tabs[0]); s.away(); await s.beat(5);
+    await s.tap(tabs[1]); s.away(); await s.beat(5);
+  });
 });
 /* ---------- Event calendar ---------- */
 DM.def('event-calendar', (r, c) => {
@@ -172,4 +245,68 @@ DM.def('event-calendar', (r, c) => {
   });
   // the preview asks the agent for a slot once on its own, unless you take over first
   c.auto(1200, () => ask.click());
+});
+/* ---------- Meeting card ---------- */
+DM.def('meeting-card', (r, c) => {
+  r.innerHTML = r.innerHTML.replace(/\{([\w-]+)\}/g, (m, k) => k === 'meet' ? BRAND.meet : I(k, k === 'clock' || k === 'chev-d' ? 'xs' : 's'));
+  // the row runs 10:15 to 11:30 in minutes of the day; the meeting is 10:30 to 11:15, 45 minutes
+  const FROM = 615, TO = 690, AT = 630, END = 675, URL = 'https://meet.google.com/nax-wqkf-stu';
+  const pc = m => Math.min(100, Math.max(0, (m - FROM) / (TO - FROM) * 100));
+  const clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  const root = $('.mtx', r), st = $('.mtx-st', r), track = $('.mtx-track', r), blk = $('.mtx-blk', r), join = $('.mtx-join', r), jm = $('.mtx-jm', r), cp = $('.mtx-cp', r);
+  const phase = m => m < AT ? 'soon' : m === AT ? 'start' : m < END ? 'live' : 'done';
+  let was = 'soon', num = 10;
+  // the chip: a new state fades in; within a state only the minutes change, and they roll
+  const chip = (cls, inner) => { st.className = 'tag mtx-st' + (cls ? ' ' + cls : ''); st.innerHTML = `<span class="mtx-fade">${inner}</span>`; };
+  const roll = n => { const el = $('.mtx-roll', st); if (el && n !== num) el.innerHTML = `<i class="in">${n}</i>`; num = n; };
+  const set = m => {
+    const ph = phase(m), p = pc(m);
+    root.style.setProperty('--p', p + '%'); track.style.setProperty('--p', p + '%');
+    blk.style.setProperty('--cut', Math.min(100, Math.max(0, (m - AT) / (END - AT) * 100)) + '%');
+    const n = ph === 'soon' ? AT - m : END - m;
+    if (ph !== was){
+      if (ph === 'soon') chip('', `${I('clock', 'xs')}In <span class="mtx-roll num"><i>${n}</i></span> min`);
+      if (ph === 'start') chip('ok', '<i class="dot"></i>Starting now');
+      if (ph === 'live') chip('ok', `<i class="dot"></i>Live, <span class="mtx-roll num"><i>${n}</i></span> min left`);
+      if (ph === 'done') chip('', 'Ended');
+      num = n;
+    } else roll(n);
+    was = ph;
+    root.classList.toggle('live', ph === 'start' || ph === 'live');
+    root.classList.toggle('done', ph === 'done');
+    join.disabled = jm.disabled = ph === 'done';
+    track.setAttribute('aria-label', ph === 'done' ? 'The meeting ran 10:30 to 11:15 and has ended' : `Now ${clock(m)}. The meeting runs 10:30 to 11:15`);
+  };
+  set(620);
+  // the button is as wide as its words and eases to its new width when they change, keeping no room for a longer one (owner, 18 Nov)
+  const easeW = el => { let w = 0, busy = null; const ro = new ResizeObserver(() => { if (busy) return; const w1 = el.getBoundingClientRect().width;
+    if (!REDUCE && w && Math.abs(w1 - w) > .5){ busy = el.animate([{ width:w + 'px' }, { width:w1 + 'px' }], { duration:340, easing:'cubic-bezier(.23,1,.32,1)' }); busy.finished.catch(() => {}).then(() => { busy = null; w = el.getBoundingClientRect().width; }); } w = w1; });
+    ro.observe(el); c.offs.push(() => ro.disconnect()); };
+  easeW(join);
+  join.onclick = () => {
+    join.classList.add('prs'); c.later(110, () => join.classList.remove('prs'));
+    const lb = $('.lb', join); swap(lb, 'Opening Meet'); c.later(1600, () => swap(lb, 'Join'));
+  };
+  cp.onclick = () => copied(cp, URL, 'Copied');
+  // the meeting's actions: the chevron flashes a check and says what happened
+  const jmIc = jm.innerHTML;
+  $$('.mtx-pop .mi', r).forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.a === 'Invitation copied'){ try { navigator.clipboard.writeText(`Pricing review, today 10:30 to 11:15\n${URL}`).catch(() => {}); } catch(e){} }
+    clearTimeout(jm._t); c.later(140, () => { jm.innerHTML = I('check', 'xs'); jm.classList.add('done'); jm.dataset.tip = b.dataset.a; showTip(jm);
+      jm._t = setTimeout(() => { jm.innerHTML = jmIc; jm.classList.remove('done'); delete jm.dataset.tip; if (tipFor === jm) hideTip(true); }, 1500); });
+  }));
+  c.offs.push(() => clearTimeout(jm._t));
+  const who = $('.mtx-who', r);
+  // the preview: the countdown, "Starting now", the meeting going by with the gone part hatched, then over
+  c.story(async s => {
+    await s.beat(2);
+    for (let m = 621; m <= AT; m++){ await s.beat(1); set(m); }
+    await s.beat(4);
+    for (let m = AT + 3; m <= 651; m += 3){ await s.beat(1.2); set(m); }
+    who.classList.add('hv'); await s.point($$('.av', who)[1]); await s.beat(3);
+    who.classList.remove('hv'); await s.tap(cp); await s.beat(3);
+    s.away();
+    for (let m = 654; m <= END; m += 3){ await s.beat(1.2); set(m); }
+    await s.beat(5);
+  });
 });
