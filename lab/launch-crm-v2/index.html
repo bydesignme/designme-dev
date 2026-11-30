@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sales CRM launch v2</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<!-- The Sales CRM launch video v2, 16:10, about 46.6 s (owner approved storyboard v2, 30 Nov). A 1920x1200 stage filled edge to
+     edge by the real template at 1440x900, scaled by 4/3, in a same-origin iframe. This page only drives it: real pointer,
+     mouse, key and input events, including the board's own card drag and its edge auto-scroll. On top: a drawn pointer and a
+     flat camera (scale and move only, 1.7x at most, 1.2-1.4 s moves on a soft ease-in-out, a slow drift on every hold, close
+     beats glide from one zoomed subject to the next). Light until the Dark theme pick at 22.6 s, shown as a 0.6 s crossfade
+     (a view transition inside the template). The Forecast's agent cards play their own small demos. At the end the next loop's
+     copy of the template, loaded and warmed up underneath (light, Accounts, the Forecast opened once off camera), takes over
+     under a 0.6 s crossfade, so the last frame is frame 0. Lab only; nothing ships from here. The old 15 s cut stays at
+     lab/launch-crm-16x10/. -->
+<style>
+:root{--bg:#fff}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+/* the fixed 1920x1200 stage, scaled down to fit a smaller window */
+.sc-fit{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0;overflow:hidden;background:var(--bg);opacity:0;transition:opacity .3s}
+.sc-fit.on{opacity:1}
+/* the camera: a flat scale and move of everything on the stage, never a tilt */
+.sc-cam{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0}
+/* the app at 1440x900, scaled by 4/3 to fill the stage */
+.sc-app{position:absolute;left:0;top:0;width:1440px;height:900px;transform:scale(1.3333333333);transform-origin:0 0;background:#fff}
+.sc-app iframe{position:absolute;left:0;top:0;display:block;width:1440px;height:900px;border:0;pointer-events:none;background:#fff}
+.sc-app iframe.next{z-index:0}
+.sc-app iframe.cur{z-index:1}
+.sc-app iframe.old{z-index:2}
+/* the pointer: a plain arrow that becomes a hand over anything clickable, in the app's own pixels */
+/* the pointer rides its own layer above the snapshot, moved by the same camera, so it never fades or doubles */
+.sc-pl{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0;pointer-events:none;z-index:3}
+.sc-pl>div{position:absolute;left:0;top:0;width:1440px;height:900px;transform:scale(1.3333333333);transform-origin:0 0}
+/* the last light frame, laid over the stage while the dark theme fades in under it */
+.sc-snap{position:absolute;left:0;top:0;width:1920px;height:1200px;z-index:2;pointer-events:none;display:none}
+.sc-ptr{position:absolute;left:0;top:0;width:28px;height:28px;pointer-events:none;z-index:5;transform-origin:6px 3.5px}
+.sc-ptr svg{position:absolute;left:0;top:0}
+.sc-ptr .hand{display:none}
+.sc-ptr.hand .hand{display:block}.sc-ptr.hand .arrow{display:none}
+@media (prefers-reduced-motion:reduce){.sc-ptr{display:none}}
+</style>
+</head>
+<body>
+<div class="sc-fit" id="fit">
+  <div class="sc-cam" id="cam">
+    <div class="sc-app" id="app"></div>
+  </div>
+  <img class="sc-snap" id="snap" alt="">
+  <div class="sc-pl" id="pl"><div>
+      <div class="sc-ptr" id="ptr" aria-hidden="true">
+        <svg class="arrow" width="28" height="28" viewBox="0 0 28 28"><path d="M6 3.5v18.2l4.4-4.2 2.8 6.6 3.1-1.3-2.8-6.5h6.1z" fill="#0a0a0a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <svg class="hand" width="28" height="28" viewBox="0 0 28 28"><path d="M10.2 13.2V5.6a1.7 1.7 0 0 1 3.4 0v6.1-1.4a1.7 1.7 0 0 1 3.4 0v1.6-.9a1.7 1.7 0 0 1 3.4 0v1.5a1.6 1.6 0 0 1 3.1.6v5.3c0 3.7-2.6 6.4-6.3 6.4h-1.6c-2.2 0-3.6-.9-4.8-2.5l-3.9-5.4a1.7 1.7 0 0 1 2.6-2.2z" fill="#fff" stroke="#0a0a0a" stroke-width="1.4" stroke-linejoin="round"/><path d="M13.6 12v4.2M17 12.4v3.8M20.4 13v3.2" stroke="#0a0a0a" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </div>
+  </div></div>
+</div>
+<script>
+(() => {
+  const SRC = '/templates/sales-crm?embed=1&style=soft&theme=light';
+  const W = 1920, H = 1200, K = 4 / 3, AW = 1440, AH = 900, L = 46.6, FADE = .6, END = L - FADE;
+  const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches, MANUAL = new URLSearchParams(location.search).has('manual');
+  const fit = document.getElementById('fit'), cam = document.getElementById('cam'), app = document.getElementById('app'), ptr = document.getElementById('ptr'), pl = document.getElementById('pl'), snap = document.getElementById('snap');
+  // at 1920x1200 the stage is drawn as it is; a smaller window gets it scaled down to fit, centred
+  const fitStage = () => { const k = Math.min(innerWidth / W, innerHeight / H);
+    fit.style.transform = k >= .999 && k <= 1.001 ? '' : `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`; };
+  fitStage(); addEventListener('resize', fitStage);
+
+  /* cubic-bezier(x1,y1,x2,y2) as a function of linear progress, solved for x */
+  const bez = (x1, y1, x2, y2) => t => {
+    if (t <= 0) return 0; if (t >= 1) return 1;
+    let lo = 0, hi = 1, m = t;
+    for (let i = 0; i < 40; i++){ m = (lo + hi) / 2; const x = 3 * (1 - m) * (1 - m) * m * x1 + 3 * (1 - m) * m * m * x2 + m * m * m; if (x < t) lo = m; else hi = m; }
+    return 3 * (1 - m) * (1 - m) * m * y1 + 3 * (1 - m) * m * m * y2 + m * m * m;
+  };
+  const CAM_EASE = bez(.45, 0, .25, 1);           // every camera move: a soft ease-in-out, 1.2-1.4 s
+  const DRIFT_EASE = t => .5 - Math.cos(Math.PI * Math.min(1, Math.max(0, t))) / 2;   // the slow drift on a hold
+  const PTR_EASE = bez(.42, .08, .22, 1);         // the pointer's glide: a gentle start and a long arrival
+  const SCROLL_EASE = bez(.45, 0, .2, 1);
+  const FADE_EASE = bez(.4, 0, .2, 1);
+
+  /* ---------- the template copies: the one on screen, and the next one warming up underneath ---------- */
+  let cur = null, nxt = null, old = null;         // { f, D, A, ready }
+  function load(onReady){
+    // a fresh copy opens light with its banner open: the banner's fold is kept for the tab's session, so it is cleared first
+    try { sessionStorage.removeItem('crm-fbn'); } catch (e) {}
+    const f = document.createElement('iframe');
+    f.title = 'Sales CRM, driven by the showcase'; f.tabIndex = -1; f.className = 'next'; f.src = SRC;
+    app.appendChild(f);
+    const c = { f, D:null, A:null, ready:false };
+    f.addEventListener('load', () => {
+      c.D = f.contentDocument; c.A = f.contentWindow;
+      const go = () => {
+        if (!c.D.querySelector('.crm-nav [data-go="forecast"]')) return c.A.setTimeout(go, 100);
+        prepare(c);
+        // the warm-up, off camera and the same for every copy: the Forecast once (so its Closed won has a figure to count up
+        // from later), then the Agent inbox, then Accounts, where every loop starts and ends
+        const nav = k => c.D.querySelector(`.crm-nav [data-go="${k}"]`).click();
+        setTimeout(() => { nav('forecast');
+          setTimeout(() => { nav('inbox');
+            setTimeout(() => { nav('accounts'); setTimeout(() => { c.ready = true; onReady && onReady(c); }, 1600); }, 700); }, 700); }, 300);
+      };
+      go();
+    });
+    return c;
+  }
+
+  /* each copy: the CRM's own :hover and :active rules copied as classes (the drawn pointer gives them), the theme change as a
+     0.6 s crossfade, and smooth scrolls played on the page's clock */
+  function prepare(c){
+    const { D, A } = c, out = [];
+    const walk = list => { for (const r of list){
+      if (r instanceof A.CSSStyleRule && /:hover|:active/.test(r.selectorText)) out.push(r.selectorText.replace(/:hover/g, '.sc-h').replace(/:active/g, '.sc-a') + '{' + r.style.cssText + '}');
+      if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+    } };
+    for (const s of D.styleSheets){ try { walk(s.cssRules); } catch (e) {} }
+    const st = D.createElement('style'); st.id = 'sc-states';
+    st.textContent = out.join('\n') + '\n::view-transition-old(root),::view-transition-new(root){animation-duration:.6s;animation-timing-function:cubic-bezier(.4,0,.2,1)}';
+    D.head.appendChild(st);
+    // a smooth scroll (Review commit's jump to the reps) runs on rAF, so it plays on the page's clock and can be filmed
+    const orig = A.Element.prototype.scrollIntoView;
+    c.pend = new Map();
+    A.Element.prototype.scrollIntoView = function(o){
+      if (!o || typeof o !== 'object' || o.behavior !== 'smooth') return orig.call(this, o);
+      const anc = []; for (let e = this.parentElement; e; e = e.parentElement) anc.push(e); anc.push(D.scrollingElement);
+      const before = anc.map(e => [e.scrollTop, e.scrollLeft]);
+      orig.call(this, Object.assign({}, o, { behavior:'instant' }));
+      const moves = anc.map((e, i) => ({ e, t0:before[i][0], l0:before[i][1], t1:e.scrollTop, l1:e.scrollLeft })).filter(m => m.t0 !== m.t1 || m.l0 !== m.l1);
+      moves.forEach(m => { m.e.scrollTop = m.t0; m.e.scrollLeft = m.l0; c.pend.set(m.e, m); });
+      const s = A.performance.now(), dur = 700;
+      const step = () => { const p = Math.min(1, (A.performance.now() - s) / dur), e = SCROLL_EASE(p);
+        moves.forEach(m => { m.e.scrollTop = m.t0 + (m.t1 - m.t0) * e; m.e.scrollLeft = m.l0 + (m.l1 - m.l0) * e; });
+        if (p < 1) A.requestAnimationFrame(step); else moves.forEach(m => c.pend.delete(m.e)); };
+      A.requestAnimationFrame(step);
+    };
+  }
+  // where an element will sit once a smooth scroll in progress has finished
+  function finalRect(el){
+    const r = el.getBoundingClientRect(); let dx = 0, dy = 0;
+    for (const [e, m] of cur.pend) if (e.contains(el)){ dy -= m.t1 - e.scrollTop; dx -= m.l1 - e.scrollLeft; }
+    return { left:r.left + dx, top:r.top + dy, right:r.right + dx, bottom:r.bottom + dy, width:r.width, height:r.height };
+  }
+
+  /* ---------- the mouse: the drawn pointer's position, and the events a real mouse would give ---------- */
+  const HOME = { x:1012, y:452 };
+  const P = { x:HOME.x, y:HOME.y };
+  let over = null, chain = [], downEl = null, held = false;
+  const Ev = (type, x, y, extra = {}) => {
+    const A = cur.A, base = { bubbles:!/enter|leave/.test(type), cancelable:true, composed:true, clientX:x, clientY:y, screenX:x, screenY:y, view:A, button:0, buttons:held ? 1 : 0 };
+    return /^pointer/.test(type) ? new A.PointerEvent(type, Object.assign(base, { pointerId:1, pointerType:'mouse', isPrimary:true, width:1, height:1, pressure:held ? .5 : 0 }, extra))
+      : new A.MouseEvent(type, Object.assign(base, extra));
+  };
+  const fire = (el, type, extra) => el && el.dispatchEvent(Ev(type, P.x, P.y, extra));
+  function hover(force){
+    // a glide marked quiet passes over a region (the Forecast's chart) without waking it: the region's parent gets the events
+    const D = cur.D, ch = []; let el = D.elementFromPoint(P.x, P.y);
+    if (QUIET && el && el.closest(QUIET)) el = el.closest(QUIET).parentElement;
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) ch.push(e);
+    if (el !== over || force){
+      if (over && over.isConnected){ fire(over, 'pointerout'); fire(over, 'mouseout'); }
+      chain.filter(e => !ch.includes(e)).forEach(e => { e.classList.remove('sc-h'); if (e.isConnected){ fire(e, 'pointerleave'); fire(e, 'mouseleave'); } });
+      if (el){ fire(el, 'pointerover'); fire(el, 'mouseover'); }
+      ch.filter(e => !chain.includes(e)).reverse().forEach(e => { e.classList.add('sc-h'); fire(e, 'pointerenter'); fire(e, 'mouseenter'); });
+      over = el; chain = ch;
+    }
+    ptr.classList.toggle('hand', held || ch.some(e => cur.A.getComputedStyle(e).cursor === 'pointer' || e.matches('button,a[href],[role="button"],.kbx-k,tr[data-id]')));
+  }
+  let lastX = -1, lastY = -1;
+  function moved(){
+    if (P.x === lastX && P.y === lastY) return;
+    lastX = P.x; lastY = P.y; hover();
+    fire(over, 'pointermove'); fire(over, 'mousemove');
+  }
+  // a press: down now, up and the click a few frames later; the control answers on the press
+  function down(){ held = true; downEl = over; chain.forEach(e => e.classList.add('sc-a')); fire(downEl, 'pointerdown'); fire(downEl, 'mousedown'); }
+  function up(click = true){
+    held = false; const el = over; chain.forEach(e => e.classList.remove('sc-a')); cur.D.querySelectorAll('.sc-a').forEach(e => e.classList.remove('sc-a'));
+    fire(el, 'pointerup'); fire(el, 'mouseup'); if (click && el && el === downEl) fire(el, 'click', { detail:1 }); downEl = null;
+  }
+  // keys, as a keyboard gives them, to whatever has the focus
+  function key(k, extra = {}){
+    const D = cur.D, A = cur.A, t = D.activeElement || D.body, o = Object.assign({ key:k, bubbles:true, cancelable:true, composed:true, view:A }, extra);
+    const ok = t.dispatchEvent(new A.KeyboardEvent('keydown', o));
+    if (ok && k.length === 1 && !extra.metaKey && t.matches('input,textarea')){ t.value += k; t.dispatchEvent(new A.InputEvent('input', { bubbles:true, data:k, inputType:'insertText' })); }
+    t.dispatchEvent(new A.KeyboardEvent('keyup', o));
+  }
+
+  /* ---------- targets, in the app's pixels, worked out from the CRM as it is at that moment ---------- */
+  const q = (s, r) => (r || cur.D).querySelector(s);
+  const vis = s => [...cur.D.querySelectorAll(s)].find(e => e.offsetParent && e.getClientRects().length);
+  const mid = (r, dx = 0, dy = 0) => ({ x:r.left + r.width / 2 + dx, y:r.top + r.height / 2 + dy });
+  const at = (s, dx, dy) => () => { const e = vis(s); return e ? mid(e.getBoundingClientRect(), dx, dy) : null; };
+  const G = { grab:{ x:0, y:0 } };
+  const T = {
+    kestrel:() => { const r = [...cur.D.querySelectorAll('tr[data-id]')].find(e => /Kestrel/.test(e.textContent)); const b = r.getBoundingClientRect(); return { x:420, y:b.top + b.height / 2 }; },
+    close:at('.crm-sheet [data-a="close"], [data-a="close"]'),
+    face:at('#crm-v-pipeline .kbx-fp [data-who]'),
+    card:() => { const e = [...cur.D.querySelectorAll('.kbx-c[data-col="nego"] .kbx-k')].find(k => /Pilot to production/.test(k.textContent) && !k.classList.contains('ghost')); return e ? mid(e.getBoundingClientRect(), 55, 12) : null; },
+    edge:() => ({ x:q('.kbx-bd').getBoundingClientRect().right - 36, y:G.grab.y + 10 }),   // inside the board's 48px scroll zone
+    won:() => { const b = q('.kbx-c[data-col="won"]').getBoundingClientRect(); return { x:b.left + b.width / 2 - 20, y:250 }; },
+    sort:at('.crm-ksort'), dir:at('#crm-p-ksort [data-a="dir"]'), list:at('.kbx-vw [data-v="list"]'),
+    filter:at('.crm-kftr'), fclose:at('#crm-p-kflt [data-k="close"]'), quarter:at('#crm-p-kflt [data-v="quarter"]'),
+    me:at('.crm-me'), dark:at('#crm-p-me .pfm-th', 60, 0),
+    nav:k => at(`.crm-nav [data-go="${k}"]`),
+    title:() => { const r = vis('.crm-h1').getBoundingClientRect(); return { x:r.left + 44, y:r.top + r.height / 2 + 2 }; },
+    commit:at('#crm-v-forecast button[data-ax="commit"]'),
+    submit:() => { const r = finalRect(vis('#crm-v-forecast .crm-sub')); return mid(r); },
+    bell:at('.crm-bell'), men:at('#crm-p-ntf .ntx-tabs [data-v="men"]'), all:at('#crm-p-ntf .ntx-all'),
+    outside:() => ({ x:840, y:38 }),                                 // the header's empty middle
+    luis:() => { const r = [...cur.D.querySelectorAll('[data-ib]')].find(x => /Luis Varga/.test(x.textContent)); return r ? mid(q('.crm-it', r).getBoundingClientRect(), -60, 0) : null; },
+    send:at('.crm-drff [data-ia="ok"]'),
+    art:() => { const r = vis('.crm-sbn').getBoundingClientRect(); return { x:r.left + 96, y:r.top + 64 }; },
+    sbx:at('.crm-sbn .crm-sbx'), row:at('.crm-sbm', 20, 0),
+    home:() => HOME,
+  };
+
+  /* ---------- the storyboard: the pointer's glides, the presses and keys, and the camera, in seconds into the loop ---------- */
+  const GLIDES = [], EVENTS = [], PRESSES = [];
+  const glide = (t, d, to, o = {}) => GLIDES.push(Object.assign({ t, d, to }, o));
+  const click = (t, also) => { PRESSES.push({ t }); EVENTS.push({ t, run:down }, { t:t + .06, run:() => { up(); also && also(); } }); };
+  const at$ = (t, run) => EVENTS.push({ t, run });
+  // 01 Accounts at rest, 02 Kestrel Robotics and its details panel
+  glide(1.55, .90, T.kestrel, { arc:.12 });                          // down the rows to Kestrel Robotics
+  click(2.70);
+  glide(4.15, .85, T.close);                                         // up the panel to its X
+  click(5.20);
+  // 03 the command palette: ⌘K, "pipe" at 150 ms a key, Enter on Pipeline
+  at$(6.00, () => key('k', { metaKey:true, code:'KeyK' }));
+  [...'pipe'].forEach((ch, i) => at$(6.40 + i * .15, () => key(ch)));
+  at$(7.80, () => key('Enter'));
+  // 04-05 the owners' faces: the tooltip "Maya Kim", then her deals alone
+  glide(8.45, .85, T.face);
+  click(10.00);
+  // 06-07 drag Kestrel's "Pilot to production" from Negotiation to Closed won, the board scrolling at its edge
+  glide(11.25, .75, T.card);
+  at$(12.10, () => { G.grab = { x:P.x, y:P.y }; down(); });
+  glide(12.30, .50, T.edge, { arc:.03 });
+  glide(13.20, .30, T.won, { arc:.05 });
+  at$(13.60, () => up(false));
+  PRESSES.push({ t:12.10, hold:1.50 - .033 });
+  // 08 sort: Soonest first -> Latest first; 09 Board -> List; 10 Filter -> Close date -> This quarter
+  glide(15.25, .55, T.sort);
+  click(16.00);
+  glide(16.30, .35, T.dir);
+  click(16.80);
+  at$(17.25, () => key('Escape'));
+  glide(17.25, .30, T.list);
+  click(17.65);
+  glide(18.65, .45, T.filter);
+  click(19.20);
+  glide(19.45, .30, T.fclose);
+  click(19.80);
+  glide(20.00, .28, T.quarter);
+  click(20.40);
+  // 11 the account menu, Dark theme (a 0.6 s crossfade), Escape
+  glide(21.15, .50, T.me);
+  click(21.80);
+  glide(22.05, .35, T.dark);
+  PRESSES.push({ t:22.60 });
+  at$(22.60, down);
+  at$(22.66, darkSwitch);                                           // SC.snapAt
+  at$(23.60, () => key('Escape'));
+  // 12 the Forecast: Closed won counts up, the agent cards play their own demos, the pointer rests on the page title
+  glide(23.70, .75, T.nav('forecast'));
+  click(24.60);
+  glide(24.85, .75, T.title);
+  // 13 Review commit scrolls to the reps; Submit
+  glide(29.45, .55, T.commit);
+  click(30.20);
+  glide(31.00, .80, T.submit, { quiet:'.crm-hero' });              // over the chart without opening its readout
+  click(32.00);
+  // 14 the bell: Notifications, Mentions, Mark all read, a click outside closes it
+  glide(33.30, .85, T.bell);
+  click(34.40);
+  glide(34.60, .30, T.men);
+  click(35.00);
+  glide(35.20, .30, T.all);
+  click(35.60);
+  glide(35.80, .30, T.outside);
+  click(36.20, () => { const p = q('#crm-p-ntf'); if (p && p.classList.contains('open')) key('Escape'); });
+  // 15 the Agent inbox: the draft to Luis Varga, Send
+  glide(36.70, .75, T.nav('inbox'));
+  click(37.60);
+  glide(37.75, .30, T.luis);
+  click(38.20);
+  glide(38.85, .70, T.send);
+  click(39.80);
+  // 16-18 Accounts; the banner's X folds it to its row, the row opens it again and its line art draws itself
+  glide(39.95, .75, T.nav('accounts'));
+  click(40.80);
+  glide(40.92, .45, T.art);                                          // over the banner: its flag lifts
+  glide(41.50, .28, T.sbx);                                          // its X: the hover fill and the tooltip "Minimise"
+  click(42.35);
+  glide(42.68, .30, T.row);                                          // the row it folds to
+  click(43.10);
+  glide(44.40, 1.0, T.home);                                         // home, where frame 0 has it
+  at$(END, crossLoop);                                               // the last 0.6 s: a crossfade to frame 0
+  EVENTS.sort((a, b) => a.t - b.t);
+
+  // the camera: boxes in the app's pixels [x, y, w] (h follows at 16:10); a move eases there, a drift creeps there
+  const B = (x, y, z) => ({ x, y, w:AW / z });
+  const FULL = B(0, 0, 1), zc = (z, cx, cy) => { const w = AW / z, h = AH / z; return { x:Math.min(AW - w, Math.max(0, cx - w / 2)), y:Math.min(AH - h, Math.max(0, cy - h / 2)), w }; };
+  const SHOTS = [
+    { t:0,     d:2.9, to:zc(1.02, 720, 450), drift:1 },               // 01 at rest, drifting to 1.02x
+    { t:2.9,   d:1.3, to:B(AW - AW / 1.3, 34, 1.3) },                 // 02 in on the details panel
+    { t:4.2,   d:1.2, to:B(AW - AW / 1.3, 62, 1.3), drift:1 },        //    drifting down it
+    { t:5.4,   d:1.4, to:FULL },                                      // 03 out for the palette
+    { t:6.8,   d:1.6, to:zc(1.02, 720, 300), drift:1 },
+    { t:8.4,   d:1.4, to:B(232, 0, 1.5) },                            // 04 in on the board's head, the faces
+    { t:9.8,   d:1.4, to:B(256, 0, 1.5), drift:1 },                   // 05 drifting right
+    { t:11.2,  d:1.3, to:B(480, 64, 1.5) },                           // 06 glide right to Negotiation and Closed won
+    { t:12.5,  d:2.5, to:B(470, 52, 1.5), drift:1 },                  // 07 the drop
+    { t:15.0,  d:1.2, to:B(480, 0, 1.5) },                            // 08 glide up to the toolbar
+    { t:16.2,  d:3.6, to:B(462, 0, 1.5), drift:1 },                   // 08-10 sort, list, filter
+    { t:19.8,  d:2.8, to:B(480, 0, 1.5), drift:1 },                   // 11 the account menu; still through the dark crossfade
+    { t:23.6,  d:1.4, to:FULL },                                      //    out
+    { t:25.2,  d:1.3, to:B(246, 0, 1.22) },                           // 12 in on the agent cards and the page title
+    { t:26.5,  d:3.9, to:B(254, 8, 1.22), drift:1 },
+    { t:30.4,  d:1.3, to:B(AW - AW / 1.25, 180, 1.25) },              // 13 pan down to the reps, the toast in frame
+    { t:31.7,  d:1.3, to:B(AW - AW / 1.25, 172, 1.25), drift:1 },
+    { t:33.0,  d:1.2, to:B(480, 0, 1.5) },                            // 14 glide up to the bell
+    { t:34.2,  d:2.4, to:B(464, 0, 1.5), drift:1 },
+    { t:36.6,  d:1.4, to:FULL },                                      // 15 out for the inbox
+    { t:38.4,  d:1.2, to:B(540, 337.5, 1.6) },                        //    in on the draft, bottom right
+    { t:39.6,  d:.8,  to:B(530, 331, 1.6), drift:1 },
+    { t:40.4,  d:1.4, to:B(0, AH - AH / 1.7, 1.7) },                  // 16 glide to the banner, bottom left
+    { t:41.8,  d:2.6, to:B(0, AH - AH / 1.7 - 14, 1.7), drift:1 },    // 17-18 the fold and the art
+    { t:44.4,  d:1.4, to:FULL },                                      //    out to exactly 1x
+  ];
+  // each shot starts from where the one before ended
+  SHOTS.forEach((s, i) => { s.from = i ? SHOTS[i - 1].to : FULL; });
+
+  /* ---------- the pointer's glides: each starts at its time and eases to its target on a shallow arc. The target is read
+     every frame, so the pointer lands on a control even while the page under it is still moving ---------- */
+  let gi = -1, from = null, QUIET = null;
+  function pointer(t){
+    let g = null, k = -1;
+    for (let i = 0; i < GLIDES.length; i++){ if (GLIDES[i].t <= t) { g = GLIDES[i]; k = i; } }
+    if (g){
+      if (k !== gi){ gi = k; from = { x:P.x, y:P.y }; }
+      // the target is read every frame until the pointer arrives, then it stays put, as a hand on a mouse would
+      const u = Math.min(1, (t - g.t) / g.d), e = PTR_EASE(u), dest = g.fin || g.to() || from;
+      if (u >= 1 && !g.fin) g.fin = { x:dest.x, y:dest.y };
+      QUIET = u < 1 ? g.quiet || null : null;
+      // a quadratic arc: the control point sits off the straight line by a share of its length, bowing upward
+      const dx = dest.x - from.x, dy = dest.y - from.y, n = Math.hypot(dx, dy) || 1, a = (g.arc == null ? .08 : g.arc) * n;
+      let c = { x:(from.x + dest.x) / 2 - dy / n * a, y:(from.y + dest.y) / 2 + dx / n * a };
+      if (c.y > (from.y + dest.y) / 2) c = { x:from.x + dest.x - c.x, y:from.y + dest.y - c.y };
+      P.x = (1 - e) * (1 - e) * from.x + 2 * (1 - e) * e * c.x + e * e * dest.x;
+      P.y = (1 - e) * (1 - e) * from.y + 2 * (1 - e) * e * c.y + e * e * dest.y;
+    }
+    // the press: the pointer shrinks to .87 in 33ms and comes back in 50ms; held down for a drag, it stays small
+    let s = 1;
+    for (const p of PRESSES){ const d = t - p.t, hold = p.hold || .03;
+      if (d < 0) continue;
+      if (d < .033) s = Math.min(s, 1 - .13 * d / .033);
+      else if (d < .033 + hold) s = Math.min(s, .87);
+      else if (d < .083 + hold) s = Math.min(s, .87 + .13 * (d - .033 - hold) / .05); }
+    ptr.style.transform = `translate(${P.x - 6}px,${P.y - 3.5}px) scale(${s})`;
+  }
+
+  // Dark theme: the template switches in one frame, so the switch runs inside a view transition, a 0.6 s crossfade from the
+  // last light frame to dark. The visitor's own stored theme is left as it was
+  function darkSwitch(){
+    let prev = null; try { prev = localStorage.getItem('dmui-theme'); } catch (e) {}
+    const run = () => { up(); try { prev == null ? localStorage.removeItem('dmui-theme') : localStorage.setItem('dmui-theme', prev); } catch (e) {} };
+    // the capture script hands over the last light frame (SC.snap); without one, the template's own view transition fades
+    if (snapOn){ snap.style.display = 'block'; snap.style.opacity = 1; snapT = SC.snapAt; run(); }
+    else if (cur.D.startViewTransition) cur.D.startViewTransition(run); else run();
+  }
+  let snapOn = false, snapT = -1;
+  // the loop's seam: the next copy (light, Accounts, at rest) takes over underneath and the dark one fades away over it
+  function crossLoop(){
+    if (!nxt || !nxt.ready) return;
+    old = cur; cur = nxt; nxt = null;
+    old.f.className = 'old'; cur.f.className = 'cur';
+    held = false; downEl = null; over = null; chain = []; lastX = lastY = -1; hover(true);
+  }
+
+  /* ---------- the camera: one flat transform; the zoom eases in log space about the fixed point of the two boxes ---------- */
+  let camBox = FULL;
+  function camera(t){
+    let s = null;
+    for (const x of SHOTS){ if (x.t <= t) s = x; }
+    let b = FULL;
+    if (s){
+      const u = Math.min(1, (t - s.t) / s.d), p = s.drift ? DRIFT_EASE(u) : CAM_EASE(u), A = s.from, Z = s.to;
+      const w = Math.exp(Math.log(A.w) + (Math.log(Z.w) - Math.log(A.w)) * p), k = Math.abs(Z.w - A.w) > .5 ? (w - A.w) / (Z.w - A.w) : p;
+      b = { x:A.x + (Z.x - A.x) * k, y:A.y + (Z.y - A.y) * k, w };
+    }
+    camBox = b;
+    const z = AW / b.w;
+    cam.style.transform = pl.style.transform = z === 1 && !b.x && !b.y ? '' : `translate(${-b.x * K * z}px,${-b.y * K * z}px) scale(${z})`;
+    window.SC.zoom = z;
+  }
+
+  /* ---------- the loop ---------- */
+  function reset(){
+    gi = -1; GLIDES.forEach(g => { g.fin = null; }); P.x = HOME.x; P.y = HOME.y; held = false; downEl = null;
+    if (old){ old.f.remove(); old = null; }
+    if (!nxt) setTimeout(() => { nxt = load(null); }, 500);          // the next loop's copy, warming up underneath
+  }
+  let t0 = 0, last = -1, fired = 0;
+  window.SC = { running:false, ready:false, zoom:1, time:() => ((performance.now() - t0) / 1000) % L, start:() => t0, nextReady:() => !!(nxt && nxt.ready), box:() => camBox, L, snapAt:22.66,
+    // the capture script's still of the stage just before the theme changes (pointer hidden), faded out over the dark frame
+    hidePtr:on => { pl.style.visibility = on ? 'hidden' : ''; },
+    snap:url => new Promise(res => { snap.onload = () => { snapOn = true; res(true); }; snap.onerror = () => res(false); snap.src = url; }) };
+  function tick(now){
+    const t = ((now - t0) / 1000) % L;
+    if (t < last){ reset(); fired = 0; }
+    pointer(t); moved();
+    while (fired < EVENTS.length && EVENTS[fired].t <= t){ EVENTS[fired].run(); fired++; }
+    if (old) old.f.style.opacity = 1 - FADE_EASE(Math.min(1, (t - END) / FADE));
+    if (snapT >= 0){ const u = (t - snapT) / FADE; if (u >= 1 || u < 0){ snap.style.display = 'none'; snapT = -1; snapOn = false; } else snap.style.opacity = 1 - FADE_EASE(u); }
+    last = t;
+    camera(t);
+    requestAnimationFrame(tick);
+  }
+
+  cur = load(c => {
+    c.f.className = 'cur';
+    pointer(0); hover(true); fit.classList.add('on');
+    if (REDUCE) return;                                             // reduced motion: one still wide shot
+    // ?manual (the capture script): the loop starts when SC.go() is called, on an exact frame of the virtual clock
+    const go = () => { if (window.SC.running) return; t0 = performance.now(); last = -1; window.SC.running = true; reset(); requestAnimationFrame(tick); };
+    window.SC.ready = true; window.SC.go = go;
+    if (!MANUAL) setTimeout(go, 700);
+  });
+})();
+</script>
+</body>
+</html>
