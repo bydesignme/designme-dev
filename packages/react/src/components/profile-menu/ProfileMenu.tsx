@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 import { useControllable, useIsoLayoutEffect } from '../../lib/hooks';
-import { Icon } from '../../lib/icons';
+import { Icon, type IconName } from '../../lib/icons';
 import { avatarInk, Fold, Swap, Tip } from '../../lib/motion';
 import { usePopover } from '../../lib/popover';
 import '../../designme.css';
@@ -15,7 +15,8 @@ export type ProfileMenuTint = 'pb' | 'pl' | 'pm' | 'pp' | 'pr' | 'py' | 'pk' | '
 
 /** The theme the menu's Theme row offers: follow the device, or always light or dark */
 export type ProfileMenuTheme = 'system' | 'light' | 'dark';
-const THEMES: { value: ProfileMenuTheme; label: string }[] = [{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }];
+// each choice is an icon, named by its label (aria-label and tooltip): a monitor for System, a sun for Light, the moon for Dark
+const THEMES: { value: ProfileMenuTheme; label: string; icon: IconName }[] = [{ value: 'system', label: 'System', icon: 'monitor' }, { value: 'light', label: 'Light', icon: 'sun' }, { value: 'dark', label: 'Dark', icon: 'moon' }];
 
 /** One workspace the account belongs to */
 export interface ProfileMenuWorkspace {
@@ -171,12 +172,12 @@ export function ProfileMenu({
           ))}
         </div>
         <div className="dm-sep" role="separator" />
-        {/* the theme row: its label, and a small three-way choice on the segmented track; the menu stays open so the change shows */}
+        {/* the theme row: its label, and a small three-way choice of icons on the segmented track; the menu stays open so the change shows */}
         <div className="dm-pfm-th" role="group" aria-label={themeLabel}>
           <Icon name="moon" /><span aria-hidden="true">{themeLabel}</span>
           <span className="dm-seg2 dm-pfm-ths" ref={thRow}>
             <span className="dm-knob" style={knob} />
-            {THEMES.map(o => <button key={o.value} type="button" className="dm-pfm-tho" role="menuitemradio" aria-checked={o.value === th} tabIndex={-1} onClick={() => setTh(o.value)}>{o.label}</button>)}
+            {THEMES.map(o => <Tip key={o.value} label={o.label}><button type="button" className="dm-pfm-tho" role="menuitemradio" aria-checked={o.value === th} aria-label={o.label} tabIndex={-1} onClick={() => setTh(o.value)}><Icon name={o.icon} /></button></Tip>)}
           </span>
         </div>
         <button type="button" className="dm-mi dm-pfm-ky" role="menuitem" tabIndex={-1} onClick={() => { const had = pop.current?.contains(document.activeElement); menu.close(); showKeys(true); if (had) setTimeout(() => closeKeys.current?.focus()); }}>

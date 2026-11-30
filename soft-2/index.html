@@ -9925,12 +9925,14 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
 .pfm-me .muted{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pfm-pop .mi .pfm-lg{width:24px;height:24px;font-size:11px;border-radius:calc(7px * var(--rk-m,var(--rk)))}
 .pfm-pop .mi .d{white-space:nowrap}
-/* the theme row (owner, 28 Nov): Theme, and a small three-way choice in the row, System, Light and Dark, on the segmented
-   control's grey track with its sliding knob. The row itself has no hover: its three choices are what you press */
+/* the theme row (owner, 28 Nov): Theme, and a small three-way choice in the row on the segmented control's grey track with its
+   sliding knob. The choices are icons (owner, 30 Nov): a monitor for System, a sun for Light, the moon for Dark, each named by
+   its aria-label and the core tooltip, in square-ish segments of one width. The row itself has no hover: its three choices
+   are what you press */
 .pfm-th{display:flex;align-items:center;gap:10px;padding:2px 2px 2px var(--s-2);font-size:13px;color:var(--fg)}
 .pfm-th>.i{color:var(--fg2)}
 .pfm-ths{margin-left:auto}
-.pfm-ths button{height:24px;padding:0 var(--s-2);font-size:12px}
+.pfm-ths button{display:inline-flex;align-items:center;justify-content:center;width:32px;height:24px;padding:0}
 .pfm-ths button[aria-checked="true"]{color:var(--fg)}
 .pfm-ky .kbd{margin-left:auto}
 /* the shortcuts: a plain list of keys and what they do, 16px in from every edge; Close sits on the title's line with its glyph
@@ -12204,6 +12206,7 @@ button.pvb-row:focus-visible{outline-offset:-2px}
 <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
 <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M5 15c-1.5 1-2 3.5-2 6 2.5 0 5-.5 6-2M14.5 4.5c3-1.3 5.4-1.2 5.4-1.2s.1 2.4-1.2 5.4c-1.3 3-4.7 6.6-8.2 8.5l-3.2-3.2c1.9-3.5 5.5-6.9 7.2-9.5z"/><circle cx="15" cy="9" r="1.5"/></symbol>
 <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.4 0 1.8-1 1.4-2-.5-1.2.3-2.5 1.6-2.5h2a3.5 3.5 0 0 0 3.5-3.5c0-5-3.8-9-8.5-9z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.3" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z"/></symbol>
 <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></symbol>
 <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4.5H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7M10.5 12H20M16.5 8.5 20 12l-3.5 3.5"/></symbol>
@@ -13880,7 +13883,7 @@ button.pvb-row:focus-visible{outline-offset:-2px}
     <div class="sep" role="separator"></div>
     <div class="pfm-grp" role="group"><div class="ph pfm-gl" role="none">Workspaces</div><div class="pfm-wsl"></div></div>
     <div class="sep" role="separator"></div>
-    <div class="pfm-th" role="group" aria-label="Theme">{moon}<span aria-hidden="true">Theme</span><span class="seg2 pfm-ths"><button class="pfm-tho" role="menuitemradio" aria-checked="true" tabindex="-1" data-v="system">System</button><button class="pfm-tho" role="menuitemradio" aria-checked="false" tabindex="-1" data-v="light">Light</button><button class="pfm-tho" role="menuitemradio" aria-checked="false" tabindex="-1" data-v="dark">Dark</button></span></div>
+    <div class="pfm-th" role="group" aria-label="Theme">{moon}<span aria-hidden="true">Theme</span><span class="seg2 pfm-ths"><button class="pfm-tho" role="menuitemradio" aria-checked="true" tabindex="-1" data-v="system" aria-label="System" data-tip="System">{th-sys}</button><button class="pfm-tho" role="menuitemradio" aria-checked="false" tabindex="-1" data-v="light" aria-label="Light" data-tip="Light">{th-light}</button><button class="pfm-tho" role="menuitemradio" aria-checked="false" tabindex="-1" data-v="dark" aria-label="Dark" data-tip="Dark">{th-dark}</button></span></div>
     <button class="mi pfm-ky" role="menuitem" tabindex="-1">{keyboard}<span>Keyboard shortcuts</span><span class="kbd" aria-hidden="true">?</span></button>
     <div class="sep" role="separator"></div>
     <button class="mi pfm-out" role="menuitem" tabindex="-1">{logout}<span>Sign out</span></button>
@@ -25799,7 +25802,7 @@ DM.def('reactions', (r, c) => {
 });
 /* ---------- Profile menu ---------- */
 DM.def('profile-menu', (r, c) => {
-  r.innerHTML = r.innerHTML.replace('{chev}', I('chev-d','xs')).replace('{moon}', I('moon')).replace('{keyboard}', I('keyboard')).replace('{logout}', I('logout')).replace('{x}', I('x','xs'));
+  r.innerHTML = r.innerHTML.replace('{chev}', I('chev-d','xs')).replace('{moon}', I('moon')).replace('{th-sys}', I('monitor','s')).replace('{th-light}', I('sun','s')).replace('{th-dark}', I('moon','s')).replace('{keyboard}', I('keyboard')).replace('{logout}', I('logout')).replace('{x}', I('x','xs'));
   // the workspaces this account belongs to: initial, name, plan and the tint of its tile
   const WS = [['N', 'Northwind', 'Pro, 12 members', 'pb'], ['A', 'Acme Labs', 'Free, 3 members', 'pk'], ['P', 'Personal', 'Just you', 'pl']];
   const uid = Math.random().toString(36).slice(2, 7);
@@ -25878,7 +25881,7 @@ DM.def('profile-menu', (r, c) => {
   // themes while the demo loops
   tho.forEach(b => b.addEventListener('click', e => {
     if (b.dataset.v === theme) return;
-    theme = b.dataset.v; paint(); say(`Theme set to ${b.textContent}`);
+    theme = b.dataset.v; paint(); say(`Theme set to ${b.getAttribute('aria-label')}`);
     if (!e.isTrusted) return;
     if (theme === 'system'){ delete root.dataset.theme; try { localStorage.removeItem('dmui-theme'); } catch(err){} }
     else { root.dataset.theme = theme; try { localStorage.setItem('dmui-theme', theme); } catch(err){} }
