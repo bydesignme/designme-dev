@@ -273,9 +273,10 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
   /* ---------- the camera: rests at 1x, eases in on a box (in the app's pixels), holds, eases back out to exactly 1x ---------- */
   const box = (x, y, z) => ({ x, y, z });
   const Z1 = () => box(AW - AW / 1.7, 64, 1.7);                     // the drag: Negotiation and Closed won, the board's top
-  const Z2 = () => {                                                // Submit: the rep's name and Submit both in frame
-    const row = finalRect(vis('#crm-v-forecast .crm-reps tbody tr')), sub = finalRect(vis('#crm-v-forecast .crm-sub'));
-    const x0 = row.left - 12, x1 = sub.right + 12, z = Math.min(1.7, AW / (x1 - x0)), h = AH / z;
+  const Z2 = () => {                                                // Submit: the rep's name, Submit and the toast in frame
+    // (the reps' table is 1120px wide, so this holds about 1.22x: 1.7x or 1.45x would cut the names or the toast)
+    const row = finalRect(vis('#crm-v-forecast .crm-reps tbody tr'));
+    const x0 = row.left - 12, x1 = AW, z = Math.min(1.7, AW / (x1 - x0)), h = AH / z;
     return box(x0, AH - h, z);                                      // down to the app's foot, where the toast rises
   };
   const Z3 = () => {                                                // Send: the draft's words, Send and the toast
