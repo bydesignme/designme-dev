@@ -9,8 +9,9 @@
 <!-- The Sales CRM launch video v2, 16:10, about 46.6 s (owner approved storyboard v2, 30 Nov). A 1920x1200 stage filled edge to
      edge by the real template at 1440x900, scaled by 4/3, in a same-origin iframe. This page only drives it: real pointer,
      mouse, key and input events, including the board's own card drag and its edge auto-scroll. On top: a drawn pointer and a
-     flat camera (scale and move only, 1.7x at most, 1.2-1.4 s moves on a soft ease-in-out, a slow drift on every hold, close
-     beats glide from one zoomed subject to the next). Light until the Dark theme pick at 22.6 s, shown as a 0.6 s crossfade
+     flat, mostly still camera (owner, 30 Nov: no panning): five zooms (the details panel, the drag's landing, the Forecast's
+     agent cards, Send, the banner art), each a straight 1.25 s scale in to one fixed framing, a perfectly still hold, and a
+     straight scale back out to 1.0x; no drift and no glides between subjects. Light until the Dark theme pick at 22.6 s, shown as a 0.6 s crossfade
      (a view transition inside the template). The Forecast's agent cards play their own small demos. At the end the next loop's
      copy of the template, loaded and warmed up underneath (light, Accounts, the Forecast opened once off camera), takes over
      under a 0.6 s crossfade, so the last frame is frame 0. Lab only; nothing ships from here. The old 15 s cut stays at
@@ -73,9 +74,8 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
     for (let i = 0; i < 40; i++){ m = (lo + hi) / 2; const x = 3 * (1 - m) * (1 - m) * m * x1 + 3 * (1 - m) * m * m * x2 + m * m * m; if (x < t) lo = m; else hi = m; }
     return 3 * (1 - m) * (1 - m) * m * y1 + 3 * (1 - m) * m * m * y2 + m * m * m;
   };
-  const CAM_EASE = bez(.45, 0, .25, 1);           // every camera move: a soft ease-in-out, 1.2-1.4 s
-  const DRIFT_EASE = t => .5 - Math.cos(Math.PI * Math.min(1, Math.max(0, t))) / 2;   // the slow drift on a hold
-  const PTR_EASE = bez(.42, .08, .22, 1);         // the pointer's glide: a gentle start and a long arrival
+  const CAM_EASE = bez(.45, 0, .25, 1);           // every zoom: a soft ease-in-out, 1.25 s, no overshoot
+    const PTR_EASE = bez(.42, .08, .22, 1);         // the pointer's glide: a gentle start and a long arrival
   const SCROLL_EASE = bez(.45, 0, .2, 1);
   const FADE_EASE = bez(.4, 0, .2, 1);
 
@@ -297,36 +297,20 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
   at$(END, crossLoop);                                               // the last 0.6 s: a crossfade to frame 0
   EVENTS.sort((a, b) => a.t - b.t);
 
-  // the camera: boxes in the app's pixels [x, y, w] (h follows at 16:10); a move eases there, a drift creeps there
+  // the camera: boxes in the app's pixels [x, y, w] (h follows at 16:10). Five zooms, each a straight scale in to one fixed
+  // framing that holds every subject of its beat, a still hold, and a straight scale back out to the full frame, 1.25 s each
+  // way on a soft ease-in-out. Everything else plays still at 1.0x, the dark crossfade and the loop's crossfade included
   const B = (x, y, z) => ({ x, y, w:AW / z });
-  const FULL = B(0, 0, 1), zc = (z, cx, cy) => { const w = AW / z, h = AH / z; return { x:Math.min(AW - w, Math.max(0, cx - w / 2)), y:Math.min(AH - h, Math.max(0, cy - h / 2)), w }; };
-  const SHOTS = [
-    { t:0,     d:2.9, to:zc(1.02, 720, 450), drift:1 },               // 01 at rest, drifting to 1.02x
-    { t:2.9,   d:1.3, to:B(AW - AW / 1.3, 34, 1.3) },                 // 02 in on the details panel
-    { t:4.2,   d:1.2, to:B(AW - AW / 1.3, 62, 1.3), drift:1 },        //    drifting down it
-    { t:5.4,   d:1.4, to:FULL },                                      // 03 out for the palette
-    { t:6.8,   d:1.6, to:zc(1.02, 720, 300), drift:1 },
-    { t:8.4,   d:1.4, to:B(232, 0, 1.5) },                            // 04 in on the board's head, the faces
-    { t:9.8,   d:1.4, to:B(256, 0, 1.5), drift:1 },                   // 05 drifting right
-    { t:11.2,  d:1.3, to:B(480, 64, 1.5) },                           // 06 glide right to Negotiation and Closed won
-    { t:12.5,  d:2.5, to:B(470, 52, 1.5), drift:1 },                  // 07 the drop
-    { t:15.0,  d:1.2, to:B(480, 0, 1.5) },                            // 08 glide up to the toolbar
-    { t:16.2,  d:3.6, to:B(462, 0, 1.5), drift:1 },                   // 08-10 sort, list, filter
-    { t:19.8,  d:2.8, to:B(480, 0, 1.5), drift:1 },                   // 11 the account menu; still through the dark crossfade
-    { t:23.6,  d:1.4, to:FULL },                                      //    out
-    { t:25.2,  d:1.3, to:B(246, 0, 1.22) },                           // 12 in on the agent cards and the page title
-    { t:26.5,  d:3.9, to:B(254, 8, 1.22), drift:1 },
-    { t:30.4,  d:1.3, to:B(AW - AW / 1.25, 180, 1.25) },              // 13 pan down to the reps, the toast in frame
-    { t:31.7,  d:1.3, to:B(AW - AW / 1.25, 172, 1.25), drift:1 },
-    { t:33.0,  d:1.2, to:B(480, 0, 1.5) },                            // 14 glide up to the bell
-    { t:34.2,  d:2.4, to:B(464, 0, 1.5), drift:1 },
-    { t:36.6,  d:1.4, to:FULL },                                      // 15 out for the inbox
-    { t:38.4,  d:1.2, to:B(540, 337.5, 1.6) },                        //    in on the draft, bottom right
-    { t:39.6,  d:.8,  to:B(530, 331, 1.6), drift:1 },
-    { t:40.4,  d:1.4, to:B(0, AH - AH / 1.7, 1.7) },                  // 16 glide to the banner, bottom left
-    { t:41.8,  d:2.6, to:B(0, AH - AH / 1.7 - 14, 1.7), drift:1 },    // 17-18 the fold and the art
-    { t:44.4,  d:1.4, to:FULL },                                      //    out to exactly 1x
+  const FULL = B(0, 0, 1), MOVE = 1.25;
+  const ZOOMS = [
+    { in:2.90,  out:5.25,  box:B(AW - AW / 1.3, 50, 1.3) },           // 02 the details panel: its head, deals and X
+    { in:11.15, out:14.60, box:B(AW - AW / 1.18, 128, 1.18) },        // 06-07 the drag: Negotiation, Closed won and the Won toast
+    { in:25.20, out:28.95, box:B(244, 0, 1.22) },                     // 12 the Forecast: the page title and the agent cards
+    { in:38.25, out:39.95, box:B(AW - AW / 1.35, AH - AH / 1.35, 1.35) }, // 15 Luis Varga's draft: its words, Send and the toast
+    { in:41.90, out:44.45, box:B(0, AH - AH / 1.7, 1.7) },            // 17-18 the banner: its fold, its row, the art drawing
   ];
+  const SHOTS = [];
+  ZOOMS.forEach(z => SHOTS.push({ t:z.in, d:MOVE, to:z.box }, { t:z.out, d:MOVE, to:FULL }));
   // each shot starts from where the one before ended
   SHOTS.forEach((s, i) => { s.from = i ? SHOTS[i - 1].to : FULL; });
 
@@ -384,7 +368,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
     for (const x of SHOTS){ if (x.t <= t) s = x; }
     let b = FULL;
     if (s){
-      const u = Math.min(1, (t - s.t) / s.d), p = s.drift ? DRIFT_EASE(u) : CAM_EASE(u), A = s.from, Z = s.to;
+      const u = Math.min(1, (t - s.t) / s.d), p = CAM_EASE(u), A = s.from, Z = s.to;
       const w = Math.exp(Math.log(A.w) + (Math.log(Z.w) - Math.log(A.w)) * p), k = Math.abs(Z.w - A.w) > .5 ? (w - A.w) / (Z.w - A.w) : p;
       b = { x:A.x + (Z.x - A.x) * k, y:A.y + (Z.y - A.y) * k, w };
     }
