@@ -751,7 +751,7 @@
     F.A = A; F.q = ''; ask.value = ''; askx.hidden = true; renderTable();
     const parts = A.map(readOf), list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0];
     const views = Object.keys(SAVED).filter(k => SAVED[k][1].every(x => A.some(a => a.k === x.k && a.v === x.v && a.neg === x.neg))).map(k => SAVED[k][0]);
-    say(`${rows.length} accounts`); const rb = rows.length ? null : relaxed()[0];
+    say(plural(rows.length, 'account')); const rb = rows.length ? null : relaxed()[0];
     said(`${plural(rows.length, 'account')} with ${list}${rows.length && rows.length <= 3 ? `: ${rows.map(c => c.n).join(', ')}` : ''}. ${views.length ? `Applied ${views.length > 1 ? 'the saved views' : 'the saved view'} ${views.join(' and ')}${A.length > views.length ? ' and ' + plural(A.length - views.length, 'more filter') : ''}.` : 'Applied ' + plural(A.length, 'filter') + '.'}${rb ? ` Drop “${readOf(rb.f)}” and ${plural(rb.n, 'account')} ${rb.n === 1 ? 'matches' : 'match'}.` : ''}${skipped}`);
   }
   ask.addEventListener('input', () => { const t = ask.value.trim(); askx.hidden = !ask.value;
@@ -1891,8 +1891,8 @@
     // the list's summary row: what is in view, under the columns it sums up
     const ls = $('.crm-lsum', kb); ls.hidden = K.view !== 'list';
     if (K.view === 'list'){ const L = vis, up = L.filter(d => !closed(d) && d.close >= 0).sort((a, b) => a.close - b.close)[0], kc = KCALC[kCalc];
-      ls.innerHTML = `<span></span><span class="t"><b class="num">${L.length}</b> ${L.length === 1 ? 'deal' : 'deals'}</span><span class="co"><b class="num">${new Set(L.map(d => d.co)).size}</b> accounts</span>`
-        + `<span class="ow"><b class="num">${new Set(L.map(d => d.own)).size}</b> owners</span><span class="cl">${up ? `Next <b>${fmtD(up.close)}</b>` : ''}</span>`
+      ls.innerHTML = `<span></span><span class="t"><b class="num">${L.length}</b> ${L.length === 1 ? 'deal' : 'deals'}</span><span class="co"><b class="num">${new Set(L.map(d => d.co)).size}</b> ${new Set(L.map(d => d.co)).size === 1 ? 'account' : 'accounts'}</span>`
+        + `<span class="ow"><b class="num">${new Set(L.map(d => d.own)).size}</b> ${new Set(L.map(d => d.own)).size === 1 ? 'owner' : 'owners'}</span><span class="cl">${up ? `Next <b>${fmtD(up.close)}</b>` : ''}</span>`
         + `<span class="v"><button class="crm-cfb" data-pop="#crm-p-calc" data-pop-pos="up" aria-haspopup="menu" data-tip="Average win chance ${L.length ? Math.round(sum(L, d => d.p) / L.length) : 0}%" aria-label="${kc[0]} of the deals in view, ${kc[1](L)}. Change the calculation"><span class="l">${kc[0]}</span><b class="num">${kc[1](L)}</b></button></span>`; }
     $('.kbx-clr', kb).hidden = !filtering;
     const ks = $$('.kbx-k', cols), keep = ks.find(k => k.dataset.id === kFocus) || ks[0]; if (keep) keep.tabIndex = 0;
