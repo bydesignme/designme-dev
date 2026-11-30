@@ -270,7 +270,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
   glide(31.00, .80, T.submit, { quiet:'.crm-hero' });              // over the chart without opening its readout
   click(32.00);
   // 14 the bell: Notifications, Mentions, Mark all read, a click outside closes it
-  glide(33.30, .85, T.bell);
+  glide(33.30, .85, T.bell, { quiet:'.crm-hero' });
   click(34.40);
   glide(34.60, .30, T.men);
   click(35.00);
@@ -279,20 +279,20 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
   glide(35.80, .30, T.outside);
   click(36.20, () => { const p = q('#crm-p-ntf'); if (p && p.classList.contains('open')) key('Escape'); });
   // 15 the Agent inbox: the draft to Luis Varga, Send
-  glide(36.70, .75, T.nav('inbox'));
+  glide(36.70, .75, T.nav('inbox'), { quiet:'.crm-hero' });
   click(37.60);
   glide(37.75, .30, T.luis);
   click(38.20);
   glide(38.85, .70, T.send);
   click(39.80);
   // 16-18 Accounts; the banner's X folds it to its row, the row opens it again and its line art draws itself
-  glide(39.95, .75, T.nav('accounts'));
-  click(40.80);
-  glide(40.92, .45, T.art);                                          // over the banner: its flag lifts
-  glide(41.50, .28, T.sbx);                                          // its X: the hover fill and the tooltip "Minimise"
-  click(42.35);
-  glide(42.68, .30, T.row);                                          // the row it folds to
-  click(43.10);
+  glide(39.95, 1.0, T.nav('accounts'));                             // Accounts once the glide shows the sidebar's foot,
+  click(41.10);                                                      // so the view's switch never leaves an empty frame
+  glide(41.22, .42, T.art);                                          // over the banner: its flag lifts
+  glide(41.76, .28, T.sbx);                                          // its X: the hover fill and the tooltip "Minimise"
+  click(42.62);
+  glide(42.95, .28, T.row);                                          // the row it folds to
+  click(43.34);
   glide(44.40, 1.0, T.home);                                         // home, where frame 0 has it
   at$(END, crossLoop);                                               // the last 0.6 s: a crossfade to frame 0
   EVENTS.sort((a, b) => a.t - b.t);
