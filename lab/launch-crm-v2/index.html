@@ -390,7 +390,9 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
     }
     camBox = b;
     const z = AW / b.w;
-    cam.style.transform = pl.style.transform = z === 1 && !b.x && !b.y ? '' : `translate(${-b.x * K * z}px,${-b.y * K * z}px) scale(${z})`;
+    // filmed (SC.film, set by the capture script), the stage is drawn unmoved and the capture applies this box itself, resampled
+    // at its exact sub-pixel place: the browser snaps a scaled iframe to whole pixels, so a slow drift would move in 1px steps
+    cam.style.transform = pl.style.transform = window.SC.film || (z === 1 && !b.x && !b.y) ? '' : `translate(${-b.x * K * z}px,${-b.y * K * z}px) scale(${z})`;
     window.SC.zoom = z;
   }
 
@@ -401,7 +403,7 @@ html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
     if (!nxt) setTimeout(() => { nxt = load(null); }, 500);          // the next loop's copy, warming up underneath
   }
   let t0 = 0, last = -1, fired = 0;
-  window.SC = { running:false, ready:false, zoom:1, time:() => ((performance.now() - t0) / 1000) % L, start:() => t0, nextReady:() => !!(nxt && nxt.ready), box:() => camBox, L, snapAt:22.66,
+  window.SC = { running:false, ready:false, film:false, zoom:1, time:() => ((performance.now() - t0) / 1000) % L, start:() => t0, nextReady:() => !!(nxt && nxt.ready), box:() => camBox, L, snapAt:22.66,
     // the capture script's still of the stage just before the theme changes (pointer hidden), faded out over the dark frame
     hidePtr:on => { pl.style.visibility = on ? 'hidden' : ''; },
     snap:url => new Promise(res => { snap.onload = () => { snapOn = true; res(true); }; snap.onerror = () => res(false); snap.src = url; }) };
