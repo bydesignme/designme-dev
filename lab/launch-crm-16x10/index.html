@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sales CRM launch</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<!-- The Sales CRM launch video, 16:10 (owner approved the storyboard, 30 Nov). A 1920x1200 stage filled edge to edge by the
+     real template at 1440x900, scaled by 4/3, in a same-origin iframe. This page only drives it: real pointer, mouse, key and
+     input events, including the board's own card drag and its edge auto-scroll. On top: a drawn pointer and a flat camera
+     (scale and move only, 1.7x at most, cubic-bezier(.65,0,.25,1)). Showcase-only touches live here, never in the template:
+     the Forecast's agent cards hold still (their own small pointers hidden) so only one pointer is on screen, and a smooth
+     scroll the template asks for is played on the page's clock. At the loop's seam the next loop runs on a fresh copy of the
+     template, loaded and warmed up underneath, so its data starts over. Lab only; nothing ships from here. One cut: Soft light. -->
+<style>
+:root{--bg:#fff}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+/* the fixed 1920x1200 stage, scaled down to fit a smaller window */
+.sc-fit{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0;overflow:hidden;background:var(--bg);opacity:0;transition:opacity .3s}
+.sc-fit.on{opacity:1}
+/* the camera: a flat scale and move of everything on the stage, never a tilt */
+.sc-cam{position:absolute;left:0;top:0;width:1920px;height:1200px;transform-origin:0 0}
+/* the app at 1440x900, scaled by 4/3 to fill the stage */
+.sc-app{position:absolute;left:0;top:0;width:1440px;height:900px;transform:scale(1.3333333333);transform-origin:0 0;background:#fff}
+.sc-app iframe{position:absolute;left:0;top:0;display:block;width:1440px;height:900px;border:0;pointer-events:none;background:#fff}
+.sc-app iframe.next{z-index:0}
+.sc-app iframe.cur{z-index:1}
+/* the pointer: a plain arrow that becomes a hand over anything clickable, in the app's own pixels */
+.sc-ptr{position:absolute;left:0;top:0;width:28px;height:28px;pointer-events:none;z-index:5;transform-origin:6px 3.5px}
+.sc-ptr svg{position:absolute;left:0;top:0}
+.sc-ptr .hand{display:none}
+.sc-ptr.hand .hand{display:block}.sc-ptr.hand .arrow{display:none}
+@media (prefers-reduced-motion:reduce){.sc-ptr{display:none}}
+</style>
+</head>
+<body>
+<div class="sc-fit" id="fit">
+  <div class="sc-cam" id="cam">
+    <div class="sc-app" id="app">
+      <div class="sc-ptr" id="ptr" aria-hidden="true">
+        <svg class="arrow" width="28" height="28" viewBox="0 0 28 28"><path d="M6 3.5v18.2l4.4-4.2 2.8 6.6 3.1-1.3-2.8-6.5h6.1z" fill="#0a0a0a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <svg class="hand" width="28" height="28" viewBox="0 0 28 28"><path d="M10.2 13.2V5.6a1.7 1.7 0 0 1 3.4 0v6.1-1.4a1.7 1.7 0 0 1 3.4 0v1.6-.9a1.7 1.7 0 0 1 3.4 0v1.5a1.6 1.6 0 0 1 3.1.6v5.3c0 3.7-2.6 6.4-6.3 6.4h-1.6c-2.2 0-3.6-.9-4.8-2.5l-3.9-5.4a1.7 1.7 0 0 1 2.6-2.2z" fill="#fff" stroke="#0a0a0a" stroke-width="1.4" stroke-linejoin="round"/><path d="M13.6 12v4.2M17 12.4v3.8M20.4 13v3.2" stroke="#0a0a0a" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const SRC = '/templates/sales-crm?embed=1&style=soft&theme=light';
+  const W = 1920, H = 1200, K = 4 / 3, AW = 1440, AH = 900, L = 15.0;
+  const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches, MANUAL = new URLSearchParams(location.search).has('manual');
+  const fit = document.getElementById('fit'), cam = document.getElementById('cam'), app = document.getElementById('app'), ptr = document.getElementById('ptr');
+  // at 1920x1200 the stage is drawn as it is; a smaller window gets it scaled down to fit, centred
+  const fitStage = () => { const k = Math.min(innerWidth / W, innerHeight / H);
+    fit.style.transform = k >= .999 && k <= 1.001 ? '' : `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`; };
+  fitStage(); addEventListener('resize', fitStage);
+
+  /* cubic-bezier(x1,y1,x2,y2) as a function of linear progress, solved for x */
+  const bez = (x1, y1, x2, y2) => t => {
+    if (t <= 0) return 0; if (t >= 1) return 1;
+    let lo = 0, hi = 1, m = t;
+    for (let i = 0; i < 40; i++){ m = (lo + hi) / 2; const x = 3 * (1 - m) * (1 - m) * m * x1 + 3 * (1 - m) * m * m * x2 + m * m * m; if (x < t) lo = m; else hi = m; }
+    return 3 * (1 - m) * (1 - m) * m * y1 + 3 * (1 - m) * m * m * y2 + m * m * m;
+  };
+  const CAM_EASE = bez(.65, 0, .25, 1);           // every camera move (the approved storyboard)
+  const PTR_EASE = bez(.4, .1, .2, 1);            // the pointer's glide: a gentle start and a long arrival (motion spec 3.6)
+  const SCROLL_EASE = bez(.45, 0, .2, 1);
+
+  /* ---------- the template copies: the one on screen, and the next one warming up underneath ---------- */
+  let cur = null, nxt = null;                     // { f, D, A, ready }
+  const real = () => cur;
+  function load(onReady, last){
+    const f = document.createElement('iframe');
+    f.title = 'Sales CRM, driven by the showcase'; f.tabIndex = -1; f.className = 'next'; f.src = SRC;
+    app.insertBefore(f, ptr);
+    const c = { f, D:null, A:null, ready:false };
+    f.addEventListener('load', () => {
+      c.D = f.contentDocument; c.A = f.contentWindow;
+      const go = () => {
+        if (!c.D.querySelector('.crm-nav [data-go="forecast"]')) return c.A.setTimeout(go, 100);
+        prepare(c);
+        // the warm-up, off camera and the same for every copy: the Forecast once (so its Closed won has a figure to count up
+        // from later), then the Agent inbox, then (the first copy only) Accounts, where every loop starts
+        const nav = k => c.D.querySelector(`.crm-nav [data-go="${k}"]`).click();
+        setTimeout(() => { nav('forecast');
+          setTimeout(() => { nav('inbox');
+            setTimeout(() => { if (last) nav(last); setTimeout(() => { c.ready = true; onReady && onReady(c); }, last ? 1400 : 700); }, 700); }, 700); }, 300);
+      };
+      go();
+    });
+    return c;
+  }
+
+  /* each copy: the CRM's own :hover and :active rules copied as classes (the drawn pointer gives them), the Forecast's agent
+     cards held, their small pointers hidden, and smooth scrolls played on the page's clock */
+  function prepare(c){
+    const { D, A } = c, out = [];
+    const walk = list => { for (const r of list){
+      if (r instanceof A.CSSStyleRule && /:hover|:active/.test(r.selectorText)) out.push(r.selectorText.replace(/:hover/g, '.sc-h').replace(/:active/g, '.sc-a') + '{' + r.style.cssText + '}');
+      if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+    } };
+    for (const s of D.styleSheets){ try { walk(s.cssRules); } catch (e) {} }
+    const st = D.createElement('style'); st.id = 'sc-states';
+    st.textContent = out.join('\n') + '\n.crm-axc{visibility:hidden!important}';
+    D.head.appendChild(st);
+    // the agent cards' own loops pause while a pointer rests on a card: each card, as it is drawn, is told one rests there
+    const hold = () => D.querySelectorAll('.crm-ax:not([data-sc-held])').forEach(k => { k.setAttribute('data-sc-held', ''); k.dispatchEvent(new A.PointerEvent('pointerenter', { pointerType:'mouse' })); });
+    new A.MutationObserver(hold).observe(D.body, { childList:true, subtree:true }); hold();
+    // a smooth scroll (Review commit's jump to the reps) runs on rAF, so it plays on the page's clock and can be filmed
+    const orig = A.Element.prototype.scrollIntoView;
+    c.pend = new Map();
+    A.Element.prototype.scrollIntoView = function(o){
+      if (!o || typeof o !== 'object' || o.behavior !== 'smooth') return orig.call(this, o);
+      const anc = []; for (let e = this.parentElement; e; e = e.parentElement) anc.push(e); anc.push(D.scrollingElement);
+      const before = anc.map(e => [e.scrollTop, e.scrollLeft]);
+      orig.call(this, Object.assign({}, o, { behavior:'instant' }));
+      const moves = anc.map((e, i) => ({ e, t0:before[i][0], l0:before[i][1], t1:e.scrollTop, l1:e.scrollLeft })).filter(m => m.t0 !== m.t1 || m.l0 !== m.l1);
+      moves.forEach(m => { m.e.scrollTop = m.t0; m.e.scrollLeft = m.l0; c.pend.set(m.e, m); });
+      const s = A.performance.now(), dur = 600;
+      const step = () => { const p = Math.min(1, (A.performance.now() - s) / dur), e = SCROLL_EASE(p);
+        moves.forEach(m => { m.e.scrollTop = m.t0 + (m.t1 - m.t0) * e; m.e.scrollLeft = m.l0 + (m.l1 - m.l0) * e; });
+        if (p < 1) A.requestAnimationFrame(step); else moves.forEach(m => c.pend.delete(m.e)); };
+      A.requestAnimationFrame(step);
+    };
+  }
+  // where an element will sit once a smooth scroll in progress has finished
+  function finalRect(el){
+    const r = el.getBoundingClientRect(); let dx = 0, dy = 0;
+    for (const [e, m] of cur.pend) if (e.contains(el)){ dy -= m.t1 - e.scrollTop; dx -= m.l1 - e.scrollLeft; }
+    return { left:r.left + dx, top:r.top + dy, right:r.right + dx, bottom:r.bottom + dy, width:r.width, height:r.height };
+  }
+
+  /* ---------- the mouse: the drawn pointer's position, and the events a real mouse would give ---------- */
+  const HOME = { x:1012, y:452 };
+  const P = { x:HOME.x, y:HOME.y };
+  let over = null, chain = [], downEl = null, held = false;
+  const Ev = (type, x, y, extra = {}) => {
+    const A = cur.A, base = { bubbles:!/enter|leave/.test(type), cancelable:true, composed:true, clientX:x, clientY:y, screenX:x, screenY:y, view:A, button:0, buttons:held ? 1 : 0 };
+    return /^pointer/.test(type) ? new A.PointerEvent(type, Object.assign(base, { pointerId:1, pointerType:'mouse', isPrimary:true, width:1, height:1, pressure:held ? .5 : 0 }, extra))
+      : new A.MouseEvent(type, Object.assign(base, extra));
+  };
+  const fire = (el, type, extra) => el && el.dispatchEvent(Ev(type, P.x, P.y, extra));
+  const skip = e => e.matches('.crm-ax');         // the agent cards stay held whatever the pointer does
+  function hover(force){
+    const D = cur.D, el = D.elementFromPoint(P.x, P.y), ch = [];
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) ch.push(e);
+    if (el !== over || force){
+      if (over && over.isConnected){ fire(over, 'pointerout'); fire(over, 'mouseout'); }
+      chain.filter(e => !ch.includes(e)).forEach(e => { e.classList.remove('sc-h'); if (!skip(e) && e.isConnected){ fire(e, 'pointerleave'); fire(e, 'mouseleave'); } });
+      if (el){ fire(el, 'pointerover'); fire(el, 'mouseover'); }
+      ch.filter(e => !chain.includes(e)).reverse().forEach(e => { e.classList.add('sc-h'); if (!skip(e)){ fire(e, 'pointerenter'); fire(e, 'mouseenter'); } });
+      over = el; chain = ch;
+    }
+    ptr.classList.toggle('hand', held || ch.some(e => cur.A.getComputedStyle(e).cursor === 'pointer' || e.matches('button,a[href],[role="button"],.kbx-k,tr[data-id]')));
+  }
+  let lastX = -1, lastY = -1;
+  function moved(){
+    if (P.x === lastX && P.y === lastY) return;
+    lastX = P.x; lastY = P.y; hover();
+    fire(over, 'pointermove'); fire(over, 'mousemove');
+  }
+  // a press: down now, up and the click a few frames later; the control answers on the press
+  function down(){ held = true; downEl = over; chain.forEach(e => e.classList.add('sc-a')); fire(downEl, 'pointerdown'); fire(downEl, 'mousedown'); }
+  function up(click = true){
+    held = false; const el = over; chain.forEach(e => e.classList.remove('sc-a')); cur.D.querySelectorAll('.sc-a').forEach(e => e.classList.remove('sc-a'));
+    fire(el, 'pointerup'); fire(el, 'mouseup'); if (click && el && el === downEl) fire(el, 'click', { detail:1 }); downEl = null;
+  }
+  // keys, as a keyboard gives them, to whatever has the focus
+  function key(k, extra = {}){
+    const D = cur.D, A = cur.A, t = D.activeElement || D.body, o = Object.assign({ key:k, bubbles:true, cancelable:true, composed:true, view:A }, extra);
+    const ok = t.dispatchEvent(new A.KeyboardEvent('keydown', o));
+    if (ok && k.length === 1 && !extra.metaKey && t.matches('input,textarea')){ t.value += k; t.dispatchEvent(new A.InputEvent('input', { bubbles:true, data:k, inputType:'insertText' })); }
+    t.dispatchEvent(new A.KeyboardEvent('keyup', o));
+  }
+
+  /* ---------- targets, in the app's pixels, worked out from the CRM as it is at that moment ---------- */
+  const q = (s, r) => (r || cur.D).querySelector(s);
+  const vis = s => [...cur.D.querySelectorAll(s)].find(e => e.offsetParent && e.getClientRects().length);
+  const mid = (r, dx = 0, dy = 0) => ({ x:r.left + r.width / 2 + dx, y:r.top + r.height / 2 + dy });
+  const at = (s, dx, dy) => () => { const e = vis(s); return e ? mid(e.getBoundingClientRect(), dx, dy) : null; };
+  const T = {
+    kestrel:() => { const r = [...cur.D.querySelectorAll('tr[data-id]')].find(e => /Kestrel/.test(e.textContent)); const b = r.getBoundingClientRect(); return { x:420, y:b.top + b.height / 2 }; },
+    close:at('.crmd [data-a="close"], [data-a="close"]'),
+    card:() => { const e = [...cur.D.querySelectorAll('.kbx-c[data-col="nego"] .kbx-k')].find(k => /Pilot to production/.test(k.textContent) && !k.classList.contains('ghost')); return e ? mid(e.getBoundingClientRect(), 55, 12) : null; },
+    edge:() => ({ x:q('.kbx-bd').getBoundingClientRect().right - 40, y:G.grab.y + 10 }),   // inside the board's 48px scroll zone
+    won:() => { const b = q('.kbx-c[data-col="won"]').getBoundingClientRect(); return { x:b.left + b.width / 2 - 30, y:250 }; },
+    nav:k => at(`.crm-nav [data-go="${k}"]`),
+    commit:at('#crm-v-forecast button[data-ax="commit"]'),
+    submit:() => { const r = finalRect(vis('#crm-v-forecast .crm-sub')); return mid(r); },
+    luis:() => { const r = [...cur.D.querySelectorAll('[data-ib]')].find(x => /Luis Varga/.test(x.textContent)); return r ? mid(q('.crm-it', r).getBoundingClientRect(), -60, 0) : null; },
+    send:at('.crm-drff [data-ia="ok"]'),
+  };
+  const G = { grab:{ x:0, y:0 } };
+
+  /* ---------- the pointer's glides: each starts at its time and eases to its target on a shallow arc. The target is read
+     every frame, so the pointer lands on a control even while the page under it is still moving ---------- */
+  const GLIDES = [
+    { t:.40,  d:.90, to:T.kestrel, ctrl:() => ({ x:600, y:240 }) },  // up over the table, then down the rows to Kestrel Robotics
+    { t:1.85, d:.36, to:T.close },                                   // the details panel's X
+    { t:3.70, d:.48, to:T.card },                                    // to Kestrel's "Pilot to production" in Negotiation, held by
+                                                                     // its right side so the lifted copy stays on screen at the edge
+    { t:4.36, d:.26, to:T.edge, arc:.03 },                           // dragging it to the board's right edge (it scrolls)
+    { t:5.00, d:.30, to:T.won, arc:.05 },                            // and over Closed won
+    { t:6.40, d:.66, to:T.nav('forecast') },
+    { t:7.60, d:.56, to:T.commit },                                  // Review commit
+    { t:8.76, d:.60, to:T.submit },                                  // Ari Reyes's Submit, where the reps scroll to
+    { t:9.66, d:1.02, to:T.nav('inbox') },                           // off the chip at once, so its tooltip never opens
+    { t:10.86, d:.24, to:T.luis },                                   // the agent's draft to Luis Varga
+    { t:11.62, d:.74, to:T.send },
+    { t:13.02, d:.76, to:T.nav('accounts') },
+    { t:14.02, d:.74, to:() => HOME },                               // home, where frame 0 has it
+  ];
+  let gi = -1, from = null;
+  function pointer(t){
+    let g = null, k = -1;
+    for (let i = 0; i < GLIDES.length; i++){ if (GLIDES[i].t <= t) { g = GLIDES[i]; k = i; } }
+    if (g){
+      if (k !== gi){ gi = k; from = { x:P.x, y:P.y }; }
+      const dest = g.to() || from, u = Math.min(1, (t - g.t) / g.d), e = PTR_EASE(u);
+      // a quadratic arc: the control point sits off the straight line by a share of its length, bowing upward
+      let c = g.ctrl && g.ctrl();
+      if (!c){ const dx = dest.x - from.x, dy = dest.y - from.y, n = Math.hypot(dx, dy) || 1, a = (g.arc == null ? .08 : g.arc) * n;
+        c = { x:(from.x + dest.x) / 2 - dy / n * a, y:(from.y + dest.y) / 2 + dx / n * a };
+        if (c.y > (from.y + dest.y) / 2) c = { x:from.x + dest.x - c.x, y:from.y + dest.y - c.y }; }
+      P.x = (1 - e) * (1 - e) * from.x + 2 * (1 - e) * e * c.x + e * e * dest.x;
+      P.y = (1 - e) * (1 - e) * from.y + 2 * (1 - e) * e * c.y + e * e * dest.y;
+    }
+    // the press: the pointer shrinks to .87 in 33ms and comes back in 50ms; held down for a drag, it stays small
+    let s = 1;
+    for (const p of PRESSES){ const d = t - p.t, hold = p.hold || .03;
+      if (d < 0) continue;
+      if (d < .033) s = Math.min(s, 1 - .13 * d / .033);
+      else if (d < .033 + hold) s = Math.min(s, .87);
+      else if (d < .083 + hold) s = Math.min(s, .87 + .13 * (d - .033 - hold) / .05); }
+    ptr.style.transform = `translate(${P.x - 6}px,${P.y - 3.5}px) scale(${s})`;
+  }
+
+  /* ---------- what happens when (seconds into the 15s loop) ---------- */
+  const PRESSES = [];
+  const click = (t, also) => { PRESSES.push({ t }); return [{ t, run:down }, { t:t + .05, run:() => { up(); also && also(); } }]; };
+  const EVENTS = [
+    ...click(1.40),                                                  // Kestrel Robotics: its details panel slides in
+    ...click(2.30),                                                  // the panel's X
+    { t:2.60, run:() => key('k', { metaKey:true, code:'KeyK' }) },   // ⌘K: the command palette
+    ...[...'pipe'].map((ch, i) => ({ t:2.85 + i * .075, run:() => key(ch) })),
+    { t:3.40, run:() => key('Enter') },                              // Pipeline: the board arrives
+    { t:4.30, run:() => { G.grab = { x:P.x, y:P.y }; down(); } },    // grab the card (the board's own drag)
+    { t:5.40, run:() => up(false) },                                 // drop on Closed won
+    ...click(7.20),                                                  // Forecast
+    ...click(8.30),                                                  // Review commit: the reps scroll into view
+    ...click(9.50),                                                  // Submit
+    ...click(10.80),                                                 // Agent inbox
+    ...click(11.20),                                                 // the draft to Luis Varga
+    ...click(12.50),                                                 // Send
+    { t:13.90, run:down },                                           // Accounts: pressed on this copy...
+    { t:13.95, run:swap },                                           // ...and let go on the fresh one, which opens Accounts
+  ];
+  PRESSES.push({ t:4.30, hold:1.10 - .033 }, { t:13.90, hold:.02 });
+  EVENTS.sort((a, b) => a.t - b.t);
+
+  // the fresh copy takes over under the press, so the data starts over as Accounts arrives
+  function swap(){
+    if (!nxt || !nxt.ready){ up(); return; }
+    held = false; downEl = null;
+    const old = cur; cur = nxt; nxt = null;
+    cur.f.className = 'cur'; old.f.remove();
+    over = null; chain = []; lastX = lastY = -1; hover(true);
+    const nav = q('.crm-nav [data-go="accounts"]');
+    fire(nav, 'pointerdown'); fire(nav, 'mousedown'); fire(nav, 'pointerup'); fire(nav, 'mouseup'); fire(nav, 'click', { detail:1 });
+  }
+
+  /* ---------- the camera: rests at 1x, eases in on a box (in the app's pixels), holds, eases back out to exactly 1x ---------- */
+  const box = (x, y, z) => ({ x, y, z });
+  const Z1 = () => box(AW - AW / 1.7, 64, 1.7);                     // the drag: Negotiation and Closed won, the board's top
+  const Z2 = () => {                                                // Submit: the rep's name and Submit both in frame
+    const row = finalRect(vis('#crm-v-forecast .crm-reps tbody tr')), sub = finalRect(vis('#crm-v-forecast .crm-sub'));
+    const x0 = row.left - 12, x1 = sub.right + 12, z = Math.min(1.7, AW / (x1 - x0)), h = AH / z;
+    return box(x0, AH - h, z);                                      // down to the app's foot, where the toast rises
+  };
+  const Z3 = () => {                                                // Send: the draft's words, Send and the toast
+    const body = vis('.crm-drb').getBoundingClientRect(), send = vis('.crm-drff [data-ia="ok"]').getBoundingClientRect();
+    const y0 = body.top - 16, y1 = send.bottom + 16, z = Math.min(1.7, AH / (y1 - y0)), w = AW / z;
+    return box(Math.min(AW - w, send.right + 36 - w), Math.min(AH - AH / z, y0), z);
+  };
+  const MOVES = [ { t:4.40, d:.85, to:Z1 }, { t:6.00, d:.97, to:null }, { t:8.60, d:.85, to:Z2 }, { t:10.00, d:.97, to:null }, { t:11.60, d:.85, to:Z3 }, { t:13.00, d:.97, to:null } ];
+  let mi = -1, cb = null;                                           // the box of the move under way
+  function camera(t){
+    let m = null, k = -1;
+    for (let i = 0; i < MOVES.length; i++){ if (MOVES[i].t <= t){ m = MOVES[i]; k = i; } }
+    if (!m){ cam.style.transform = ''; return; }
+    if (k !== mi){ mi = k; if (m.to) cb = m.to(); }
+    const p = CAM_EASE(Math.min(1, (t - m.t) / m.d)), u = m.to ? p : 1 - p;
+    // zoom about the box's fixed point, the scale moving in log space, so the shot glides straight onto the box
+    const z = cb.z, s = Math.exp(Math.log(z) * u), fx = z * cb.x * K / (z - 1), fy = z * cb.y * K / (z - 1);
+    cam.style.transform = u <= 0 ? '' : `translate(${fx * (1 - s)}px,${fy * (1 - s)}px) scale(${s})`;
+    window.SC.zoom = s;
+  }
+
+  /* ---------- the loop ---------- */
+  function reset(){
+    gi = -1; mi = -1; P.x = HOME.x; P.y = HOME.y; held = false; downEl = null;
+    if (!nxt) setTimeout(() => { nxt = load(null); }, 500);          // the next loop's copy, warming up underneath
+  }
+  let t0 = 0, last = -1, fired = 0;
+  window.SC = { running:false, ready:false, zoom:1, time:() => ((performance.now() - t0) / 1000) % L, start:() => t0, nextReady:() => !!(nxt && nxt.ready), L };
+  function tick(now){
+    const t = ((now - t0) / 1000) % L;
+    if (t < last){ reset(); fired = 0; }
+    pointer(t); moved();
+    while (fired < EVENTS.length && EVENTS[fired].t <= t){ EVENTS[fired].run(); fired++; }
+    last = t;
+    camera(t);
+    requestAnimationFrame(tick);
+  }
+
+  cur = load(c => {
+    c.f.className = 'cur';
+    pointer(0); hover(true); fit.classList.add('on');
+    if (REDUCE) return;                                             // reduced motion: one still wide shot
+    // ?manual (the capture script): the loop starts when SC.go() is called, on an exact frame of the virtual clock
+    const go = () => { if (window.SC.running) return; t0 = performance.now(); last = -1; window.SC.running = true; reset(); requestAnimationFrame(tick); };
+    window.SC.ready = true; window.SC.go = go;
+    if (!MANUAL) setTimeout(go, 700);
+  }, 'accounts');
+})();
+</script>
+</body>
+</html>
