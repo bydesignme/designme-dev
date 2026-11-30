@@ -290,7 +290,8 @@ th:last-child>.col-rz{display:none}
    the row's line is the strip's own. The core script's utabs() wires the clicks, Left and Right, and the line */
 .utabs{position:relative;display:flex;gap:var(--dm-s-4);padding:0 var(--dm-s-4);border-bottom:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent)}
 .utabs>button{position:relative;height:32px;padding:0;font-size:13px;color:var(--dm-muted);white-space:nowrap;transition:color var(--dm-t-fast) var(--dm-ease)}
-@media (hover:hover) and (pointer:fine){.utabs>button:is(:hover,[aria-selected="true"]){color:var(--dm-fg)}}
+.utabs>button[aria-selected="true"]{color:var(--dm-fg)}
+@media (hover:hover) and (pointer:fine){.utabs>button:hover{color:var(--dm-fg)}}
 .utabs-i{position:absolute;bottom:-1px;left:0;height:2px;border-radius:2px 2px 0 0;background:var(--dm-fg);transition:left var(--dm-t) var(--dm-ease),width var(--dm-t) var(--dm-ease)}
 :root[data-style="clean"] .utabs,:root [data-style="clean"] .utabs,:root [data-style="clean"].utabs{background:var(--dm-strip);border-bottom-color:var(--dm-line)}
 /* demo stages: the component sits centred, the variant switcher sits at the foot of the stage under it */
@@ -368,9 +369,13 @@ th:last-child>.col-rz{display:none}
 .tip .kbd{background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;margin-left:6px}
 /* a closed popover is hidden as well as clear, so Tab and screen readers pass over it: it shows at once as it opens, so the
    focus can go into it, and hides once it has faded out */
-.pop{position:absolute;z-index:50;min-width:200px;background:var(--dm-raised);border-radius:calc(14px * var(--dm-rk-l,var(--dm-rk)));box-shadow:var(--dm-shadow-pop);padding:6px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px) scale(.98);transform-origin:var(--dm-origin,top left);filter:blur(3px);transition:opacity .2s var(--dm-ease),transform .35s var(--dm-ease),filter .2s var(--dm-ease),visibility 0s .2s}
+.pop{--dm-pop-r:calc(14px * var(--dm-rk-l,var(--dm-rk)));--dm-pop-p:6px;position:absolute;z-index:50;min-width:200px;background:var(--dm-raised);border-radius:var(--dm-pop-r);box-shadow:var(--dm-shadow-pop);padding:var(--dm-pop-p);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px) scale(.98);transform-origin:var(--dm-origin,top left);filter:blur(3px);transition:opacity .2s var(--dm-ease),transform .35s var(--dm-ease),filter .2s var(--dm-ease),visibility 0s .2s}
 .pop.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none;transition-property:opacity,transform,filter}
 .pop .ph{padding:6px var(--dm-s-2) var(--dm-s-1);font-size:11.5px;color:var(--dm-muted)}
+/* a menu's rows are concentric with it: a row's corner is the menu's corner less the menu's padding, so the two curves run
+   parallel (owner, 30 Nov: "we HAVE to make sure these are perfectly matched"). A menu with its own radius or padding sets
+   --dm-pop-r and --dm-pop-p with them */
+.pop .mi{border-radius:max(0px,calc(var(--dm-pop-r) - var(--dm-pop-p)))}
 .mi{display:flex;align-items:center;gap:10px;width:100%;padding:7px var(--dm-s-2);border-radius:calc(9px * var(--dm-rk-m,var(--dm-rk)));font-size:13px;text-align:left;color:var(--dm-fg);transition:background var(--dm-t-fast)}
 .mi.hl{background:var(--dm-row)}
 @media (hover:hover) and (pointer:fine){.mi:hover{background:var(--dm-row)}}
@@ -383,7 +388,10 @@ th:last-child>.col-rz{display:none}
 .mi .r{margin-left:auto;color:var(--dm-muted);font-size:12px}
 .mi .ck{margin-left:auto;color:var(--dm-accent-fg,var(--dm-accent));opacity:0;transition:opacity var(--dm-t-fast)}
 .mi[aria-checked="true"] .ck{opacity:1}
-.mi[aria-checked="true"]{background:var(--dm-row);font-weight:500}
+/* a picked row with a tick shows by its tick, so it never reads as a second hovered row (owner, 30 Nov); Clean's picked row
+   keeps its stronger fill */
+.mi[aria-checked="true"]{font-weight:500}
+.mi[aria-checked="true"]:not(:has(.ck)){background:var(--dm-row)}
 .pop .sep{height:1px;background:var(--dm-line);margin:var(--dm-s-1) 2px}
 /* every list row hovers with --dm-row; an icon chip or track inside a hovered row lifts above it (white in light mode, one step lighter in dark) */
 @media (hover:hover) and (pointer:fine){:root[data-theme="dark"] :is(.plx-s:hover .n,.tpx-r:hover .tr){background:var(--dm-hover)}}
@@ -713,6 +721,9 @@ th:last-child>.col-rz{display:none}
 :root[data-style="clean"] :is(.tst-t,.tsk-c,.lva,.plx,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar),:root [data-style="clean"] :is(.tst-t,.tsk-c,.lva,.plx,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar),:root [data-style="clean"]:is(.tst-t,.tsk-c,.lva,.plx,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar){--dm-row:inherit}
 /* menus: rows with 10px corners, the hover and the picked row's fill easing in and out over 220ms */
 :root[data-style="clean"] .mi,:root [data-style="clean"] .mi,:root [data-style="clean"].mi{border-radius:10px;transition:background-color var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease)}
+/* Clean's menus have the cards' corners, and their rows stay concentric with them (owner, 30 Nov) */
+:root[data-style="clean"] .pop,:root [data-style="clean"] .pop,:root [data-style="clean"].pop{--dm-pop-r:var(--dm-r-card)}
+:root[data-style="clean"] .pop .mi,:root [data-style="clean"] .pop .mi,:root [data-style="clean"].pop .mi{border-radius:max(0px,calc(var(--dm-pop-r) - var(--dm-pop-p)))}
 :root[data-style="clean"] .pop :is(.mi[aria-checked="true"],.mi[aria-selected="true"],[role="option"][aria-selected="true"]),:root [data-style="clean"] .pop :is(.mi[aria-checked="true"],.mi[aria-selected="true"],[role="option"][aria-selected="true"]),:root [data-style="clean"].pop :is(.mi[aria-checked="true"],.mi[aria-selected="true"],[role="option"][aria-selected="true"]){background:var(--dm-row-on)}
 :root[data-style="clean"] .ib,:root [data-style="clean"] .ib,:root [data-style="clean"].ib{transition:background-color var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease),transform var(--dm-t-fast) var(--dm-ease)}
 /* small ghost controls that kept a timing of their own ease over the same 220ms */
@@ -850,9 +861,13 @@ th:last-child>.col-rz{display:none}
 /* (the room under the rows is outside the scroll box, so nothing scrolls into the card's bottom 16px) */
 .rdr-dw.shut .rdr-b{display:none}
 .rdr-v[hidden]{display:none}
+/* every panel starts with the same thin column-header row (owner, 29 Nov): muted words on the content's 16px column, one
+   half-strength hairline under them, the same height in Steps, Log and Data. The tab already names the panel, so Steps' row
+   has no "Step" over its names, only the time axis and Time */
+.rdr-hd{position:sticky;top:0;z-index:2;display:grid;align-items:center;gap:var(--dm-s-2);height:29px;padding:0 var(--dm-s-2) 1px;background:linear-gradient(color-mix(in srgb,var(--dm-line) 50%,var(--dm-surface)),color-mix(in srgb,var(--dm-line) 50%,var(--dm-surface))) var(--dm-s-2) 100%/calc(100% - 2 * var(--dm-s-2)) 1px no-repeat,var(--dm-surface);font-size:12px;color:var(--dm-muted)}
 /* Steps: the timeline */
 .rdr-ax,.rdr-r{display:grid;grid-template-columns:minmax(0,15fr) minmax(0,14fr) 56px;align-items:center;gap:var(--dm-s-2);padding:0 var(--dm-s-2)}
-.rdr-ax{position:sticky;top:0;z-index:2;height:29px;padding-bottom:1px;background:linear-gradient(color-mix(in srgb,var(--dm-line) 50%,var(--dm-surface)),color-mix(in srgb,var(--dm-line) 50%,var(--dm-surface))) var(--dm-s-2) 100%/calc(100% - 2 * var(--dm-s-2)) 1px no-repeat,var(--dm-surface);font-size:12px;color:var(--dm-muted)}
+.rdr-ax{padding-bottom:1px}
 .rdr-ax .ms{text-align:right}
 .rdr-sc{position:relative;height:16px}
 .rdr-sc span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
@@ -895,9 +910,16 @@ th:last-child>.col-rz{display:none}
 .rdr-ask .pill.line{background:var(--dm-surface);color:var(--dm-fg);box-shadow:var(--dm-on-tint-btn)}
 @media (hover:hover) and (pointer:fine){.rdr-ask .pill.line:hover{box-shadow:var(--dm-on-tint-btn-h)}}
 /* Log: the lines, their levels in colour */
-.rdr-lf{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:var(--dm-s-2);padding:var(--dm-s-2) var(--dm-s-2) 6px;background:var(--dm-surface)}
-.rdr-lf .n{margin-left:auto;font-size:12px;color:var(--dm-muted)}
-.rdr-log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+/* its head row: Time over the times, Message over the levels and lines, and the level filter, a small menu button whose words
+   end on the content's right edge (its hover fill reaches out round them) */
+.rdr-lf{grid-template-columns:62px minmax(0,1fr) auto}
+.rdr-lvt{display:inline-flex;align-items:center;gap:var(--dm-s-1);height:24px;margin-right:calc(-1 * var(--dm-s-2));padding:0 var(--dm-s-2);border-radius:var(--dm-r-sm);font-size:12px;color:var(--dm-fg2);white-space:nowrap;transition:background var(--dm-t-fast),color var(--dm-t-fast)}
+.rdr-lvt>svg{color:var(--dm-muted);transition:transform var(--dm-t) var(--dm-ease)}
+.rdr-lvt[aria-expanded="true"]{background:var(--dm-row);color:var(--dm-fg)}
+@media (hover:hover) and (pointer:fine){.rdr-lvt:hover{background:var(--dm-row);color:var(--dm-fg)}}
+.rdr-lvt[aria-expanded="true"]>svg{transform:rotate(180deg)}
+.rdr-lvm{min-width:176px}
+.rdr-log{list-style:none;margin:0;padding:var(--dm-s-1) 0 0;display:flex;flex-direction:column}
 .rdr-l{display:grid;grid-template-columns:62px 56px minmax(0,1fr);align-items:baseline;gap:var(--dm-s-2);padding:5px var(--dm-s-2);border-radius:calc(8px * var(--dm-rk-m,var(--dm-rk)));font-size:12.5px;line-height:1.45}
 .rdr-l.in{animation:enter var(--dm-t) var(--dm-ease) backwards}
 .rdr-l .t{font-size:12px;color:var(--dm-muted)}
@@ -912,18 +934,22 @@ th:last-child>.col-rz{display:none}
 .rdr-l[data-l="error"]{background:color-mix(in srgb,var(--dm-bad-bg) 45%,transparent)}
 .rdr-le{margin:0;padding:var(--dm-s-4) var(--dm-s-2);font-size:12.5px;color:var(--dm-muted)}
 /* Data: each step's input and output */
-.rdr-data{display:grid;grid-template-columns:176px minmax(0,1fr);gap:var(--dm-s-3);padding-top:var(--dm-s-2)}
+/* its head row: Field and Value over each step's input and output (the step list beside them is the tab's own) */
+.rdr-dh{grid-template-columns:calc(176px - var(--dm-s-2)) minmax(0,1fr);column-gap:var(--dm-s-3)}
+.rdr-dh>.kv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--dm-s-2)}
+.rdr-data{display:grid;grid-template-columns:176px minmax(0,1fr);gap:var(--dm-s-3);padding-top:var(--dm-s-1)}
 .rdr-ds{display:flex;flex-direction:column;gap:var(--dm-s-1);min-width:0}
 .rdr-ds button{display:flex;align-items:center;gap:var(--dm-s-2);width:100%;min-width:0;height:30px;padding:0 var(--dm-s-2);border-radius:var(--dm-r-sm);font-size:12.5px;text-align:left;transition:background var(--dm-t-fast)}
 @media (hover:hover) and (pointer:fine){.rdr-ds button:hover{background:var(--dm-row)}}
 .rdr-ds button[aria-pressed="true"]{background:var(--dm-accent-bg);font-weight:500}
 .rdr-ds button span:last-child{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rdr-io{display:flex;flex-direction:column;gap:var(--dm-s-2);min-width:0;padding-right:var(--dm-s-2)}
-.rdr-io h4{margin:0;font-size:12px;font-weight:500;color:var(--dm-muted)}
-.rdr-json{margin:0;padding:var(--dm-s-4);border-radius:var(--dm-r-in);background:var(--dm-wash);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-line) 50%,transparent);font-family:var(--dm-mono);font-size:12px;line-height:1.6;color:var(--dm-fg);white-space:pre;overflow-x:auto;scrollbar-width:thin}
-.rdr-json .k{color:var(--dm-pb)}
-.rdr-json .s{color:var(--dm-pm)}
-.rdr-json .n{color:var(--dm-pl)}
+.rdr-io{display:flex;flex-direction:column;min-width:0;padding-right:var(--dm-s-2)}
+.rdr-io h4{margin:0;padding:6px 0 2px;font-size:12px;line-height:18px;font-weight:500;color:var(--dm-muted)}
+.rdr-kv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0 var(--dm-s-2);margin:0 0 var(--dm-s-2);font-size:12.5px;line-height:18px}
+.rdr-kv>div{display:contents}
+.rdr-kv :is(dt,dd){min-width:0;margin:0;padding:5px 0;overflow-wrap:anywhere}
+.rdr-kv dt{color:var(--dm-fg2)}
+.rdr-kv dd{color:var(--dm-fg)}
 .rdr-de{margin:0;padding:var(--dm-s-4) var(--dm-s-2);font-size:12.5px;color:var(--dm-muted)}
 .rdr-live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* a narrow drawer keeps the run's state and its switch, and gives up the details */
@@ -935,9 +961,11 @@ th:last-child>.col-rz{display:none}
   /* the notice on two lines is a small card: its content 16px from its edges */
   .rdr-ask{grid-template-columns:18px minmax(0,1fr);padding:var(--dm-s-4) var(--dm-s-2)}.rdr-ask .acts{grid-area:2/1/3/3;justify-content:flex-end}
   .rdr-data{grid-template-columns:minmax(0,1fr)}
+  .rdr-dh{grid-template-columns:minmax(0,1fr)}.rdr-dh>span:first-child{display:none}
+  .rdr-io{padding-left:var(--dm-s-2)}
   .rdr-ds{flex-direction:row;overflow-x:auto;scrollbar-width:none}
   .rdr-ds button{flex:none;width:auto}
-  .rdr-l{grid-template-columns:auto minmax(0,1fr);row-gap:2px}
+  .rdr-l{grid-template-columns:62px minmax(0,1fr);row-gap:2px}
   .rdr-l .t{grid-column:1}
   .rdr-l .m{grid-column:1/-1}
 }
@@ -959,10 +987,16 @@ th:last-child>.col-rz{display:none}
 :root[data-style="clean"] :is(.rdr-r,.rdr-ds button,.rdr-tg,.rdr-nd),:root [data-style="clean"] :is(.rdr-r,.rdr-ds button,.rdr-tg,.rdr-nd),:root [data-style="clean"]:is(.rdr-r,.rdr-ds button,.rdr-tg,.rdr-nd){transition:background-color var(--dm-t-fast) var(--dm-ease),box-shadow var(--dm-t-fast) var(--dm-ease)}
 :root[data-style="clean"] :is(.rdr-r[aria-pressed="true"],.rdr-ds button[aria-pressed="true"],.rdr-follow[aria-pressed="true"]),:root [data-style="clean"] :is(.rdr-r[aria-pressed="true"],.rdr-ds button[aria-pressed="true"],.rdr-follow[aria-pressed="true"]),:root [data-style="clean"]:is(.rdr-r[aria-pressed="true"],.rdr-ds button[aria-pressed="true"],.rdr-follow[aria-pressed="true"]){background:var(--dm-row-on)}
 :root[data-style="clean"] .rdr-tg,:root [data-style="clean"] .rdr-tg,:root [data-style="clean"].rdr-tg{border-radius:var(--dm-r-pill)}
+:root[data-style="clean"] .rdr-lvt,:root [data-style="clean"] .rdr-lvt,:root [data-style="clean"].rdr-lvt{border-radius:var(--dm-r-pill);transition:background-color var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease)}
+:root[data-style="clean"] .rdr-lvt[aria-expanded="true"],:root [data-style="clean"] .rdr-lvt[aria-expanded="true"],:root [data-style="clean"].rdr-lvt[aria-expanded="true"]{background:var(--dm-row-on)}
 /* the drawer's head is an off-white head strip, its controls 16px from the strip's top and from the tabs (--dm-strip-y), and the
    tabs end it, on its off-white, as Notifications' do (owner, 28 Nov). Folded, the strip is the drawer's last line */
 :root[data-style="clean"] .rdr .rdr-dw,:root [data-style="clean"] .rdr .rdr-dw,:root [data-style="clean"].rdr .rdr-dw{--dm-rdr-shut:calc(30px + 2 * var(--dm-strip-y) + 1px)}
 :root[data-style="clean"] .rdr .rdr-h,:root [data-style="clean"] .rdr .rdr-h,:root [data-style="clean"].rdr .rdr-h{background:var(--dm-strip)}
+/* open, the tabs sit close under the head row as one strip (owner, 29 Nov): the row keeps its 16px from the strip's top, and
+   only 4px under it before the tabs; folded, it has its 16px under it again */
+:root[data-style="clean"] .rdr .rdr-dw:not(.shut) .rdr-h,:root [data-style="clean"] .rdr .rdr-dw:not(.shut) .rdr-h,:root [data-style="clean"].rdr .rdr-dw:not(.shut) .rdr-h{height:calc(30px + var(--dm-strip-y) + var(--dm-s-1));padding-top:calc(var(--dm-strip-y) - var(--dm-s-1))}
+:root[data-style="clean"] .rdr .rdr-dw.anim .rdr-h,:root [data-style="clean"] .rdr .rdr-dw.anim .rdr-h,:root [data-style="clean"].rdr .rdr-dw.anim .rdr-h{transition:height var(--dm-t) var(--dm-ease),padding var(--dm-t) var(--dm-ease)}
 :root[data-style="clean"] .rdr-nd,:root [data-style="clean"] .rdr-nd,:root [data-style="clean"].rdr-nd{border-radius:var(--dm-r-in)}
 /* a step's node keeps its edge (its status colour while it runs, fails or waits) and takes the one hover as a fill inside
    it, the picked step the stronger fill (owner, 21 Nov: never a stronger edge) */
@@ -976,7 +1010,6 @@ th:last-child>.col-rz{display:none}
 @media (hover:hover) and (pointer:fine){:root[data-style="clean"] .rdr-ask .pill.line:hover,:root [data-style="clean"] .rdr-ask .pill.line:hover,:root [data-style="clean"].rdr-ask .pill.line:hover{color:var(--dm-fg);background:linear-gradient(180deg,var(--dm-btn2-1),var(--dm-btn2-2));box-shadow:var(--dm-btn2-depth)}}
 @media (hover:hover) and (pointer:fine){:root[data-style="clean"] .rdr-ask .pill.line:hover,:root [data-style="clean"] .rdr-ask .pill.line:hover,:root [data-style="clean"].rdr-ask .pill.line:hover{box-shadow:var(--dm-btn2-hover)}}
 :root[data-style="clean"] .rdr-ask .pill.line:active,:root [data-style="clean"] .rdr-ask .pill.line:active,:root [data-style="clean"].rdr-ask .pill.line:active{box-shadow:var(--dm-btn2-press)}
-:root[data-style="clean"] .rdr-json,:root [data-style="clean"] .rdr-json,:root [data-style="clean"].rdr-json{background:var(--dm-wash);box-shadow:inset 0 0 0 1px var(--dm-hair)}
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov) */
 :is(.rdr,.rdr-dw) :is(.ib,.pill):active,:root[data-style="clean"] :is(.rdr,.rdr-dw) .ib:active,:root [data-style="clean"] :is(.rdr,.rdr-dw) .ib:active,:root [data-style="clean"]:is(.rdr,.rdr-dw) .ib:active{transform:none}
 /* ---------- Memory panel ---------- */
@@ -1153,13 +1186,14 @@ main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-wid
         </div>
         <div class="utabs rdr-ut" role="tablist" aria-label="Show"><span class="utabs-i" aria-hidden="true"></span><button role="tab" aria-selected="true" data-v="steps">Steps</button><button role="tab" aria-selected="false" tabindex="-1" data-v="log">Log</button><button role="tab" aria-selected="false" tabindex="-1" data-v="data">Data</button></div>
         <div class="rdr-b" role="tabpanel">
-          <div class="rdr-v" data-v="steps"><div class="rdr-ax" aria-hidden="true"><span>Step</span><span class="rdr-sc"></span><span class="ms">Time</span></div><div class="rdr-rows mx-glide" role="group" aria-label="Steps of the run"></div></div>
-          <div class="rdr-v" data-v="log" hidden><div class="rdr-lf"><div class="seg2 rdr-lvs" role="group" aria-label="Level"><button aria-pressed="true" data-v="all">All</button><button aria-pressed="false" data-v="warn">Warnings</button><button aria-pressed="false" data-v="error">Errors</button></div><span class="n num"></span></div><ol class="rdr-log" aria-label="Run log"></ol></div>
-          <div class="rdr-v" data-v="data" hidden><div class="rdr-data"><div class="rdr-ds mx-glide" role="group" aria-label="Steps"></div><div class="rdr-io"></div></div></div>
+          <div class="rdr-v" data-v="steps"><div class="rdr-hd rdr-ax" aria-hidden="true"><span></span><span class="rdr-sc"></span><span class="ms">Time</span></div><div class="rdr-rows mx-glide" role="group" aria-label="Steps of the run"></div></div>
+          <div class="rdr-v" data-v="log" hidden><div class="rdr-hd rdr-lf"><span aria-hidden="true">Time</span><span aria-hidden="true">Message</span><button class="rdr-lvt" data-pop=".rdr-lvm" data-pop-align="end" aria-haspopup="menu" aria-expanded="false" aria-label="Show: All levels"><span class="t">All levels</span><svg class="i xs"><use href="#i-chev-d"/></svg></button></div><ol class="rdr-log" aria-label="Run log"></ol></div>
+          <div class="rdr-v" data-v="data" hidden><div class="rdr-hd rdr-dh" aria-hidden="true"><span></span><span class="kv"><span>Field</span><span>Value</span></span></div><div class="rdr-data"><div class="rdr-ds mx-glide" role="group" aria-label="Steps"></div><div class="rdr-io"></div></div></div>
         </div>
         <p class="rdr-live" aria-live="polite"></p>
       </div>
     </div>
+    <div class="pop rdr-lvm mx-pop mx-rows mx-glide" role="menu" aria-label="Show"><button class="mi mx-press" role="menuitemradio" aria-checked="true" data-close data-v="all" tabindex="-1"><span>All levels</span><span class="r num"></span></button><button class="mi mx-press" role="menuitemradio" aria-checked="false" data-close data-v="warn" tabindex="-1"><span>Warnings</span><span class="r num"></span></button><button class="mi mx-press" role="menuitemradio" aria-checked="false" data-close data-v="error" tabindex="-1"><span>Errors</span><span class="r num"></span></button></div>
   </div>
 </div>
 </section>
@@ -1893,6 +1927,8 @@ const DM = {
     const mine = e => { if (e.isTrusted && !c.own) c.mine = true; };
     ['pointerdown', 'keydown', 'input', 'click'].forEach(t => c.on(st, t, mine, true));
     c.on(st, 'focusin', e => { if (e.isTrusted && e.timeStamp - lastInput < 100) c.mine = true; }, true);
+    // whatever the demo's pointer left lit goes dark, so only what the visitor points at or picks shows (owner, 30 Nov)
+    c.taken(() => st.querySelectorAll('.hl').forEach(x => x.classList.toggle('hl', false)));
     try { this.defs[id] && this.defs[id](st, c, card); } catch(e){ console.error(id, e); }
     // its menus' rows glide in Clean (hoverGlide), from the start, so the arrows' row has it before a pointer comes by
     $$('.mi', st).forEach(mi => { if (!mi.closest('.hg')) menuGlide(mi); });
@@ -2176,7 +2212,7 @@ DM.def('run-drawer', (r, c) => {
   // where a row sits in the scrolling body (its offsets add up to the body: the list, which the gliding highlight positions, is
   // an offset parent of its own)
   const topIn = el => { let y = 0; for (let e = el; e && e !== bd && bd.contains(e); e = e.offsetParent) y += e.offsetTop; return y; };
-  const bd = $('.rdr-b', r), rowsEl = $('.rdr-rows', r), sc = $('.rdr-sc', r), logEl = $('.rdr-log', r), cnt = $('.rdr-lf .n', r), ds = $('.rdr-ds', r), io = $('.rdr-io', r);
+  const bd = $('.rdr-b', r), rowsEl = $('.rdr-rows', r), sc = $('.rdr-sc', r), logEl = $('.rdr-log', r), lvt = $('.rdr-lvt', r), lvm = $('.rdr-lvm', r), ds = $('.rdr-ds', r), io = $('.rdr-io', r);
   // its motion pieces (26 Nov): one highlight glides from step to step in both lists, in every style; the picked step keeps its
   // own fill
   if (!r.closest('.ahx')) ['.rdr-rows', '.rdr-ds'].forEach(s => c.offs.push(hoverGlide($(s, r), s === '.rdr-rows' ? '.rdr-r' : 'button', { keep:'[aria-pressed="true"]' })));
@@ -2276,17 +2312,21 @@ DM.def('run-drawer', (r, c) => {
     if (tab === 'data' && (force || Math.floor(t * 2) !== R.dq)){ R.dq = Math.floor(t * 2); paintData(); }
   }
   function filterLog(anim){ let n = 0; $$('.rdr-l', logEl).forEach(li => { const show = lvl === 'all' || li.dataset.l === lvl; if (li.hidden === show){ li.hidden = !show; if (show && anim && !REDUCE){ li.classList.remove('in'); void li.offsetWidth; li.classList.add('in'); } } if (show) n++; });
-    cnt.textContent = `${n} ${n === 1 ? 'line' : 'lines'}`;
+    // the level menu counts the lines at each level
+    const all = $$('.rdr-l', logEl); $$('.mi', lvm).forEach(m => { const v = m.dataset.v; $('.r', m).textContent = v === 'all' ? all.length : all.filter(li => li.dataset.l === v).length; });
     let e = $('.rdr-le', logEl.parentElement); if (!n && !e){ logEl.insertAdjacentHTML('afterend', `<p class="rdr-le">No ${lvl === 'warn' ? 'warnings' : 'errors'} in this run.</p>`); } if (n && e) e.remove(); }
-  // the data each finished step took in and handed on, as JSON
-  const json = o => JSON.stringify(o, null, 2).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/("[^"]*")(\s*:)?|\b(-?\d+(?:\.\d+)?|true|false|null)\b/g, (m, s, colon, n) => s ? (colon ? `<span class="k">${s}</span>${colon}` : `<span class="s">${s}</span>`) : `<span class="n">${n}</span>`);
+  // the data each finished step took in and handed on, a field and its value a row (a list is its items, a nested object
+  // its JSON on one line)
+  const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const val = v => esc(Array.isArray(v) ? v.join(', ') : v && typeof v === 'object' ? JSON.stringify(v) : v);
+  const kv = (o, label) => `<dl class="rdr-kv" aria-label="${label}">${Object.entries(o).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${val(v)}</dd></div>`).join('')}</dl>`;
   function paintData(){
     const t = R.t, done = STEPS.filter(x => R.sp.some(p => p.s === x.id && p.lv === 0 && p.e != null && p.e <= t + 1e-6 && p.st === 'ok'));
     if (!done.length){ ds.innerHTML = ''; io.innerHTML = '<p class="rdr-de">No step has finished yet.</p>'; return; }
     const cur = done.find(x => x.id === picked) || done[done.length - 1];
     ds.innerHTML = done.map(x => `<button data-s="${x.id}" aria-pressed="${x === cur}"><span class="rdr-ti" data-k="${x.k}" aria-hidden="true">${I(x.ic, 'xs')}</span><span>${x.t}</span></button>`).join('');
     const out = x => x.id === 'approve' ? { decision:R.ok === false ? 'Rejected' : 'Approved', by:'You' } : x.out;
-    io.innerHTML = `<h4>Input</h4><pre class="rdr-json" tabindex="0" aria-label="${cur.t} input">${json(cur.in)}</pre><h4>Output</h4><pre class="rdr-json" tabindex="0" aria-label="${cur.t} output">${json(out(cur))}</pre>`;
+    io.innerHTML = `<h4>Input</h4>${kv(cur.in, cur.t + ' input')}<h4>Output</h4>${kv(out(cur), cur.t + ' output')}`;
   }
   const pick = id => { picked = id; $$('.rdr-r', rowsEl).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id))); $$('.rdr-nd', flow).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === id))); if (tab === 'data') paintData(); };
   function decide(ok){
@@ -2318,7 +2358,9 @@ DM.def('run-drawer', (r, c) => {
   });
   // Steps, Log and Data; the log's level filter
   utabs(c, $('.rdr-ut', r), v => { tab = v; $$('.rdr-v', r).forEach(x => x.hidden = x.dataset.v !== v); bd.scrollTop = 0; if (v === 'data') paintData(); if (v === 'log' && follow && R.st === 'run') bd.scrollTop = bd.scrollHeight; }, bd);
-  seg($('.rdr-lvs', r), v => { lvl = v; filterLog(true); });
+  const LV = { all:'All levels', warn:'Warnings', error:'Errors' };
+  const level = v => { lvl = v; $$('.mi', lvm).forEach(m => m.setAttribute('aria-checked', String(m.dataset.v === v))); $('.t', lvt).textContent = LV[v]; lvt.setAttribute('aria-label', 'Show: ' + LV[v]); filterLog(true); };
+  $$('.mi', lvm).forEach(m => c.on(m, 'click', () => level(m.dataset.v)));
   c.on(followB, 'click', () => { follow = !follow; followB.setAttribute('aria-pressed', String(follow)); followB.dataset.tip = follow ? 'Follow the run' : 'Stay put'; say(follow ? 'Following the run' : 'Staying put'); });
   // the drawer folds down to its head, and drags taller from its top edge (or the arrow keys on it)
   const maxH = () => Math.max(160, frame.clientHeight - 64);
@@ -2339,7 +2381,8 @@ DM.def('run-drawer', (r, c) => {
     await s.tap($('.rdr-ask [data-a="yes"]', r));
     await s.until(() => R.st === 'ok'); await s.beat(1.6);
     await s.tap($('.rdr-ut [data-v="log"]', r)); await s.beat(2.4);
-    await s.tap($('.rdr-lvs [data-v="error"]', r)); await s.beat(2.4);
+    await s.tap(lvt); await s.beat(1.2);
+    await s.tap($('.mi[data-v="error"]', lvm)); await s.beat(2.4);
     await s.tap($('.rdr-ut [data-v="data"]', r)); await s.beat(1.4);
     await s.tap($('.rdr-ds [data-s="research"]', r)); await s.beat(3);
   });

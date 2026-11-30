@@ -703,6 +703,8 @@ const DM = {
     const mine = e => { if (e.isTrusted && !c.own) c.mine = true; };
     ['pointerdown', 'keydown', 'input', 'click'].forEach(t => c.on(st, t, mine, true));
     c.on(st, 'focusin', e => { if (e.isTrusted && e.timeStamp - lastInput < 100) c.mine = true; }, true);
+    // whatever the demo's pointer left lit goes dark, so only what the visitor points at or picks shows (owner, 30 Nov)
+    c.taken(() => st.querySelectorAll('.hl').forEach(x => x.classList.toggle('hl', false)));
     try { this.defs[id] && this.defs[id](st, c, card); } catch(e){ console.error(id, e); }
     // its menus' rows glide in Clean (hoverGlide), from the start, so the arrows' row has it before a pointer comes by
     $$('.mi', st).forEach(mi => { if (!mi.closest('.hg')) menuGlide(mi); });

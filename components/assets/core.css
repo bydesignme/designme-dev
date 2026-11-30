@@ -355,9 +355,13 @@ th:last-child>.col-rz{display:none}
 .tip .kbd{background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;margin-left:6px}
 /* a closed popover is hidden as well as clear, so Tab and screen readers pass over it: it shows at once as it opens, so the
    focus can go into it, and hides once it has faded out */
-.pop{position:absolute;z-index:50;min-width:200px;background:var(--dm-raised);border-radius:calc(14px * var(--dm-rk-l,var(--dm-rk)));box-shadow:var(--dm-shadow-pop);padding:6px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px) scale(.98);transform-origin:var(--dm-origin,top left);filter:blur(3px);transition:opacity .2s var(--dm-ease),transform .35s var(--dm-ease),filter .2s var(--dm-ease),visibility 0s .2s}
+.pop{--dm-pop-r:calc(14px * var(--dm-rk-l,var(--dm-rk)));--dm-pop-p:6px;position:absolute;z-index:50;min-width:200px;background:var(--dm-raised);border-radius:var(--dm-pop-r);box-shadow:var(--dm-shadow-pop);padding:var(--dm-pop-p);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px) scale(.98);transform-origin:var(--dm-origin,top left);filter:blur(3px);transition:opacity .2s var(--dm-ease),transform .35s var(--dm-ease),filter .2s var(--dm-ease),visibility 0s .2s}
 .pop.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none;transition-property:opacity,transform,filter}
 .pop .ph{padding:6px var(--dm-s-2) var(--dm-s-1);font-size:11.5px;color:var(--dm-muted)}
+/* a menu's rows are concentric with it: a row's corner is the menu's corner less the menu's padding, so the two curves run
+   parallel (owner, 30 Nov: "we HAVE to make sure these are perfectly matched"). A menu with its own radius or padding sets
+   --dm-pop-r and --dm-pop-p with them */
+.pop .mi{border-radius:max(0px,calc(var(--dm-pop-r) - var(--dm-pop-p)))}
 .mi{display:flex;align-items:center;gap:10px;width:100%;padding:7px var(--dm-s-2);border-radius:calc(9px * var(--dm-rk-m,var(--dm-rk)));font-size:13px;text-align:left;color:var(--dm-fg);transition:background var(--dm-t-fast)}
 .mi.hl{background:var(--dm-row)}
 @media (hover:hover) and (pointer:fine){.mi:hover{background:var(--dm-row)}}
@@ -370,7 +374,10 @@ th:last-child>.col-rz{display:none}
 .mi .r{margin-left:auto;color:var(--dm-muted);font-size:12px}
 .mi .ck{margin-left:auto;color:var(--dm-accent-fg,var(--dm-accent));opacity:0;transition:opacity var(--dm-t-fast)}
 .mi[aria-checked="true"] .ck{opacity:1}
-.mi[aria-checked="true"]{background:var(--dm-row);font-weight:500}
+/* a picked row with a tick shows by its tick, so it never reads as a second hovered row (owner, 30 Nov); Clean's picked row
+   keeps its stronger fill */
+.mi[aria-checked="true"]{font-weight:500}
+.mi[aria-checked="true"]:not(:has(.ck)){background:var(--dm-row)}
 .pop .sep{height:1px;background:var(--dm-line);margin:var(--dm-s-1) 2px}
 /* every list row hovers with --dm-row; an icon chip or track inside a hovered row lifts above it (white in light mode, one step lighter in dark) */
 @media (hover:hover) and (pointer:fine){:root[data-theme="dark"] :is(.plx-s:hover .n,.tpx-r:hover .tr){background:var(--dm-hover)}}
@@ -700,6 +707,9 @@ th:last-child>.col-rz{display:none}
 :root[data-style="clean"] :is(.tst-t,.tsk-c,.lva,.plx,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar),:root [data-style="clean"] :is(.tst-t,.tsk-c,.lva,.plx,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar),:root [data-style="clean"]:is(.tst-t,.tsk-c,.lva,.plx,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar){--dm-row:inherit}
 /* menus: rows with 10px corners, the hover and the picked row's fill easing in and out over 220ms */
 :root[data-style="clean"] .mi,:root [data-style="clean"] .mi,:root [data-style="clean"].mi{border-radius:10px;transition:background-color var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease)}
+/* Clean's menus have the cards' corners, and their rows stay concentric with them (owner, 30 Nov) */
+:root[data-style="clean"] .pop,:root [data-style="clean"] .pop,:root [data-style="clean"].pop{--dm-pop-r:var(--dm-r-card)}
+:root[data-style="clean"] .pop .mi,:root [data-style="clean"] .pop .mi,:root [data-style="clean"].pop .mi{border-radius:max(0px,calc(var(--dm-pop-r) - var(--dm-pop-p)))}
 :root[data-style="clean"] .pop :is(.mi[aria-checked="true"],.mi[aria-selected="true"],[role="option"][aria-selected="true"]),:root [data-style="clean"] .pop :is(.mi[aria-checked="true"],.mi[aria-selected="true"],[role="option"][aria-selected="true"]),:root [data-style="clean"].pop :is(.mi[aria-checked="true"],.mi[aria-selected="true"],[role="option"][aria-selected="true"]){background:var(--dm-row-on)}
 :root[data-style="clean"] .ib,:root [data-style="clean"] .ib,:root [data-style="clean"].ib{transition:background-color var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease),transform var(--dm-t-fast) var(--dm-ease)}
 /* small ghost controls that kept a timing of their own ease over the same 220ms */

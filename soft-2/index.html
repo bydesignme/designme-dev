@@ -408,9 +408,13 @@ th:last-child>.col-rz{display:none}
 .tip .kbd{background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;margin-left:6px}
 /* a closed popover is hidden as well as clear, so Tab and screen readers pass over it: it shows at once as it opens, so the
    focus can go into it, and hides once it has faded out */
-.pop{position:absolute;z-index:50;min-width:200px;background:var(--raised);border-radius:calc(14px * var(--rk-l,var(--rk)));box-shadow:var(--shadow-pop);padding:6px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px) scale(.98);transform-origin:var(--origin,top left);filter:blur(3px);transition:opacity .2s var(--ease),transform .35s var(--ease),filter .2s var(--ease),visibility 0s .2s}
+.pop{--pop-r:calc(14px * var(--rk-l,var(--rk)));--pop-p:6px;position:absolute;z-index:50;min-width:200px;background:var(--raised);border-radius:var(--pop-r);box-shadow:var(--shadow-pop);padding:var(--pop-p);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px) scale(.98);transform-origin:var(--origin,top left);filter:blur(3px);transition:opacity .2s var(--ease),transform .35s var(--ease),filter .2s var(--ease),visibility 0s .2s}
 .pop.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none;transition-property:opacity,transform,filter}
 .pop .ph{padding:6px var(--s-2) var(--s-1);font-size:11.5px;color:var(--muted)}
+/* a menu's rows are concentric with it: a row's corner is the menu's corner less the menu's padding, so the two curves run
+   parallel (owner, 30 Nov: "we HAVE to make sure these are perfectly matched"). A menu with its own radius or padding sets
+   --pop-r and --pop-p with them */
+.pop .mi{border-radius:max(0px,calc(var(--pop-r) - var(--pop-p)))}
 .mi{display:flex;align-items:center;gap:10px;width:100%;padding:7px var(--s-2);border-radius:calc(9px * var(--rk-m,var(--rk)));font-size:13px;text-align:left;color:var(--fg);transition:background var(--t-fast)}
 .mi:hover,.mi.hl{background:var(--row)}
 /* the rows of a menu or list stand 2px apart, so two highlighted rows never touch */
@@ -422,7 +426,10 @@ th:last-child>.col-rz{display:none}
 .mi .r{margin-left:auto;color:var(--muted);font-size:12px}
 .mi .ck{margin-left:auto;color:var(--accent);opacity:0;transition:opacity var(--t-fast)}
 .mi[aria-checked="true"] .ck{opacity:1}
-.mi[aria-checked="true"]{background:var(--row);font-weight:500}
+/* a picked row with a tick shows by its tick, so it never reads as a second hovered row (owner, 30 Nov); Clean's picked row
+   keeps its stronger fill */
+.mi[aria-checked="true"]{font-weight:500}
+.mi[aria-checked="true"]:not(:has(.ck)){background:var(--row)}
 .pop .sep{height:1px;background:var(--line);margin:var(--s-1) 2px}
 /* every list row hovers with --row; an icon chip or track inside a hovered row lifts above it (white in light mode, one step lighter in dark) */
 :root[data-theme="dark"] :is(.plx-s:hover .n,.tpx-r:hover .tr){background:var(--hover)}
@@ -9894,7 +9901,7 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
 .pfm-ws{flex:1;min-width:0;display:flex;flex-direction:column}
 .pfm-wn{font-size:13.5px;line-height:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .pfm-ws .muted{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pfm-tr{display:flex;align-items:center;gap:4px;height:32px;padding:0 2px 0 6px;border-radius:var(--r-pill);color:var(--muted);flex:none;transition:background-color var(--t-fast) var(--ease)}
+.pfm-tr{display:flex;align-items:center;gap:4px;height:32px;padding:0 6px 0 3px;border-radius:var(--r-pill);color:var(--muted);flex:none;transition:background-color var(--t-fast) var(--ease)}
 .pfm-tr[aria-expanded="true"]{background:color-mix(in srgb,var(--fg) 5%,transparent)}
 .pfm-tr:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}
 .pfm-tr .av,.pfm-me .av{background:var(--av-l);color:var(--av-l-ink)}
@@ -9907,7 +9914,9 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
 .pfm :is(.pill,.ib):active,:root[data-style="clean"] :is(.pfm,.csw,.flm,.cxm,.tkx) .ib:active{transform:none}
 /* the rows of these menus hover, and show the item picked, with a quiet fill that shows in light mode too (the owner's batch 2
    notes: a hover fill shows on whatever it sits on; --row barely shows on a white menu) */
-:is(.pfm-pop,.flm-pop,.cxm-pop,.cxm-pop2) .mi:is(:hover,.hl,[role="menuitemradio"][aria-checked="true"]){background:color-mix(in srgb,var(--fg) 5%,transparent)}
+:is(.pfm-pop,.flm-pop,.cxm-pop,.cxm-pop2) .mi.hl{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (hover:hover) and (pointer:fine){:is(.pfm-pop,.flm-pop,.cxm-pop,.cxm-pop2) .mi:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}}
+/* the picked workspace shows by its tick, not a fill, so it never reads as a second hovered row (owner, 30 Nov) */
 .pfm-pop{width:256px}
 .pfm-me{display:flex;align-items:center;gap:10px;padding:var(--s-2) var(--s-2) 6px}
 .pfm-me .av{width:32px;height:32px;font-size:12px}
@@ -12017,6 +12026,9 @@ button.pvb-row:focus-visible{outline-offset:-2px}
 :root[data-style="clean"] :is(.tst-t,.tsk-c,.lva,.plx,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar){--row:inherit}
 /* menus: rows with 10px corners, the hover and the picked row's fill easing in and out over 220ms */
 :root[data-style="clean"] .mi{border-radius:10px;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+/* Clean's menus have the cards' corners, and their rows stay concentric with them (owner, 30 Nov) */
+:root[data-style="clean"] .pop{--pop-r:var(--r-card)}
+:root[data-style="clean"] .pop .mi{border-radius:max(0px,calc(var(--pop-r) - var(--pop-p)))}
 :root[data-style="clean"] .pop :is(.mi[aria-checked="true"],.mi[aria-selected="true"],[role="option"][aria-selected="true"]){background:var(--row-on)}
 :root[data-style="clean"] .ib{transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
 /* small ghost controls that kept a timing of their own ease over the same 220ms */
@@ -14796,6 +14808,8 @@ const DM = {
     const mine = e => { if (e.isTrusted && !c.own) c.mine = true; };
     ['pointerdown', 'keydown', 'input', 'click'].forEach(t => c.on(st, t, mine, true));
     c.on(st, 'focusin', e => { if (e.isTrusted && e.timeStamp - lastInput < 100) c.mine = true; }, true);
+    // whatever the demo's pointer left lit goes dark, so only what the visitor points at or picks shows (owner, 30 Nov)
+    c.taken(() => st.querySelectorAll('.hl').forEach(x => x.classList.toggle('hl', false)));
     try { this.defs[id] && this.defs[id](st, c, card); } catch(e){ console.error(id, e); }
     // its menus' rows glide in Clean (hoverGlide), from the start, so the arrows' row has it before a pointer comes by
     $$('.mi', st).forEach(mi => { if (!mi.closest('.hg')) menuGlide(mi); });

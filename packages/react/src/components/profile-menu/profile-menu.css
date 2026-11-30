@@ -15,7 +15,7 @@
 .dm-pfm-ws{flex:1;min-width:0;display:flex;flex-direction:column}
 .dm-pfm-wn{font-size:13.5px;line-height:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .dm-pfm-ws .dm-muted{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dm-pfm-tr{display:flex;align-items:center;gap:4px;height:32px;padding:0 2px 0 6px;border-radius:var(--dm-r-pill);color:var(--dm-muted);flex:none;transition:background-color var(--dm-t-fast) var(--dm-ease)}
+.dm-pfm-tr{display:flex;align-items:center;gap:4px;height:32px;padding:0 6px 0 3px;border-radius:var(--dm-r-pill);color:var(--dm-muted);flex:none;transition:background-color var(--dm-t-fast) var(--dm-ease)}
 .dm-pfm-tr[aria-expanded="true"]{background:color-mix(in srgb,var(--dm-fg) 5%,transparent)}
 @media (hover:hover) and (pointer:fine){.dm-pfm-tr:hover{background:color-mix(in srgb,var(--dm-fg) 5%,transparent)}}
 .dm-pfm-tr .dm-av,.dm-pfm-me .dm-av{background:var(--dm-av-l);color:var(--dm-av-l-ink)}
@@ -28,7 +28,9 @@
 .dm-pfm :is(.dm-pill,.dm-ib):active,:root[data-style="clean"] :is(.dm-pfm,.dm-csw,.dm-flm,.dm-cxm,.dm-tkx) .dm-ib:active,:root [data-style="clean"] :is(.dm-pfm,.dm-csw,.dm-flm,.dm-cxm,.dm-tkx) .dm-ib:active,:root [data-style="clean"]:is(.dm-pfm,.dm-csw,.dm-flm,.dm-cxm,.dm-tkx) .dm-ib:active{transform:none}
 /* the rows of these menus hover, and show the item picked, with a quiet fill that shows in light mode too (the owner's batch 2
    notes: a hover fill shows on whatever it sits on; --dm-row barely shows on a white menu) */
-@media (hover:hover) and (pointer:fine){:is(.dm-pfm-pop,.dm-flm-pop,.dm-cxm-pop,.dm-cxm-pop2) .dm-mi:is(:hover,.dm-hl,[role="menuitemradio"][aria-checked="true"]){background:color-mix(in srgb,var(--dm-fg) 5%,transparent)}}
+:is(.dm-pfm-pop,.dm-flm-pop,.dm-cxm-pop,.dm-cxm-pop2) .dm-mi.dm-hl{background:color-mix(in srgb,var(--dm-fg) 5%,transparent)}
+@media (hover:hover) and (pointer:fine){:is(.dm-pfm-pop,.dm-flm-pop,.dm-cxm-pop,.dm-cxm-pop2) .dm-mi:hover{background:color-mix(in srgb,var(--dm-fg) 5%,transparent)}}
+/* the picked workspace shows by its tick, not a fill, so it never reads as a second hovered row (owner, 30 Nov) */
 .dm-pfm-pop{width:256px}
 .dm-pfm-me{display:flex;align-items:center;gap:10px;padding:var(--dm-s-2) var(--dm-s-2) 6px}
 .dm-pfm-me .dm-av{width:32px;height:32px;font-size:12px}

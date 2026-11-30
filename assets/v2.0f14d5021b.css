@@ -362,9 +362,13 @@
 .v2 .tip .kbd{background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;margin-left:6px}
 /* a closed popover is hidden as well as clear, so Tab and screen readers pass over it: it shows at once as it opens, so the
    focus can go into it, and hides once it has faded out */
-.v2 .pop{position:absolute;z-index:50;min-width:200px;background:var(--raised);border-radius:calc(14px * var(--rk-l,var(--rk)));box-shadow:var(--shadow-pop);padding:6px;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px) scale(.98);transform-origin:var(--origin,top left);filter:blur(3px);transition:opacity .2s var(--ease),transform .35s var(--ease),filter .2s var(--ease),visibility 0s .2s}
+.v2 .pop{--pop-r:calc(14px * var(--rk-l,var(--rk)));--pop-p:6px;position:absolute;z-index:50;min-width:200px;background:var(--raised);border-radius:var(--pop-r);box-shadow:var(--shadow-pop);padding:var(--pop-p);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px) scale(.98);transform-origin:var(--origin,top left);filter:blur(3px);transition:opacity .2s var(--ease),transform .35s var(--ease),filter .2s var(--ease),visibility 0s .2s}
 .v2 .pop.open{opacity:1;visibility:visible;pointer-events:auto;transform:none;filter:none;transition-property:opacity,transform,filter}
 .v2 .pop .ph{padding:6px var(--s-2) var(--s-1);font-size:11.5px;color:var(--muted)}
+/* a menu's rows are concentric with it: a row's corner is the menu's corner less the menu's padding, so the two curves run
+   parallel (owner, 30 Nov: "we HAVE to make sure these are perfectly matched"). A menu with its own radius or padding sets
+   --pop-r and --pop-p with them */
+.v2 .pop .mi{border-radius:max(0px,calc(var(--pop-r) - var(--pop-p)))}
 .v2 .mi{display:flex;align-items:center;gap:10px;width:100%;padding:7px var(--s-2);border-radius:calc(9px * var(--rk-m,var(--rk)));font-size:13px;text-align:left;color:var(--fg);transition:background var(--t-fast)}
 .v2 .mi.hl{background:var(--row)}
 @media (hover:hover) and (pointer:fine){.v2 .mi:hover{background:var(--row)}}
@@ -377,7 +381,10 @@
 .v2 .mi .r{margin-left:auto;color:var(--muted);font-size:12px}
 .v2 .mi .ck{margin-left:auto;color:var(--accent-fg,var(--accent));opacity:0;transition:opacity var(--t-fast)}
 .v2 .mi[aria-checked="true"] .ck{opacity:1}
-.v2 .mi[aria-checked="true"]{background:var(--row);font-weight:500}
+/* a picked row with a tick shows by its tick, so it never reads as a second hovered row (owner, 30 Nov); Clean's picked row
+   keeps its stronger fill */
+.v2 .mi[aria-checked="true"]{font-weight:500}
+.v2 .mi[aria-checked="true"]:not(:has(.ck)){background:var(--row)}
 .v2 .pop .sep{height:1px;background:var(--line);margin:var(--s-1) 2px}
 /* every list row hovers with --row; an icon chip or track inside a hovered row lifts above it (white in light mode, one step lighter in dark) */
 @media (hover:hover) and (pointer:fine){:root[data-theme="dark"] .v2 :is(.plx-s:hover .n,.tpx-r:hover .tr){background:var(--hover)}}
@@ -9899,7 +9906,7 @@
 .v2 .pfm-ws{flex:1;min-width:0;display:flex;flex-direction:column}
 .v2 .pfm-wn{font-size:13.5px;line-height:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .v2 .pfm-ws .muted{font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.v2 .pfm-tr{display:flex;align-items:center;gap:4px;height:32px;padding:0 2px 0 6px;border-radius:var(--r-pill);color:var(--muted);flex:none;transition:background-color var(--t-fast) var(--ease)}
+.v2 .pfm-tr{display:flex;align-items:center;gap:4px;height:32px;padding:0 6px 0 3px;border-radius:var(--r-pill);color:var(--muted);flex:none;transition:background-color var(--t-fast) var(--ease)}
 .v2 .pfm-tr[aria-expanded="true"]{background:color-mix(in srgb,var(--fg) 5%,transparent)}
 @media (hover:hover) and (pointer:fine){.v2 .pfm-tr:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}}
 .v2 .pfm-tr .av,.v2 .pfm-me .av{background:var(--av-l);color:var(--av-l-ink)}
@@ -9912,7 +9919,9 @@
 .v2 .pfm :is(.pill,.ib):active,:root[data-style="clean"] .v2 :is(.pfm,.csw,.flm,.cxm,.tkx) .ib:active{transform:none}
 /* the rows of these menus hover, and show the item picked, with a quiet fill that shows in light mode too (the owner's batch 2
    notes: a hover fill shows on whatever it sits on; --row barely shows on a white menu) */
-@media (hover:hover) and (pointer:fine){.v2 :is(.pfm-pop,.flm-pop,.cxm-pop,.cxm-pop2) .mi:is(:hover,.hl,[role="menuitemradio"][aria-checked="true"]){background:color-mix(in srgb,var(--fg) 5%,transparent)}}
+.v2 :is(.pfm-pop,.flm-pop,.cxm-pop,.cxm-pop2) .mi.hl{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+@media (hover:hover) and (pointer:fine){.v2 :is(.pfm-pop,.flm-pop,.cxm-pop,.cxm-pop2) .mi:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}}
+/* the picked workspace shows by its tick, not a fill, so it never reads as a second hovered row (owner, 30 Nov) */
 .v2 .pfm-pop{width:256px}
 .v2 .pfm-me{display:flex;align-items:center;gap:10px;padding:var(--s-2) var(--s-2) 6px}
 .v2 .pfm-me .av{width:32px;height:32px;font-size:12px}
@@ -12018,6 +12027,9 @@
 :root[data-style="clean"] .v2 :is(.tst-t,.tsk-c,.lva,.plx,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar){--row:inherit}
 /* menus: rows with 10px corners, the hover and the picked row's fill easing in and out over 220ms */
 :root[data-style="clean"] .v2 .mi{border-radius:10px;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+/* Clean's menus have the cards' corners, and their rows stay concentric with them (owner, 30 Nov) */
+:root[data-style="clean"] .v2 .pop{--pop-r:var(--r-card)}
+:root[data-style="clean"] .v2 .pop .mi{border-radius:max(0px,calc(var(--pop-r) - var(--pop-p)))}
 :root[data-style="clean"] .v2 .pop :is(.mi[aria-checked="true"],.mi[aria-selected="true"],[role="option"][aria-selected="true"]){background:var(--row-on)}
 :root[data-style="clean"] .v2 .ib{transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
 /* small ghost controls that kept a timing of their own ease over the same 220ms */
