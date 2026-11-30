@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Launch review · Designme.dev lab</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<!-- 30 Nov: every change waiting on staging for the owner's approval, on one page. Each batch's lab page is embedded as it is -->
+<style>
+:root{--bg:#fafafa;--fg:#171717;--muted:#6b6b6b;--line:#e5e5e5;--card:#fff;--row:#f2f2f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111;--fg:#ededed;--muted:#a3a3a3;--line:#2a2a2a;--card:#1a1a1a;--row:#232323}}
+:root[data-theme="dark"]{--bg:#111;--fg:#ededed;--muted:#a3a3a3;--line:#2a2a2a;--card:#1a1a1a;--row:#232323}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 Inter,system-ui,-apple-system,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 16px 80px}
+h1{font-size:20px;font-weight:500;margin:0 0 4px}
+h2{font-size:14px;font-weight:500;margin:0}
+p{margin:0;color:var(--muted)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent);padding:12px 0;margin:20px 0 24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar a{color:var(--fg);text-decoration:none;padding:4px 10px;border-radius:999px}
+@media (hover:hover) and (pointer:fine){.bar a:hover{background:var(--row)}}
+.seg{display:inline-flex;background:var(--row);border-radius:999px;padding:2px;margin-left:auto}
+.seg+.seg{margin-left:8px}
+.seg button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--fg)}
+ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+li{margin:2px 0}
+li b{color:var(--fg);font-weight:500}
+section{margin-top:40px;scroll-margin-top:64px}
+.note{margin-top:4px}
+iframe{display:block;width:100%;height:900px;margin-top:16px;border:1px solid color-mix(in srgb,var(--line) 50%,transparent);border-radius:16px;background:var(--card)}
+.open{color:var(--fg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Launch review</h1>
+  <p>Every change on staging that is waiting for approval, in one place. Nothing here is live on designme.dev yet.</p>
+
+  <nav class="bar" aria-label="Batches">
+    <a href="#b3">Batch 3</a><a href="#b4">Batch 4</a><a href="#b5">Batch 5</a><a href="#b6">Batch 6</a>
+    <span class="seg" role="group" aria-label="Style"><button aria-pressed="true" data-style="soft">Soft</button><button aria-pressed="false" data-style="clean">Clean</button><button aria-pressed="false" data-style="blueprint">Blueprint</button></span>
+    <span class="seg" role="group" aria-label="Theme"><button aria-pressed="true" data-theme="light">Light</button><button aria-pressed="false" data-theme="dark">Dark</button></span>
+  </nav>
+
+  <section id="b3">
+    <h2>Batch 3: five new components (50 → 55 live)</h2>
+    <ul>
+      <li><b>Profile menu</b>: content 16px in all round; the avatar's hover sits 16px from the bar's edges.</li>
+      <li><b>Meeting card</b>: Join is the standard 32px primary button, with no pulse while live; a disabled Join's icon dims too; no sideways scroll on phones.</li>
+      <li><b>Notifications</b>: Clean head strip controls 16px from its edges.</li>
+      <li><b>Line chart</b>: unchanged.</li>
+      <li><b>Segmented control</b>: spacing on the 16px column.</li>
+    </ul>
+    <p class="note">Profile menu, Notifications and Segmented control changed again in batch 4. Batch 4 shows their latest versions.</p>
+    <p class="note">Open questions: should Meeting card's Join pulse come back? Is it OK that Line chart's hover readout reaches about 106px above the chart?</p>
+    <iframe src="../batch-3/" title="Batch 3" loading="lazy"></iframe>
+  </section>
+
+  <section id="b4">
+    <h2>Batch 4: tweaks and the Segmented control rebuild</h2>
+    <ul>
+      <li><b>Segmented control</b>: "‹ October 2026 ›" with a List / Calendar icon switch; the views crossfade and the height eases.</li>
+      <li><b>Notifications</b>: underline tabs; clicking marks read; "Mark as unread" on hover.</li>
+      <li><b>Profile menu</b>: a Theme row with System / Light / Dark.</li>
+      <li><b>Context menu</b>: the submenu opens beside its row.</li>
+      <li><b>Set limit</b>: an editable "Cap" field in the head.</li>
+      <li><b>Scheduled runs</b>: Run now is a labelled button.</li>
+      <li><b>Run cost</b>: docs wording only.</li>
+    </ul>
+    <iframe src="../batch-4/" title="Batch 4" loading="lazy"></iframe>
+  </section>
+
+  <section id="b5">
+    <h2>Batch 5: tabs and the pause switch</h2>
+    <ul>
+      <li><b>Run drawer</b>: Steps / Log / Data as underline tabs.</li>
+      <li><b>Memory panel</b>: All / Brand / Process as underline tabs.</li>
+      <li><b>Set limit</b>: "Pause runs at the cap" switch under a divider, replacing the three-way choice.</li>
+    </ul>
+    <iframe src="../batch-5/" title="Batch 5" loading="lazy"></iframe>
+  </section>
+
+  <section id="b6">
+    <h2>Batch 6: Run drawer panels and the Workflow editor</h2>
+    <ul>
+      <li><b>Run drawer</b>: each tab starts with the same header row; no repeated "Step"; Log's filter is an "All levels ▾" menu; Data lists fields and values; Clean's tabs sit close under the head.</li>
+      <li><b>Workflow editor template</b>: its drawer and limit follow the new designs.</li>
+      <li><b>Touch</b>: the selected tab shows on phones.</li>
+    </ul>
+    <iframe src="../batch-6/" title="Batch 6" loading="lazy"></iframe>
+  </section>
+</div>
+<script>
+(function(){
+  var st='soft', th='light', frames=[].slice.call(document.querySelectorAll('iframe'));
+  var base=frames.map(function(f){return f.getAttribute('src')});
+  function fit(f){try{var d=f.contentDocument;if(d&&d.body)f.style.height=Math.max(400,d.documentElement.scrollHeight)+'px'}catch(e){}}
+  frames.forEach(function(f){f.addEventListener('load',function(){fit(f);setTimeout(function(){fit(f)},800);setTimeout(function(){fit(f)},2500)})});
+  setInterval(function(){frames.forEach(fit)},3000);
+  function apply(){
+    document.documentElement.dataset.theme=th;
+    frames.forEach(function(f,i){f.src=base[i]+'?style='+st+'&theme='+th});
+  }
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click',function(){
+      b.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      if(b.dataset.style)st=b.dataset.style; else th=b.dataset.theme;
+      apply();
+    });
+  });
+})();
+</script>
+</body>
+</html>
