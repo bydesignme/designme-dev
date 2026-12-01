@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Launch reel tile · Designme.dev lab</title>
+<!-- 1 Dec: one tile of the launch reel's wall (lab/launch-reel/index.html shows the key frames, each tile an iframe of this
+     page, because the style and theme are set on the root). Written by make.js beside this page: edit that, not this -->
+<script>(function(){var k=decodeURIComponent(location.hash.slice(1)).split('~'),r=document.documentElement;if(k[1]!=='b')r.dataset.style=k[1]==='c'?'clean':'soft';r.dataset.theme=k[1]==='s'?'light':'dark';})();</script>
+<link rel="stylesheet" href="wall.css">
+<script src="tiles.js"></script>
+</head>
+<body>
+<script>
+(function(){
+  var k = decodeURIComponent(location.hash.slice(1)), T = TILES[k], id = k.split('~')[0], CENTRE = ["date-picker","command-palette","context-menu","model-picker"];
+  document.body.insertAdjacentHTML('afterbegin', SPRITE);
+  if (!T){ document.body.dataset.ready = '1'; return; }
+  // the snapshot is XHTML (parsed as XML, so markup made by script, such as a button inside a button, stays as it was)
+  document.body.insertAdjacentHTML('beforeend', '<div class="tl-c" style="width:' + T.w + 'px"><div class="' + T.cls + '" data-c="' + id + '"></div></div>');
+  var st = document.importNode(new DOMParser().parseFromString(T.html, 'application/xhtml+xml').documentElement, true);
+  document.querySelector('[data-c]').appendChild(st);
+  // what shows: the union of every painted element, each cut by the boxes of its ancestors that clip
+  window.extent = function(){
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    document.querySelectorAll('.tl-c *').forEach(function(e){
+      var r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      if (!r.width || !r.height || cs.visibility === 'hidden' || +cs.opacity === 0 || e.closest('[hidden]')) return;
+      var a = { l:r.left, t:r.top, r:r.right, b:r.bottom };
+      for (var p = e.parentElement; p && p !== document.body; p = p.parentElement){
+        var ps = getComputedStyle(p); if (+ps.opacity === 0) return;
+        if (ps.overflowX !== 'visible' || ps.overflowY !== 'visible'){ var q = p.getBoundingClientRect(); a.l = Math.max(a.l, q.left); a.t = Math.max(a.t, q.top); a.r = Math.min(a.r, q.right); a.b = Math.min(a.b, q.bottom); }
+      }
+      if (a.r - a.l < 1 || a.b - a.t < 1) return;
+      x0 = Math.min(x0, a.l); y0 = Math.min(y0, a.t); x1 = Math.max(x1, a.r); y1 = Math.max(y1, a.b);
+    });
+    return [x0, y0, x1, y1].map(Math.round);
+  };
+  // the still: the entrances and crossfades the markup replays are run to their end, and anything that loops (spinners, the
+  // loader text's sweep) is held at one moment, whatever the browser's frame rate in a small or hidden frame
+  function settle(){ document.getAnimations().forEach(function(a){ var t = a.effect && a.effect.getComputedTiming(); if (!t) return;
+    if (t.endTime === Infinity || t.iterations === Infinity){ a.pause(); a.currentTime = 450; } else { try { a.finish(); } catch(e){} } }); }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function(){ setTimeout(settle, 300); setTimeout(function(){
+    settle();
+    // a dropdown's open list: the field and its list are centred together, as the library's centre() does (the closed field
+    // sits centred and glides up as its list opens)
+    if (CENTRE.indexOf(id) > -1){ var e = extent(), c = document.querySelector('.tl-c'); c.style.transform = 'translate(' + Math.round(innerWidth / 2 - (e[0] + e[2]) / 2) + 'px,' + Math.round(innerHeight / 2 - (e[1] + e[3]) / 2) + 'px)'; }
+    document.body.classList.add('still'); document.body.dataset.ready = '1'; }, 1600); });
+})();
+</script>
+</body>
+</html>
