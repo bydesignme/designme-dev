@@ -406,12 +406,12 @@ export default function TraceViewDemo() {
 import TraceView from &#39;../components/designme/trace-view/TraceView.astro&#39;;
 ---
 &lt;TraceView /&gt;
-&lt;TraceView data-style=&quot;soft&quot; class=&quot;my-class&quot; /&gt;</code></pre></div></section><section class="cp-sec" id="props"><div class="pg-sh"><span class="n">04</span><h2>Props</h2><p>Everything TraceView takes.</p></div><div class="cp-props"><table><thead><tr><th>Prop</th><th>Type</th><th>What it does</th></tr></thead><tbody><tr><td><code>title</code><span class="opt">required</span></td><td><code>string</code></td><td>The run&#39;s name, like &quot;Pricing research&quot;. The run itself is the head, with its total tokens and time, so its spans start at the top level</td></tr><tr><td><code>spans</code><span class="opt">required</span></td><td><code>TraceSpan[]</code></td><td>The run&#39;s spans: its steps at the top level, and the spans a sub-agent starts nested under it</td></tr><tr><td><code>time</code></td><td><code>number</code></td><td>Seconds into the run while it streams in: spans that start later stay hidden, and running ones reach this far. Leave it out once the run is over</td></tr><tr><td><code>axis</code></td><td><code>number</code></td><td>Seconds the time axis covers. Defaults to the run&#39;s length, rounded up to a whole second</td></tr><tr><td><code>slowAfter</code></td><td><code>number</code></td><td>A tool call that takes longer than this many seconds turns amber and is tagged slow. Defaults to 2</td></tr><tr><td><code>status</code></td><td><code>string</code></td><td>The line under the title. Defaults to &quot;Running · 4 spans&quot;, then &quot;Done · 7 spans, 1 slow&quot;</td></tr><tr><td><code>selected</code></td><td><code>string | null</code></td><td>The id of the open span, whose details show under the waterfall. null closes them</td></tr><tr><td><code>defaultSelected</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>onSelectedChange</code></td><td><code>(id: string | null) =&gt; void</code></td><td></td></tr><tr><td><code>className</code></td><td><code>string</code></td><td></td></tr></tbody></table></div></section><section class="cp-sec" id="code"><div class="pg-sh"><span class="n">05</span><h2>Code</h2><p>The full source, as the CLI installs it.</p></div><div class="cp-files"><details class="cp-file"><summary>TraceView.tsx<span class="l">React · 195 lines</span></summary><pre class="cp-pre" data-name="TraceView.tsx"><code>&#39;use client&#39;;
-import { useRef, type CSSProperties, type KeyboardEvent } from &#39;react&#39;;
+&lt;TraceView data-style=&quot;soft&quot; class=&quot;my-class&quot; /&gt;</code></pre></div></section><section class="cp-sec" id="props"><div class="pg-sh"><span class="n">04</span><h2>Props</h2><p>Everything TraceView takes.</p></div><div class="cp-props"><table><thead><tr><th>Prop</th><th>Type</th><th>What it does</th></tr></thead><tbody><tr><td><code>title</code><span class="opt">required</span></td><td><code>string</code></td><td>The run&#39;s name, like &quot;Pricing research&quot;. The run itself is the head, with its total tokens and time, so its spans start at the top level</td></tr><tr><td><code>spans</code><span class="opt">required</span></td><td><code>TraceSpan[]</code></td><td>The run&#39;s spans: its steps at the top level, and the spans a sub-agent starts nested under it</td></tr><tr><td><code>time</code></td><td><code>number</code></td><td>Seconds into the run while it streams in: spans that start later stay hidden, and running ones reach this far. Leave it out once the run is over</td></tr><tr><td><code>axis</code></td><td><code>number</code></td><td>Seconds the time axis covers. Defaults to the run&#39;s length, rounded up to a whole second</td></tr><tr><td><code>slowAfter</code></td><td><code>number</code></td><td>A tool call that takes longer than this many seconds turns amber and is tagged slow. Defaults to 2</td></tr><tr><td><code>status</code></td><td><code>string</code></td><td>The line under the title. Defaults to &quot;Running · 4 spans&quot;, then &quot;Done · 7 spans, 1 slow&quot;</td></tr><tr><td><code>selected</code></td><td><code>string | null</code></td><td>The id of the open span, whose details show under the waterfall. null closes them</td></tr><tr><td><code>defaultSelected</code></td><td><code>string | null</code></td><td></td></tr><tr><td><code>onSelectedChange</code></td><td><code>(id: string | null) =&gt; void</code></td><td></td></tr><tr><td><code>className</code></td><td><code>string</code></td><td></td></tr></tbody></table></div></section><section class="cp-sec" id="code"><div class="pg-sh"><span class="n">05</span><h2>Code</h2><p>The full source, as the CLI installs it.</p></div><div class="cp-files"><details class="cp-file"><summary>TraceView.tsx<span class="l">React · 207 lines</span></summary><pre class="cp-pre" data-name="TraceView.tsx"><code>&#39;use client&#39;;
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from &#39;react&#39;;
 import { cx } from &#39;../lib/cx&#39;;
-import { useControllable } from &#39;../lib/hooks&#39;;
+import { useControllable, useReducedMotion } from &#39;../lib/hooks&#39;;
 import { Icon, type IconName } from &#39;../lib/icons&#39;;
-import { enter, Fold, Swap, Tip, useGrow } from &#39;../lib/motion&#39;;
+import { enter, Fold, mxT, Swap, Tip, useGrow } from &#39;../lib/motion&#39;;
 import { useHoverGlide } from &#39;../lib/glide&#39;;
 import &#39;../designme.css&#39;;
 import &#39;./trace-view.css&#39;;
@@ -485,6 +485,18 @@ export function TraceView({ title, spans, time, axis, slowAfter = 2, status, sel
   const span = axis ?? Math.max(1, Math.ceil(end));
   const now = time ?? Infinity;
   const shown = all.filter(({ s }) =&gt; s.start &lt;= now);
+  // a span that starts after the first paint opens its own height as it rises in (its entrance&#39;s time and ease), so what sits
+  // under it (the open details) moves down with it in one smooth motion and the card follows it frame by frame (useGrow);
+  // with reduced motion it appears at once
+  const reduce = useReducedMotion(), was = useRef&lt;Set&lt;string&gt; | null&gt;(null), opened = useRef(new WeakSet&lt;HTMLElement&gt;());
+  const prev = was.current;
+  useEffect(() =&gt; { was.current = new Set(shown.map(({ s }) =&gt; s.id)); });
+  const openRow = (el: HTMLButtonElement | null) =&gt; {
+    if (!el || opened.current.has(el)) return; opened.current.add(el);
+    if (reduce || !el.animate) return;
+    const h = el.offsetHeight + &#39;px&#39;, o = &#39;hidden&#39;;
+    el.animate([{ height: &#39;0px&#39;, minHeight: &#39;0px&#39;, overflow: o }, { height: h, minHeight: h, overflow: o }], { duration: mxT(el, &#39;t-slow&#39;, 560), easing: mxT(el, &#39;ease&#39;, &#39;ease&#39;) });
+  };
   // the tree&#39;s guides: a line on down past a parent&#39;s mark, an elbow into each child, and the lines of ancestors whose own
   // siblings are still to come
   const later = (x: Row) =&gt; shown.some(y =&gt; y !== x &amp;&amp; y.up === x.up &amp;&amp; all.indexOf(y) &gt; all.indexOf(x));
@@ -555,7 +567,7 @@ export function TraceView({ title, spans, time, axis, slowAfter = 2, status, sel
           const [kind, icon, col] = KIND[s.kind], w = took(s), tk = tokensOf(s), run = running(s), sl = slow(s);
           const why = `Over the ${slowAfter}s budget for a tool call`;
           return (
-            &lt;button key={s.id} type=&quot;button&quot; data-id={s.id} data-k={s.kind} className={cx(&#39;dm-trv-r dm-enter&#39;, run &amp;&amp; &#39;dm-run&#39;, sl &amp;&amp; &#39;dm-slow&#39;)}
+            &lt;button key={s.id} ref={prev &amp;&amp; !prev.has(s.id) ? openRow : undefined} type=&quot;button&quot; data-id={s.id} data-k={s.kind} className={cx(&#39;dm-trv-r dm-enter&#39;, run &amp;&amp; &#39;dm-run&#39;, sl &amp;&amp; &#39;dm-slow&#39;)}
               style={{ &#39;--dm-k&#39;: col, &#39;--dm-lv&#39;: lv } as CSSProperties} aria-expanded={open === s.id}
               aria-label={`${s.name}, ${kind}, ${run ? &#39;running, &#39; : &#39;&#39;}${sec(w)}, ${Math.round(tk).toLocaleString(&#39;en-US&#39;)} tokens${sl ? &#39;, slow&#39; : &#39;&#39;}`}
               onClick={() =&gt; setOpen(open === s.id ? null : s.id)}&gt;
@@ -883,7 +895,7 @@ const { class: className, ...rest } = Astro.props;
 :root[data-style=&quot;clean&quot;] .trv-r.run:not([data-k=&quot;agent&quot;]) .trv-b i::after,:root [data-style=&quot;clean&quot;] .trv-r.run:not([data-k=&quot;agent&quot;]) .trv-b i::after,:root [data-style=&quot;clean&quot;].trv-r.run:not([data-k=&quot;agent&quot;]) .trv-b i::after{display:none}
 :root[data-style=&quot;clean&quot;] .trv-dc,:root [data-style=&quot;clean&quot;] .trv-dc,:root [data-style=&quot;clean&quot;].trv-dc{padding-top:var(--dm-strip-y);background:var(--dm-strip);border-top-color:var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
 :root[data-style=&quot;clean&quot;] .trv-io code,:root [data-style=&quot;clean&quot;] .trv-io code,:root [data-style=&quot;clean&quot;].trv-io code{background:var(--dm-surface);box-shadow:inset 0 0 0 1px var(--dm-hair)}
-</code></pre></details><details class="cp-file"><summary>trace-view.js<span class="l">HTML · 133 lines</span></summary><pre class="cp-pre" data-name="trace-view.js"><code>DM.def(&#39;trace-view&#39;, (r, c) =&gt; {
+</code></pre></details><details class="cp-file"><summary>trace-view.js<span class="l">HTML · 138 lines</span></summary><pre class="cp-pre" data-name="trace-view.js"><code>DM.def(&#39;trace-view&#39;, (r, c) =&gt; {
   // the kinds of span, each with its mark and colour: the identity slots of the chart palette, and grey for the agents
   // that hold the other spans. The name is always on the mark, in a tooltip, and in the span&#39;s label
   const K = { agent:[&#39;Agent&#39;,&#39;cpu&#39;,&#39;var(--dm-muted)&#39;], llm:[&#39;LLM call&#39;,&#39;spark&#39;,&#39;var(--dm-c2)&#39;], tool:[&#39;Tool call&#39;,&#39;term&#39;,&#39;var(--dm-c6)&#39;], ret:[&#39;Retrieval&#39;,&#39;search&#39;,&#39;var(--dm-c3)&#39;] };
@@ -941,6 +953,11 @@ const { class: className, ...rest } = Astro.props;
       $(&#39;.trv-g&#39;, x.el).innerHTML = h;
     });
   }
+  // a span that starts opens its own height as it rises in (its entrance&#39;s time and ease), so what sits under it (the open
+  // details) moves down with it in one smooth motion and the card follows it frame by frame (grow()); with reduced motion it
+  // appears at once
+  const openRow = el =&gt; { if (REDUCE) return; const h = el.offsetHeight + &#39;px&#39;, o = &#39;hidden&#39;;
+    el.animate([{ height:&#39;0px&#39;, minHeight:&#39;0px&#39;, overflow:o }, { height:h, minHeight:h, overflow:o }], { duration:mxT(el, &#39;--dm-t-slow&#39;, 560), easing:mxT(el, &#39;--dm-ease&#39;, &#39;ease&#39;) }); };
   let had = 0, txtAt = -1e9;
   function paint(){
     let shown = 0;
@@ -948,7 +965,7 @@ const { class: className, ...rest } = Astro.props;
     const now = performance.now(), txt = T &gt;= END || now - txtAt &gt;= 100; if (txt) txtAt = now;
     S.forEach(x =&gt; {
       if (T &lt; x.s) return; shown++;
-      if (x.el.hidden){ x.el.hidden = false; enter(x.el); }
+      if (x.el.hidden){ x.el.hidden = false; enter(x.el); openRow(x.el); }
       const w = took(x), run = T &lt; x.s + x.d, kind = K[x.k][0];
       x.el.classList.toggle(&#39;run&#39;, run);
       const f = x.d ? w / x.d : 1; if (f !== x._f){ x._f = f; $(&#39;.trv-b i&#39;, x.el).style.setProperty(&#39;--dm-f&#39;, f.toFixed(4)); }
@@ -1415,6 +1432,11 @@ const fitHits = window.dmFitHits || (() => {
       $('.trv-g', x.el).innerHTML = h;
     });
   }
+  // a span that starts opens its own height as it rises in (its entrance's time and ease), so what sits under it (the open
+  // details) moves down with it in one smooth motion and the card follows it frame by frame (grow()); with reduced motion it
+  // appears at once
+  const openRow = el => { if (REDUCE) return; const h = el.offsetHeight + 'px', o = 'hidden';
+    el.animate([{ height:'0px', minHeight:'0px', overflow:o }, { height:h, minHeight:h, overflow:o }], { duration:mxT(el, '--dm-t-slow', 560), easing:mxT(el, '--dm-ease', 'ease') }); };
   let had = 0, txtAt = -1e9;
   function paint(){
     let shown = 0;
@@ -1422,7 +1444,7 @@ const fitHits = window.dmFitHits || (() => {
     const now = performance.now(), txt = T >= END || now - txtAt >= 100; if (txt) txtAt = now;
     S.forEach(x => {
       if (T < x.s) return; shown++;
-      if (x.el.hidden){ x.el.hidden = false; enter(x.el); }
+      if (x.el.hidden){ x.el.hidden = false; enter(x.el); openRow(x.el); }
       const w = took(x), run = T < x.s + x.d, kind = K[x.k][0];
       x.el.classList.toggle('run', run);
       const f = x.d ? w / x.d : 1; if (f !== x._f){ x._f = f; $('.trv-b i', x.el).style.setProperty('--dm-f', f.toFixed(4)); }
