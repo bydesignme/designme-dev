@@ -163,11 +163,11 @@ Not as it is. They open under the waterfall, so the card stays narrow enough to 
 
 ```tsx
 'use client';
-import { useRef, type CSSProperties, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { cx } from '../lib/cx';
-import { useControllable } from '../lib/hooks';
+import { useControllable, useReducedMotion } from '../lib/hooks';
 import { Icon, type IconName } from '../lib/icons';
-import { enter, Fold, Swap, Tip, useGrow } from '../lib/motion';
+import { enter, Fold, mxT, Swap, Tip, useGrow } from '../lib/motion';
 import { useHoverGlide } from '../lib/glide';
 import '../designme.css';
 import './trace-view.css';
@@ -241,6 +241,18 @@ export function TraceView({ title, spans, time, axis, slowAfter = 2, status, sel
   const span = axis ?? Math.max(1, Math.ceil(end));
   const now = time ?? Infinity;
   const shown = all.filter(({ s }) => s.start <= now);
+  // a span that starts after the first paint opens its own height as it rises in (its entrance's time and ease), so what sits
+  // under it (the open details) moves down with it in one smooth motion and the card follows it frame by frame (useGrow);
+  // with reduced motion it appears at once
+  const reduce = useReducedMotion(), was = useRef<Set<string> | null>(null), opened = useRef(new WeakSet<HTMLElement>());
+  const prev = was.current;
+  useEffect(() => { was.current = new Set(shown.map(({ s }) => s.id)); });
+  const openRow = (el: HTMLButtonElement | null) => {
+    if (!el || opened.current.has(el)) return; opened.current.add(el);
+    if (reduce || !el.animate) return;
+    const h = el.offsetHeight + 'px', o = 'hidden';
+    el.animate([{ height: '0px', minHeight: '0px', overflow: o }, { height: h, minHeight: h, overflow: o }], { duration: mxT(el, 't-slow', 560), easing: mxT(el, 'ease', 'ease') });
+  };
   // the tree's guides: a line on down past a parent's mark, an elbow into each child, and the lines of ancestors whose own
   // siblings are still to come
   const later = (x: Row) => shown.some(y => y !== x && y.up === x.up && all.indexOf(y) > all.indexOf(x));
@@ -311,7 +323,7 @@ export function TraceView({ title, spans, time, axis, slowAfter = 2, status, sel
           const [kind, icon, col] = KIND[s.kind], w = took(s), tk = tokensOf(s), run = running(s), sl = slow(s);
           const why = `Over the ${slowAfter}s budget for a tool call`;
           return (
-            <button key={s.id} type="button" data-id={s.id} data-k={s.kind} className={cx('dm-trv-r dm-enter', run && 'dm-run', sl && 'dm-slow')}
+            <button key={s.id} ref={prev && !prev.has(s.id) ? openRow : undefined} type="button" data-id={s.id} data-k={s.kind} className={cx('dm-trv-r dm-enter', run && 'dm-run', sl && 'dm-slow')}
               style={{ '--dm-k': col, '--dm-lv': lv } as CSSProperties} aria-expanded={open === s.id}
               aria-label={`${s.name}, ${kind}, ${run ? 'running, ' : ''}${sec(w)}, ${Math.round(tk).toLocaleString('en-US')} tokens${sl ? ', slow' : ''}`}
               onClick={() => setOpen(open === s.id ? null : s.id)}>

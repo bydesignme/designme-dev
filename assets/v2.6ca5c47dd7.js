@@ -1765,6 +1765,11 @@ DM.def('trace-view', (r, c) => {
       $('.trv-g', x.el).innerHTML = h;
     });
   }
+  // a span that starts opens its own height as it rises in (its entrance's time and ease), so what sits under it (the open
+  // details) moves down with it in one smooth motion and the card follows it frame by frame (grow()); with reduced motion it
+  // appears at once
+  const openRow = el => { if (REDUCE) return; const h = el.offsetHeight + 'px', o = 'hidden';
+    el.animate([{ height:'0px', minHeight:'0px', overflow:o }, { height:h, minHeight:h, overflow:o }], { duration:mxT(el, '--t-slow', 560), easing:mxT(el, '--ease', 'ease') }); };
   let had = 0, txtAt = -1e9;
   function paint(){
     let shown = 0;
@@ -1772,7 +1777,7 @@ DM.def('trace-view', (r, c) => {
     const now = performance.now(), txt = T >= END || now - txtAt >= 100; if (txt) txtAt = now;
     S.forEach(x => {
       if (T < x.s) return; shown++;
-      if (x.el.hidden){ x.el.hidden = false; enter(x.el); }
+      if (x.el.hidden){ x.el.hidden = false; enter(x.el); openRow(x.el); }
       const w = took(x), run = T < x.s + x.d, kind = K[x.k][0];
       x.el.classList.toggle('run', run);
       const f = x.d ? w / x.d : 1; if (f !== x._f){ x._f = f; $('.trv-b i', x.el).style.setProperty('--f', f.toFixed(4)); }
