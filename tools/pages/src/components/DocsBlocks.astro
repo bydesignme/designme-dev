@@ -1,7 +1,7 @@
 ---
 // The blocks of a docs page (see src/lib/docs.mjs for what each one is). Steps, tabs and columns hold blocks of their own,
 // so this draws itself for them. `id` keeps the ids of tabs unique on the page
-import { FONT_CSS, ACCENTS, icon } from '../lib/data.mjs';
+import { FONT_CSS, ACCENTS, icon, ASSET } from '../lib/data.mjs';
 import { AGENT, comp, inlineHtml } from '../lib/docs.mjs';
 const { blocks, id = 'b' } = Astro.props;
 const LANG = { sh:'Terminal', html:'HTML', tsx:'React', astro:'Astro', js:'JavaScript', css:'CSS', text:'Text' };
@@ -15,10 +15,10 @@ const tree = entries => '<ul>' + entries.map(e => Array.isArray(e)
 const frame = (reg, style, theme) => {
   const c = comp(reg), dark = theme === 'dark';
   return `<!doctype html><html lang="en"${style === 'soft' || style === 'clean' ? ` data-style="${style}"` : ''} data-theme="${theme}"><head><meta charset="utf-8">`
-    + `<style>${FONT_CSS}</style><link rel="stylesheet" href="/components/assets/core.css"><style>${c.html.css}</style>`
+    + `<style>${FONT_CSS}</style><link rel="stylesheet" href="${ASSET.css}"><style>${c.html.css}</style>`
     + `<style>html,body{margin:0;height:100%;overflow:hidden;background:${dark ? '#1c1c1c' : '#fafafa'};${dark ? 'color-scheme:dark;' : ''}font:14px/1.6 Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}`
     + `.pg-demo{box-sizing:border-box;height:100%;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px}.pg-demo>.card{min-width:0;width:100%;display:grid;place-items:center}</style>`
-    + `</head><body><div class="pg-demo stage-inner">${c.html.html}</div><script src="/components/assets/core.js"></script><script>${c.html.js}</script></body></html>`;
+    + `</head><body><div class="pg-demo stage-inner">${c.html.html}</div><script src="${ASSET.js}"></script><script>${c.html.js}</script></body></html>`;
 };
 const VARIANTS = [['soft', 'light'], ['soft', 'dark'], ['bp', 'light'], ['bp', 'dark']];
 // the live frames show Soft and Blueprint: in Clean, Decision prompt doesn't draw its question inside these frames yet (19 Nov)

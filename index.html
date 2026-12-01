@@ -167,7 +167,7 @@
     if (/[?&]headings=small(&|$)/.test(location.search)) document.documentElement.setAttribute('data-lp-h', 'small');
     // the library used to be here: its old addresses (/#/changelog, /#s-status, /#/agent-tree, /?q=…) open it at /library
     (function(){ var h = location.hash, q = /[?&]q=/.test(location.search); if (q || /^#(\/|s-|c-|components$)/.test(h)) location.replace('/library' + location.search + h); })();
-    </script><script async src="https://plausible.io/js/pa-0ymYxWA7A4pvtqpGbOCwQ.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><link rel="stylesheet" href="/components/assets/core.css"><style>/* Device frames (frame.js): the box keeps its own size, set by the page, so nothing moves while a frame loads or changes
+    </script><script async src="https://plausible.io/js/pa-0ymYxWA7A4pvtqpGbOCwQ.js"></script><script>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script><link rel="stylesheet" href="/components/assets/core.css?v=e189277421"><script>window.dmAsset={"css":"/components/assets/core.css?v=e189277421","js":"/components/assets/core.js?v=c6fd5758d0","art":"/art/art.js?v=1b60b36565"};</script><style>/* Device frames (frame.js): the box keeps its own size, set by the page, so nothing moves while a frame loads or changes
    width. Each page sits centred in it; a desktop fills its width, a tablet or phone is a rounded screen with room around it.
    Colours come from the host: --dvf-line for the frame's hairline, --dvf-bg for the screen before the page paints */
 .dvf{position:relative;overflow:hidden;contain:strict}
@@ -434,8 +434,8 @@
         var attrs = function(){ var s = styleOf(); return ' data-theme="' + themeOf() + '"' + (s === 'bp' ? '' : ' data-style="' + s + '"'); };
         // (the style tags are written out in pieces, so the page's build, which reads every style in the page, leaves them be)
         var css = function(t){ return '<' + 'style>' + t + '</' + 'style>'; };
-        var page = function(f){ return '<!doctype html><html lang="en"' + attrs() + '><head><meta charset="utf-8">' + css(W.font) + '<link rel="stylesheet" href="/components/assets/core.css">' + css(f.css) + css(STAGE) + '</head>'
-          + '<body><div class="stage-inner"></div><script src="/components/assets/core.js"><\/script><script>window.DM=DM;' + f.js + '<\/script><script src="/art/art.js?v=3"><\/script></body></html>'; };
+        var page = function(f){ return '<!doctype html><html lang="en"' + attrs() + '><head><meta charset="utf-8">' + css(W.font) + '<link rel="stylesheet" href="' + dmAsset.css + '">' + css(f.css) + css(STAGE) + '</head>'
+          + '<body><div class="stage-inner"></div><script src="' + dmAsset.js + '"><\/script><script>window.DM=DM;' + f.js + '<\/script><script src="' + dmAsset.art + '"><\/script></body></html>'; };
         // what the component shows: its main part (.dm-main) when it has one, or everything in its stage but the demo's pointer
         var boxIn = function(f){ var s = f.doc && f.doc.querySelector('.stage-in'); if (!s) return null;
           var m = s.querySelector('.dm-main'), els = m ? [m] : [].filter.call(s.children, function(e){ return !e.classList.contains('hand'); });
@@ -784,7 +784,7 @@ const fitHits = window.dmFitHits || (() => {
   start(); if (coarse.addEventListener) coarse.addEventListener('change', start);
   window.dmFitHits = fit; return fit;
 })();
-})();</script><script src="/components/assets/core.js"></script><script>/* Device frames: a page shown at a desktop, tablet or phone width (1280, 820 or 390 CSS px) inside a box of any size, scaled
+})();</script><script src="/components/assets/core.js?v=c6fd5758d0"></script><script>/* Device frames: a page shown at a desktop, tablet or phone width (1280, 820 or 390 CSS px) inside a box of any size, scaled
    down to fit its width. The page is an iframe of the same site with ?embed=1, which hides the site's own chrome around it.
    Used by the landing page's views of the templates (src/pages/index.astro, which inlines it). The component pages' Desktop /
    Tablet / Mobile switch is gone (owner, 21 Nov).
@@ -1310,8 +1310,8 @@ const fitHits = window.dmFitHits || (() => {
         var file = function(ext){ var x = d.files.filter(function(x){ return x.path.slice(-ext.length) === ext; })[0]; return x ? x.content : ''; };
         frames.forEach(function(fr){ var s = fr.dataset.s;
           fr.srcdoc = '<!doctype html><html lang="en"' + (s === 'bp' ? '' : ' data-style="' + s + '"') + ' data-theme="' + cx.dataset.t + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            + '<link rel="stylesheet" href="/components/assets/core.css"><' + 'style>' + FRAME_CSS + esc(file('.css')) + '</' + 'style></head><body><main class="stage-inner"></main>'
-            + '<script type="text/plain" id="cx-html">' + esc(file('.html')) + '<\/script><script src="/components/assets/core.js"><\/script><script>' + esc(file('.js')) + '<\/script>'
+            + '<link rel="stylesheet" href="' + dmAsset.css + '"><' + 'style>' + FRAME_CSS + esc(file('.css')) + '</' + 'style></head><body><main class="stage-inner"></main>'
+            + '<script type="text/plain" id="cx-html">' + esc(file('.html')) + '<\/script><script src="' + dmAsset.js + '"><\/script><script>' + esc(file('.js')) + '<\/script>'
             + '<script>(' + boot.toString() + ')(' + JSON.stringify(s) + ');<\/script></body></html>';
           // a frame that loads after a theme pick takes the stage's theme
           fr.addEventListener('load', function(){ send(fr, { k:'theme', t:cx.dataset.t }); });
@@ -1461,4 +1461,4 @@ const fitHits = window.dmFitHits || (() => {
         requestAnimationFrame(function(){ el.classList.add('go'); }); }); }, { threshold:.3 });
       io.observe(el.querySelector('.lp-ag-flow'));
     })();
-    </script><script src="/art/art.js?v=3" defer></script><script src="/fab/fab.js?v=8dde9ecbb8" defer></script></body></html>
+    </script><script src="/art/art.js?v=1b60b36565" defer></script><script src="/fab/fab.js?v=8dde9ecbb8" defer></script></body></html>

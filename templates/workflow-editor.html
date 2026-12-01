@@ -167,7 +167,7 @@
   // a click in a template, or a view switching, took the reader back up to the templates section)
   var P = window.parent; if (P && P !== window){ var keep = function(fn){ return function(){ var x, y; try { x = P.scrollX; y = P.scrollY; } catch(e){ return fn.apply(this, arguments); }
       var r = fn.apply(this, arguments); try { if (P.scrollX !== x || P.scrollY !== y) P.scrollTo({ left:x, top:y, behavior:'instant' }); } catch(e){} return r; }; };
-    [HTMLElement.prototype, SVGElement.prototype].forEach(function(o){ o.focus = keep(o.focus); }); Element.prototype.scrollIntoView = keep(Element.prototype.scrollIntoView); } } } catch(e){}</script><style>html[data-embed]{--pg-head:0px;scrollbar-gutter:auto}html[data-embed] :is(.pg-top,.pg-skip,.dmf){display:none!important}</style><link rel="stylesheet" href="/components/assets/core.css"><style>/* Agent harness */
+    [HTMLElement.prototype, SVGElement.prototype].forEach(function(o){ o.focus = keep(o.focus); }); Element.prototype.scrollIntoView = keep(Element.prototype.scrollIntoView); } } } catch(e){}</script><style>html[data-embed]{--pg-head:0px;scrollbar-gutter:auto}html[data-embed] :is(.pg-top,.pg-skip,.dmf){display:none!important}</style><link rel="stylesheet" href="/components/assets/core.css?v=e189277421"><style>/* Agent harness */
 /* ---------- Agent harness ---------- */
 /* a whole agent app in one card: chats down the side, tabs across the top, a New chat home with suggestions, and the
    conversations themselves, told with the components above */
@@ -667,11 +667,11 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
 .ahx.ahx.ahx.ahx .ssx-list{display:flex;flex-direction:column;gap:2px;margin-inline:-6px}
 .ahx.ahx.ahx.ahx .ssx-s{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:calc(10px * var(--dm-rk-m,var(--dm-rk)));font-size:13px;transition:background .25s}
 @media (hover:hover) and (pointer:fine){.ahx.ahx.ahx.ahx .ssx-s:hover{background:var(--dm-row)}}
-.ahx.ahx.ahx.ahx .ssx-s .fv{width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;font-size:9.5px;font-weight:500;flex:none}
-.ahx.ahx.ahx.ahx .ssx-s .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ahx.ahx.ahx.ahx .ssx-s .h{font-size:12px;color:var(--dm-muted)}
-.ahx.ahx.ahx.ahx .ssx-s .rel{width:36px;height:4px;border-radius:var(--dm-r-tiny,2px);background:var(--dm-line);overflow:hidden;flex:none}
-.ahx.ahx.ahx.ahx .ssx-s .rel i{display:block;height:100%;background:var(--dm-accent-mark,var(--dm-accent));border-radius:var(--dm-r-tiny,2px);transform-origin:left;animation:ssrel .8s var(--dm-ease) both}
+.ahx.ahx.ahx.ahx .ssx-s .ssx-fv{width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;font-size:9.5px;font-weight:500;flex:none}
+.ahx.ahx.ahx.ahx .ssx-s .ssx-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ahx.ahx.ahx.ahx .ssx-s .ssx-h{font-size:12px;color:var(--dm-muted)}
+.ahx.ahx.ahx.ahx .ssx-s .ssx-rel{width:36px;height:4px;border-radius:var(--dm-r-tiny,2px);background:var(--dm-line);overflow:hidden;flex:none}
+.ahx.ahx.ahx.ahx .ssx-s .ssx-rel i{display:block;height:100%;background:var(--dm-accent-mark,var(--dm-accent));border-radius:var(--dm-r-tiny,2px);transform-origin:left;animation:ssrel .8s var(--dm-ease) both}
 .ahx.ahx.ahx.ahx .ssx-s .ib{width:24px;height:24px;opacity:0;transition:opacity .2s}
 @media (hover:hover) and (pointer:fine){.ahx.ahx.ahx.ahx .ssx-s:hover .ib{opacity:1}}
 .ahx.ahx.ahx.ahx .ssx-s .ib:focus-visible{opacity:1}
@@ -705,7 +705,7 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
 .ahx.ahx.ahx.ahx .dpx-f{min-height:0;margin:0;padding:0;border-top:0;background:none;border-radius:0}
 .ahx.ahx.ahx.ahx .ssx-ics{gap:normal}
 .ahx.ahx.ahx.ahx .ssx-ics span{box-shadow:0 0 0 2px var(--dm-chip);color:#fff!important}
-.ahx.ahx.ahx.ahx .ssx-s .fv{box-shadow:none}
+.ahx.ahx.ahx.ahx .ssx-s .ssx-fv{box-shadow:none}
 :root[data-style="clean"] .ahx.ahx.ahx.ahx .cpx-send,:root [data-style="clean"] .ahx.ahx.ahx.ahx .cpx-send,:root [data-style="clean"].ahx.ahx.ahx.ahx .cpx-send{isolation:auto}
 :root[data-style="clean"] .ahx.ahx.ahx.ahx .cpx-send::before,:root [data-style="clean"] .ahx.ahx.ahx.ahx .cpx-send::before,:root [data-style="clean"].ahx.ahx.ahx.ahx .cpx-send::before{content:none}
 .ahx.ahx.ahx.ahx .ahx-col .ahx-msg>*{margin-left:0;margin-right:auto}
@@ -1429,8 +1429,8 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
 /* a label too long for a narrow palette ends in an ellipsis on its one line, so it never spills out of its row; the hint
    gives way first */
 .cpl-i .t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cpl-i .h{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--dm-muted)}
-.cpl-i.hl .h{color:var(--dm-fg2)}
+.cpl-i .cpl-h{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--dm-muted)}
+.cpl-i.hl .cpl-h{color:var(--dm-fg2)}
 .cpl-i .k{margin-left:auto;display:flex;gap:var(--dm-s-1);flex:none}
 .cpl-i mark{background:transparent;color:var(--dm-accent-fg,var(--dm-accent));font-weight:500}
 /* the row that hands the text to the agent: an accent tile, the words in quotes, and Enter shown while it is highlighted */
@@ -3016,7 +3016,7 @@ const fitHits = window.dmFitHits || (() => {
   start(); if (coarse.addEventListener) coarse.addEventListener('change', start);
   window.dmFitHits = fit; return fit;
 })();
-})();</script><script src="/components/assets/core.js"></script><script>/* Workflow editor template: the data and every interaction. It runs after the shared core (core.js), so it uses the core's
+})();</script><script src="/components/assets/core.js?v=c6fd5758d0"></script><script>/* Workflow editor template: the data and every interaction. It runs after the shared core (core.js), so it uses the core's
    helpers ($, $$, I, swap, enter, stagger, seg, html, closePops) and its popovers (data-pop) and tooltips (data-tip). The
    workspace, people, leads and runs are made up. A test run is worked out from the graph on the canvas (which steps run, in
    what order, which path the branch takes, what each step hands on), so editing the workflow changes what the next run does.
@@ -4727,4 +4727,4 @@ const fitHits = window.dmFitHits || (() => {
   if (hs.get('step') && byId(hs.get('step'))) select(hs.get('step'), { open:true });
   if (hs.get('run')){ const r = W.runs.find(x => x.id === +hs.get('run')); if (r) showRun(r); }
 })();
-</script><script src="/art/art.js?v=3" defer></script><script src="/fab/fab.js?v=8dde9ecbb8" defer></script></body></html>
+</script><script src="/art/art.js?v=1b60b36565" defer></script><script src="/fab/fab.js?v=8dde9ecbb8" defer></script></body></html>

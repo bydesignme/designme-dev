@@ -12,7 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Page from '../../layouts/Page.astro';
-import { ROOT, componentOf } from '../../lib/data.mjs';
+import { ROOT, componentOf, ASSET } from '../../lib/data.mjs';
 
 // the components the screen is made of, by their registry name: each one's installed CSS is on the page
 const USES = ['canvas-toolbar', 'comments', 'command-palette', 'status-pill', 'context-menu', 'tooltip', 'toast'];
@@ -52,7 +52,7 @@ const SPRITE = `<svg style="position:absolute;width:0;height:0;overflow:hidden" 
 ---
 <Page title={title} description={description} path="/templates/whiteboard" app>
   <Fragment slot="head">
-    <link rel="stylesheet" href="/components/assets/core.css">
+    <link rel="stylesheet" href={ASSET.css}>
     <style is:inline set:html={css} />
     <style is:inline set:html={APP_CSS} />
   </Fragment>
@@ -140,7 +140,7 @@ const SPRITE = `<svg style="position:absolute;width:0;height:0;overflow:hidden" 
   </div>
 
   <Fragment slot="end">
-    <script is:inline src="/components/assets/core.js"></script>
+    <script is:inline src={ASSET.js}></script>
     <script is:inline set:html={APP_JS} />
   </Fragment>
 </Page>

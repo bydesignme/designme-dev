@@ -6,7 +6,7 @@ import Page from '../layouts/Page.astro';
 import SiteShell from './SiteShell.astro';
 import DocsBlocks from './DocsBlocks.astro';
 import SectionBar from './SectionBar.astro';
-import { SITE, icon } from '../lib/data.mjs';
+import { SITE, icon, ASSET } from '../lib/data.mjs';
 import { DOCS, inlineHtml } from '../lib/docs.mjs';
 const { d } = Astro.props;
 const title = `${d.title}: Docs | Designme.dev`;
@@ -23,7 +23,7 @@ const toc = d.sections.map(s => ({ id:s.id, label:s.h }));
   <Fragment slot="head">
     <link rel="alternate" type="text/markdown" title={`${d.title} as Markdown`} href={`${d.url}.md`}>
     <!-- the shared core: its tokens give the accent's roles (the sidebar's marker, the theming preview) in the style and theme you pick -->
-    <link rel="stylesheet" href="/components/assets/core.css">
+    <link rel="stylesheet" href={ASSET.css}>
     <style is:global>
       /* text: 14px, grey, with dark links; a section opens with its name over a line */
       /* a section you jump to lands with its line 24px under the section bar (SectionBar) and its name 24px under that */

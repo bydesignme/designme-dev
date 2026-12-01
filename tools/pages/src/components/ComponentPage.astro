@@ -7,7 +7,7 @@
 import Page from '../layouts/Page.astro';
 import SiteShell from './SiteShell.astro';
 import SectionBar from './SectionBar.astro';
-import { SITE, COMPONENTS, BANDS, borrows, icon, MARKS, shadcnUrl } from '../lib/data.mjs';
+import { SITE, COMPONENTS, BANDS, borrows, icon, MARKS, shadcnUrl, ASSET } from '../lib/data.mjs';
 // the cards under More in … play their component live while they're on screen; one that tells its story with other
 // components (Agent harness) keeps its picture
 const full = x => COMPONENTS.find(y => y.reg === x.reg);
@@ -81,7 +81,7 @@ const words = cmd => cmd.split(' ').map(w => /^https?:/.test(w) ? w.replace(/&/g
 ---
 <Page menu title={title} description={description} path={c.url} jsonld={jsonld} image={`/components/og/${c.reg}.jpg`}>
   <Fragment slot="head">
-    <link rel="stylesheet" href="/components/assets/core.css">
+    <link rel="stylesheet" href={ASSET.css}>
     {lent.map(x => <style is:inline set:html={x.html.css} />)}
     <style is:inline set:html={c.html.css} />
     {dsn && <style is:inline set:html={dsn.css} />}
@@ -322,7 +322,7 @@ const words = cmd => cmd.split(' ').map(w => /^https?:/.test(w) ? w.replace(/&/g
   </SiteShell>
 
   <Fragment slot="end">
-    <script is:inline src="/components/assets/core.js"></script>
+    <script is:inline src={ASSET.js}></script>
     {lent.map(x => <script is:inline set:html={x.html.js} />)}
     <script is:inline set:html={c.html.js} />
     {dsn && <script is:inline set:html={dsn.js} />}

@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Page from '../../layouts/Page.astro';
-import { ROOT, componentOf } from '../../lib/data.mjs';
+import { ROOT, componentOf, ASSET } from '../../lib/data.mjs';
 
 // the components the screen is made of, by their registry name: each one's installed CSS is on the page. The accounts table and
 // the account panel started from Task table and Details panel, but carry their own markup, so they have their own copy of
@@ -40,7 +40,7 @@ const I = (n, c = 's') => `<svg class="i ${c}" aria-hidden="true"><use href="#i-
 ---
 <Page title={title} description={description} path="/templates/sales-crm" app>
   <Fragment slot="head">
-    <link rel="stylesheet" href="/components/assets/core.css">
+    <link rel="stylesheet" href={ASSET.css}>
     <style is:inline set:html={css} />
     <style is:inline set:html={APP_CSS} />
   </Fragment>
@@ -287,7 +287,7 @@ const I = (n, c = 's') => `<svg class="i ${c}" aria-hidden="true"><use href="#i-
   </div>
 
   <Fragment slot="end">
-    <script is:inline src="/components/assets/core.js"></script>
+    <script is:inline src={ASSET.js}></script>
     <script is:inline set:html={APP_JS} />
   </Fragment>
 </Page>

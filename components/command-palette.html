@@ -162,7 +162,7 @@
   };
   try { var a = localStorage.getItem('dmui-accent'); if (a && a !== 'default') window.dmAccent(a); } catch(e){}
 })();
-</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Command palette","description":"A search box with a list of commands under it, grouped by heading, where a person can jump to a page, run an action, or pass what they typed to the agent. As soon as something is typed, the list narrows and a last row, \"Ask the agent\", sends the text to the agent instead. It gives an agent product one keyboard-first place to start anything.","url":"https://designme.dev/components/command-palette","image":"https://designme.dev/components/og/command-palette.jpg","programmingLanguage":["HTML","CSS","JavaScript","TypeScript"],"runtimePlatform":"Web browser","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"keywords":"Command palette, Workspace, AI agent UI, React component, HTML component","author":{"@type":"Organization","name":"DesignMe","url":"https://designme.agency"},"isPartOf":{"@type":"WebSite","name":"Designme.dev","url":"https://designme.dev/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Library","item":"https://designme.dev/library"},{"@type":"ListItem","position":2,"name":"Workspace","item":"https://designme.dev/library#s-workspace"},{"@type":"ListItem","position":3,"name":"Command palette","item":"https://designme.dev/components/command-palette"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I send a free-text request to the agent?","acceptedAnswer":{"@type":"Answer","text":"Pass onAsk. When the box has text, the last row reads \"Ask the agent\" with the typed text in quotes, and running it calls onAsk with the trimmed query."}},{"@type":"Question","name":"How does the filter match commands?","acceptedAnswer":{"@type":"Answer","text":"Each letter of the query must appear in the label in the same order, though not side by side. So \"tok\" matches \"Export tokens as CSS variables\"."}},{"@type":"Question","name":"How do I close the palette with Escape?","acceptedAnswer":{"@type":"Answer","text":"Pass onClose. The first Escape clears any text, and the next Escape, on an empty box, calls onClose so you can hide the palette."}},{"@type":"Question","name":"Can I focus the input when the palette opens?","acceptedAnswer":{"@type":"Answer","text":"Yes. Set autoFocus and the cursor goes into the box when it appears."}}]}</script><link rel="stylesheet" href="/components/assets/core.css"><style>/* ---------- Command palette ---------- */
+</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Command palette","description":"A search box with a list of commands under it, grouped by heading, where a person can jump to a page, run an action, or pass what they typed to the agent. As soon as something is typed, the list narrows and a last row, \"Ask the agent\", sends the text to the agent instead. It gives an agent product one keyboard-first place to start anything.","url":"https://designme.dev/components/command-palette","image":"https://designme.dev/components/og/command-palette.jpg","programmingLanguage":["HTML","CSS","JavaScript","TypeScript"],"runtimePlatform":"Web browser","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"keywords":"Command palette, Workspace, AI agent UI, React component, HTML component","author":{"@type":"Organization","name":"DesignMe","url":"https://designme.agency"},"isPartOf":{"@type":"WebSite","name":"Designme.dev","url":"https://designme.dev/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Library","item":"https://designme.dev/library"},{"@type":"ListItem","position":2,"name":"Workspace","item":"https://designme.dev/library#s-workspace"},{"@type":"ListItem","position":3,"name":"Command palette","item":"https://designme.dev/components/command-palette"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I send a free-text request to the agent?","acceptedAnswer":{"@type":"Answer","text":"Pass onAsk. When the box has text, the last row reads \"Ask the agent\" with the typed text in quotes, and running it calls onAsk with the trimmed query."}},{"@type":"Question","name":"How does the filter match commands?","acceptedAnswer":{"@type":"Answer","text":"Each letter of the query must appear in the label in the same order, though not side by side. So \"tok\" matches \"Export tokens as CSS variables\"."}},{"@type":"Question","name":"How do I close the palette with Escape?","acceptedAnswer":{"@type":"Answer","text":"Pass onClose. The first Escape clears any text, and the next Escape, on an empty box, calls onClose so you can hide the palette."}},{"@type":"Question","name":"Can I focus the input when the palette opens?","acceptedAnswer":{"@type":"Answer","text":"Yes. Set autoFocus and the cursor goes into the box when it appears."}}]}</script><link rel="stylesheet" href="/components/assets/core.css?v=e189277421"><style>/* ---------- Command palette ---------- */
 /* one quiet box: each command has a tile in its group's hue and a muted hint after its name; a grey highlight glides to the
    row the arrows are on, and a command that runs turns its tile into a spinner for a beat. Its content sits 16px in from every
    edge (owner, 18 Nov): the glass, the group names, the tiles and the footer's words on the left, esc, the shortcuts and the
@@ -184,8 +184,8 @@
 /* a label too long for a narrow palette ends in an ellipsis on its one line, so it never spills out of its row; the hint
    gives way first */
 .cpl-i .t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cpl-i .h{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--dm-muted)}
-.cpl-i.hl .h{color:var(--dm-fg2)}
+.cpl-i .cpl-h{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--dm-muted)}
+.cpl-i.hl .cpl-h{color:var(--dm-fg2)}
 .cpl-i .k{margin-left:auto;display:flex;gap:var(--dm-s-1);flex:none}
 .cpl-i mark{background:transparent;color:var(--dm-accent-fg,var(--dm-accent));font-weight:500}
 /* the row that hands the text to the agent: an accent tile, the words in quotes, and Enter shown while it is highlighted */
@@ -492,7 +492,7 @@ export function CommandPalette({ items, query, defaultQuery = &#39;&#39;, onQuer
                   &lt;SwapIcon id={busy === k ? &#39;spin&#39; : &#39;icon&#39;}&gt;{busy === k ? &lt;span className=&quot;dm-spin&quot; aria-hidden=&quot;true&quot; /&gt; : &lt;Icon name={row ? row.icon : &#39;spark&#39;} size=&quot;xs&quot; /&gt;}&lt;/SwapIcon&gt;
                 &lt;/span&gt;
                 &lt;span className=&quot;dm-t&quot;&gt;{row ? marked(row.label, v) : &lt;&gt;Ask the agent &lt;span className=&quot;dm-q&quot;&gt;“{v}”&lt;/span&gt;&lt;/&gt;}&lt;/span&gt;
-                {row?.hint &amp;&amp; &lt;span className=&quot;dm-h&quot;&gt;{row.hint}&lt;/span&gt;}
+                {row?.hint &amp;&amp; &lt;span className=&quot;dm-cpl-h&quot;&gt;{row.hint}&lt;/span&gt;}
                 {row?.keys &amp;&amp; &lt;span className=&quot;dm-k&quot;&gt;{row.keys.map((k, j) =&gt; &lt;span key={j} className=&quot;dm-kbd&quot;&gt;{k}&lt;/span&gt;)}&lt;/span&gt;}
                 {!row &amp;&amp; &lt;span className=&quot;dm-kbd dm-ent&quot; aria-hidden=&quot;true&quot;&gt;↵&lt;/span&gt;}
               &lt;/button&gt;
@@ -533,8 +533,8 @@ export function CommandPalette({ items, query, defaultQuery = &#39;&#39;, onQuer
 /* a label too long for a narrow palette ends in an ellipsis on its one line, so it never spills out of its row; the hint
    gives way first */
 .dm-cpl-i .dm-t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dm-cpl-i .dm-h{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--dm-muted)}
-.dm-cpl-i.dm-hl .dm-h{color:var(--dm-fg2)}
+.dm-cpl-i .dm-cpl-h{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--dm-muted)}
+.dm-cpl-i.dm-hl .dm-cpl-h{color:var(--dm-fg2)}
 .dm-cpl-i .dm-k{margin-left:auto;display:flex;gap:var(--dm-s-1);flex:none}
 .dm-cpl-i mark{background:transparent;color:var(--dm-accent-fg,var(--dm-accent));font-weight:500}
 /* the row that hands the text to the agent: an accent tile, the words in quotes, and Enter shown while it is highlighted */
@@ -638,8 +638,8 @@ const { class: className, ...rest } = Astro.props;
 /* a label too long for a narrow palette ends in an ellipsis on its one line, so it never spills out of its row; the hint
    gives way first */
 .cpl-i .t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cpl-i .h{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--dm-muted)}
-.cpl-i.hl .h{color:var(--dm-fg2)}
+.cpl-i .cpl-h{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--dm-muted)}
+.cpl-i.hl .cpl-h{color:var(--dm-fg2)}
 .cpl-i .k{margin-left:auto;display:flex;gap:var(--dm-s-1);flex:none}
 .cpl-i mark{background:transparent;color:var(--dm-accent-fg,var(--dm-accent));font-weight:500}
 /* the row that hands the text to the agent: an accent tile, the words in quotes, and Enter shown while it is highlighted */
@@ -718,7 +718,7 @@ const { class: className, ...rest } = Astro.props;
     const key = m.map(x =&gt; x[2]).join(&#39;|&#39;) + (v ? &#39;|ask&#39; : &#39;&#39;), fresh = key !== last &amp;&amp; !!items.length; last = key;
     let h = &#39;&#39;, g = &#39;&#39;;
     m.forEach(x =&gt; { if (x[0] !== g){ g = x[0]; h += `&lt;div class=&quot;cpl-g&quot; data-k=&quot;g:${g}&quot;&gt;${g}&lt;/div&gt;`; } const label = v ? x[2].replace(new RegExp(v.split(&#39;&#39;).map(esc).join(&#39;|&#39;), &#39;gi&#39;), s =&gt; `&lt;mark&gt;${s}&lt;/mark&gt;`) : x[2], t = TONE[x[0]];
-      h += `&lt;button class=&quot;cpl-i&quot; role=&quot;option&quot; data-t=&quot;${x[2]}&quot; data-k=&quot;${x[2]}&quot;&gt;&lt;span class=&quot;ic&quot; style=&quot;--dm-tc:var(--dm-${t});--dm-tb:var(--dm-${t}-bg)&quot;&gt;${I(x[1],&#39;xs&#39;)}&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;${label}&lt;/span&gt;${x[4] ? `&lt;span class=&quot;h&quot;&gt;${x[4]}&lt;/span&gt;` : &#39;&#39;}${x[3] ? `&lt;span class=&quot;k&quot;&gt;${x[3].map(k =&gt; `&lt;span class=&quot;kbd&quot;&gt;${k}&lt;/span&gt;`).join(&#39;&#39;)}&lt;/span&gt;` : &#39;&#39;}&lt;/button&gt;`; });
+      h += `&lt;button class=&quot;cpl-i&quot; role=&quot;option&quot; data-t=&quot;${x[2]}&quot; data-k=&quot;${x[2]}&quot;&gt;&lt;span class=&quot;ic&quot; style=&quot;--dm-tc:var(--dm-${t});--dm-tb:var(--dm-${t}-bg)&quot;&gt;${I(x[1],&#39;xs&#39;)}&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;${label}&lt;/span&gt;${x[4] ? `&lt;span class=&quot;cpl-h&quot;&gt;${x[4]}&lt;/span&gt;` : &#39;&#39;}${x[3] ? `&lt;span class=&quot;k&quot;&gt;${x[3].map(k =&gt; `&lt;span class=&quot;kbd&quot;&gt;${k}&lt;/span&gt;`).join(&#39;&#39;)}&lt;/span&gt;` : &#39;&#39;}&lt;/button&gt;`; });
     if (v) h += `&lt;div class=&quot;cpl-g&quot; data-k=&quot;g:Ask&quot;&gt;Ask&lt;/div&gt;&lt;button class=&quot;cpl-i ask&quot; data-t=&quot;${v.replace(/&quot;/g,&#39;&amp;quot;&#39;)}&quot; data-k=&quot;ask&quot; data-ask=&quot;1&quot;&gt;&lt;span class=&quot;ic&quot;&gt;${I(&#39;spark&#39;,&#39;xs&#39;)}&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;Ask the agent &lt;span class=&quot;q&quot;&gt;“${v.replace(/&lt;/g,&#39;&amp;lt;&#39;)}”&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;kbd ent&quot;&gt;↵&lt;/span&gt;&lt;/button&gt;`;
     // (the rows are drawn again round the highlight, which stays where it is so its glide carries on)
     const draw = () =&gt; { [...list.children].forEach(x =&gt; { if (x !== hl) x.remove(); }); if (hl.parentNode !== list) list.prepend(hl); list.insertAdjacentHTML(&#39;beforeend&#39;, h); };
@@ -1100,7 +1100,7 @@ const fitHits = window.dmFitHits || (() => {
   start(); if (coarse.addEventListener) coarse.addEventListener('change', start);
   window.dmFitHits = fit; return fit;
 })();
-})();</script><script src="/components/assets/core.js"></script><script>DM.def('command-palette', (r, c) => {
+})();</script><script src="/components/assets/core.js?v=c6fd5758d0"></script><script>DM.def('command-palette', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{search}', I('search'));
   // Clean's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.cpl-list', r), '.cpl-i'));
@@ -1133,7 +1133,7 @@ const fitHits = window.dmFitHits || (() => {
     const key = m.map(x => x[2]).join('|') + (v ? '|ask' : ''), fresh = key !== last && !!items.length; last = key;
     let h = '', g = '';
     m.forEach(x => { if (x[0] !== g){ g = x[0]; h += `<div class="cpl-g" data-k="g:${g}">${g}</div>`; } const label = v ? x[2].replace(new RegExp(v.split('').map(esc).join('|'), 'gi'), s => `<mark>${s}</mark>`) : x[2], t = TONE[x[0]];
-      h += `<button class="cpl-i" role="option" data-t="${x[2]}" data-k="${x[2]}"><span class="ic" style="--dm-tc:var(--dm-${t});--dm-tb:var(--dm-${t}-bg)">${I(x[1],'xs')}</span><span class="t">${label}</span>${x[4] ? `<span class="h">${x[4]}</span>` : ''}${x[3] ? `<span class="k">${x[3].map(k => `<span class="kbd">${k}</span>`).join('')}</span>` : ''}</button>`; });
+      h += `<button class="cpl-i" role="option" data-t="${x[2]}" data-k="${x[2]}"><span class="ic" style="--dm-tc:var(--dm-${t});--dm-tb:var(--dm-${t}-bg)">${I(x[1],'xs')}</span><span class="t">${label}</span>${x[4] ? `<span class="cpl-h">${x[4]}</span>` : ''}${x[3] ? `<span class="k">${x[3].map(k => `<span class="kbd">${k}</span>`).join('')}</span>` : ''}</button>`; });
     if (v) h += `<div class="cpl-g" data-k="g:Ask">Ask</div><button class="cpl-i ask" data-t="${v.replace(/"/g,'&quot;')}" data-k="ask" data-ask="1"><span class="ic">${I('spark','xs')}</span><span class="t">Ask the agent <span class="q">“${v.replace(/</g,'&lt;')}”</span></span><span class="kbd ent">↵</span></button>`;
     // (the rows are drawn again round the highlight, which stays where it is so its glide carries on)
     const draw = () => { [...list.children].forEach(x => { if (x !== hl) x.remove(); }); if (hl.parentNode !== list) list.prepend(hl); list.insertAdjacentHTML('beforeend', h); };
@@ -1234,4 +1234,4 @@ const fitHits = window.dmFitHits || (() => {
         b.addEventListener('keydown', function(e){ var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (e.key === 'Home') d = -i; if (e.key === 'End') d = tabs.length - 1 - i; if (!d) return; e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); });
       });
     })();
-    </script><script src="/art/art.js?v=3" defer></script><script src="/fab/fab.js?v=8dde9ecbb8" defer></script></body></html>
+    </script><script src="/art/art.js?v=1b60b36565" defer></script><script src="/fab/fab.js?v=8dde9ecbb8" defer></script></body></html>

@@ -162,7 +162,7 @@
   };
   try { var a = localStorage.getItem('dmui-accent'); if (a && a !== 'default') window.dmAccent(a); } catch(e){}
 })();
-</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Source stack","description":"Source stack sits under an agent's answer and folds every source it read into one small pill with a few favicons and a count. Open the pill to see the full list, filter it by kind, and see how much each source counted toward the answer.","url":"https://designme.dev/components/source-stack","image":"https://designme.dev/components/og/source-stack.jpg","programmingLanguage":["HTML","CSS","JavaScript","TypeScript"],"runtimePlatform":"Web browser","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"keywords":"Source stack, Sources and output, AI agent UI, React component, HTML component","author":{"@type":"Organization","name":"DesignMe","url":"https://designme.agency"},"isPartOf":{"@type":"WebSite","name":"Designme.dev","url":"https://designme.dev/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Library","item":"https://designme.dev/library"},{"@type":"ListItem","position":2,"name":"Sources and output","item":"https://designme.dev/library#s-data"},{"@type":"ListItem","position":3,"name":"Source stack","item":"https://designme.dev/components/source-stack"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I add my own source kinds?","acceptedAnswer":{"@type":"Answer","text":"Set kind on each source to any string and pass matching filters, like { value: 'slack', label: 'Slack' }. Keep a filter with value all if you want a show-everything chip."}},{"@type":"Question","name":"Can I open the list as soon as the answer arrives?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pass defaultOpen, or control it with open and onOpenChange. The demo opens it a moment after the answer appears."}},{"@type":"Question","name":"What scale does relevance use?","acceptedAnswer":{"@type":"Answer","text":"A number from 0 to 1. It is clamped to that range and shown as a bar and a percentage."}}]}</script><link rel="stylesheet" href="/components/assets/core.css"><style>/* ---------- Source stack ---------- */
+</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Source stack","description":"Source stack sits under an agent's answer and folds every source it read into one small pill with a few favicons and a count. Open the pill to see the full list, filter it by kind, and see how much each source counted toward the answer.","url":"https://designme.dev/components/source-stack","image":"https://designme.dev/components/og/source-stack.jpg","programmingLanguage":["HTML","CSS","JavaScript","TypeScript"],"runtimePlatform":"Web browser","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"keywords":"Source stack, Sources and output, AI agent UI, React component, HTML component","author":{"@type":"Organization","name":"DesignMe","url":"https://designme.agency"},"isPartOf":{"@type":"WebSite","name":"Designme.dev","url":"https://designme.dev/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Library","item":"https://designme.dev/library"},{"@type":"ListItem","position":2,"name":"Sources and output","item":"https://designme.dev/library#s-data"},{"@type":"ListItem","position":3,"name":"Source stack","item":"https://designme.dev/components/source-stack"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I add my own source kinds?","acceptedAnswer":{"@type":"Answer","text":"Set kind on each source to any string and pass matching filters, like { value: 'slack', label: 'Slack' }. Keep a filter with value all if you want a show-everything chip."}},{"@type":"Question","name":"Can I open the list as soon as the answer arrives?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pass defaultOpen, or control it with open and onOpenChange. The demo opens it a moment after the answer appears."}},{"@type":"Question","name":"What scale does relevance use?","acceptedAnswer":{"@type":"Answer","text":"A number from 0 to 1. It is clamped to that range and shown as a bar and a percentage."}}]}</script><link rel="stylesheet" href="/components/assets/core.css?v=e189277421"><style>/* ---------- Source stack ---------- */
 /* everything the agent read, folded into one pill under the answer: the first sources' marks side by side (never stacked
    over each other, owner, 18 Nov) and the count. Open, a filter and the list: each source's mark, its title and where it
    came from, how much it counted, and a button to open it. A mark is a vivid fill of its own with white letters (or an
@@ -190,11 +190,11 @@
 .ssx-list{display:flex;flex-direction:column;gap:2px;margin-inline:-6px}
 .ssx-s{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:calc(10px * var(--dm-rk-m,var(--dm-rk)));font-size:13px;transition:background .25s}
 @media (hover:hover) and (pointer:fine){.ssx-s:hover{background:var(--dm-row)}}
-.ssx-s .fv{width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;font-size:9.5px;font-weight:500;color:#fff;flex:none}
-.ssx-s .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ssx-s .h{font-size:12px;color:var(--dm-muted)}
-.ssx-s .rel{width:36px;height:4px;border-radius:var(--dm-r-tiny,2px);background:var(--dm-line);overflow:hidden;flex:none}
-.ssx-s .rel i{display:block;height:100%;background:var(--dm-accent-mark,var(--dm-accent));border-radius:var(--dm-r-tiny,2px);transform-origin:left;animation:ssrel .8s var(--dm-ease) both}
+.ssx-s .ssx-fv{width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;font-size:9.5px;font-weight:500;color:#fff;flex:none}
+.ssx-s .ssx-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ssx-s .ssx-h{font-size:12px;color:var(--dm-muted)}
+.ssx-s .ssx-rel{width:36px;height:4px;border-radius:var(--dm-r-tiny,2px);background:var(--dm-line);overflow:hidden;flex:none}
+.ssx-s .ssx-rel i{display:block;height:100%;background:var(--dm-accent-mark,var(--dm-accent));border-radius:var(--dm-r-tiny,2px);transform-origin:left;animation:ssrel .8s var(--dm-ease) both}
 @keyframes ssrel{from{transform:scaleX(0)}}
 .ssx-s .ib{width:24px;height:24px;opacity:0;transition:opacity .2s}
 @media (hover:hover) and (pointer:fine){.ssx-s:hover .ib{opacity:1}}
@@ -202,7 +202,7 @@
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov) */
 .ssx :is(.ib,.pill):active,:root[data-style="clean"] .ssx .ib:active,:root [data-style="clean"] .ssx .ib:active,:root [data-style="clean"].ssx .ib:active{transform:none}
 /* Clean (owner, 18 Nov): the sources' marks are one neutral grey with a hairline, not a colour each */
-:root[data-style="clean"] :is(.ssx-ics span,.ssx-s .fv),:root [data-style="clean"] :is(.ssx-ics span,.ssx-s .fv),:root [data-style="clean"]:is(.ssx-ics span,.ssx-s .fv){background:var(--dm-chip)!important;color:var(--dm-fg2)!important;box-shadow:inset 0 0 0 1px var(--dm-hair)}
+:root[data-style="clean"] :is(.ssx-ics span,.ssx-s .ssx-fv),:root [data-style="clean"] :is(.ssx-ics span,.ssx-s .ssx-fv),:root [data-style="clean"]:is(.ssx-ics span,.ssx-s .ssx-fv){background:var(--dm-chip)!important;color:var(--dm-fg2)!important;box-shadow:inset 0 0 0 1px var(--dm-hair)}
 :root[data-style="clean"] .ssx-s,:root [data-style="clean"] .ssx-s,:root [data-style="clean"].ssx-s{border-radius:var(--dm-r-in)}
 /* the filter chips keep their quiet edge: the one hover fills them, and the picked one has the stronger fill (owner, 21 Nov:
    never a stronger edge); the sources pill deepens by the same fill, and holds the stronger one while its list is open
@@ -416,9 +416,9 @@ export function SourceStack({ children, sources, filters = FILTERS, filter, defa
               const e = fresh ? enter(i * 40) : { className: undefined, style: undefined }, pct = Math.round(Math.max(0, Math.min(1, s.relevance)) * 100);
               return (
                 &lt;div key={s.title} data-key={s.title} className={cx(&#39;dm-ssx-s&#39;, e.className)} style={e.style}&gt;
-                  &lt;span className=&quot;dm-fv&quot; style={{ background: s.color, color: avatarInk(s.color) }}&gt;{s.mark}&lt;/span&gt;
-                  &lt;span className=&quot;dm-t&quot;&gt;&lt;span&gt;{s.title}&lt;/span&gt;&lt;span className=&quot;dm-h&quot;&gt; · {s.host}&lt;/span&gt;&lt;/span&gt;
-                  &lt;Tip label={`Relevance ${pct}%`}&gt;&lt;span className=&quot;dm-rel&quot; role=&quot;meter&quot; aria-label=&quot;Relevance&quot; aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}&gt;&lt;i style={{ width: pct + &#39;%&#39; }} /&gt;&lt;/span&gt;&lt;/Tip&gt;
+                  &lt;span className=&quot;dm-ssx-fv&quot; style={{ background: s.color, color: avatarInk(s.color) }}&gt;{s.mark}&lt;/span&gt;
+                  &lt;span className=&quot;dm-ssx-t&quot;&gt;&lt;span&gt;{s.title}&lt;/span&gt;&lt;span className=&quot;dm-ssx-h&quot;&gt; · {s.host}&lt;/span&gt;&lt;/span&gt;
+                  &lt;Tip label={`Relevance ${pct}%`}&gt;&lt;span className=&quot;dm-ssx-rel&quot; role=&quot;meter&quot; aria-label=&quot;Relevance&quot; aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}&gt;&lt;i style={{ width: pct + &#39;%&#39; }} /&gt;&lt;/span&gt;&lt;/Tip&gt;
                   {s.onOpen &amp;&amp; &lt;Tip label=&quot;Open&quot;&gt;&lt;button type=&quot;button&quot; className=&quot;dm-ib dm-mx-press&quot; aria-label=&quot;Open source&quot; onClick={s.onOpen}&gt;&lt;Icon name=&quot;ext&quot; size=&quot;xs&quot; /&gt;&lt;/button&gt;&lt;/Tip&gt;}
                 &lt;/div&gt;
               );
@@ -458,11 +458,11 @@ export function SourceStack({ children, sources, filters = FILTERS, filter, defa
 .dm-ssx-list{display:flex;flex-direction:column;gap:2px;margin-inline:-6px}
 .dm-ssx-s{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:calc(10px * var(--dm-rk-m,var(--dm-rk)));font-size:13px;transition:background .25s}
 @media (hover:hover) and (pointer:fine){.dm-ssx-s:hover{background:var(--dm-row)}}
-.dm-ssx-s .dm-fv{width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;font-size:9.5px;font-weight:500;color:#fff;flex:none}
-.dm-ssx-s .dm-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dm-ssx-s .dm-h{font-size:12px;color:var(--dm-muted)}
-.dm-ssx-s .dm-rel{width:36px;height:4px;border-radius:var(--dm-r-tiny,2px);background:var(--dm-line);overflow:hidden;flex:none}
-.dm-ssx-s .dm-rel i{display:block;height:100%;background:var(--dm-accent-mark,var(--dm-accent));border-radius:var(--dm-r-tiny,2px);transform-origin:left;animation:dm-ssrel .8s var(--dm-ease) both}
+.dm-ssx-s .dm-ssx-fv{width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;font-size:9.5px;font-weight:500;color:#fff;flex:none}
+.dm-ssx-s .dm-ssx-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-ssx-s .dm-ssx-h{font-size:12px;color:var(--dm-muted)}
+.dm-ssx-s .dm-ssx-rel{width:36px;height:4px;border-radius:var(--dm-r-tiny,2px);background:var(--dm-line);overflow:hidden;flex:none}
+.dm-ssx-s .dm-ssx-rel i{display:block;height:100%;background:var(--dm-accent-mark,var(--dm-accent));border-radius:var(--dm-r-tiny,2px);transform-origin:left;animation:dm-ssrel .8s var(--dm-ease) both}
 @keyframes dm-ssrel{from{transform:scaleX(0)}}
 .dm-ssx-s .dm-ib{width:24px;height:24px;opacity:0;transition:opacity .2s}
 @media (hover:hover) and (pointer:fine){.dm-ssx-s:hover .dm-ib{opacity:1}}
@@ -470,7 +470,7 @@ export function SourceStack({ children, sources, filters = FILTERS, filter, defa
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov) */
 .dm-ssx :is(.dm-ib,.dm-pill):active,:root[data-style=&quot;clean&quot;] .dm-ssx .dm-ib:active,:root [data-style=&quot;clean&quot;] .dm-ssx .dm-ib:active,:root [data-style=&quot;clean&quot;].dm-ssx .dm-ib:active{transform:none}
 /* Clean (owner, 18 Nov): the sources&#39; marks are one neutral grey with a hairline, not a colour each */
-:root[data-style=&quot;clean&quot;] :is(.dm-ssx-ics span,.dm-ssx-s .dm-fv),:root [data-style=&quot;clean&quot;] :is(.dm-ssx-ics span,.dm-ssx-s .dm-fv),:root [data-style=&quot;clean&quot;]:is(.dm-ssx-ics span,.dm-ssx-s .dm-fv){background:var(--dm-chip)!important;color:var(--dm-fg2)!important;box-shadow:inset 0 0 0 1px var(--dm-hair)}
+:root[data-style=&quot;clean&quot;] :is(.dm-ssx-ics span,.dm-ssx-s .dm-ssx-fv),:root [data-style=&quot;clean&quot;] :is(.dm-ssx-ics span,.dm-ssx-s .dm-ssx-fv),:root [data-style=&quot;clean&quot;]:is(.dm-ssx-ics span,.dm-ssx-s .dm-ssx-fv){background:var(--dm-chip)!important;color:var(--dm-fg2)!important;box-shadow:inset 0 0 0 1px var(--dm-hair)}
 :root[data-style=&quot;clean&quot;] .dm-ssx-s,:root [data-style=&quot;clean&quot;] .dm-ssx-s,:root [data-style=&quot;clean&quot;].dm-ssx-s{border-radius:var(--dm-r-in)}
 /* the filter chips keep their quiet edge: the one hover fills them, and the picked one has the stronger fill (owner, 21 Nov:
    never a stronger edge); the sources pill deepens by the same fill, and holds the stronger one while its list is open
@@ -552,11 +552,11 @@ const { class: className, ...rest } = Astro.props;
 .ssx-list{display:flex;flex-direction:column;gap:2px;margin-inline:-6px}
 .ssx-s{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:calc(10px * var(--dm-rk-m,var(--dm-rk)));font-size:13px;transition:background .25s}
 @media (hover:hover) and (pointer:fine){.ssx-s:hover{background:var(--dm-row)}}
-.ssx-s .fv{width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;font-size:9.5px;font-weight:500;color:#fff;flex:none}
-.ssx-s .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ssx-s .h{font-size:12px;color:var(--dm-muted)}
-.ssx-s .rel{width:36px;height:4px;border-radius:var(--dm-r-tiny,2px);background:var(--dm-line);overflow:hidden;flex:none}
-.ssx-s .rel i{display:block;height:100%;background:var(--dm-accent-mark,var(--dm-accent));border-radius:var(--dm-r-tiny,2px);transform-origin:left;animation:ssrel .8s var(--dm-ease) both}
+.ssx-s .ssx-fv{width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;font-size:9.5px;font-weight:500;color:#fff;flex:none}
+.ssx-s .ssx-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ssx-s .ssx-h{font-size:12px;color:var(--dm-muted)}
+.ssx-s .ssx-rel{width:36px;height:4px;border-radius:var(--dm-r-tiny,2px);background:var(--dm-line);overflow:hidden;flex:none}
+.ssx-s .ssx-rel i{display:block;height:100%;background:var(--dm-accent-mark,var(--dm-accent));border-radius:var(--dm-r-tiny,2px);transform-origin:left;animation:ssrel .8s var(--dm-ease) both}
 @keyframes ssrel{from{transform:scaleX(0)}}
 .ssx-s .ib{width:24px;height:24px;opacity:0;transition:opacity .2s}
 @media (hover:hover) and (pointer:fine){.ssx-s:hover .ib{opacity:1}}
@@ -564,7 +564,7 @@ const { class: className, ...rest } = Astro.props;
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov) */
 .ssx :is(.ib,.pill):active,:root[data-style=&quot;clean&quot;] .ssx .ib:active,:root [data-style=&quot;clean&quot;] .ssx .ib:active,:root [data-style=&quot;clean&quot;].ssx .ib:active{transform:none}
 /* Clean (owner, 18 Nov): the sources&#39; marks are one neutral grey with a hairline, not a colour each */
-:root[data-style=&quot;clean&quot;] :is(.ssx-ics span,.ssx-s .fv),:root [data-style=&quot;clean&quot;] :is(.ssx-ics span,.ssx-s .fv),:root [data-style=&quot;clean&quot;]:is(.ssx-ics span,.ssx-s .fv){background:var(--dm-chip)!important;color:var(--dm-fg2)!important;box-shadow:inset 0 0 0 1px var(--dm-hair)}
+:root[data-style=&quot;clean&quot;] :is(.ssx-ics span,.ssx-s .ssx-fv),:root [data-style=&quot;clean&quot;] :is(.ssx-ics span,.ssx-s .ssx-fv),:root [data-style=&quot;clean&quot;]:is(.ssx-ics span,.ssx-s .ssx-fv){background:var(--dm-chip)!important;color:var(--dm-fg2)!important;box-shadow:inset 0 0 0 1px var(--dm-hair)}
 :root[data-style=&quot;clean&quot;] .ssx-s,:root [data-style=&quot;clean&quot;] .ssx-s,:root [data-style=&quot;clean&quot;].ssx-s{border-radius:var(--dm-r-in)}
 /* the filter chips keep their quiet edge: the one hover fills them, and the picked one has the stronger fill (owner, 21 Nov:
    never a stronger edge); the sources pill deepens by the same fill, and holds the stronger one while its list is open
@@ -595,7 +595,7 @@ const { class: className, ...rest } = Astro.props;
   $(&#39;.ssx-ics&#39;, r).innerHTML = S.slice(0, 4).map(s =&gt; `&lt;span style=&quot;background:${s[5]};color:${ink(s[5])}&quot;&gt;${s[4][0]}&lt;/span&gt;`).join(&#39;&#39;);
   const draw = f =&gt; {
     const items = S.filter(s =&gt; f === &#39;all&#39; || s[0] === f);
-    list.innerHTML = items.map(s =&gt; `&lt;div class=&quot;ssx-s&quot; data-key=&quot;${s[1]}&quot;&gt;&lt;span class=&quot;fv&quot; style=&quot;background:${s[5]};color:${ink(s[5])}&quot;&gt;${s[4]}&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;&lt;span&gt;${s[1]}&lt;/span&gt;&lt;span class=&quot;h&quot;&gt; · ${s[2]}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;rel&quot; data-tip=&quot;Relevance ${Math.round(s[3] * 100)}%&quot;&gt;&lt;i style=&quot;width:${s[3] * 100}%&quot;&gt;&lt;/i&gt;&lt;/span&gt;&lt;button class=&quot;ib mx-press&quot; aria-label=&quot;Open source&quot; data-tip=&quot;Open&quot;&gt;${I(&#39;ext&#39;,&#39;xs&#39;)}&lt;/button&gt;&lt;/div&gt;`).join(&#39;&#39;);
+    list.innerHTML = items.map(s =&gt; `&lt;div class=&quot;ssx-s&quot; data-key=&quot;${s[1]}&quot;&gt;&lt;span class=&quot;ssx-fv&quot; style=&quot;background:${s[5]};color:${ink(s[5])}&quot;&gt;${s[4]}&lt;/span&gt;&lt;span class=&quot;ssx-t&quot;&gt;&lt;span&gt;${s[1]}&lt;/span&gt;&lt;span class=&quot;ssx-h&quot;&gt; · ${s[2]}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;ssx-rel&quot; data-tip=&quot;Relevance ${Math.round(s[3] * 100)}%&quot;&gt;&lt;i style=&quot;width:${s[3] * 100}%&quot;&gt;&lt;/i&gt;&lt;/span&gt;&lt;button class=&quot;ib mx-press&quot; aria-label=&quot;Open source&quot; data-tip=&quot;Open&quot;&gt;${I(&#39;ext&#39;,&#39;xs&#39;)}&lt;/button&gt;&lt;/div&gt;`).join(&#39;&#39;);
   };
   function paint(f){ draw(f); stagger($$(&#39;.ssx-s&#39;, list), 40); }
   // a filter moves the rows: the sources that stay glide to their new places, new ones rise in out of a short blur and the
@@ -952,7 +952,7 @@ const fitHits = window.dmFitHits || (() => {
   start(); if (coarse.addEventListener) coarse.addEventListener('change', start);
   window.dmFitHits = fit; return fit;
 })();
-})();</script><script src="/components/assets/core.js"></script><script>DM.def('source-stack', (r, c) => {
+})();</script><script src="/components/assets/core.js?v=c6fd5758d0"></script><script>DM.def('source-stack', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{chev}', I('chev-d','xs'));
   const S = [
     ['web','Baymard: pricing page UX','baymard.com',.92,'B','var(--dm-av-b)'],
@@ -971,7 +971,7 @@ const fitHits = window.dmFitHits || (() => {
   $('.ssx-ics', r).innerHTML = S.slice(0, 4).map(s => `<span style="background:${s[5]};color:${ink(s[5])}">${s[4][0]}</span>`).join('');
   const draw = f => {
     const items = S.filter(s => f === 'all' || s[0] === f);
-    list.innerHTML = items.map(s => `<div class="ssx-s" data-key="${s[1]}"><span class="fv" style="background:${s[5]};color:${ink(s[5])}">${s[4]}</span><span class="t"><span>${s[1]}</span><span class="h"> · ${s[2]}</span></span><span class="rel" data-tip="Relevance ${Math.round(s[3] * 100)}%"><i style="width:${s[3] * 100}%"></i></span><button class="ib mx-press" aria-label="Open source" data-tip="Open">${I('ext','xs')}</button></div>`).join('');
+    list.innerHTML = items.map(s => `<div class="ssx-s" data-key="${s[1]}"><span class="ssx-fv" style="background:${s[5]};color:${ink(s[5])}">${s[4]}</span><span class="ssx-t"><span>${s[1]}</span><span class="ssx-h"> · ${s[2]}</span></span><span class="ssx-rel" data-tip="Relevance ${Math.round(s[3] * 100)}%"><i style="width:${s[3] * 100}%"></i></span><button class="ib mx-press" aria-label="Open source" data-tip="Open">${I('ext','xs')}</button></div>`).join('');
   };
   function paint(f){ draw(f); stagger($$('.ssx-s', list), 40); }
   // a filter moves the rows: the sources that stay glide to their new places, new ones rise in out of a short blur and the
@@ -1047,4 +1047,4 @@ const fitHits = window.dmFitHits || (() => {
         b.addEventListener('keydown', function(e){ var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (e.key === 'Home') d = -i; if (e.key === 'End') d = tabs.length - 1 - i; if (!d) return; e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); });
       });
     })();
-    </script><script src="/art/art.js?v=3" defer></script><script src="/fab/fab.js?v=8dde9ecbb8" defer></script></body></html>
+    </script><script src="/art/art.js?v=1b60b36565" defer></script><script src="/fab/fab.js?v=8dde9ecbb8" defer></script></body></html>

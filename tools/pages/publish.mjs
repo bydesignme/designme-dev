@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), DIST = path.join(HERE, 'dist'), ROOT = path.resolve(HERE, '../..');
 const expected = new Set(['index.html', 'components', 'docs', 'templates', 'sitemap.xml']);
 const extra = fs.readdirSync(DIST).filter(f => !expected.has(f));
@@ -70,6 +71,16 @@ fs.writeFileSync(path.join(ROOT, '_redirects'), [
       .flatMap(m => ungated(m[1]).map(s => `${d}/${f}: ${s}`));
   }));
   if (left.length) throw new Error('hover styles outside (hover:hover) and (pointer:fine): ' + left.slice(0, 5).join(' | '));
+}
+// the shared files at fixed addresses are linked by a hash of what they hold (src/lib/data.mjs, ASSET): check every page names
+// them that way, with the hash of the file as published, so a cache can never pair a page with an old copy
+{
+  const want = Object.fromEntries(['components/assets/core.css', 'components/assets/core.js', 'art/art.js'].map(f => [f, createHash('sha1').update(fs.readFileSync(path.join(ROOT, f), 'utf8')).digest('hex').slice(0, 10)]));
+  const bad = ['.', 'components', 'docs', 'templates'].flatMap(d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.html') && (d !== '.' || f === 'index.html' || f === 'library.html')).flatMap(f => {
+    const t = fs.readFileSync(path.join(ROOT, d, f), 'utf8');
+    return [...t.matchAll(/\/(components\/assets\/core\.(?:css|js)|art\/art\.js)(\?v=([0-9a-f]+))?/g)].filter(m => m[3] !== want[m[1]]).map(m => `${d}/${f}: ${m[0]}`);
+  }));
+  if (bad.length) throw new Error('shared files linked without the hash of what they hold: ' + [...new Set(bad)].slice(0, 5).join(' | '));
 }
 const count = fs.readdirSync(path.join(ROOT, 'components')).filter(f => f.endsWith('.html')).length;
 const docs = fs.readdirSync(path.join(ROOT, 'docs')).filter(f => f.endsWith('.html')).length;

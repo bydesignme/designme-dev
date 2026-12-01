@@ -96,9 +96,9 @@ export function SourceStack({ children, sources, filters = FILTERS, filter, defa
               const e = fresh ? enter(i * 40) : { className: undefined, style: undefined }, pct = Math.round(Math.max(0, Math.min(1, s.relevance)) * 100);
               return (
                 <div key={s.title} data-key={s.title} className={cx('dm-ssx-s', e.className)} style={e.style}>
-                  <span className="dm-fv" style={{ background: s.color, color: avatarInk(s.color) }}>{s.mark}</span>
-                  <span className="dm-t"><span>{s.title}</span><span className="dm-h"> · {s.host}</span></span>
-                  <Tip label={`Relevance ${pct}%`}><span className="dm-rel" role="meter" aria-label="Relevance" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: pct + '%' }} /></span></Tip>
+                  <span className="dm-ssx-fv" style={{ background: s.color, color: avatarInk(s.color) }}>{s.mark}</span>
+                  <span className="dm-ssx-t"><span>{s.title}</span><span className="dm-ssx-h"> · {s.host}</span></span>
+                  <Tip label={`Relevance ${pct}%`}><span className="dm-ssx-rel" role="meter" aria-label="Relevance" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><i style={{ width: pct + '%' }} /></span></Tip>
                   {s.onOpen && <Tip label="Open"><button type="button" className="dm-ib dm-mx-press" aria-label="Open source" onClick={s.onOpen}><Icon name="ext" size="xs" /></button></Tip>}
                 </div>
               );

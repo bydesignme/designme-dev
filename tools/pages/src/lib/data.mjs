@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 
 // the build runs from tools/pages (npm run build), and the bundled copy of this file lives elsewhere, so the folder it runs
 // from is the reliable way back to the repository
@@ -116,6 +117,14 @@ export function borrows(c){
 export function demoCoreCss(){
   return CORE.css;
 }
+// the shared files at fixed addresses (the core's styles and script, and art.js) are linked by a hash of what they hold
+// (?v=), so after a deploy no page runs with an old copy a cache still keeps (Cloudflare keeps them for hours)
+const hashOf = s => createHash('sha1').update(s).digest('hex').slice(0, 10);
+export const ASSET = {
+  css:`/components/assets/core.css?v=${hashOf(demoCoreCss())}`,
+  js:`/components/assets/core.js?v=${hashOf(CORE.js)}`,
+  art:`/art/art.js?v=${hashOf(fs.readFileSync(path.join(ROOT, 'art/art.js'), 'utf8'))}`
+};
 
 // the sidebar's icons: the homepage's own (tools/site/build.js copies them into site.json)
 export const ICONS = site.icons || {};

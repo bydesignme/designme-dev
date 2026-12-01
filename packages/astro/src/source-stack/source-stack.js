@@ -19,7 +19,7 @@ DM.def('source-stack', (r, c) => {
   $('.ssx-ics', r).innerHTML = S.slice(0, 4).map(s => `<span style="background:${s[5]};color:${ink(s[5])}">${s[4][0]}</span>`).join('');
   const draw = f => {
     const items = S.filter(s => f === 'all' || s[0] === f);
-    list.innerHTML = items.map(s => `<div class="ssx-s" data-key="${s[1]}"><span class="fv" style="background:${s[5]};color:${ink(s[5])}">${s[4]}</span><span class="t"><span>${s[1]}</span><span class="h"> · ${s[2]}</span></span><span class="rel" data-tip="Relevance ${Math.round(s[3] * 100)}%"><i style="width:${s[3] * 100}%"></i></span><button class="ib mx-press" aria-label="Open source" data-tip="Open">${I('ext','xs')}</button></div>`).join('');
+    list.innerHTML = items.map(s => `<div class="ssx-s" data-key="${s[1]}"><span class="ssx-fv" style="background:${s[5]};color:${ink(s[5])}">${s[4]}</span><span class="ssx-t"><span>${s[1]}</span><span class="ssx-h"> · ${s[2]}</span></span><span class="ssx-rel" data-tip="Relevance ${Math.round(s[3] * 100)}%"><i style="width:${s[3] * 100}%"></i></span><button class="ib mx-press" aria-label="Open source" data-tip="Open">${I('ext','xs')}</button></div>`).join('');
   };
   function paint(f){ draw(f); stagger($$('.ssx-s', list), 40); }
   // a filter moves the rows: the sources that stay glide to their new places, new ones rise in out of a short blur and the

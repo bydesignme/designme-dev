@@ -149,7 +149,7 @@ export function CommandPalette({ items, query, defaultQuery = '', onQueryChange,
                   <SwapIcon id={busy === k ? 'spin' : 'icon'}>{busy === k ? <span className="dm-spin" aria-hidden="true" /> : <Icon name={row ? row.icon : 'spark'} size="xs" />}</SwapIcon>
                 </span>
                 <span className="dm-t">{row ? marked(row.label, v) : <>Ask the agent <span className="dm-q">“{v}”</span></>}</span>
-                {row?.hint && <span className="dm-h">{row.hint}</span>}
+                {row?.hint && <span className="dm-cpl-h">{row.hint}</span>}
                 {row?.keys && <span className="dm-k">{row.keys.map((k, j) => <span key={j} className="dm-kbd">{k}</span>)}</span>}
                 {!row && <span className="dm-kbd dm-ent" aria-hidden="true">↵</span>}
               </button>

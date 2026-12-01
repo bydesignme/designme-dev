@@ -30,7 +30,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Page from '../layouts/Page.astro';
-import { ROOT, SITE, COMPONENTS, SECTIONS, SPLIT, BANDS, icon, MARKS, shadcnUrl, FONT_CSS, LOGO } from '../lib/data.mjs';
+import { ROOT, SITE, COMPONENTS, SECTIONS, SPLIT, BANDS, icon, MARKS, shadcnUrl, FONT_CSS, LOGO, ASSET } from '../lib/data.mjs';
 import { FRAME_CSS, FRAME_JS } from '../lib/templates.mjs';
 
 const comp = reg => { const c = COMPONENTS.find(x => x.reg === reg); if (!c) throw new Error('landing: no component called ' + reg); return c; };
@@ -264,7 +264,9 @@ const jsonld = [
     </script>
     <script async src="https://plausible.io/js/pa-0ymYxWA7A4pvtqpGbOCwQ.js"></script>
     <script is:inline>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
-    <link rel="stylesheet" href="/components/assets/core.css">
+    <link rel="stylesheet" href={ASSET.css}>
+    <!-- the shared files' versioned addresses, for the demos this page writes into frames -->
+    <script is:inline set:html={`window.dmAsset=${JSON.stringify(ASSET)};`} />
     <style is:inline set:html={FRAME_CSS} />
     <style is:inline set:html={bandCss} />
     <style is:inline set:html={bentoCss} />
@@ -1160,8 +1162,8 @@ const jsonld = [
         var attrs = function(){ var s = styleOf(); return ' data-theme="' + themeOf() + '"' + (s === 'bp' ? '' : ' data-style="' + s + '"'); };
         // (the style tags are written out in pieces, so the page's build, which reads every style in the page, leaves them be)
         var css = function(t){ return '<' + 'style>' + t + '</' + 'style>'; };
-        var page = function(f){ return '<!doctype html><html lang="en"' + attrs() + '><head><meta charset="utf-8">' + css(W.font) + '<link rel="stylesheet" href="/components/assets/core.css">' + css(f.css) + css(STAGE) + '</head>'
-          + '<body><div class="stage-inner"></div><script src="/components/assets/core.js"><\/script><script>window.DM=DM;' + f.js + '<\/script><script src="/art/art.js?v=3"><\/script></body></html>'; };
+        var page = function(f){ return '<!doctype html><html lang="en"' + attrs() + '><head><meta charset="utf-8">' + css(W.font) + '<link rel="stylesheet" href="' + dmAsset.css + '">' + css(f.css) + css(STAGE) + '</head>'
+          + '<body><div class="stage-inner"></div><script src="' + dmAsset.js + '"><\/script><script>window.DM=DM;' + f.js + '<\/script><script src="' + dmAsset.art + '"><\/script></body></html>'; };
         // what the component shows: its main part (.dm-main) when it has one, or everything in its stage but the demo's pointer
         var boxIn = function(f){ var s = f.doc && f.doc.querySelector('.stage-in'); if (!s) return null;
           var m = s.querySelector('.dm-main'), els = m ? [m] : [].filter.call(s.children, function(e){ return !e.classList.contains('hand'); });
@@ -1340,7 +1342,7 @@ const jsonld = [
   </div>
 
   <Fragment slot="end">
-    <script is:inline src="/components/assets/core.js"></script>
+    <script is:inline src={ASSET.js}></script>
     <script is:inline set:html={FRAME_JS} />
     <script is:inline>
     (function(){
@@ -1661,8 +1663,8 @@ const jsonld = [
         var file = function(ext){ var x = d.files.filter(function(x){ return x.path.slice(-ext.length) === ext; })[0]; return x ? x.content : ''; };
         frames.forEach(function(fr){ var s = fr.dataset.s;
           fr.srcdoc = '<!doctype html><html lang="en"' + (s === 'bp' ? '' : ' data-style="' + s + '"') + ' data-theme="' + cx.dataset.t + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-            + '<link rel="stylesheet" href="/components/assets/core.css"><' + 'style>' + FRAME_CSS + esc(file('.css')) + '</' + 'style></head><body><main class="stage-inner"></main>'
-            + '<script type="text/plain" id="cx-html">' + esc(file('.html')) + '<\/script><script src="/components/assets/core.js"><\/script><script>' + esc(file('.js')) + '<\/script>'
+            + '<link rel="stylesheet" href="' + dmAsset.css + '"><' + 'style>' + FRAME_CSS + esc(file('.css')) + '</' + 'style></head><body><main class="stage-inner"></main>'
+            + '<script type="text/plain" id="cx-html">' + esc(file('.html')) + '<\/script><script src="' + dmAsset.js + '"><\/script><script>' + esc(file('.js')) + '<\/script>'
             + '<script>(' + boot.toString() + ')(' + JSON.stringify(s) + ');<\/script></body></html>';
           // a frame that loads after a theme pick takes the stage's theme
           fr.addEventListener('load', function(){ send(fr, { k:'theme', t:cx.dataset.t }); });
