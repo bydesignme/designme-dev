@@ -261,6 +261,13 @@ every session and every agent.
 - A showcase can run longer and show more of the component working (several lanes, not one), and switch styles (Blueprint,
   Soft, Clean) and light and dark during the video. A component shown with others keeps them only where the setting needs
   them (Agent lanes doesn't need the inbox above it).
+- Two video formats (owner, 1 Dec, with two reference reels):
+  - Components stay steady: the component sits centred on a plain light background and the camera is still. It pushes in
+    on the one item that is acting, holds still while it changes state in place, and goes back out. No pans and no drift.
+  - Dashboards and templates follow the app-window format: the whole app in its window, the camera pushing in to follow
+    the action (a menu, a selection), and real objects moving where the product moves them (files into a folder).
+  - Captures are deterministic: a virtual clock, rendered at 2x, the camera applied afterwards at sub-pixel precision
+    (the launch video's `film.py`), so every move is a true 60 fps.
 
 ## Spacing and radius
 - Soft is plush (owner, 3 Nov): every corner radius in a component is scaled by `--rk` (1.25, and 1.7 where the browser
