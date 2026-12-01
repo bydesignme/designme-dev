@@ -9,7 +9,8 @@
    snapshotted at the moment its demo is busiest. Nothing in a component is changed: no story, data or wait is touched; the
    only thing removed from a snapshot is the preview's own pointer (the reel has no pointer).
    Run: node lab/launch-reel/make.js   (SCRATCH=<dir> for the harness pages and the snapshot cache; REUSE=1 reuses the cache;
-        PW=<path to playwright>; SHEETS=<dir> also writes keyframes.png (3 across, at 2x) and wall.png there) */
+        PW=<path to playwright>; SHEETS=<dir> also writes keyframes.png (3 across, at 2x) and wall.png there)
+   The animated reel (the approved key frames, live, 60 fps): film/film.sh */
 const fs = require('fs'), path = require('path'), os = require('os');
 const { chromium } = require(process.env.PW || 'playwright');
 const REPO = path.resolve(__dirname, '../..'), HERE = __dirname;
