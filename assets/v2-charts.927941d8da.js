@@ -215,7 +215,7 @@ DM.def('health-score', (r, c) => {
   const weakest = () => K.filter(k => A.f[k].s !== 'ok').sort((a, b) => A.f[a].pts / A.f[a].max - A.f[b].pts / A.f[b].max || K.indexOf(a) - K.indexOf(b))[0];
   // a row and, right under it, the detail it opens
   const row = (k, i) => `<button type="button" class="hsc-t" data-k="${k}" aria-expanded="false" aria-controls="${id}-d${i}">
-      <span class="hsc-k"><i class="hsc-dot"></i><span class="hsc-n">${L[k]}</span><span class="hsc-wk" aria-hidden="true">Weakest</span></span>
+      <span class="hsc-k"><i class="hsc-dot"></i><span class="hsc-n">${L[k]}</span><span class="tag hsc-wk" aria-hidden="true">Weakest</span></span>
       <span class="hsc-v"><b class="num"></b><span></span></span>${I('chev-d', 'xs hsc-cv')}</button>
     <div class="fold shut hsc-d" id="${id}-d${i}" role="region" aria-label="${L[k]} details"><div><div class="hsc-dc"></div></div></div>`;
   const root = $('.hsc', r), list = $('.hsc-l', root);

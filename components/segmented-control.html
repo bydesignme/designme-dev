@@ -171,9 +171,11 @@
 /* in the list, the last row's hover room makes up the foot, so its words still end 16px from the card's bottom */
 .sgc.panel[data-v="list"]{padding-bottom:calc(var(--dm-s-4) - 7px)}
 .sgc-h{display:flex;align-items:center;justify-content:space-between;gap:var(--dm-s-3)}
-/* the first chevron's box starts on the content's left edge, its hover circle round it */
+/* the first chevron's glyph sits on the content's left edge, its 28px hover circle reaching out round it (the 12px glyph is
+   centred in the box, so the box starts 8px further out) */
 .sgc-mt{display:flex;align-items:center;gap:2px;min-width:0}
 .sgc-mt .ib{width:28px;height:28px;color:var(--dm-fg2)}
+.sgc-mt .sgc-pv{margin-left:calc((12px - 28px) / 2)}
 .sgc-mt b{font-size:14px;font-weight:500;padding:0 var(--dm-s-1);white-space:nowrap}
 .sgc-seg{position:relative;display:inline-flex;padding:3px;border-radius:var(--dm-r-pill);background:var(--dm-chip);flex:none}
 .sgc-k{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:var(--dm-r-pill);background:var(--dm-raised);box-shadow:var(--dm-seg-k-shadow,var(--dm-shadow));transition:left .42s var(--dm-ease),width .42s var(--dm-ease)}
@@ -199,7 +201,10 @@
 /* the calendar: a calm month. A grey dot only on a day with something on, the launch day's dot the one accent mark; today a
    quiet grey ring; the picked day a small accent circle. Under a hairline, the picked day's line: its date, its event and time */
 .sgc-cal{display:flex;flex-direction:column;gap:14px}
-.sgc-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px var(--dm-s-1);font-size:12px;text-align:center}
+/* the days' circles are centred in their columns, and the grid reaches out into the padding just far enough that Monday's
+   circle starts and Sunday's ends on the content's edges, under the head's chevron and switch, at every width: with 7 columns
+   of 26px circles and 6 gaps of 4px, each side reaches out by (circles + gaps - width) / 12 */
+.sgc-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px var(--dm-s-1);margin-inline:calc((7 * 26px + 6 * var(--dm-s-1) - 100%) / 12);font-size:12px;text-align:center}
 .sgc-mo .w{font-size:11px;color:var(--dm-muted);padding-bottom:2px}
 .sgc-mo .d{position:relative;height:32px;display:grid;place-items:center;color:var(--dm-fg2)}
 .sgc-mo .d b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:400;transition:background-color var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease),box-shadow var(--dm-t-fast) var(--dm-ease)}
@@ -211,20 +216,24 @@
 .sgc-mo .d.now b{color:var(--dm-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-line-strong) 50%,transparent)}
 .sgc-mo .d.on b{background:var(--dm-accent);color:var(--dm-on-accent);font-weight:500;box-shadow:none}
 .sgc-mo .d.on::after{opacity:0}
+/* the date, then the event 12px after it; the launch's accent dot follows the line's words, so no line keeps room for a dot
+   it doesn't have */
 .sgc-sel{display:flex;align-items:center;gap:var(--dm-s-3);padding-top:var(--dm-s-3);border-top:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent);font-size:13px;line-height:18px}
-.sgc-sel .num{width:44px;flex:none;color:var(--dm-muted)}
+.sgc-sel .num{flex:none;color:var(--dm-muted)}
 .sgc-sel i,.sgc-lr i{width:6px;height:6px;border-radius:50%;flex:none}
 .sgc-sel i.x,.sgc-lr i.x{background:var(--dm-accent-mark,var(--dm-accent))}
-.sgc-sel .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgc-sel i{margin-left:calc(var(--dm-s-2) - var(--dm-s-3))}
+.sgc-sel .t{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sgc-sel .t span,.sgc-sel .t.none{color:var(--dm-muted)}
 /* the list: the month's events as rows, a muted date, the event and its time on the right; no lines between them, a quiet
-   hover fill that reaches 8px out round the words, and the launch keeps its one accent dot */
-.sgc-ls{display:flex;flex-direction:column}
-.sgc-lr{display:flex;align-items:center;gap:var(--dm-s-3);width:calc(100% + 16px);height:32px;margin:0 -8px;padding:0 8px;border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;text-align:left;color:var(--dm-fg);transition:background-color var(--dm-t-fast) var(--dm-ease)}
+   hover fill that reaches 8px out round the words, and the launch keeps its one accent dot, after its title. The rows share
+   one grid (subgrid), so the date column is as wide as the widest date and every title starts 12px after it */
+.sgc-ls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--dm-s-3);margin:0 -8px}
+.sgc-lr{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;height:32px;padding:0 8px;border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;text-align:left;color:var(--dm-fg);transition:background-color var(--dm-t-fast) var(--dm-ease)}
 @media (hover:hover) and (pointer:fine){.sgc-lr:hover{background:var(--dm-row)}}
 .sgc-lr:focus-visible{outline:0;box-shadow:0 0 0 2px var(--dm-focus)}
-.sgc-lr>.num:first-child{width:44px;flex:none;color:var(--dm-muted)}
-.sgc-lr .t{flex:1;min-width:0;display:flex;align-items:center;gap:var(--dm-s-2);white-space:nowrap}
+.sgc-lr>.num:first-child{color:var(--dm-muted)}
+.sgc-lr .t{min-width:0;display:flex;align-items:center;gap:var(--dm-s-2);white-space:nowrap}
 .sgc-lr .t span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .sgc-lr .tm{flex:none;color:var(--dm-muted)}
 .sgc-none{padding:var(--dm-s-3) 0 calc(var(--dm-s-3) - 7px);font-size:13px;color:var(--dm-muted)}
@@ -349,8 +358,8 @@ function Calendar({ month, sel, pick }: { month: Date; sel: string; pick: (k: st
       &lt;/div&gt;
       &lt;div className=&quot;dm-sgc-sel&quot; aria-live=&quot;polite&quot;&gt;
         &lt;Swap className=&quot;dm-num&quot;&gt;{short(sel)}&lt;/Swap&gt;
-        &lt;i className={cx(e?.[3] &amp;&amp; &#39;dm-x&#39;)} /&gt;
         {e ? &lt;span className=&quot;dm-t&quot;&gt;{e[1]} &lt;span&gt;· {e[2]}&lt;/span&gt;&lt;/span&gt; : &lt;span className=&quot;dm-t dm-none&quot;&gt;Nothing planned&lt;/span&gt;}
+        {e?.[3] &amp;&amp; &lt;i className=&quot;dm-x&quot; /&gt;}
       &lt;/div&gt;
     &lt;/div&gt;
   );
@@ -364,7 +373,7 @@ function List({ month, open }: { month: Date; open: (k: string) =&gt; void }) {
       {L.map(e =&gt; (
         &lt;button key={e[0]} type=&quot;button&quot; className=&quot;dm-sgc-lr&quot; onClick={() =&gt; open(e[0])}&gt;
           &lt;span className=&quot;dm-num&quot;&gt;{short(e[0])}&lt;/span&gt;
-          &lt;span className=&quot;dm-t&quot;&gt;&lt;i className={cx(e[3] &amp;&amp; &#39;dm-x&#39;)} /&gt;&lt;span&gt;{e[1]}&lt;/span&gt;&lt;/span&gt;
+          &lt;span className=&quot;dm-t&quot;&gt;&lt;span&gt;{e[1]}&lt;/span&gt;{e[3] &amp;&amp; &lt;i className=&quot;dm-x&quot; /&gt;}&lt;/span&gt;
           &lt;span className=&quot;dm-num dm-tm&quot;&gt;{e[2]}&lt;/span&gt;
         &lt;/button&gt;
       ))}
@@ -518,7 +527,7 @@ export function SegmentedControl&lt;T extends string = string&gt;({ options, val
     &lt;/div&gt;
   );
 }
-</code></pre></details><details class="cp-file"><summary>segmented-control.css<span class="l">React · 78 lines</span></summary><pre class="cp-pre" data-name="segmented-control.css"><code>/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
+</code></pre></details><details class="cp-file"><summary>segmented-control.css<span class="l">React · 87 lines</span></summary><pre class="cp-pre" data-name="segmented-control.css"><code>/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
 /* ---------- Segmented control ---------- */
 /* one choice from a few views of the same thing: the picked one sits on a white knob that slides to it. It is a tab
    list, so the arrow keys move along it and the panel under it changes with it. The demo (owner, 28 Nov) is a month of a
@@ -528,9 +537,11 @@ export function SegmentedControl&lt;T extends string = string&gt;({ options, val
 /* in the list, the last row&#39;s hover room makes up the foot, so its words still end 16px from the card&#39;s bottom */
 .dm-sgc.dm-panel[data-v=&quot;list&quot;]{padding-bottom:calc(var(--dm-s-4) - 7px)}
 .dm-sgc-h{display:flex;align-items:center;justify-content:space-between;gap:var(--dm-s-3)}
-/* the first chevron&#39;s box starts on the content&#39;s left edge, its hover circle round it */
+/* the first chevron&#39;s glyph sits on the content&#39;s left edge, its 28px hover circle reaching out round it (the 12px glyph is
+   centred in the box, so the box starts 8px further out) */
 .dm-sgc-mt{display:flex;align-items:center;gap:2px;min-width:0}
 .dm-sgc-mt .dm-ib{width:28px;height:28px;color:var(--dm-fg2)}
+.dm-sgc-mt .dm-sgc-pv{margin-left:calc((12px - 28px) / 2)}
 .dm-sgc-mt b{font-size:14px;font-weight:500;padding:0 var(--dm-s-1);white-space:nowrap}
 .dm-sgc-seg{position:relative;display:inline-flex;padding:3px;border-radius:var(--dm-r-pill);background:var(--dm-chip);flex:none}
 .dm-sgc-k{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:var(--dm-r-pill);background:var(--dm-raised);box-shadow:var(--dm-seg-k-shadow,var(--dm-shadow));transition:left .42s var(--dm-ease),width .42s var(--dm-ease)}
@@ -556,7 +567,10 @@ export function SegmentedControl&lt;T extends string = string&gt;({ options, val
 /* the calendar: a calm month. A grey dot only on a day with something on, the launch day&#39;s dot the one accent mark; today a
    quiet grey ring; the picked day a small accent circle. Under a hairline, the picked day&#39;s line: its date, its event and time */
 .dm-sgc-cal{display:flex;flex-direction:column;gap:14px}
-.dm-sgc-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px var(--dm-s-1);font-size:12px;text-align:center}
+/* the days&#39; circles are centred in their columns, and the grid reaches out into the padding just far enough that Monday&#39;s
+   circle starts and Sunday&#39;s ends on the content&#39;s edges, under the head&#39;s chevron and switch, at every width: with 7 columns
+   of 26px circles and 6 gaps of 4px, each side reaches out by (circles + gaps - width) / 12 */
+.dm-sgc-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px var(--dm-s-1);margin-inline:calc((7 * 26px + 6 * var(--dm-s-1) - 100%) / 12);font-size:12px;text-align:center}
 .dm-sgc-mo .dm-w{font-size:11px;color:var(--dm-muted);padding-bottom:2px}
 .dm-sgc-mo .dm-d{position:relative;height:32px;display:grid;place-items:center;color:var(--dm-fg2)}
 .dm-sgc-mo .dm-d b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:400;transition:background-color var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease),box-shadow var(--dm-t-fast) var(--dm-ease)}
@@ -568,20 +582,24 @@ export function SegmentedControl&lt;T extends string = string&gt;({ options, val
 .dm-sgc-mo .dm-d.dm-now b{color:var(--dm-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-line-strong) 50%,transparent)}
 .dm-sgc-mo .dm-d.dm-on b{background:var(--dm-accent);color:var(--dm-on-accent);font-weight:500;box-shadow:none}
 .dm-sgc-mo .dm-d.dm-on::after{opacity:0}
+/* the date, then the event 12px after it; the launch&#39;s accent dot follows the line&#39;s words, so no line keeps room for a dot
+   it doesn&#39;t have */
 .dm-sgc-sel{display:flex;align-items:center;gap:var(--dm-s-3);padding-top:var(--dm-s-3);border-top:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent);font-size:13px;line-height:18px}
-.dm-sgc-sel .dm-num{width:44px;flex:none;color:var(--dm-muted)}
+.dm-sgc-sel .dm-num{flex:none;color:var(--dm-muted)}
 .dm-sgc-sel i,.dm-sgc-lr i{width:6px;height:6px;border-radius:50%;flex:none}
 .dm-sgc-sel i.dm-x,.dm-sgc-lr i.dm-x{background:var(--dm-accent-mark,var(--dm-accent))}
-.dm-sgc-sel .dm-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-sgc-sel i{margin-left:calc(var(--dm-s-2) - var(--dm-s-3))}
+.dm-sgc-sel .dm-t{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-sgc-sel .dm-t span,.dm-sgc-sel .dm-t.dm-none{color:var(--dm-muted)}
 /* the list: the month&#39;s events as rows, a muted date, the event and its time on the right; no lines between them, a quiet
-   hover fill that reaches 8px out round the words, and the launch keeps its one accent dot */
-.dm-sgc-ls{display:flex;flex-direction:column}
-.dm-sgc-lr{display:flex;align-items:center;gap:var(--dm-s-3);width:calc(100% + 16px);height:32px;margin:0 -8px;padding:0 8px;border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;text-align:left;color:var(--dm-fg);transition:background-color var(--dm-t-fast) var(--dm-ease)}
+   hover fill that reaches 8px out round the words, and the launch keeps its one accent dot, after its title. The rows share
+   one grid (subgrid), so the date column is as wide as the widest date and every title starts 12px after it */
+.dm-sgc-ls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--dm-s-3);margin:0 -8px}
+.dm-sgc-lr{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;height:32px;padding:0 8px;border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;text-align:left;color:var(--dm-fg);transition:background-color var(--dm-t-fast) var(--dm-ease)}
 @media (hover:hover) and (pointer:fine){.dm-sgc-lr:hover{background:var(--dm-row)}}
 .dm-sgc-lr:focus-visible{outline:0;box-shadow:0 0 0 2px var(--dm-focus)}
-.dm-sgc-lr&gt;.dm-num:first-child{width:44px;flex:none;color:var(--dm-muted)}
-.dm-sgc-lr .dm-t{flex:1;min-width:0;display:flex;align-items:center;gap:var(--dm-s-2);white-space:nowrap}
+.dm-sgc-lr&gt;.dm-num:first-child{color:var(--dm-muted)}
+.dm-sgc-lr .dm-t{min-width:0;display:flex;align-items:center;gap:var(--dm-s-2);white-space:nowrap}
 .dm-sgc-lr .dm-t span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dm-sgc-lr .dm-tm{flex:none;color:var(--dm-muted)}
 .dm-sgc-none{padding:var(--dm-s-3) 0 calc(var(--dm-s-3) - 7px);font-size:13px;color:var(--dm-muted)}
@@ -631,7 +649,7 @@ const { class: className, ...rest } = Astro.props;
     &lt;/div&gt;
   &lt;/div&gt;
 &lt;/div&gt;
-</code></pre></details><details class="cp-file"><summary>segmented-control.css<span class="l">HTML · 77 lines</span></summary><pre class="cp-pre" data-name="segmented-control.css"><code>/* ---------- Segmented control ---------- */
+</code></pre></details><details class="cp-file"><summary>segmented-control.css<span class="l">HTML · 86 lines</span></summary><pre class="cp-pre" data-name="segmented-control.css"><code>/* ---------- Segmented control ---------- */
 /* one choice from a few views of the same thing: the picked one sits on a white knob that slides to it. It is a tab
    list, so the arrow keys move along it and the panel under it changes with it. The demo (owner, 28 Nov) is a month of a
    pricing launch: a one-line head, the month as the title between two quiet chevrons on the left and the switch on the right,
@@ -640,9 +658,11 @@ const { class: className, ...rest } = Astro.props;
 /* in the list, the last row&#39;s hover room makes up the foot, so its words still end 16px from the card&#39;s bottom */
 .sgc.panel[data-v=&quot;list&quot;]{padding-bottom:calc(var(--dm-s-4) - 7px)}
 .sgc-h{display:flex;align-items:center;justify-content:space-between;gap:var(--dm-s-3)}
-/* the first chevron&#39;s box starts on the content&#39;s left edge, its hover circle round it */
+/* the first chevron&#39;s glyph sits on the content&#39;s left edge, its 28px hover circle reaching out round it (the 12px glyph is
+   centred in the box, so the box starts 8px further out) */
 .sgc-mt{display:flex;align-items:center;gap:2px;min-width:0}
 .sgc-mt .ib{width:28px;height:28px;color:var(--dm-fg2)}
+.sgc-mt .sgc-pv{margin-left:calc((12px - 28px) / 2)}
 .sgc-mt b{font-size:14px;font-weight:500;padding:0 var(--dm-s-1);white-space:nowrap}
 .sgc-seg{position:relative;display:inline-flex;padding:3px;border-radius:var(--dm-r-pill);background:var(--dm-chip);flex:none}
 .sgc-k{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:var(--dm-r-pill);background:var(--dm-raised);box-shadow:var(--dm-seg-k-shadow,var(--dm-shadow));transition:left .42s var(--dm-ease),width .42s var(--dm-ease)}
@@ -668,7 +688,10 @@ const { class: className, ...rest } = Astro.props;
 /* the calendar: a calm month. A grey dot only on a day with something on, the launch day&#39;s dot the one accent mark; today a
    quiet grey ring; the picked day a small accent circle. Under a hairline, the picked day&#39;s line: its date, its event and time */
 .sgc-cal{display:flex;flex-direction:column;gap:14px}
-.sgc-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px var(--dm-s-1);font-size:12px;text-align:center}
+/* the days&#39; circles are centred in their columns, and the grid reaches out into the padding just far enough that Monday&#39;s
+   circle starts and Sunday&#39;s ends on the content&#39;s edges, under the head&#39;s chevron and switch, at every width: with 7 columns
+   of 26px circles and 6 gaps of 4px, each side reaches out by (circles + gaps - width) / 12 */
+.sgc-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px var(--dm-s-1);margin-inline:calc((7 * 26px + 6 * var(--dm-s-1) - 100%) / 12);font-size:12px;text-align:center}
 .sgc-mo .w{font-size:11px;color:var(--dm-muted);padding-bottom:2px}
 .sgc-mo .d{position:relative;height:32px;display:grid;place-items:center;color:var(--dm-fg2)}
 .sgc-mo .d b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:400;transition:background-color var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease),box-shadow var(--dm-t-fast) var(--dm-ease)}
@@ -680,20 +703,24 @@ const { class: className, ...rest } = Astro.props;
 .sgc-mo .d.now b{color:var(--dm-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-line-strong) 50%,transparent)}
 .sgc-mo .d.on b{background:var(--dm-accent);color:var(--dm-on-accent);font-weight:500;box-shadow:none}
 .sgc-mo .d.on::after{opacity:0}
+/* the date, then the event 12px after it; the launch&#39;s accent dot follows the line&#39;s words, so no line keeps room for a dot
+   it doesn&#39;t have */
 .sgc-sel{display:flex;align-items:center;gap:var(--dm-s-3);padding-top:var(--dm-s-3);border-top:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent);font-size:13px;line-height:18px}
-.sgc-sel .num{width:44px;flex:none;color:var(--dm-muted)}
+.sgc-sel .num{flex:none;color:var(--dm-muted)}
 .sgc-sel i,.sgc-lr i{width:6px;height:6px;border-radius:50%;flex:none}
 .sgc-sel i.x,.sgc-lr i.x{background:var(--dm-accent-mark,var(--dm-accent))}
-.sgc-sel .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgc-sel i{margin-left:calc(var(--dm-s-2) - var(--dm-s-3))}
+.sgc-sel .t{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sgc-sel .t span,.sgc-sel .t.none{color:var(--dm-muted)}
 /* the list: the month&#39;s events as rows, a muted date, the event and its time on the right; no lines between them, a quiet
-   hover fill that reaches 8px out round the words, and the launch keeps its one accent dot */
-.sgc-ls{display:flex;flex-direction:column}
-.sgc-lr{display:flex;align-items:center;gap:var(--dm-s-3);width:calc(100% + 16px);height:32px;margin:0 -8px;padding:0 8px;border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;text-align:left;color:var(--dm-fg);transition:background-color var(--dm-t-fast) var(--dm-ease)}
+   hover fill that reaches 8px out round the words, and the launch keeps its one accent dot, after its title. The rows share
+   one grid (subgrid), so the date column is as wide as the widest date and every title starts 12px after it */
+.sgc-ls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--dm-s-3);margin:0 -8px}
+.sgc-lr{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;height:32px;padding:0 8px;border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;text-align:left;color:var(--dm-fg);transition:background-color var(--dm-t-fast) var(--dm-ease)}
 @media (hover:hover) and (pointer:fine){.sgc-lr:hover{background:var(--dm-row)}}
 .sgc-lr:focus-visible{outline:0;box-shadow:0 0 0 2px var(--dm-focus)}
-.sgc-lr&gt;.num:first-child{width:44px;flex:none;color:var(--dm-muted)}
-.sgc-lr .t{flex:1;min-width:0;display:flex;align-items:center;gap:var(--dm-s-2);white-space:nowrap}
+.sgc-lr&gt;.num:first-child{color:var(--dm-muted)}
+.sgc-lr .t{min-width:0;display:flex;align-items:center;gap:var(--dm-s-2);white-space:nowrap}
 .sgc-lr .t span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .sgc-lr .tm{flex:none;color:var(--dm-muted)}
 .sgc-none{padding:var(--dm-s-3) 0 calc(var(--dm-s-3) - 7px);font-size:13px;color:var(--dm-muted)}
@@ -727,13 +754,13 @@ const { class: className, ...rest } = Astro.props;
   let cur = &#39;cal&#39;, month = new Date(2026, 9, 1, 12), sel = day(&#39;2026-10-28&#39;);
   // a month&#39;s picked day when you step to it: the launch, else its first event, else the 1st
   const firstPick = m =&gt; { const L = EV.filter(e =&gt; e[0].startsWith(iso(m).slice(0, 7))); return day((L.find(e =&gt; e[3]) || L[0] || [iso(m)])[0]); };
-  const selLine = () =&gt; { const e = ev(iso(sel)); return `&lt;span class=&quot;num&quot;&gt;${short(sel)}&lt;/span&gt;&lt;i${e &amp;&amp; e[3] ? &#39; class=&quot;x&quot;&#39; : &#39;&#39;}&gt;&lt;/i&gt;` + (e ? `&lt;span class=&quot;t&quot;&gt;${e[1]} &lt;span&gt;· ${e[2]}&lt;/span&gt;&lt;/span&gt;` : &#39;&lt;span class=&quot;t none&quot;&gt;Nothing planned&lt;/span&gt;&#39;); };
+  const selLine = () =&gt; { const e = ev(iso(sel)); return `&lt;span class=&quot;num&quot;&gt;${short(sel)}&lt;/span&gt;` + (e ? `&lt;span class=&quot;t&quot;&gt;${e[1]} &lt;span&gt;· ${e[2]}&lt;/span&gt;&lt;/span&gt;${e[3] ? &#39;&lt;i class=&quot;x&quot;&gt;&lt;/i&gt;&#39; : &#39;&#39;}` : &#39;&lt;span class=&quot;t none&quot;&gt;Nothing planned&lt;/span&gt;&#39;); };
   const V = {
     cal:() =&gt; { const a = month, lead = (a.getDay() + 6) % 7, len = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate();
       return `&lt;div class=&quot;sgc-cal&quot;&gt;&lt;div class=&quot;sgc-mo&quot;&gt;${[&#39;M&#39;,&#39;T&#39;,&#39;W&#39;,&#39;T&#39;,&#39;F&#39;,&#39;S&#39;,&#39;S&#39;].map(w =&gt; `&lt;span class=&quot;w&quot; aria-hidden=&quot;true&quot;&gt;${w}&lt;/span&gt;`).join(&#39;&#39;)}${&#39;&lt;span&gt;&lt;/span&gt;&#39;.repeat(lead)}${Array.from({ length:len }, (_, i) =&gt; { const x = new Date(a.getFullYear(), a.getMonth(), i + 1, 12), k = iso(x), e = ev(k), on = k === iso(sel);
         return `&lt;button class=&quot;d num${e ? &#39; e&#39; : &#39;&#39;}${e &amp;&amp; e[3] ? &#39; x&#39; : &#39;&#39;}${k === iso(TODAY) ? &#39; now&#39; : &#39;&#39;}${on ? &#39; on&#39; : &#39;&#39;}&quot; data-d=&quot;${k}&quot; aria-pressed=&quot;${on}&quot; aria-label=&quot;${fmt(x, { weekday:&#39;long&#39;, month:&#39;long&#39;, day:&#39;numeric&#39; })}, ${e ? e[1] : &#39;nothing planned&#39;}&quot;&gt;&lt;b&gt;${i + 1}&lt;/b&gt;&lt;/button&gt;`; }).join(&#39;&#39;)}&lt;/div&gt;&lt;div class=&quot;sgc-sel&quot; aria-live=&quot;polite&quot;&gt;${selLine()}&lt;/div&gt;&lt;/div&gt;`; },
     list:() =&gt; { const L = EV.filter(e =&gt; e[0].startsWith(iso(month).slice(0, 7)));
-      return L.length ? `&lt;div class=&quot;sgc-ls&quot;&gt;${L.map(e =&gt; `&lt;button class=&quot;sgc-lr&quot; data-d=&quot;${e[0]}&quot;&gt;&lt;span class=&quot;num&quot;&gt;${short(day(e[0]))}&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;&lt;i${e[3] ? &#39; class=&quot;x&quot;&#39; : &#39;&#39;}&gt;&lt;/i&gt;&lt;span&gt;${e[1]}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;num tm&quot;&gt;${e[2]}&lt;/span&gt;&lt;/button&gt;`).join(&#39;&#39;)}&lt;/div&gt;` : &#39;&lt;div class=&quot;sgc-none&quot;&gt;Nothing planned this month&lt;/div&gt;&#39;; }
+      return L.length ? `&lt;div class=&quot;sgc-ls&quot;&gt;${L.map(e =&gt; `&lt;button class=&quot;sgc-lr&quot; data-d=&quot;${e[0]}&quot;&gt;&lt;span class=&quot;num&quot;&gt;${short(day(e[0]))}&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;&lt;span&gt;${e[1]}&lt;/span&gt;${e[3] ? &#39;&lt;i class=&quot;x&quot;&gt;&lt;/i&gt;&#39; : &#39;&#39;}&lt;/span&gt;&lt;span class=&quot;num tm&quot;&gt;${e[2]}&lt;/span&gt;&lt;/button&gt;`).join(&#39;&#39;)}&lt;/div&gt;` : &#39;&lt;div class=&quot;sgc-none&quot;&gt;Nothing planned this month&lt;/div&gt;&#39;; }
   };
   // the knob slides to the picked tab and takes its width
   const place = () =&gt; { const t = tabs.find(x =&gt; x.getAttribute(&#39;aria-selected&#39;) === &#39;true&#39;); knob.style.left = t.offsetLeft + &#39;px&#39;; knob.style.width = t.offsetWidth + &#39;px&#39;; };
@@ -1139,13 +1166,13 @@ const fitHits = window.dmFitHits || (() => {
   let cur = 'cal', month = new Date(2026, 9, 1, 12), sel = day('2026-10-28');
   // a month's picked day when you step to it: the launch, else its first event, else the 1st
   const firstPick = m => { const L = EV.filter(e => e[0].startsWith(iso(m).slice(0, 7))); return day((L.find(e => e[3]) || L[0] || [iso(m)])[0]); };
-  const selLine = () => { const e = ev(iso(sel)); return `<span class="num">${short(sel)}</span><i${e && e[3] ? ' class="x"' : ''}></i>` + (e ? `<span class="t">${e[1]} <span>· ${e[2]}</span></span>` : '<span class="t none">Nothing planned</span>'); };
+  const selLine = () => { const e = ev(iso(sel)); return `<span class="num">${short(sel)}</span>` + (e ? `<span class="t">${e[1]} <span>· ${e[2]}</span></span>${e[3] ? '<i class="x"></i>' : ''}` : '<span class="t none">Nothing planned</span>'); };
   const V = {
     cal:() => { const a = month, lead = (a.getDay() + 6) % 7, len = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate();
       return `<div class="sgc-cal"><div class="sgc-mo">${['M','T','W','T','F','S','S'].map(w => `<span class="w" aria-hidden="true">${w}</span>`).join('')}${'<span></span>'.repeat(lead)}${Array.from({ length:len }, (_, i) => { const x = new Date(a.getFullYear(), a.getMonth(), i + 1, 12), k = iso(x), e = ev(k), on = k === iso(sel);
         return `<button class="d num${e ? ' e' : ''}${e && e[3] ? ' x' : ''}${k === iso(TODAY) ? ' now' : ''}${on ? ' on' : ''}" data-d="${k}" aria-pressed="${on}" aria-label="${fmt(x, { weekday:'long', month:'long', day:'numeric' })}, ${e ? e[1] : 'nothing planned'}"><b>${i + 1}</b></button>`; }).join('')}</div><div class="sgc-sel" aria-live="polite">${selLine()}</div></div>`; },
     list:() => { const L = EV.filter(e => e[0].startsWith(iso(month).slice(0, 7)));
-      return L.length ? `<div class="sgc-ls">${L.map(e => `<button class="sgc-lr" data-d="${e[0]}"><span class="num">${short(day(e[0]))}</span><span class="t"><i${e[3] ? ' class="x"' : ''}></i><span>${e[1]}</span></span><span class="num tm">${e[2]}</span></button>`).join('')}</div>` : '<div class="sgc-none">Nothing planned this month</div>'; }
+      return L.length ? `<div class="sgc-ls">${L.map(e => `<button class="sgc-lr" data-d="${e[0]}"><span class="num">${short(day(e[0]))}</span><span class="t"><span>${e[1]}</span>${e[3] ? '<i class="x"></i>' : ''}</span><span class="num tm">${e[2]}</span></button>`).join('')}</div>` : '<div class="sgc-none">Nothing planned this month</div>'; }
   };
   // the knob slides to the picked tab and takes its width
   const place = () => { const t = tabs.find(x => x.getAttribute('aria-selected') === 'true'); knob.style.left = t.offsetLeft + 'px'; knob.style.width = t.offsetWidth + 'px'; };

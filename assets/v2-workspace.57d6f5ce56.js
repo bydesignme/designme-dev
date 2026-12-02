@@ -9,6 +9,17 @@ TPLS["zoom-bar"] = "<div class=\"zmb\">\n  <div class=\"zmb-bar\" role=\"toolbar
 TPLS["tool-rail"] = "<div class=\"tlr\">\n  <div class=\"tlr-bar\" role=\"toolbar\" aria-label=\"Tools\" aria-orientation=\"vertical\">\n    <div class=\"tlr-tools\" role=\"radiogroup\" aria-label=\"Tool\">\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"true\" data-t=\"select\" aria-label=\"Select\" data-tip=\"Select\" data-tip-k=\"V\">{cursor}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"hand\" aria-label=\"Pan\" data-tip=\"Pan\" data-tip-k=\"H\">{hand}</button>\n      <span class=\"tlr-sep\" aria-hidden=\"true\"></span>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"sticky\" aria-label=\"Sticky note\" data-tip=\"Sticky note\" data-tip-k=\"S\">{sticky}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"pen\" aria-label=\"Pen\" data-tip=\"Pen\" data-tip-k=\"P\">{pen}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"eraser\" aria-label=\"Eraser\" data-tip=\"Eraser\" data-tip-k=\"E\">{eraser}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"shape\" aria-label=\"Shape\" data-tip=\"Shape\" data-tip-k=\"R\">{shape}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"arrow\" aria-label=\"Connector\" data-tip=\"Connector\" data-tip-k=\"A\">{connector}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"text\" aria-label=\"Text\" data-tip=\"Text\" data-tip-k=\"T\">{text}</button>\n      <span class=\"tlr-sep\" aria-hidden=\"true\"></span>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"comment\" aria-label=\"Comment\" data-tip=\"Comment\" data-tip-k=\"C\">{comment}</button>\n    </div>\n  </div>\n</div>";
 
 /* ---------- Command palette ---------- */
+// marks what the query matched in a label: the query as one run where the label has it together (the first place it does),
+// else the letters it matched in order, each at the first place it comes after the one before (as the filter finds them)
+function cplMark(s, v){
+  if (!v) return s;
+  const lo = s.toLowerCase(), qv = v.toLowerCase(), at = lo.indexOf(qv), on = new Array(s.length).fill(false);
+  if (at >= 0) on.fill(true, at, at + qv.length);
+  else { let j = 0; for (const ch of qv){ j = lo.indexOf(ch, j); if (j < 0) return s; on[j++] = true; } }
+  let h = '', open = false;
+  for (let i = 0; i < s.length; i++){ if (on[i] !== open){ h += on[i] ? '<mark>' : '</mark>'; open = on[i]; } h += s[i]; }
+  return h + (open ? '</mark>' : '');
+}
 DM.def('command-palette', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{search}', I('search'));
   // Clean's one hover: a highlight that glides from row to row (hoverGlide)
@@ -41,7 +52,7 @@ DM.def('command-palette', (r, c) => {
     // 26 Nov), and the box eases to its new height (grow(), below)
     const key = m.map(x => x[2]).join('|') + (v ? '|ask' : ''), fresh = key !== last && !!items.length; last = key;
     let h = '', g = '';
-    m.forEach(x => { if (x[0] !== g){ g = x[0]; h += `<div class="cpl-g" data-k="g:${g}">${g}</div>`; } const label = v ? x[2].replace(new RegExp(v.split('').map(esc).join('|'), 'gi'), s => `<mark>${s}</mark>`) : x[2], t = TONE[x[0]];
+    m.forEach(x => { if (x[0] !== g){ g = x[0]; h += `<div class="cpl-g" data-k="g:${g}">${g}</div>`; } const label = cplMark(x[2], v), t = TONE[x[0]];
       h += `<button class="cpl-i" role="option" data-t="${x[2]}" data-k="${x[2]}"><span class="ic" style="--tc:var(--${t});--tb:var(--${t}-bg)">${I(x[1],'xs')}</span><span class="t">${label}</span>${x[4] ? `<span class="cpl-h">${x[4]}</span>` : ''}${x[3] ? `<span class="k">${x[3].map(k => `<span class="kbd">${k}</span>`).join('')}</span>` : ''}</button>`; });
     if (v) h += `<div class="cpl-g" data-k="g:Ask">Ask</div><button class="cpl-i ask" data-t="${v.replace(/"/g,'&quot;')}" data-k="ask" data-ask="1"><span class="ic">${I('spark','xs')}</span><span class="t">Ask the agent <span class="q">“${v.replace(/</g,'&lt;')}”</span></span><span class="kbd ent">↵</span></button>`;
     // (the rows are drawn again round the highlight, which stays where it is so its glide carries on)

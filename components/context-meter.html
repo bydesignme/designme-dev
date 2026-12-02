@@ -201,7 +201,9 @@
 /* the legend's rows answer the pointer: the swatch sits on the content's edge and the hover reaches out round it */
 /* (the swatches start and the values end on the content's 16px column, as the head's words do; a row's hover fill reaches
    8px out round it, into the padding (owner, 26 Nov)) */
-.ctm-leg{display:flex;flex-direction:column;margin:0 calc(-1 * var(--dm-s-2))}
+/* the rows' hover fill reaches 8px out round them, and their 5px hover room reaches into the gaps above and below, so their
+   words keep the panel's 12px rhythm (the gaps round the legend were 18px against 12px elsewhere) */
+.ctm-leg{display:flex;flex-direction:column;margin:-5px calc(-1 * var(--dm-s-2))}
 .ctm-l{display:flex;align-items:center;gap:var(--dm-s-2);padding:5px var(--dm-s-2);border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;color:var(--dm-fg2);cursor:default;transition:background var(--dm-t-fast)}
 @media (hover:hover) and (pointer:fine){.ctm-l:hover{background:color-mix(in srgb,var(--dm-fg) 5%,transparent)}}
 /* its motion (the core's motion pieces, owner, 26 Nov): one highlight glides from part to part in the legend, in the hover's
@@ -222,12 +224,11 @@
 /* (the warning's tint and padding ease away as it turns into the result, so the panel eases to its new height in one motion) */
 .ctm-msg>span{transition:padding .32s var(--dm-ease),background-color .32s var(--dm-ease)}
 .ctm-msg>span>svg,.ctm-msg>span>svg.i{flex:none;width:16px;height:16px;margin-top:1px}
-/* (a message's mark is centred on the legend's swatches (16px wide round an 8px swatch, so it starts 4px out from the content's
-   edge) and its words start on the legend's labels; the row reaches 8px out as the legend's hover does, so the warning's
-   tint lines up with it, its words ending 8px inside it, on the content's right edge (owner, 26 Nov)) */
-.ctm-msg>span{margin-inline:calc(-1 * var(--dm-s-2))}
-.ctm-msg:not(.warn)>span{padding-inline:4px var(--dm-s-2)}
-.ctm-msg.warn>span{padding:8px var(--dm-s-2) 8px 4px;border-radius:var(--dm-r-sm);background:color-mix(in srgb,var(--dm-warn-bg) 45%,transparent)}
+/* a done line is a row of the legend: its 12px tick on the content's 16px edge, where the swatches start, and its words where
+   theirs start. A warning is a notice box on the content's column (a fill is measured by its box: 16px from the card's edges),
+   its sign and words inside it, as Model picker's notice */
+.ctm-msg.ok>span>svg{width:12px;height:12px;margin-top:3px}
+.ctm-msg.warn>span{padding:var(--dm-s-2) 10px;border-radius:var(--dm-r-sm);background:color-mix(in srgb,var(--dm-warn-bg) 45%,transparent)}
 .ctm-wi{overflow:visible}
 .ctm-wi .a{fill:var(--dm-warn-mark);stroke:var(--dm-warn-mark);stroke-width:2;stroke-linejoin:round}
 .ctm-wi .b{fill:none;stroke:var(--dm-surface);stroke-width:2.2;stroke-linecap:round}
@@ -277,11 +278,11 @@
 :root[data-style="clean"] .ctm-bar i,:root [data-style="clean"] .ctm-bar i,:root [data-style="clean"].ctm-bar i{transition:width .42s var(--dm-ease),opacity .15s var(--dm-ease)}
 :root[data-style="clean"] .ctm-bar i:first-child,:root [data-style="clean"] .ctm-bar i:first-child,:root [data-style="clean"].ctm-bar i:first-child{border-radius:3px 0 0 3px}
 :root[data-style="clean"] .ctm-bar.hl i:not(.on),:root [data-style="clean"] .ctm-bar.hl i:not(.on),:root [data-style="clean"].ctm-bar.hl i:not(.on){opacity:.28}
-:root[data-style="clean"] .ctm-leg,:root [data-style="clean"] .ctm-leg,:root [data-style="clean"].ctm-leg{margin:8px 8px 0}
+:root[data-style="clean"] .ctm-leg,:root [data-style="clean"] .ctm-leg,:root [data-style="clean"].ctm-leg{margin:calc(var(--dm-s-4) - 5px) 8px 0}
 :root[data-style="clean"] .ctm-l,:root [data-style="clean"] .ctm-l,:root [data-style="clean"].ctm-l{padding:5px 8px;border-radius:calc(var(--dm-r-card) - 8px);transition:background-color var(--dm-t-fast) var(--dm-ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style="clean"] .ctm-l:hover,:root [data-style="clean"] .ctm-l:hover,:root [data-style="clean"].ctm-l:hover{background:var(--dm-row)}}
 :root[data-style="clean"] .ctm-msg,:root [data-style="clean"] .ctm-msg,:root [data-style="clean"].ctm-msg{margin:0 16px}
-:root[data-style="clean"] .ctm-msg.on,:root [data-style="clean"] .ctm-msg.on,:root [data-style="clean"].ctm-msg.on{margin:8px 16px 5px}
+:root[data-style="clean"] .ctm-msg.on,:root [data-style="clean"] .ctm-msg.on,:root [data-style="clean"].ctm-msg.on{margin:calc(var(--dm-s-4) - 5px) 16px 5px}
 :root[data-style="clean"] .ctm-msg.warn>span,:root [data-style="clean"] .ctm-msg.warn>span,:root [data-style="clean"].ctm-msg.warn>span{border-radius:calc(var(--dm-r-card) - 8px)}
 :root[data-style="clean"] .ctm-f,:root [data-style="clean"] .ctm-f,:root [data-style="clean"].ctm-f{margin-top:11px;padding:var(--dm-strip-y) 16px;background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
 :root[data-style="clean"] .ctm-go,:root [data-style="clean"] .ctm-go,:root [data-style="clean"].ctm-go{height:28px;padding:0 12px;border-radius:var(--dm-r-pill)}
@@ -304,7 +305,7 @@
 <path d="M149.497 283.784C149.477 284.047 149.474 284.311 149.487 284.575C156.385 340.034 183.548 391.116 225.9 428.196C267.989 465.044 322.188 485.532 378.414 485.855L379.743 485.859C436.453 485.868 491.188 465.353 533.619 428.212C575.912 391.194 603.062 340.216 610.018 284.856L610.018 281.512C610.008 277.337 608.324 273.315 605.303 270.335C602.277 267.351 598.155 265.656 593.837 265.656L165.647 265.656C161.338 265.656 157.226 267.349 154.21 270.331C151.198 273.309 149.524 277.326 149.523 281.491L149.523 283.437L149.497 283.784ZM114.378 247.395C118.396 247.391 122.254 245.919 125.214 243.29C128.063 240.759 129.887 237.33 130.396 233.629L130.396 233.35L130.437 232.917C136.355 171.634 165.162 114.754 211.202 73.3687C257.239 31.9859 317.206 9.06063 379.393 9.04448L379.396 9.04448C441.593 9.04583 501.574 31.964 547.624 73.3482C593.677 114.735 622.491 171.624 628.411 232.917L628.453 233.35L628.453 233.643C628.953 237.344 630.773 240.774 633.621 243.304C636.58 245.932 640.437 247.399 644.452 247.395L725.644 247.395C728.882 247.404 732.089 248.06 735.071 249.329C738.055 250.598 740.753 252.453 743.001 254.787C745.252 257.123 747.005 259.891 748.151 262.924C749.296 265.954 749.81 269.183 749.662 272.418L749.663 272.418C745.484 366.797 704.617 455.919 635.615 521.211C566.616 586.499 474.809 622.924 379.338 622.924C283.872 622.924 192.071 586.496 123.081 521.206C54.0935 455.917 13.2412 366.804 9.07133 272.438L9.07036 272.438L9.07036 272.436C9.07007 272.43 9.06967 272.423 9.06938 272.417L9.07036 272.417C8.92272 269.182 9.43655 265.953 10.5811 262.924C11.7276 259.89 13.481 257.123 15.7315 254.787C17.9805 252.452 20.6797 250.597 23.6622 249.329C26.6443 248.06 29.8504 247.404 33.0889 247.395L114.378 247.395Z" fill="black" stroke="white" stroke-width="18.0901"/>
 </svg></div><span class="gloss"></span></div><p>Built by <span class="u">DesignMe</span>, free to use under the MIT licence.</p></a>
     <p class="side-cta-d">Expert design and dev support for startups and enterprises, from Astro sites to React apps and AI products.</p>
-    <a class="hire-btn" href="https://www.designme.agency/intro?utm_source=designme.dev&utm_medium=referral&utm_campaign=book_a_call" target="_blank" rel="noopener">Book a call<span class="ms"><svg class="sh" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span></a></div></div></div><nav class="pg-crumbs" aria-label="Breadcrumb"><a href="/library">Library</a><span>/</span><a href="/library#s-status">Agent status</a></nav><h1 class="pg-h1" id="content" tabindex="-1">Context meter</h1><p class="pg-lead">How full the context is and what fills it, with Compact to free room. Free and MIT licensed, as HTML, a typed React component or an Astro component, in three styles with light and dark mode.</p><div class="pg-installs"><div class="pg-cmd"><span class="d">$</span><span class="c"><span class="cp-w">npx</span> <span class="cp-w">designme</span> <span class="cp-w">add</span> <span class="cp-w">context-meter</span></span><button type="button" data-copy="npx designme add context-meter" aria-label="Copy install command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div><div class="pg-cmd"><span class="d">$</span><span class="c"><span class="cp-w">npx</span> <span class="cp-w">shadcn@latest</span> <span class="cp-w">add</span> https:/<wbr>/<wbr>designme.dev/<wbr>r/<wbr>shadcn/<wbr>context-meter.json</span><button type="button" data-copy="npx shadcn@latest add https://designme.dev/r/shadcn/context-meter.json" aria-label="Copy the shadcn command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></div><button class="cp-copy cp-copy-top" type="button" id="cp-copy-code">Copy code</button><p class="cp-studio">Need this designed into your product? <a href="https://www.designme.agency/intro?utm_source=designme.dev&amp;utm_medium=referral&amp;utm_campaign=book_a_call" target="_blank" rel="noopener">Book a call</a></p><section class="cp-demo" aria-label="Context meter demo"><button type="button" class="cp-anim" id="cp-replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>Animate</button><div class="pg-demo stage-inner" style="--h-a:474px;--h-j:442px;--h-k:442px;--h-l:460px;--h-m:460px"><div class="card" data-c="context-meter">
+    <a class="hire-btn" href="https://www.designme.agency/intro?utm_source=designme.dev&utm_medium=referral&utm_campaign=book_a_call" target="_blank" rel="noopener">Book a call<span class="ms"><svg class="sh" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></span></a></div></div></div><nav class="pg-crumbs" aria-label="Breadcrumb"><a href="/library">Library</a><span>/</span><a href="/library#s-status">Agent status</a></nav><h1 class="pg-h1" id="content" tabindex="-1">Context meter</h1><p class="pg-lead">How full the context is and what fills it, with Compact to free room. Free and MIT licensed, as HTML, a typed React component or an Astro component, in three styles with light and dark mode.</p><div class="pg-installs"><div class="pg-cmd"><span class="d">$</span><span class="c"><span class="cp-w">npx</span> <span class="cp-w">designme</span> <span class="cp-w">add</span> <span class="cp-w">context-meter</span></span><button type="button" data-copy="npx designme add context-meter" aria-label="Copy install command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div><div class="pg-cmd"><span class="d">$</span><span class="c"><span class="cp-w">npx</span> <span class="cp-w">shadcn@latest</span> <span class="cp-w">add</span> https:/<wbr>/<wbr>designme.dev/<wbr>r/<wbr>shadcn/<wbr>context-meter.json</span><button type="button" data-copy="npx shadcn@latest add https://designme.dev/r/shadcn/context-meter.json" aria-label="Copy the shadcn command"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div></div><button class="cp-copy cp-copy-top" type="button" id="cp-copy-code">Copy code</button><p class="cp-studio">Need this designed into your product? <a href="https://www.designme.agency/intro?utm_source=designme.dev&amp;utm_medium=referral&amp;utm_campaign=book_a_call" target="_blank" rel="noopener">Book a call</a></p><section class="cp-demo" aria-label="Context meter demo"><button type="button" class="cp-anim" id="cp-replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>Animate</button><div class="pg-demo stage-inner" style="--h-a:480px;--h-j:448px;--h-k:448px;--h-l:466px;--h-m:466px"><div class="card" data-c="context-meter">
   <div class="stage-in">
     <div class="ctm" data-open="1" data-pos="up">
       <button class="ctm-tg" aria-expanded="true" aria-label="Context"><span class="ctm-ring" aria-hidden="true"><svg viewBox="0 0 20 20"><circle class="tr" cx="10" cy="10" r="7.5"/><circle class="fl" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="fw" cx="10" cy="10" r="7.5" pathLength="100"/><circle class="hl" cx="10" cy="10" r="7.5" pathLength="100"/></svg></span><span><span class="ctm-pc num">0%</span> of context used</span><svg class="i xs"><use href="#i-chev-d"/></svg></button>
@@ -641,7 +642,7 @@ export function ContextMeter({ parts, limit, warnAt = .85, message, messageTone 
     &lt;/div&gt;
   );
 }
-</code></pre></details><details class="cp-file"><summary>context-meter.css<span class="l">React · 129 lines</span></summary><pre class="cp-pre" data-name="context-meter.css"><code>/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
+</code></pre></details><details class="cp-file"><summary>context-meter.css<span class="l">React · 130 lines</span></summary><pre class="cp-pre" data-name="context-meter.css"><code>/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
 /* ---------- Context meter ---------- */
 /* a pill with the ring opens what fills the context: one bar split by kind, a legend whose rows list their items, and Compact */
 /* it never anchors the page&#39;s scroll, so the page can&#39;t follow it as it changes; on a card it sits in the middle of its room */
@@ -681,7 +682,9 @@ export function ContextMeter({ parts, limit, warnAt = .85, message, messageTone 
 /* the legend&#39;s rows answer the pointer: the swatch sits on the content&#39;s edge and the hover reaches out round it */
 /* (the swatches start and the values end on the content&#39;s 16px column, as the head&#39;s words do; a row&#39;s hover fill reaches
    8px out round it, into the padding (owner, 26 Nov)) */
-.dm-ctm-leg{display:flex;flex-direction:column;margin:0 calc(-1 * var(--dm-s-2))}
+/* the rows&#39; hover fill reaches 8px out round them, and their 5px hover room reaches into the gaps above and below, so their
+   words keep the panel&#39;s 12px rhythm (the gaps round the legend were 18px against 12px elsewhere) */
+.dm-ctm-leg{display:flex;flex-direction:column;margin:-5px calc(-1 * var(--dm-s-2))}
 .dm-ctm-l{display:flex;align-items:center;gap:var(--dm-s-2);padding:5px var(--dm-s-2);border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;color:var(--dm-fg2);cursor:default;transition:background var(--dm-t-fast)}
 @media (hover:hover) and (pointer:fine){.dm-ctm-l:hover{background:color-mix(in srgb,var(--dm-fg) 5%,transparent)}}
 /* its motion (the core&#39;s motion pieces, owner, 26 Nov): one highlight glides from part to part in the legend, in the hover&#39;s
@@ -702,12 +705,11 @@ export function ContextMeter({ parts, limit, warnAt = .85, message, messageTone 
 /* (the warning&#39;s tint and padding ease away as it turns into the result, so the panel eases to its new height in one motion) */
 .dm-ctm-msg&gt;span{transition:padding .32s var(--dm-ease),background-color .32s var(--dm-ease)}
 .dm-ctm-msg&gt;span&gt;svg,.dm-ctm-msg&gt;span&gt;svg.dm-i{flex:none;width:16px;height:16px;margin-top:1px}
-/* (a message&#39;s mark is centred on the legend&#39;s swatches (16px wide round an 8px swatch, so it starts 4px out from the content&#39;s
-   edge) and its words start on the legend&#39;s labels; the row reaches 8px out as the legend&#39;s hover does, so the warning&#39;s
-   tint lines up with it, its words ending 8px inside it, on the content&#39;s right edge (owner, 26 Nov)) */
-.dm-ctm-msg&gt;span{margin-inline:calc(-1 * var(--dm-s-2))}
-.dm-ctm-msg:not(.dm-warn)&gt;span{padding-inline:4px var(--dm-s-2)}
-.dm-ctm-msg.dm-warn&gt;span{padding:8px var(--dm-s-2) 8px 4px;border-radius:var(--dm-r-sm);background:color-mix(in srgb,var(--dm-warn-bg) 45%,transparent)}
+/* a done line is a row of the legend: its 12px tick on the content&#39;s 16px edge, where the swatches start, and its words where
+   theirs start. A warning is a notice box on the content&#39;s column (a fill is measured by its box: 16px from the card&#39;s edges),
+   its sign and words inside it, as Model picker&#39;s notice */
+.dm-ctm-msg.dm-ok&gt;span&gt;svg{width:12px;height:12px;margin-top:3px}
+.dm-ctm-msg.dm-warn&gt;span{padding:var(--dm-s-2) 10px;border-radius:var(--dm-r-sm);background:color-mix(in srgb,var(--dm-warn-bg) 45%,transparent)}
 .dm-ctm-wi{overflow:visible}
 .dm-ctm-wi .dm-a{fill:var(--dm-warn-mark);stroke:var(--dm-warn-mark);stroke-width:2;stroke-linejoin:round}
 .dm-ctm-wi .dm-b{fill:none;stroke:var(--dm-surface);stroke-width:2.2;stroke-linecap:round}
@@ -757,11 +759,11 @@ export function ContextMeter({ parts, limit, warnAt = .85, message, messageTone 
 :root[data-style=&quot;clean&quot;] .dm-ctm-bar i,:root [data-style=&quot;clean&quot;] .dm-ctm-bar i,:root [data-style=&quot;clean&quot;].dm-ctm-bar i{transition:width .42s var(--dm-ease),opacity .15s var(--dm-ease)}
 :root[data-style=&quot;clean&quot;] .dm-ctm-bar i:first-child,:root [data-style=&quot;clean&quot;] .dm-ctm-bar i:first-child,:root [data-style=&quot;clean&quot;].dm-ctm-bar i:first-child{border-radius:3px 0 0 3px}
 :root[data-style=&quot;clean&quot;] .dm-ctm-bar.dm-hl i:not(.dm-on),:root [data-style=&quot;clean&quot;] .dm-ctm-bar.dm-hl i:not(.dm-on),:root [data-style=&quot;clean&quot;].dm-ctm-bar.dm-hl i:not(.dm-on){opacity:.28}
-:root[data-style=&quot;clean&quot;] .dm-ctm-leg,:root [data-style=&quot;clean&quot;] .dm-ctm-leg,:root [data-style=&quot;clean&quot;].dm-ctm-leg{margin:8px 8px 0}
+:root[data-style=&quot;clean&quot;] .dm-ctm-leg,:root [data-style=&quot;clean&quot;] .dm-ctm-leg,:root [data-style=&quot;clean&quot;].dm-ctm-leg{margin:calc(var(--dm-s-4) - 5px) 8px 0}
 :root[data-style=&quot;clean&quot;] .dm-ctm-l,:root [data-style=&quot;clean&quot;] .dm-ctm-l,:root [data-style=&quot;clean&quot;].dm-ctm-l{padding:5px 8px;border-radius:calc(var(--dm-r-card) - 8px);transition:background-color var(--dm-t-fast) var(--dm-ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style=&quot;clean&quot;] .dm-ctm-l:hover,:root [data-style=&quot;clean&quot;] .dm-ctm-l:hover,:root [data-style=&quot;clean&quot;].dm-ctm-l:hover{background:var(--dm-row)}}
 :root[data-style=&quot;clean&quot;] .dm-ctm-msg,:root [data-style=&quot;clean&quot;] .dm-ctm-msg,:root [data-style=&quot;clean&quot;].dm-ctm-msg{margin:0 16px}
-:root[data-style=&quot;clean&quot;] .dm-ctm-msg.dm-on,:root [data-style=&quot;clean&quot;] .dm-ctm-msg.dm-on,:root [data-style=&quot;clean&quot;].dm-ctm-msg.dm-on{margin:8px 16px 5px}
+:root[data-style=&quot;clean&quot;] .dm-ctm-msg.dm-on,:root [data-style=&quot;clean&quot;] .dm-ctm-msg.dm-on,:root [data-style=&quot;clean&quot;].dm-ctm-msg.dm-on{margin:calc(var(--dm-s-4) - 5px) 16px 5px}
 :root[data-style=&quot;clean&quot;] .dm-ctm-msg.dm-warn&gt;span,:root [data-style=&quot;clean&quot;] .dm-ctm-msg.dm-warn&gt;span,:root [data-style=&quot;clean&quot;].dm-ctm-msg.dm-warn&gt;span{border-radius:calc(var(--dm-r-card) - 8px)}
 :root[data-style=&quot;clean&quot;] .dm-ctm-f,:root [data-style=&quot;clean&quot;] .dm-ctm-f,:root [data-style=&quot;clean&quot;].dm-ctm-f{margin-top:11px;padding:var(--dm-strip-y) 16px;background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
 :root[data-style=&quot;clean&quot;] .dm-ctm-go,:root [data-style=&quot;clean&quot;] .dm-ctm-go,:root [data-style=&quot;clean&quot;].dm-ctm-go{height:28px;padding:0 12px;border-radius:var(--dm-r-pill)}
@@ -815,7 +817,7 @@ const { class: className, ...rest } = Astro.props;
     &lt;/div&gt;
   &lt;/div&gt;
 &lt;/div&gt;
-</code></pre></details><details class="cp-file"><summary>context-meter.css<span class="l">HTML · 128 lines</span></summary><pre class="cp-pre" data-name="context-meter.css"><code>/* ---------- Context meter ---------- */
+</code></pre></details><details class="cp-file"><summary>context-meter.css<span class="l">HTML · 129 lines</span></summary><pre class="cp-pre" data-name="context-meter.css"><code>/* ---------- Context meter ---------- */
 /* a pill with the ring opens what fills the context: one bar split by kind, a legend whose rows list their items, and Compact */
 /* it never anchors the page&#39;s scroll, so the page can&#39;t follow it as it changes; on a card it sits in the middle of its room */
 /* the panel opens above the pill, as it does under a chat composer (owner, 26 Nov), and below it only where there is no room
@@ -854,7 +856,9 @@ const { class: className, ...rest } = Astro.props;
 /* the legend&#39;s rows answer the pointer: the swatch sits on the content&#39;s edge and the hover reaches out round it */
 /* (the swatches start and the values end on the content&#39;s 16px column, as the head&#39;s words do; a row&#39;s hover fill reaches
    8px out round it, into the padding (owner, 26 Nov)) */
-.ctm-leg{display:flex;flex-direction:column;margin:0 calc(-1 * var(--dm-s-2))}
+/* the rows&#39; hover fill reaches 8px out round them, and their 5px hover room reaches into the gaps above and below, so their
+   words keep the panel&#39;s 12px rhythm (the gaps round the legend were 18px against 12px elsewhere) */
+.ctm-leg{display:flex;flex-direction:column;margin:-5px calc(-1 * var(--dm-s-2))}
 .ctm-l{display:flex;align-items:center;gap:var(--dm-s-2);padding:5px var(--dm-s-2);border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;color:var(--dm-fg2);cursor:default;transition:background var(--dm-t-fast)}
 @media (hover:hover) and (pointer:fine){.ctm-l:hover{background:color-mix(in srgb,var(--dm-fg) 5%,transparent)}}
 /* its motion (the core&#39;s motion pieces, owner, 26 Nov): one highlight glides from part to part in the legend, in the hover&#39;s
@@ -875,12 +879,11 @@ const { class: className, ...rest } = Astro.props;
 /* (the warning&#39;s tint and padding ease away as it turns into the result, so the panel eases to its new height in one motion) */
 .ctm-msg&gt;span{transition:padding .32s var(--dm-ease),background-color .32s var(--dm-ease)}
 .ctm-msg&gt;span&gt;svg,.ctm-msg&gt;span&gt;svg.i{flex:none;width:16px;height:16px;margin-top:1px}
-/* (a message&#39;s mark is centred on the legend&#39;s swatches (16px wide round an 8px swatch, so it starts 4px out from the content&#39;s
-   edge) and its words start on the legend&#39;s labels; the row reaches 8px out as the legend&#39;s hover does, so the warning&#39;s
-   tint lines up with it, its words ending 8px inside it, on the content&#39;s right edge (owner, 26 Nov)) */
-.ctm-msg&gt;span{margin-inline:calc(-1 * var(--dm-s-2))}
-.ctm-msg:not(.warn)&gt;span{padding-inline:4px var(--dm-s-2)}
-.ctm-msg.warn&gt;span{padding:8px var(--dm-s-2) 8px 4px;border-radius:var(--dm-r-sm);background:color-mix(in srgb,var(--dm-warn-bg) 45%,transparent)}
+/* a done line is a row of the legend: its 12px tick on the content&#39;s 16px edge, where the swatches start, and its words where
+   theirs start. A warning is a notice box on the content&#39;s column (a fill is measured by its box: 16px from the card&#39;s edges),
+   its sign and words inside it, as Model picker&#39;s notice */
+.ctm-msg.ok&gt;span&gt;svg{width:12px;height:12px;margin-top:3px}
+.ctm-msg.warn&gt;span{padding:var(--dm-s-2) 10px;border-radius:var(--dm-r-sm);background:color-mix(in srgb,var(--dm-warn-bg) 45%,transparent)}
 .ctm-wi{overflow:visible}
 .ctm-wi .a{fill:var(--dm-warn-mark);stroke:var(--dm-warn-mark);stroke-width:2;stroke-linejoin:round}
 .ctm-wi .b{fill:none;stroke:var(--dm-surface);stroke-width:2.2;stroke-linecap:round}
@@ -930,11 +933,11 @@ const { class: className, ...rest } = Astro.props;
 :root[data-style=&quot;clean&quot;] .ctm-bar i,:root [data-style=&quot;clean&quot;] .ctm-bar i,:root [data-style=&quot;clean&quot;].ctm-bar i{transition:width .42s var(--dm-ease),opacity .15s var(--dm-ease)}
 :root[data-style=&quot;clean&quot;] .ctm-bar i:first-child,:root [data-style=&quot;clean&quot;] .ctm-bar i:first-child,:root [data-style=&quot;clean&quot;].ctm-bar i:first-child{border-radius:3px 0 0 3px}
 :root[data-style=&quot;clean&quot;] .ctm-bar.hl i:not(.on),:root [data-style=&quot;clean&quot;] .ctm-bar.hl i:not(.on),:root [data-style=&quot;clean&quot;].ctm-bar.hl i:not(.on){opacity:.28}
-:root[data-style=&quot;clean&quot;] .ctm-leg,:root [data-style=&quot;clean&quot;] .ctm-leg,:root [data-style=&quot;clean&quot;].ctm-leg{margin:8px 8px 0}
+:root[data-style=&quot;clean&quot;] .ctm-leg,:root [data-style=&quot;clean&quot;] .ctm-leg,:root [data-style=&quot;clean&quot;].ctm-leg{margin:calc(var(--dm-s-4) - 5px) 8px 0}
 :root[data-style=&quot;clean&quot;] .ctm-l,:root [data-style=&quot;clean&quot;] .ctm-l,:root [data-style=&quot;clean&quot;].ctm-l{padding:5px 8px;border-radius:calc(var(--dm-r-card) - 8px);transition:background-color var(--dm-t-fast) var(--dm-ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style=&quot;clean&quot;] .ctm-l:hover,:root [data-style=&quot;clean&quot;] .ctm-l:hover,:root [data-style=&quot;clean&quot;].ctm-l:hover{background:var(--dm-row)}}
 :root[data-style=&quot;clean&quot;] .ctm-msg,:root [data-style=&quot;clean&quot;] .ctm-msg,:root [data-style=&quot;clean&quot;].ctm-msg{margin:0 16px}
-:root[data-style=&quot;clean&quot;] .ctm-msg.on,:root [data-style=&quot;clean&quot;] .ctm-msg.on,:root [data-style=&quot;clean&quot;].ctm-msg.on{margin:8px 16px 5px}
+:root[data-style=&quot;clean&quot;] .ctm-msg.on,:root [data-style=&quot;clean&quot;] .ctm-msg.on,:root [data-style=&quot;clean&quot;].ctm-msg.on{margin:calc(var(--dm-s-4) - 5px) 16px 5px}
 :root[data-style=&quot;clean&quot;] .ctm-msg.warn&gt;span,:root [data-style=&quot;clean&quot;] .ctm-msg.warn&gt;span,:root [data-style=&quot;clean&quot;].ctm-msg.warn&gt;span{border-radius:calc(var(--dm-r-card) - 8px)}
 :root[data-style=&quot;clean&quot;] .ctm-f,:root [data-style=&quot;clean&quot;] .ctm-f,:root [data-style=&quot;clean&quot;].ctm-f{margin-top:11px;padding:var(--dm-strip-y) 16px;background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
 :root[data-style=&quot;clean&quot;] .ctm-go,:root [data-style=&quot;clean&quot;] .ctm-go,:root [data-style=&quot;clean&quot;].ctm-go{height:28px;padding:0 12px;border-radius:var(--dm-r-pill)}

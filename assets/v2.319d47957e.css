@@ -891,7 +891,9 @@
 /* the legend's rows answer the pointer: the swatch sits on the content's edge and the hover reaches out round it */
 /* (the swatches start and the values end on the content's 16px column, as the head's words do; a row's hover fill reaches
    8px out round it, into the padding (owner, 26 Nov)) */
-.v2 .ctm-leg{display:flex;flex-direction:column;margin:0 calc(-1 * var(--s-2))}
+/* the rows' hover fill reaches 8px out round them, and their 5px hover room reaches into the gaps above and below, so their
+   words keep the panel's 12px rhythm (the gaps round the legend were 18px against 12px elsewhere) */
+.v2 .ctm-leg{display:flex;flex-direction:column;margin:-5px calc(-1 * var(--s-2))}
 .v2 .ctm-l{display:flex;align-items:center;gap:var(--s-2);padding:5px var(--s-2);border-radius:var(--r-sm);font-size:13px;line-height:18px;color:var(--fg2);cursor:default;transition:background var(--t-fast)}
 @media (hover:hover) and (pointer:fine){.v2 .ctm-l:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}}
 /* its motion (the core's motion pieces, owner, 26 Nov): one highlight glides from part to part in the legend, in the hover's
@@ -912,12 +914,11 @@
 /* (the warning's tint and padding ease away as it turns into the result, so the panel eases to its new height in one motion) */
 .v2 .ctm-msg>span{transition:padding .32s var(--ease),background-color .32s var(--ease)}
 .v2 .ctm-msg>span>svg,.v2 .ctm-msg>span>svg.i{flex:none;width:16px;height:16px;margin-top:1px}
-/* (a message's mark is centred on the legend's swatches (16px wide round an 8px swatch, so it starts 4px out from the content's
-   edge) and its words start on the legend's labels; the row reaches 8px out as the legend's hover does, so the warning's
-   tint lines up with it, its words ending 8px inside it, on the content's right edge (owner, 26 Nov)) */
-.v2 .ctm-msg>span{margin-inline:calc(-1 * var(--s-2))}
-.v2 .ctm-msg:not(.warn)>span{padding-inline:4px var(--s-2)}
-.v2 .ctm-msg.warn>span{padding:8px var(--s-2) 8px 4px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--warn-bg) 45%,transparent)}
+/* a done line is a row of the legend: its 12px tick on the content's 16px edge, where the swatches start, and its words where
+   theirs start. A warning is a notice box on the content's column (a fill is measured by its box: 16px from the card's edges),
+   its sign and words inside it, as Model picker's notice */
+.v2 .ctm-msg.ok>span>svg{width:12px;height:12px;margin-top:3px}
+.v2 .ctm-msg.warn>span{padding:var(--s-2) 10px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--warn-bg) 45%,transparent)}
 .v2 .ctm-wi{overflow:visible}
 .v2 .ctm-wi .a{fill:var(--warn-mark);stroke:var(--warn-mark);stroke-width:2;stroke-linejoin:round}
 .v2 .ctm-wi .b{fill:none;stroke:var(--surface);stroke-width:2.2;stroke-linecap:round}
@@ -967,11 +968,11 @@
 :root[data-style="clean"] .v2 .ctm-bar i{transition:width .42s var(--ease),opacity .15s var(--ease)}
 :root[data-style="clean"] .v2 .ctm-bar i:first-child{border-radius:3px 0 0 3px}
 :root[data-style="clean"] .v2 .ctm-bar.hl i:not(.on){opacity:.28}
-:root[data-style="clean"] .v2 .ctm-leg{margin:8px 8px 0}
+:root[data-style="clean"] .v2 .ctm-leg{margin:calc(var(--s-4) - 5px) 8px 0}
 :root[data-style="clean"] .v2 .ctm-l{padding:5px 8px;border-radius:calc(var(--r-card) - 8px);transition:background-color var(--t-fast) var(--ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style="clean"] .v2 .ctm-l:hover{background:var(--row)}}
 :root[data-style="clean"] .v2 .ctm-msg{margin:0 16px}
-:root[data-style="clean"] .v2 .ctm-msg.on{margin:8px 16px 5px}
+:root[data-style="clean"] .v2 .ctm-msg.on{margin:calc(var(--s-4) - 5px) 16px 5px}
 :root[data-style="clean"] .v2 .ctm-msg.warn>span{border-radius:calc(var(--r-card) - 8px)}
 :root[data-style="clean"] .v2 .ctm-f{margin-top:11px;padding:var(--strip-y) 16px;background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
 :root[data-style="clean"] .v2 .ctm-go{height:28px;padding:0 12px;border-radius:var(--r-pill)}
@@ -5840,12 +5841,15 @@
 /* ---------- Command palette ---------- */
 /* one quiet box: each command has a tile in its group's hue and a muted hint after its name; a grey highlight glides to the
    row the arrows are on, and a command that runs turns its tile into a spinner for a beat. Its content sits 16px in from every
-   edge (owner, 18 Nov): the glass, the group names, the tiles and the footer's words on the left, esc, the shortcuts and the
-   footer's keys on the right; the rows' highlight reaches 8px out round them. The list is as tall as what it shows, up to six
+   edge (owner, 18 Nov): the group names, the tiles and the footer's words on the left (the glass centred over the tiles, the
+   words you type where the rows' words start), esc, the shortcuts and the footer's keys on the right; the rows' highlight reaches 8px out round them. The list is as tall as what it shows, up to six
    rows or so, and the box eases to its new height as a search narrows it (grow(), centred in its stage): no room is kept */
 .v2 .cpl{display:flex;flex-direction:column;box-shadow:var(--shadow-pop)}
 .v2 .cpl-in{display:flex;align-items:center;gap:10px;padding:var(--s-3) var(--s-4);border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent);color:var(--muted)}
-.v2 .cpl-q{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:14px;color:var(--fg);caret-color:var(--accent-fg,var(--fg))}
+/* the glass sits centred in the rows' 24px tile column and the words you type start where the rows' words do (the input's own
+   padding is taken off, so the caret starts on that column) */
+.v2 .cpl-in>svg:first-child{flex:none;margin-inline:calc((24px - 14px) / 2)}
+.v2 .cpl-q{flex:1;min-width:0;padding-inline:0;border:0;outline:0;background:transparent;font:inherit;font-size:14px;color:var(--fg);caret-color:var(--accent-fg,var(--fg))}
 .v2 .cpl-q::placeholder{color:var(--muted)}
 /* the line under the search box steps up while it has the focus; a row that takes the focus rings on its own */
 .v2 .cpl-list{padding:var(--s-2);max-height:236px;overflow-y:auto;position:relative}
@@ -8100,7 +8104,7 @@
    status dot and its figure, opening its detail right under it) and the agent's next move with its button. The rows are split
    by hairlines, with no fill, shadow or card of their own (owner, 9 Nov). The state shows only in the status dots and the
    ring, and the weakest factor off track gets an ink label */
-.v2 .hsc{display:flex;flex-direction:column;gap:var(--s-3);width:100%;padding:var(--s-4);container-type:inline-size;--vm:var(--ok-mark);--vf:var(--ok)}
+.v2 .hsc{display:flex;flex-direction:column;gap:var(--s-3);width:100%;padding:var(--s-4);container-type:inline-size;--vm:var(--ok-mark);--vf:var(--ok);--hsc-w:calc(44px / 2 + 4px + var(--s-3))}
 .v2 .hsc[data-v="warn"]{--vm:var(--warn-mark);--vf:var(--warn)}
 .v2 .hsc[data-v="bad"]{--vm:var(--bad-mark);--vf:var(--bad)}
 .v2 .hsc-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -8131,18 +8135,21 @@
 .v2 .hsc-k{grid-area:k;display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;line-height:20px;color:var(--fg2);transition:color var(--t-fast)}
 .v2 .hsc-n{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v2 .hsc-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--sm);transition:background var(--t) var(--ease)}
-/* under the score's head the rows share its columns (owner, 18 Nov): the status dot centred under the ring's 44px column, the
-   name and an open row's detail where the verdict's words start. (Rows on their own, as in a sheet that shows only the
-   factors, keep the dot before the name) */
-.v2 .hsc-h~.hsc-l .hsc-k{position:relative;padding-left:56px}
-.v2 .hsc-h~.hsc-l .hsc-dot{position:absolute;left:18px;top:6px}
-.v2 .hsc-h~.hsc-l .hsc-dc{padding-left:56px}
-/* the weakest factor that is off track says so in ink, never with a fill */
-.v2 .hsc-wk{flex:none;display:none;margin-left:2px;font-size:11px;font-weight:500;line-height:16px;color:var(--fg)}
-.v2 .hsc-t[data-weak] .hsc-wk{display:block}
+/* under the score's head the status dot sits centred under the ring's 44px column (owner, 18 Nov), and the name, an open
+   row's detail and the agent's words start the normal 12px after the dot (--hsc-w: the ring's middle, half the dot, 12px),
+   with no empty run between the dot and the words. (Rows on their own, as in a sheet that shows only the factors, keep the
+   dot before the name) */
+.v2 .hsc-h~.hsc-l .hsc-k{position:relative;padding-left:var(--hsc-w)}
+.v2 .hsc-h~.hsc-l .hsc-dot{position:absolute;left:calc(44px / 2 - 4px);top:6px}
+.v2 .hsc-h~.hsc-l .hsc-dc{padding-left:var(--hsc-w)}
+/* the weakest factor that is off track says so with the library's grey tag (.tag), on the row's centre line */
+.v2 .hsc-wk{flex:none;display:none;margin-left:2px}
+.v2 .hsc-t[data-weak] .hsc-wk{display:inline-flex}
 .v2 .hsc-v{grid-area:v;display:flex;align-items:baseline;justify-content:flex-end;gap:5px;white-space:nowrap;line-height:20px}
 .v2 .hsc-v b{font-size:14px;font-weight:500;letter-spacing:-.01em;color:var(--fg)}
 .v2 .hsc-v>span{font-size:12px;color:var(--muted)}
+/* a figure with no unit (61%) ends on the same right edge as the others, with no gap kept for the missing unit */
+.v2 .hsc-v>span:empty{display:none}
 .v2 .hsc-cv{grid-area:cv;justify-self:end;color:var(--muted);transition:transform var(--t) var(--ease),color var(--t-fast)}
 .v2 .hsc-t[aria-expanded="true"] .hsc-k{color:var(--fg)}
 .v2 .hsc-t[aria-expanded="true"] .hsc-cv{transform:rotate(180deg);color:var(--fg2)}
@@ -8162,7 +8169,7 @@
    two lines (11px each way; check-rules R2, 27 Nov), with no extra gap before it */
 .v2 .hsc-s{display:flex;align-items:center;gap:var(--s-3);min-height:44px;margin-top:calc(-1 * var(--s-3));padding-top:var(--s-4);border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);font-size:12.5px;line-height:1.45;color:var(--fg2)}
 .v2 .hsc-say{flex:1;min-width:0;display:flex;align-items:flex-start}
-.v2 .hsc-say .i{flex:none;margin:2px 27px 0 15px;color:var(--accent-mark,var(--accent))}
+.v2 .hsc-say .i{flex:none;margin:2px calc(var(--hsc-w) - 15px - 14px) 0 15px;color:var(--accent-mark,var(--accent))}
 /* its words ease to a new line count rather than jump (grow()), the spark and words staying side by side */
 .v2 .hsc-say>.dm-grow{flex:1 1 auto;min-width:0;flex-direction:row;align-items:flex-start}
 .v2 .hsc-st{flex:1;min-width:0;text-wrap:pretty}
@@ -8174,10 +8181,14 @@
 :root:not([data-style="soft"],[data-style="clean"]) .v2 :is(.hsc-k,.hsc-pt){font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
 :root:not([data-style="soft"],[data-style="clean"]) .v2 .hsc-done{font-size:11px}
 /* Clean (owner, 18 Nov): the content 16px in from every edge; a factor row's hover is a quiet fill as wide as the content (the
-   ring's box) with rounded corners, in place of the hairlines round it, and the chevron sits 8px inside it. The spark is the
-   quiet grey of Clean's chrome */
-:root[data-style="clean"] .v2 .hsc-h~.hsc-l .hsc-t{padding-right:var(--s-2);transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+   ring's box) with rounded corners, in place of the hairlines round it, reaching 8px out round the row into the padding, so
+   the dot, the figure and the chevron stay on the content's columns (owner, 26 Nov). The spark is the quiet grey of Clean's
+   chrome */
+:root[data-style="clean"] .v2 .hsc-h~.hsc-l .hsc-t{width:calc(100% + 2 * var(--s-2));margin:0 calc(-1 * var(--s-2));padding-inline:var(--s-2);transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
 :root[data-style="clean"] .v2 .hsc-say .i{color:var(--fg2)}
+/* (Weakest's grey tag turns white on a row under the pointer, so it still reads on the hover fill, as Agent lanes' tags do) */
+:root[data-style="clean"] .v2 .hsc-wk{transition:background-color var(--t-fast) var(--ease)}
+@media (hover:hover) and (pointer:fine){:root[data-style="clean"] .v2 .hsc-t:hover .hsc-wk{background:var(--surface)}}
 /* Clean (owner, 21 Nov: "clean up the bottom part… make it look more like the Clean component… try not to break the text into
    three lines… if you have to, make the text span full width and add a button below that… Clean is just Soft with a different
    corner radius"). The account sits in an off-white head strip and the agent's next move in an off-white foot strip, each
@@ -8190,7 +8201,7 @@
 :root[data-style="clean"] .v2 .hsc-ring .tr{stroke:transparent}
 :root[data-style="clean"] .v2 .hsc-ring::before{content:"";position:absolute;inset:calc(100% * 2 / 44);border-radius:50%;background:var(--soft);box-shadow:var(--track-ring);-webkit-mask:radial-gradient(circle closest-side,transparent calc(80% - .5px),#000 80%);mask:radial-gradient(circle closest-side,transparent calc(80% - .5px),#000 80%)}
 :root[data-style="clean"] .v2 .hsc-h~.hsc-l{gap:2px}
-:root[data-style="clean"] .v2 .hsc-h~.hsc-l .hsc-t{border-top:0;border-radius:10px;padding-right:var(--s-2)}
+:root[data-style="clean"] .v2 .hsc-h~.hsc-l .hsc-t{border-top:0;border-radius:10px}
 :root[data-style="clean"] .v2 .hsc-s{align-items:center;gap:var(--s-3);margin:4px -16px 0;padding:var(--strip-y) 16px;background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
 /* the suggestion and its button on one line, as in Soft and Blueprint (owner, 28 Nov) */
 /* (on a narrow block the foot keeps its one column: the words, then the button under them, never a second column) */
@@ -8198,11 +8209,10 @@
 
 /* a narrow block (a phone, a slim sheet): the button goes under the agent's line */
 @container (max-width:359px){
-  .v2 .hsc-h~.hsc-l .hsc-k{flex-direction:column;align-items:flex-start;gap:0}
-  .v2 .hsc-h~.hsc-l .hsc-wk{margin-left:0}
+  .v2 .hsc-h~.hsc-l .hsc-k{flex-wrap:wrap;row-gap:var(--s-1)}
   .v2 .hsc-s{flex-wrap:wrap;row-gap:var(--s-2)}
   .v2 .hsc-say{flex:1 1 100%}
-  .v2 .hsc-s :is(.pill,.hsc-done){margin-left:56px}
+  .v2 .hsc-s :is(.pill,.hsc-done){margin-left:var(--hsc-w)}
 }
 /* ---------- Activity heatmap ---------- */
 .v2 .hmx{padding:var(--s-4);display:flex;flex-direction:column;gap:10px}
@@ -8488,9 +8498,11 @@
 /* in the list, the last row's hover room makes up the foot, so its words still end 16px from the card's bottom */
 .v2 .sgc.panel[data-v="list"]{padding-bottom:calc(var(--s-4) - 7px)}
 .v2 .sgc-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)}
-/* the first chevron's box starts on the content's left edge, its hover circle round it */
+/* the first chevron's glyph sits on the content's left edge, its 28px hover circle reaching out round it (the 12px glyph is
+   centred in the box, so the box starts 8px further out) */
 .v2 .sgc-mt{display:flex;align-items:center;gap:2px;min-width:0}
 .v2 .sgc-mt .ib{width:28px;height:28px;color:var(--fg2)}
+.v2 .sgc-mt .sgc-pv{margin-left:calc((12px - 28px) / 2)}
 .v2 .sgc-mt b{font-size:14px;font-weight:500;padding:0 var(--s-1);white-space:nowrap}
 .v2 .sgc-seg{position:relative;display:inline-flex;padding:3px;border-radius:var(--r-pill);background:var(--chip);flex:none}
 .v2 .sgc-k{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:var(--r-pill);background:var(--raised);box-shadow:var(--seg-k-shadow,var(--shadow));transition:left .42s var(--ease),width .42s var(--ease)}
@@ -8516,7 +8528,10 @@
 /* the calendar: a calm month. A grey dot only on a day with something on, the launch day's dot the one accent mark; today a
    quiet grey ring; the picked day a small accent circle. Under a hairline, the picked day's line: its date, its event and time */
 .v2 .sgc-cal{display:flex;flex-direction:column;gap:14px}
-.v2 .sgc-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px var(--s-1);font-size:12px;text-align:center}
+/* the days' circles are centred in their columns, and the grid reaches out into the padding just far enough that Monday's
+   circle starts and Sunday's ends on the content's edges, under the head's chevron and switch, at every width: with 7 columns
+   of 26px circles and 6 gaps of 4px, each side reaches out by (circles + gaps - width) / 12 */
+.v2 .sgc-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px var(--s-1);margin-inline:calc((7 * 26px + 6 * var(--s-1) - 100%) / 12);font-size:12px;text-align:center}
 .v2 .sgc-mo .w{font-size:11px;color:var(--muted);padding-bottom:2px}
 .v2 .sgc-mo .d{position:relative;height:32px;display:grid;place-items:center;color:var(--fg2)}
 .v2 .sgc-mo .d b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:400;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
@@ -8528,20 +8543,24 @@
 .v2 .sgc-mo .d.now b{color:var(--fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line-strong) 50%,transparent)}
 .v2 .sgc-mo .d.on b{background:var(--accent);color:var(--on-accent,#fff);font-weight:500;box-shadow:none}
 .v2 .sgc-mo .d.on::after{opacity:0}
+/* the date, then the event 12px after it; the launch's accent dot follows the line's words, so no line keeps room for a dot
+   it doesn't have */
 .v2 .sgc-sel{display:flex;align-items:center;gap:var(--s-3);padding-top:var(--s-3);border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);font-size:13px;line-height:18px}
-.v2 .sgc-sel .num{width:44px;flex:none;color:var(--muted)}
+.v2 .sgc-sel .num{flex:none;color:var(--muted)}
 .v2 .sgc-sel i,.v2 .sgc-lr i{width:6px;height:6px;border-radius:50%;flex:none}
 .v2 .sgc-sel i.x,.v2 .sgc-lr i.x{background:var(--accent-mark,var(--accent))}
-.v2 .sgc-sel .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2 .sgc-sel i{margin-left:calc(var(--s-2) - var(--s-3))}
+.v2 .sgc-sel .t{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v2 .sgc-sel .t span,.v2 .sgc-sel .t.none{color:var(--muted)}
 /* the list: the month's events as rows, a muted date, the event and its time on the right; no lines between them, a quiet
-   hover fill that reaches 8px out round the words, and the launch keeps its one accent dot */
-.v2 .sgc-ls{display:flex;flex-direction:column}
-.v2 .sgc-lr{display:flex;align-items:center;gap:var(--s-3);width:calc(100% + 16px);height:32px;margin:0 -8px;padding:0 8px;border-radius:var(--r-sm);font-size:13px;line-height:18px;text-align:left;color:var(--fg);transition:background-color var(--t-fast) var(--ease)}
+   hover fill that reaches 8px out round the words, and the launch keeps its one accent dot, after its title. The rows share
+   one grid (subgrid), so the date column is as wide as the widest date and every title starts 12px after it */
+.v2 .sgc-ls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--s-3);margin:0 -8px}
+.v2 .sgc-lr{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;height:32px;padding:0 8px;border-radius:var(--r-sm);font-size:13px;line-height:18px;text-align:left;color:var(--fg);transition:background-color var(--t-fast) var(--ease)}
 @media (hover:hover) and (pointer:fine){.v2 .sgc-lr:hover{background:var(--row)}}
 .v2 .sgc-lr:focus-visible{outline:0;box-shadow:0 0 0 2px var(--focus)}
-.v2 .sgc-lr>.num:first-child{width:44px;flex:none;color:var(--muted)}
-.v2 .sgc-lr .t{flex:1;min-width:0;display:flex;align-items:center;gap:var(--s-2);white-space:nowrap}
+.v2 .sgc-lr>.num:first-child{color:var(--muted)}
+.v2 .sgc-lr .t{min-width:0;display:flex;align-items:center;gap:var(--s-2);white-space:nowrap}
 .v2 .sgc-lr .t span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .v2 .sgc-lr .tm{flex:none;color:var(--muted)}
 .v2 .sgc-none{padding:var(--s-3) 0 calc(var(--s-3) - 7px);font-size:13px;color:var(--muted)}

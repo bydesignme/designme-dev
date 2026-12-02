@@ -97,13 +97,13 @@ DM.def('segmented-control', (r, c) => {
   let cur = 'cal', month = new Date(2026, 9, 1, 12), sel = day('2026-10-28');
   // a month's picked day when you step to it: the launch, else its first event, else the 1st
   const firstPick = m => { const L = EV.filter(e => e[0].startsWith(iso(m).slice(0, 7))); return day((L.find(e => e[3]) || L[0] || [iso(m)])[0]); };
-  const selLine = () => { const e = ev(iso(sel)); return `<span class="num">${short(sel)}</span><i${e && e[3] ? ' class="x"' : ''}></i>` + (e ? `<span class="t">${e[1]} <span>· ${e[2]}</span></span>` : '<span class="t none">Nothing planned</span>'); };
+  const selLine = () => { const e = ev(iso(sel)); return `<span class="num">${short(sel)}</span>` + (e ? `<span class="t">${e[1]} <span>· ${e[2]}</span></span>${e[3] ? '<i class="x"></i>' : ''}` : '<span class="t none">Nothing planned</span>'); };
   const V = {
     cal:() => { const a = month, lead = (a.getDay() + 6) % 7, len = new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate();
       return `<div class="sgc-cal"><div class="sgc-mo">${['M','T','W','T','F','S','S'].map(w => `<span class="w" aria-hidden="true">${w}</span>`).join('')}${'<span></span>'.repeat(lead)}${Array.from({ length:len }, (_, i) => { const x = new Date(a.getFullYear(), a.getMonth(), i + 1, 12), k = iso(x), e = ev(k), on = k === iso(sel);
         return `<button class="d num${e ? ' e' : ''}${e && e[3] ? ' x' : ''}${k === iso(TODAY) ? ' now' : ''}${on ? ' on' : ''}" data-d="${k}" aria-pressed="${on}" aria-label="${fmt(x, { weekday:'long', month:'long', day:'numeric' })}, ${e ? e[1] : 'nothing planned'}"><b>${i + 1}</b></button>`; }).join('')}</div><div class="sgc-sel" aria-live="polite">${selLine()}</div></div>`; },
     list:() => { const L = EV.filter(e => e[0].startsWith(iso(month).slice(0, 7)));
-      return L.length ? `<div class="sgc-ls">${L.map(e => `<button class="sgc-lr" data-d="${e[0]}"><span class="num">${short(day(e[0]))}</span><span class="t"><i${e[3] ? ' class="x"' : ''}></i><span>${e[1]}</span></span><span class="num tm">${e[2]}</span></button>`).join('')}</div>` : '<div class="sgc-none">Nothing planned this month</div>'; }
+      return L.length ? `<div class="sgc-ls">${L.map(e => `<button class="sgc-lr" data-d="${e[0]}"><span class="num">${short(day(e[0]))}</span><span class="t"><span>${e[1]}</span>${e[3] ? '<i class="x"></i>' : ''}</span><span class="num tm">${e[2]}</span></button>`).join('')}</div>` : '<div class="sgc-none">Nothing planned this month</div>'; }
   };
   // the knob slides to the picked tab and takes its width
   const place = () => { const t = tabs.find(x => x.getAttribute('aria-selected') === 'true'); knob.style.left = t.offsetLeft + 'px'; knob.style.width = t.offsetWidth + 'px'; };

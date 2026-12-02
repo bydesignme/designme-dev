@@ -35,10 +35,10 @@ One account's health at a glance: the score out of 100 in a small ring with its 
 
 - The score sits in a small ring that fills to it and takes the verdict's colour: green from 70, orange from 50 and red below. The verdict word beside it is in the same colour.
 - A line such as "Account health, 2 of 4 on track", and the change against the score 30 days ago, such as "−13 in 30 days".
-- Four full-width rows split by hairlines, each with a status dot, its name, its figure ("11d ago", "0 late", "61%", "None booked") and a chevron. The rows share the header's columns: each dot sits centred under the ring and each name starts where the verdict does. No card, fill or shadow per factor. In Clean the rows have no hairlines: they are rounded rows under one quiet grey fill that glides to the row under the pointer, the account sits in an off-white head strip, and the agent's next move sits in an off-white foot strip with its button under its words.
-- The weakest factor that is off track is labelled Weakest in ink beside its name. Colour only marks state, in the dots and the ring.
+- Four full-width rows split by hairlines, each with a status dot, its name, its figure ("11d ago", "0 late", "61%", "None booked") and a chevron. Each dot sits centred under the ring and each name starts 12px after its dot. No card, fill or shadow per factor. In Clean the rows have no hairlines: they are rounded rows under one quiet grey fill that glides to the row under the pointer, the account sits in an off-white head strip, and the agent's next move sits in an off-white foot strip with its button under its words.
+- The weakest factor that is off track has a grey Weakest tag beside its name. Colour only marks state, in the dots and the ring.
 - Clicking a row opens its detail right under it: what happened, and its points out of its maximum. One row is open at a time.
-- The agent's suggestion is a plain row with the spark icon under the ring and its words on the verdict's column, and a button on the right. Pressing it shows a spinner, then a done chip such as "Booked", and the factors it changed update, for example 58 becoming 78 with Next step turning green. When its words take a line more or less, the row eases to its new height.
+- The agent's suggestion is a plain row with the spark icon under the ring and its words on the factors' column, and a button on the right. Pressing it shows a spinner, then a done chip such as "Booked", and the factors it changed update, for example 58 becoming 78 with Next step turning green. When its words take a line more or less, the row eases to its new height.
 - Switching accounts sweeps the ring and counts the score to the new value, and the words and figures crossfade. An open row stays open on the same factor.
 - Under 360px of room the agent's button goes under its line, so it fits a narrow sheet. In React, `account`, `onAction` and `open` drive it from your own data.
 
@@ -351,7 +351,7 @@ export function HealthScore({ account, label = 'Account health', period = '30 da
           <Fragment key={f.key}>
             <button type="button" className="dm-hsc-t" data-s={f.status} data-weak={f === weak ? '' : undefined} aria-expanded={f.key === opened} aria-controls={`${ids}-${j}`}
               aria-label={`${f.label}: ${f.summary}. ${WORD[f.status]}${f === weak ? ', the weakest factor' : ''}`} onClick={() => setOpened(f.key === opened ? null : f.key)}>
-              <span className="dm-hsc-k"><i className="dm-hsc-dot" /><span className="dm-hsc-n">{f.label}</span><span className="dm-hsc-wk" aria-hidden="true">Weakest</span></span>
+              <span className="dm-hsc-k"><i className="dm-hsc-dot" /><span className="dm-hsc-n">{f.label}</span><span className="dm-tag dm-hsc-wk" aria-hidden="true">Weakest</span></span>
               <span className="dm-hsc-v"><b className="dm-num"><Swap>{f.value}</Swap></b><Swap>{f.unit ?? ''}</Swap></span>
               <Icon name="chev-d" size="xs" className="dm-hsc-cv" />
             </button>
