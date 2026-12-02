@@ -49,40 +49,53 @@ const LOOKS = { sl:{ style:'soft', theme:'light', name:'Soft light' }, sd:{ styl
 const f = n => n / 60, cutsF = l => l.map(([a, g]) => [f(a) + .001, f(g)]);
 const FINAL = [
   // v4's light shots, unchanged
-  ['notifications', 'sl', f(3), f(96), 110, 'down: new items arrive at the top and push the list down', cutsF([[37,1],[42,89],[167,120]])],
-  ['agent-lanes', 'sl', f(199), f(128), 120, 'right, then down: the Researcher\'s last bar fills, it finishes and the hand-off opens down to the Designer', []],
-  ['thinking', 'sl', f(392), f(205), 104, 'down: steps tick off one under another', []],
-  ['agent-tree', 'sl', f(2), f(177), 104, 'down: the tree grows row by row', []],
-  ['live-answer', 'sl', f(152), f(187), 104, 'down: the answer streams line by line, follow-ups land at the foot', []],
-  ['trace-view', 'sl', f(362), f(155), 120, 'down and right: spans stack below, the playhead runs right', cutsF([[496,1],[502,59]])],
-  ['context-meter', 'sl', f(352), f(135), 104, 'right: the context bar\'s parts grow left to right to 92%', cutsF([[387,36],[459,36],[537,78]])],
-  ['agent-run-timeline', 'sl', f(240), f(246), 120, 'right: the playhead and the steps run left to right to Done', []],
-  ['segmented-control', 'sl', f(3), f(70), 104, 'right: the knob slides back right and the month steps in', cutsF([[28,127],[181,10],[195,147]])],
-  ['health-score', 'sl', f(3), f(175), 118, 'in place: the score ring sweeps round, the tab knob slides right', cutsF([[58,127],[275,3],[282,143]])],
-  ['command-palette', 'sl', f(101), f(210), 104, 'in place: the list narrows as it is typed into, runs, opens again', cutsF([[153,5],[162,20],[244,1],[249,53],[338,5]])],
-  ['toast-stack', 'sl', f(452), f(225), 104, 'in place: the toasts morph into their results and one is swiped away', []],
+  ['notifications', 'sl', f(3), f(110), 110, 'down: new items arrive at the top and push the list down', cutsF([[45,86],[168,119]])],
+  ['agent-lanes', 'sl', f(139), f(188), 120, 'right, then down: the Researcher\'s bars fill, it finishes and the hand-off opens down to the Designer', []],
+  ['thinking', 'sl', f(392), f(261), 104, 'down: steps tick off one under another, fold into the summary and open again', cutsF([[609,123],[762,66]])],
+  ['agent-tree', 'sl', f(2), f(237), 104, 'down: the tree grows row by row', []],
+  ['live-answer', 'sl', f(92), f(247), 104, 'down: the answer streams line by line, follow-ups land at the foot', []],
+  ['trace-view', 'sl', f(302), f(215), 120, 'down and right: spans stack below, the playhead runs right', cutsF([[496,1],[502,59]])],
+  ['context-meter', 'sl', f(352), f(195), 104, 'right: the context bar\'s parts grow left to right to 92%, then compacting starts', cutsF([[387,36],[459,36],[537,78],[649,104]])],
+  ['agent-run-timeline', 'sl', f(180), f(306), 120, 'right: the playhead and the steps run left to right to Done', []],
+  ['segmented-control', 'sl', f(3), f(91), 104, 'right: the knob slides back right and the month steps in', cutsF([[31,124],[184,7],[198,144]])],
+  ['health-score', 'sl', f(3), f(197), 118, 'in place: the score ring sweeps round, the tab knob slides right', cutsF([[60,125],[284,141]])],
+  ['command-palette', 'sl', f(101), f(274), 104, 'in place: the list narrows as it is typed into, runs, opens again and runs Invite', cutsF([[153,5],[162,20],[244,1],[249,53],[338,5],[415,21]])],
+  ['toast-stack', 'sl', f(392), f(285), 104, 'in place: the toasts morph into their results and one is swiped away', []],
   // v6: the switcher (no story of its own: the lab's arrow opens the menu and picks Dark; see SWITCH)
-  ['profile-menu', 'sl', f(6), f(98), 104, 'down, then right: the arrow opens the menu down from the avatar, picks the moon and the knob slides right to Dark', [],
+  // v6b (owner, 2 Dec: "The one with the mode switch should definitely stay longer, to show the switch of the component"): the
+  // click on the moon is the component's own real click, so the page turns dark with the knob, and the shot stays on the dark
+  // menu, the arrow resting where it clicked, for 1.45 s after the knob lands (3.2 s in all), before the transition
+  ['profile-menu', 'sl', f(6), f(192), 104, 'down, then right: the arrow opens the menu down from the avatar, picks the moon, the knob slides right to Dark and the page and the menu turn dark', [],
     { own:true, home:{ to:'.pfm-tr', dx:-170, dy:120 },
-      acts:[{ t:0, d:.55, to:'.pfm-tr', fx:.3, press:.6 }, { t:.72, d:.62, to:'.pfm-tho[data-v="dark"]', fx:.58, fy:.66, press:1.4 }] }],
+      acts:[{ t:0, d:.55, to:'.pfm-tr', fx:.3, press:.6 }, { t:.72, d:.62, to:'.pfm-tho[data-v="dark"]', fx:.58, fy:.66, press:1.4, sets:'theme' }] }],
   // v6: Soft dark, the first one entering through the transition
   // (windows from the 14 s Soft dark survey of twenty live components not in v4, framed as v4: 104, or 120 for the wide ones)
   // (each window starts after any one-frame jump of the component's box: Attachment tray's list arriving at 2.27 s; Plan
   // review, whose rows grow in one frame as its steps run, is left out)
-  ['attachment-tray', 'sd', f(140), f(153), 104, 'right, then in place: three files just dropped, their bars fill right, they are read and tick', [], { enter:'trans' }],
-  ['run-drawer', 'sd', f(372), f(111), 120, 'down and right: steps join the list one under another, their bars grow right', []],
-  ['event-calendar', 'sd', f(8), f(134), 120, 'down: the week fills in, then the free-time scan sweeps down the days and a slot is offered', cutsF([[36,35]])],
-  ['terminal-stream', 'sd', f(125), f(176), 120, 'down: the build\'s output streams in line by line', []],
-  ['web-search', 'sd', f(362), f(184), 104, 'down: searches and the pages read stream in under each other', []],
-  ['knowledge-sources', 'sd', f(352), f(102), 104, 'down, then right: a website joins the sources, a scanned PDF fails with its fix, bars fill right', []],
-  ['run-cost', 'sd', f(470), f(167), 104, 'right: the credits bar fills right and counts up to the 90% cap, where it pauses and turns to the warning colour', []],
+  // v6b (owner, 2 Dec: "For the uploader component use the second variant with the 3 visuals uploading in a 3-column grid"):
+  // Attachment tray's second design, Composer (DESIGNS, below), from its 14 s Soft dark survey: the shot opens as the three
+  // files' uploads count up and cuts as the last one is read and ticks
+  ['attachment-tray', 'sd', f(205), f(203), 104, 'in place: three files just landed side by side in the tray, their pictures unveil as they go up, are read and tick', cutsF([[392,6]]), { enter:'trans' }],
+  ['run-drawer', 'sd', f(312), f(171), 120, 'down and right: steps join the list one under another, their bars grow right', []],
+  ['event-calendar', 'sd', f(8), f(144), 120, 'down: the week fills in, then the free-time scan sweeps down the days and a slot is offered', cutsF([[39,32]])],
+  ['terminal-stream', 'sd', f(125), f(236), 120, 'down: the build\'s output streams in line by line', []],
+  ['web-search', 'sd', f(362), f(234), 104, 'down: searches and the pages read stream in under each other', []],
+  ['knowledge-sources', 'sd', f(372), f(166), 104, 'down, then right: a website joins the sources, a scanned PDF fails with its fix, bars fill right', []],
+  ['run-cost', 'sd', f(410), f(227), 104, 'right: the credits bar fills right and counts up to the 90% cap, where it pauses and turns to the warning colour', []],
 ];
+/* v6b: a component shown in one of its card's designs (tools/pages/data/designs.json, written by tools/site/build.js's
+   designsOf: the design's markup, its CSS and the script that switches it, run after the component's own), picked as its card's
+   switch picks it (card._dv); the switch itself is not filmed */
+const DESIGNS = { 'attachment-tray':'composer' };
 // the survey (SURVEY=1): each candidate from its start for 16 s, one framing, to see where and when it moves
 const SURVEY_IDS = (process.env.SURVEY_IDS || '').split(',').filter(Boolean);
 const LIST = SURVEY_IDS.length ? SURVEY_IDS.map(id => [id, process.env.SURVEY_LOOK || 'sl', 0, +(process.env.SURVEY_L || 16), +(process.env.SURVEY_M || 140), '?', []]) : FINAL;
 LIST.forEach(([id]) => { if (!LIVE.includes(id)) throw new Error(id + ' is not live'); });
 if (!SURVEY_IDS.length && new Set(LIST.map(l => l[0])).size !== LIST.length) throw new Error('a component is in twice');
 
+/* v6b (owner, 2 Dec: "make the bg of the dark mode a bit lighter, the full dark is too dark"): the page colour behind the dark
+   shots, from Soft dark's #111111 towards its card surface #262626, with a clear step to the cards left */
+const DARK_BG = '#1a1a1a';
 const FPS = 60, ENT = .45, BLUR = 12, SCALE0 = .96, W = 1920, H = 1200;
 /* v6: the transition into dark (TR s on a soft ease-in-out, cubic-bezier(.45,0,.55,1)): the outgoing frame's component zooms
    out to Z_OUT and blurs to TBLUR video px as it fades; the incoming one zooms in from Z_IN and unblurs as it fades in; the
@@ -177,7 +190,7 @@ const LAYER = `(() => {
   const ev = (el, type) => el && el.dispatchEvent(new PointerEvent(type, { bubbles:true, cancelable:true, composed:true, pointerType:'mouse', isPrimary:true }));
   window.RUN = {
     mount(cuts){ if (card && card._c) card._c.stop(); if (window.__warpSet) __warpSet((cuts || []).map(c => [c[0] * 1000, c[1] * 1000]));
-      host.innerHTML = CF.html; card = host.firstElementChild; DM.mount(card, true);
+      host.innerHTML = CF.html; card = host.firstElementChild; if (CF.dv) card._dv = CF.dv; DM.mount(card, true);
       // the switcher has no story of its own: the arrow is the person (as when a visitor takes over, the demo stops)
       if (CF.own && card._c) card._c.mine = true;
       P = null; mi = -1; done = new Set(); ACTS.forEach(a => { a.from = a.pin = a.last = a.rel = null; }); },
@@ -188,6 +201,12 @@ const LAYER = `(() => {
         done.add(i); const el = q(a.on || a.to); if (!el) return;
         const r = rect(el), at = P || a.last || spot(a); a.rel = { el, dx:at.x - r.x, dy:at.y - r.y };
         ev(el, 'pointerdown'); el.click(); ev(el, 'pointerup');
+        // v6b: the arrow's click is a script's, so the component's own branch for a real click (Profile menu's theme choice
+        // sets the page's theme) is run for it, as the component writes it: the page turns dark with the knob
+        if (a.sets === 'theme' && el.dataset.v){ const root = document.documentElement; if (el.dataset.v === 'system') delete root.dataset.theme; else root.dataset.theme = el.dataset.v;
+          // (the lab's frame takes the page's new colour scheme too: a frame whose scheme differs from its page's gets the
+          // browser's own opaque canvas, #121212 in dark, in place of the page colour behind it)
+          if (window.frameElement) frameElement.style.colorScheme = el.dataset.v === 'dark' ? 'dark' : el.dataset.v === 'light' ? 'light' : ''; }
       }); },
     // the arrow at shot time t
     person(t){
@@ -231,13 +250,19 @@ body{font-family:var(--dm-sans);font-size:14px;color:var(--dm-fg)}
 /* no pointer: the preview's own hand stays unseen (the story still moves and presses it) */
 .hand{visibility:hidden!important}
 body>.tip{visibility:hidden!important}
+/* v6b: a card's design switch is not filmed */
+.dm>.demo{display:none!important}
 /* v6: the lab's arrow (the switcher's person), above everything it points at */
 .sc-ptr{position:absolute;left:0;top:0;width:28px;height:28px;transform-origin:0 0;pointer-events:none;opacity:0;z-index:200;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.22))}
 .sc-ptr svg{position:absolute;left:0;top:0;overflow:visible}`;
 const PTR = `<div class="sc-ptr" id="ptr" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28"><path d="M6 3.5v18.2l4.4-4.2 2.8 6.6 3.1-1.3-2.8-6.5h6.1z" fill="#0a0a0a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>`;
 
 const ids = [...new Set(SHOTS.map(s => s.id))];
-const COMPS = Object.fromEntries(ids.map(id => [id, { html:part(id, '.html').trim(), css:part(id, '.css'), js:part(id, '.js') }]));
+const DSN = JSON.parse(fs.readFileSync(REPO + '/tools/pages/data/designs.json', 'utf8'));
+const COMPS = Object.fromEntries(ids.map(id => { const d = DESIGNS[id] && DSN[id];
+  if (DESIGNS[id] && !d) throw new Error(id + ' has no designs');
+  return [id, d ? { html:d.html.trim(), css:part(id, '.css') + '\n' + d.css, js:part(id, '.js') + '\n' + d.js, dv:DESIGNS[id] }
+    : { html:part(id, '.html').trim(), css:part(id, '.css'), js:part(id, '.js') }]; }));
 
 const page = `<!doctype html>
 <html lang="en">
@@ -271,6 +296,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
   const CORE_CSS = ${J(part('core', 'core.css'))}, CORE_JS = ${J(part('core', 'core.js'))};
   const FONTS = ${J(FONTS)}, FRAME_CSS = ${J(FRAME_CSS)}, ADOPT = ${J(ADOPT)}, LAYER = ${J(LAYER)}, SEED = ${J(SEED)}, PTR = ${J(PTR)};
   const FPS = ${FPS}, ENT = ${ENT}, BLUR = ${BLUR}, SCALE0 = ${SCALE0}, W = ${W}, H = ${H};
+  const DARK_BG = ${J(DARK_BG)};
   const TR = ${TR}, TBLUR = ${TBLUR}, Z_OUT = ${Z_OUT}, Z_IN = ${Z_IN};
   const q = new URLSearchParams(location.search), MANUAL = q.has('manual'), ONE = q.has('shot') ? +q.get('shot') : null, PAIR = q.has('pair') ? +q.get('pair') : null;
   // one shot alone (?shot=k): its own clock, frame 0 its first frame; a transition (?pair=k): shot k-1 from its first frame,
@@ -298,8 +324,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
   /* ---------- the frames: one per shot ---------- */
   const doc = s => { const L = LOOKS[s.look], c = COMPS[s.id];
     return '<!doctype html><html lang="en"' + (L.style === 'bp' ? '' : ' data-style="' + L.style + '"') + ' data-theme="' + L.theme + '"><head><meta charset="utf-8"><style>' + FONTS + '\\n' + CORE_CSS + '\\n' + c.css + '\\n' + FRAME_CSS +
-    '\\n:root{--w:' + s.w + 'px}</style></head><body><div class="stage-inner"><div class="sc-c"></div></div>' + (s.acts ? PTR : '') +
-    '<script>' + ADOPT + '\\n' + SEED + '<\\/script><script>window.CF = ' + JSON.stringify({ html:c.html, acts:s.acts, home:s.home, own:s.own }).replace(/<\\//g, '<\\\\/') + ';<\\/script><script>' + CORE_JS + '\\n' + c.js + '<\\/script><script>' + LAYER + '<\\/script></body></html>'; };
+    '\\n:root{--w:' + s.w + 'px}:root[data-theme="dark"]{--dm-page:' + DARK_BG + '!important}</style></head><body><div class="stage-inner"><div class="sc-c"></div></div>' + (s.acts ? PTR : '') +
+    '<script>' + ADOPT + '\\n' + SEED + '<\\/script><script>window.CF = ' + JSON.stringify({ html:c.html, acts:s.acts, home:s.home, own:s.own, dv:c.dv || null }).replace(/<\\//g, '<\\\\/') + ';<\\/script><script>' + CORE_JS + '\\n' + c.js + '<\\/script><script>' + LAYER + '<\\/script></body></html>'; };
+  // v6b: a frame's page colour, read as it is now (the switcher's turns dark when its theme is picked)
+  const bgOf = R => (R.f.contentDocument && getComputedStyle(R.f.contentDocument.documentElement).getPropertyValue('--dm-page').trim()) || R.bg;
   const F = SHOTS.map(s => {
     const box = document.createElement('div'); box.className = 'sc-shot';
     box.style.width = s.vw + 'px'; box.style.height = s.vh + 'px'; box.style.transform = 'scale(' + (W / s.vw) + ')';
@@ -330,7 +358,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
     const k = shotAt(Math.max(0, t)), s = SHOTS[k], R = F[k];
     const tr = s.enter === 'trans' && k > 0 && t - s.a < TR - 1e-6 ? k - 1 : -1;
     const key = k + '/' + tr;
-    if (key !== cur){ F.forEach((x, i) => { x.box.style.visibility = i === k || i === tr ? 'visible' : 'hidden'; }); if (tr < 0){ fit.style.background = R.bg; document.body.style.background = R.bg; } cur = key; }
+    if (key !== cur){ F.forEach((x, i) => { x.box.style.visibility = i === k || i === tr ? 'visible' : 'hidden'; }); cur = key; }
+    if (tr < 0){ const bg = s.acts ? bgOf(R) : R.bg; if (fit.style.background !== bg){ fit.style.background = bg; document.body.style.background = bg; } }
     if (s.enter === 'blur'){
       const u = Math.max(0, Math.min(1, (t - s.a) / ENT)), e = EASE(u);
       look(R, e, BLUR * (1 - e) * s.vw / W, SCALE0 + (1 - SCALE0) * e);
@@ -338,7 +367,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
       const e = EASE_IO(Math.max(0, Math.min(1, (t - s.a) / TR))), P = SHOTS[tr], O = F[tr];
       look(O, 1 - e, TBLUR * e * P.vw / W, 1 + (Z_OUT - 1) * e);
       look(R, e, TBLUR * (1 - e) * s.vw / W, Z_IN + (1 - Z_IN) * e);
-      const bg = mix(O.bg, R.bg, e); fit.style.background = bg; document.body.style.background = bg;
+      const bg = mix(bgOf(O), R.bg, e); fit.style.background = bg; document.body.style.background = bg;
     } else look(R, 1, 0, 1);
     SHOTS.forEach((x, i) => { if (x.acts && (i === k || i === tr) && F[i].mounted && !F[i].gone) F[i].f.contentWindow.RUN.person(t - x.a); });
     return k;
