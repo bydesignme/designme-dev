@@ -883,6 +883,10 @@ const jsonld = [
         .lp-agent{margin-top:72px}
         /* the templates' screens don't scale down to a phone (owner, 2 Dec): the section is left out there, and its frame never loads */
         #screens{display:none}
+        /* the wall on phones (owner, 2 Dec: "images are blurry, it doesn't scroll automatically, it's too big"): small cards
+           whose 480px pictures stay sharp on a 3x screen, both rows drifting, and pictures only (no card plays here) */
+        .lp .lp-rows{--lp-wn:2;--lp-wgap:12px;--lp-wgut:16px;--lp-ww:160px}
+        .lp-wt{gap:6px;padding:4px 4px 8px}
         .cx-h{display:none}
         .cx-p-d{display:none}
       }
@@ -1137,7 +1141,7 @@ const jsonld = [
         var tick = function(t){ raf = 0; var dt = last ? Math.min(t - last, 64) / 1000 : 0; last = t;
           rows.forEach(function(r){
             if (r.step){ var k = Math.min(1, (t - r.step.t0) / 600), e = EASE(k); r.x += (e - r.step.e) * r.step.d; r.step.e = e; if (k >= 1) r.step = null; }
-            if (!reduce.matches && !r.hov && !r.foc && !window.DM_WALL_STILL && !matchMedia('(max-width:640px)').matches) r.x += r.dir * width(r) / r.dur * dt;
+            if (!reduce.matches && !r.hov && !r.foc && !window.DM_WALL_STILL) r.x += r.dir * width(r) / r.dur * dt;
             put(r); });
           if (on) raf = requestAnimationFrame(tick); };
         var run = function(v){ on = v; last = 0; if (v && !raf) raf = requestAnimationFrame(tick); };
@@ -1258,7 +1262,7 @@ const jsonld = [
           addEventListener('scroll', later, { passive:true });
           cards.forEach(function(a){ vis.observe(a);
             // (the card under the pointer plays, whether or not it was one of them, from the beginning)
-            a.addEventListener('mouseenter', function(){ a._hov = true; pick(); var f = a._lw; if (f && f.card && f.win && f.card._c){ f.win.DM.mount(f.card); play(a, true); } });
+            a.addEventListener('mouseenter', function(){ if (!matchMedia('(hover:hover)').matches) return; a._hov = true; pick(); var f = a._lw; if (f && f.card && f.win && f.card._c){ f.win.DM.mount(f.card); play(a, true); } });
             a.addEventListener('mouseleave', function(){ a._hov = false; later(); }); });
         }
         var restyle = function(){ var s = styleOf(), t = themeOf();
