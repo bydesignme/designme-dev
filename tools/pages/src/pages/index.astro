@@ -109,6 +109,10 @@ const BENTO2 = [
 ];
 if ([...BENTO3.flat()].sort().join() !== [...BENTO2.flat()].sort().join()) throw new Error('landing: the bento\'s two layouts hold different cards');
 const BENTO = BENTO3.map(stack => stack.map(comp));
+// on phones the hero shows three of them, in this order, and the others are neither shown nor loaded (owner, 2 Dec: "way too
+// many of them in the hero section")
+const PHONE_CARDS = ['agent-run-timeline', 'agent-lanes', 'run-cost'];
+if (!PHONE_CARDS.every(id => BENTO3.flat().includes(id))) throw new Error('landing: a phone card is not in the bento');
 // the templates' views, whole apps made of the components, each shown live in one frame on its own, without the app's sidebar
 // (?embed=1&nav=0, and ?view= picks the view), so they read as the many views of one product (owner, 21 Nov: "show them, oh wow,
 // there are so many different views"). A template's views share its frame: picking another one switches the view in the app
@@ -302,7 +306,9 @@ const jsonld = [
       .lp-lead{margin:24px auto 0;max-width:640px;font-size:14px;line-height:1.65;color:var(--pg-dim);text-wrap:balance}
       /* the lead in two lines, the first the longer (owner, 26 Nov); where one no longer fits (phones), each balances over two */
       .lp-lead .lp-ln{display:block;text-wrap:balance}
-      @media (max-width:499px){.lp-lead{max-width:340px}}
+      /* on phones the lead is two lines too (owner, 2 Dec: "we only do two lines at a time"): a shorter wording that fits two */
+      .lp-lead-m{display:none}
+      @media (max-width:640px){.lp-lead{max-width:none}.lp-lead-d{display:none}.lp-lead-m{display:inline}}
       .lp-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
       /* the hero's tiles (owner, 26 Nov): a field of small square tiles behind the bento's components only, which flick on in
          the accent's palest tints as a ripple travels through them (Clean: greys), faded out at its top and foot. One canvas, drawn per frame at the display's rate with time-based motion, only while on screen and the tab is
@@ -843,6 +849,10 @@ const jsonld = [
         .lp-sh h2{font-size:28px}
         .lp .lp-bento-w{margin:48px 0 0;padding:0 16px}
         .lp-bento,.lp-stack{gap:20px}
+        .lp-bento{display:flex;flex-direction:column}
+        .lp-stack{display:contents}
+        .lp-bt{order:var(--po,0)}
+        .lp-bt:not([data-phone]){display:none}
         .lp-bg{margin:0 -16px;padding:16px;border-radius:0}
         .lp-bg.lp-stg{padding:0}
         .lp-ed-art{margin-top:32px}
@@ -867,7 +877,7 @@ const jsonld = [
     <section class="lp-in lp-hero" aria-labelledby="content">
       <a class="lp-rel" href="/library#/changelog"><span class="lp-rel-v">{RELEASE}</span><span class="lp-rel-t">is live: {total} components, three styles</span><Fragment set:html={arrow} /><canvas class="lp-spark" aria-hidden="true"></canvas></a>
       <h1 class="pg-h1 lp-h1" id="content" tabindex="-1"><span class="lp-ln">UI components for the</span> <span class="lp-ln">AI agents in your product</span></h1>
-      <p class="lp-lead"><span class="lp-ln">Free, MIT-licensed components and templates for AI agent products:</span> <span class="lp-ln">{total} components in HTML, React and Astro, in three styles.</span></p>
+      <p class="lp-lead"><span class="lp-lead-d"><span class="lp-ln">Free, MIT-licensed components and templates for AI agent products:</span> <span class="lp-ln">{total} components in HTML, React and Astro, in three styles.</span></span><span class="lp-lead-m">{total} free, MIT-licensed components for AI agent products, in HTML, React and Astro.</span></p>
       <div class="lp-cta">
         <a class="pill primary lp-btn" href="/library">Browse the library<Fragment set:html={arrow} /></a>
         <a class="pill line lp-btn" href="/docs/introduction">Read the docs</a>
@@ -1002,7 +1012,7 @@ const jsonld = [
 
     <section class="lp-bento-w" id="live" aria-label="Components, live">
       <div class="lp-bento" data-two={JSON.stringify(BENTO2)}>
-        {BENTO.map(stack => <div class="lp-stack">{stack.map(c => <div class="lp-bt" role="group" aria-label={`${c.title}, live`}>
+        {BENTO.map(stack => <div class="lp-stack">{stack.map(c => <div class="lp-bt" role="group" aria-label={`${c.title}, live`} data-phone={PHONE_CARDS.includes(c.reg) ? '' : undefined} style={PHONE_CARDS.includes(c.reg) ? `--po:${PHONE_CARDS.indexOf(c.reg)}` : undefined}>
           <div class="lp-demo lp-bc" data-reg={c.reg} data-url={c.url} style={bentoVars(c)}></div>
         </div>)}</div>)}
       </div>
@@ -1349,7 +1359,7 @@ const jsonld = [
       // the closing band's wordmark draws in once, the first time the band is half on screen; with reduced motion (or
       // without this script) it is simply there, filled
       var band = document.querySelector('.lp-work .ct-band'); if (!band || !window.IntersectionObserver) return;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width:640px)').matches) return;
       band.classList.add('arm');
       var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (!e.isIntersecting) return; io.disconnect();
         requestAnimationFrame(function(){ requestAnimationFrame(function(){ band.classList.add('go'); }); }); }); }, { threshold:.5 });
@@ -1533,7 +1543,12 @@ const jsonld = [
         var sc = document.createElement('script'); sc.textContent = f('.js'); document.body.appendChild(sc);
         return f('.html');
       })); };
-      var start = new IntersectionObserver(function(es){ es.forEach(function(en){ if (!en.isIntersecting) return; start.unobserve(en.target); DM.mount(en.target); }); }, { threshold:.25 });
+      // on phones a demo has no entrance (owner, 2 Dec: "remove entrance animations in mobile"): it is simply there and plays.
+      // The entrance is the core's reveal, run at the end of a mount with backwards-filled animations; they are dropped here
+      var phone = matchMedia('(max-width:640px)');
+      var mountIn = function(card){ DM.mount(card);
+        if (phone.matches && card.getAnimations) card.getAnimations({ subtree:true }).forEach(function(a){ var t = a.effect && a.effect.getTiming && a.effect.getTiming(); if (t && t.fill === 'backwards') a.cancel(); }); };
+      var start = new IntersectionObserver(function(es){ es.forEach(function(en){ if (!en.isIntersecting) return; start.unobserve(en.target); mountIn(en.target); }); }, { threshold:.25 });
       var near = new IntersectionObserver(function(es){ es.forEach(function(en){
         if (!en.isIntersecting) return; var box = en.target; near.unobserve(box);
         files(box.dataset.reg).then(function(html){
@@ -1809,7 +1824,7 @@ const jsonld = [
       // the three steps come in once, in order, the first time a third of the block is on screen; with reduced motion (or
       // without this script) they are simply there
       var el = document.querySelector('.lp-ag'); if (!el || !window.IntersectionObserver) return;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width:640px)').matches) return;
       el.classList.add('arm');
       var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (!e.isIntersecting) return; io.disconnect();
         requestAnimationFrame(function(){ el.classList.add('go'); }); }); }, { threshold:.3 });
