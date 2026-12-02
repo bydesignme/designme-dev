@@ -532,6 +532,8 @@ const jsonld = [
       .cx-h:hover .cx-g,.cx-h.drag .cx-g{transform:scale(1.06)}
       .cx-h:focus-visible .cx-g{box-shadow:0 0 0 2px var(--pg-focus),var(--dm-shadow)}
       .cx-h.off{opacity:0;pointer-events:none}
+      .cx-p-m{display:none}
+      @media (max-width:640px){.cx-p-m{display:inline}}
       .cx.dragging,.cx.dragging *{cursor:ew-resize;user-select:none}
       .cx.dragging iframe{pointer-events:none}
       /* the switch, centred under the stage (2a's): one track holding the styles, a hairline and the theme's sun and moon, the
@@ -879,6 +881,10 @@ const jsonld = [
         .lp-open{grid-column:2}
         .lp-ed-art{margin-top:32px}
         .lp-agent{margin-top:72px}
+        /* the templates' screens don't scale down to a phone (owner, 2 Dec): the section is left out there, and its frame never loads */
+        #screens{display:none}
+        .cx-h{display:none}
+        .cx-p-d{display:none}
       }
       @media (max-width:380px){.pg-h1.lp-h1{font-size:32px}}
       @media (prefers-reduced-motion:reduce){.lp-tl button::after,.lp-faq summary::after,.lp-more .lp-ar,.lp-wt,.lp-bar a,.lp-anim,button.lp-tr{transition:none}}
@@ -1269,7 +1275,7 @@ const jsonld = [
     <section class="lp-in lp-sec" id="styles" aria-labelledby="styles-h">
       <div class="lp-sh">
         <h2 id="styles-h">Three styles, light and dark</h2>
-        <p>One set of components, drawn three ways. Drag the handles to compare the same {STYLE_DEMO.title} in each. It’s live, and all three answer together.</p>
+        <p>One set of components, drawn three ways. <span class="cx-p-d">Drag the handles to compare the same {STYLE_DEMO.title} in each. It’s live, and all three answer together.</span><span class="cx-p-m">Switch between them on the same {STYLE_DEMO.title}, live.</span></p>
       </div>
       <div class="cx" data-t="light" data-reg={STYLE_DEMO.reg} style={CX_VARS}>
         <div class="cx-l" aria-hidden="true">{STYLES.map(([v, n]) => <span data-s={v}>{n}</span>)}</div>
@@ -1617,10 +1623,11 @@ const jsonld = [
         hs.forEach(function(h, i){ var v = Math.round(p[i] * 100); h.setAttribute('aria-valuenow', String(v)); h.setAttribute('aria-valuetext', v + '%'); });
       };
       // the switch: a style fills the stage, the same style again (or a drag) brings back all three; under it, its line
+      var cxPhone = matchMedia('(max-width:640px)');
       var setPick = function(v, dur){ pick = v; f = null;
         pickB.forEach(function(b, i){ var on = b.dataset.pick === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (!v && i === 0) ? 0 : -1; });
         lines.forEach(function(l){ l.hidden = l.dataset.for !== (v || 'all'); }); place(dur); };
-      pickB.forEach(function(b){ b.addEventListener('click', function(){ setPick(pick === b.dataset.pick ? null : b.dataset.pick, 340); }); });
+      pickB.forEach(function(b){ b.addEventListener('click', function(){ setPick(pick === b.dataset.pick && !cxPhone.matches ? null : b.dataset.pick, 340); }); });
       // dragging a handle (it never passes the other one), or the arrow keys on it
       hs.forEach(function(h, i){
         var move = function(x){ var p = pos().slice(), v = Math.max(0, Math.min(1, x / W()));
@@ -1711,7 +1718,9 @@ const jsonld = [
           st.insertAdjacentHTML('beforeend', '<p class="lp-miss" style="position:absolute;inset:0;display:grid;place-items:center">This demo didn’t load.</p>'); });
       }, { rootMargin:'100% 0px' });
       near.observe(st);
-      setPick(null, 0);
+      // on phones there are no handles and no split: Clean fills the stage, and the switch under it picks another style
+      // (owner, 2 Dec: "do not add 3 sliders on mobile, just use clean on default")
+      setPick(cxPhone.matches ? 'clean' : null, 0);
     })();
     (function(){
       // the templates' views: the first loads once its frame comes within a screen of the view (so it never holds up the page),
