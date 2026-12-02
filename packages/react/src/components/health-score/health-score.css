@@ -4,7 +4,7 @@
    status dot and its figure, opening its detail right under it) and the agent's next move with its button. The rows are split
    by hairlines, with no fill, shadow or card of their own (owner, 9 Nov). The state shows only in the status dots and the
    ring, and the weakest factor off track gets an ink label */
-.dm-hsc{display:flex;flex-direction:column;gap:var(--dm-s-3);width:100%;padding:var(--dm-s-4);container-type:inline-size;--dm-vm:var(--dm-ok-mark);--dm-vf:var(--dm-ok);--dm-hsc-w:calc(44px / 2 + 4px + var(--dm-s-3))}
+.dm-hsc{display:flex;flex-direction:column;gap:var(--dm-s-3);width:100%;padding:var(--dm-s-4);container-type:inline-size;--dm-vm:var(--dm-ok-mark);--dm-vf:var(--dm-ok);--dm-hsc-w:calc(8px + var(--dm-s-3));--dm-hsc-sw:calc(14px + var(--dm-s-3))}
 .dm-hsc[data-v="warn"]{--dm-vm:var(--dm-warn-mark);--dm-vf:var(--dm-warn)}
 .dm-hsc[data-v="bad"]{--dm-vm:var(--dm-bad-mark);--dm-vf:var(--dm-bad)}
 .dm-hsc-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -35,13 +35,16 @@
 .dm-hsc-k{grid-area:k;display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;line-height:20px;color:var(--dm-fg2);transition:color var(--dm-t-fast)}
 .dm-hsc-n{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-hsc-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--dm-sm);transition:background var(--dm-t) var(--dm-ease)}
-/* under the score's head the status dot sits centred under the ring's 44px column (owner, 18 Nov), and the name, an open
-   row's detail and the agent's words start the normal 12px after the dot (--dm-hsc-w: the ring's middle, half the dot, 12px),
-   with no empty run between the dot and the words. (Rows on their own, as in a sheet that shows only the factors, keep the
-   dot before the name) */
+/* under the score's head the status dot sits on the content's left edge, where the title and the ring start (owner, 2 Dec:
+   "the padding on the left for these items is ridiculous", replacing the dot centred under the ring of 18 Nov), and the name
+   and an open row's detail start 12px after it (--dm-hsc-w: the dot, 12px). (Rows on their own, as in a sheet that shows only
+   the factors, keep the dot before the name) */
 .dm-hsc-h~.dm-hsc-l .dm-hsc-k{position:relative;padding-left:var(--dm-hsc-w)}
-.dm-hsc-h~.dm-hsc-l .dm-hsc-dot{position:absolute;left:calc(44px / 2 - 4px);top:6px}
+.dm-hsc-h~.dm-hsc-l .dm-hsc-dot{position:absolute;left:0;top:6px}
 .dm-hsc-h~.dm-hsc-l .dm-hsc-dc{padding-left:var(--dm-hsc-w)}
+/* (Weakest keeps 8px after the name, and on a narrow block where it wraps under the name it starts on the name's column) */
+.dm-hsc-h~.dm-hsc-l .dm-hsc-k{column-gap:var(--dm-s-2)}
+.dm-hsc-h~.dm-hsc-l .dm-hsc-wk{margin-left:0}
 /* the weakest factor that is off track says so with the library's grey tag (.tag), on the row's centre line */
 .dm-hsc-wk{flex:none;display:none;margin-left:2px}
 .dm-hsc-t[data-weak] .dm-hsc-wk{display:inline-flex}
@@ -63,13 +66,14 @@
 .dm-hsc-dp+.dm-hsc-dp{margin-top:2px;color:var(--dm-fg2)}
 .dm-hsc-pt{display:flex;align-items:center;gap:var(--dm-s-2);margin:var(--dm-s-2) 0 0;font-size:12px;color:var(--dm-muted)}
 .dm-hsc-pt i{width:4px;height:4px;border-radius:50%;background:var(--dm-faint)}
-/* the agent's next move: a plain row under a hairline, the spark centred in the ring's column on the first line of its words,
-   the words on the verdict's column, and its button on the content's right edge, centred on the words */
+/* the agent's next move: a plain row under a hairline, the spark on the content's left edge on the first line of its words,
+   the words 12px after it (--dm-hsc-sw: the spark, 12px), and its button on the content's right edge, centred on the words
+   (owner, 2 Dec) */
 /* the foot's hairline closes the last factor row, as each row's own hairline opens it, so that row sits evenly between its
    two lines (11px each way; check-rules R2, 27 Nov), with no extra gap before it */
 .dm-hsc-s{display:flex;align-items:center;gap:var(--dm-s-3);min-height:44px;margin-top:calc(-1 * var(--dm-s-3));padding-top:var(--dm-s-4);border-top:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent);font-size:12.5px;line-height:1.45;color:var(--dm-fg2)}
 .dm-hsc-say{flex:1;min-width:0;display:flex;align-items:flex-start}
-.dm-hsc-say .dm-i{flex:none;margin:2px calc(var(--dm-hsc-w) - 15px - 14px) 0 15px;color:var(--dm-accent-mark,var(--dm-accent))}
+.dm-hsc-say .dm-i{flex:none;margin:2px var(--dm-s-3) 0 0;color:var(--dm-accent-mark,var(--dm-accent))}
 /* its words ease to a new line count rather than jump (grow()), the spark and words staying side by side */
 .dm-hsc-say>.dm-grow{flex:1 1 auto;min-width:0;flex-direction:row;align-items:flex-start}
 .dm-hsc-st{flex:1;min-width:0;text-wrap:pretty}
@@ -92,8 +96,8 @@
 /* Clean (owner, 21 Nov: "clean up the bottom part… make it look more like the Clean component… try not to break the text into
    three lines… if you have to, make the text span full width and add a button below that… Clean is just Soft with a different
    corner radius"). The account sits in an off-white head strip and the agent's next move in an off-white foot strip, each
-   under a hairline, edge to edge. In the foot its words run the strip's width (two lines at most) on the verdict's column, the
-   spark in the ring's, and its button (or Booked) sits under them on the same column. The factors are Clean's 10px rows with no
+   under a hairline, edge to edge. In the foot its words run the strip's width (two lines at most) 12px after the
+   spark, which sits on the content's left edge, and its button (or Booked) sits beside them on the content's right edge. The factors are Clean's 10px rows with no
    hairlines between them, under one gliding hover (hoverGlide); the ring's track is sunk with Clean's inner shadow */
 :root[data-style="clean"] .dm-hsc.dm-panel,:root [data-style="clean"] .dm-hsc.dm-panel,:root [data-style="clean"].dm-hsc.dm-panel{padding:0 16px}
 :root[data-style="clean"] .dm-hsc-ac,:root [data-style="clean"] .dm-hsc-ac,:root [data-style="clean"].dm-hsc-ac{margin:0 -16px;padding:var(--dm-strip-y) 16px;background:var(--dm-strip);border-bottom:1px solid var(--dm-line);border-radius:var(--dm-r-card) var(--dm-r-card) 0 0}
@@ -112,5 +116,5 @@
   .dm-hsc-h~.dm-hsc-l .dm-hsc-k{flex-wrap:wrap;row-gap:var(--dm-s-1)}
   .dm-hsc-s{flex-wrap:wrap;row-gap:var(--dm-s-2)}
   .dm-hsc-say{flex:1 1 100%}
-  .dm-hsc-s :is(.dm-pill,.dm-hsc-done){margin-left:var(--dm-hsc-w)}
+  .dm-hsc-s :is(.dm-pill,.dm-hsc-done){margin-left:var(--dm-hsc-sw)}
 }

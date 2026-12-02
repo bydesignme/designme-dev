@@ -347,6 +347,11 @@ th:last-child>.col-rz{display:none}
    made at once (growFit()'s --dm-grow-d), so it never drops out of sight or jumps up and leaves a gap; it covers what slides
    under it with the card's own surface */
 .growing .mx-foot{translate:0 var(--dm-grow-d,0px);position:relative;z-index:1;background-color:var(--dm-surface)}
+/* ...and that cover takes the card's own bottom corners, so the grow clip's few px of margin never shows a square foot
+   past the card's rounded edge (owner, 2 Dec: Command palette's square bottom corners) */
+.growing>.mx-foot{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
+/* (grow() wraps what the box holds, the foot included, in one .dm-grow, so the corners pass through it to the foot too) */
+.growing>.dm-grow,.growing>.dm-grow>.mx-foot{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 /* ---------- tooltip and popover ---------- */
 .tip{position:fixed;z-index:1000;pointer-events:none;background:var(--dm-tip-bg,var(--dm-ink));color:var(--dm-tip-fg,var(--dm-on-ink));box-shadow:var(--dm-tip-ring,none);font-size:12px;line-height:1.35;padding:6px 9px;border-radius:var(--dm-r-sm);max-width:240px;opacity:0;transform:translateY(4px);filter:blur(2px);transition:opacity .18s var(--dm-ease),transform .25s var(--dm-ease),filter .18s}
 .tip.show{opacity:1;transform:none;filter:none}

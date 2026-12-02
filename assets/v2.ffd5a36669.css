@@ -353,6 +353,11 @@
    made at once (growFit()'s --grow-d), so it never drops out of sight or jumps up and leaves a gap; it covers what slides
    under it with the card's own surface */
 .v2 .growing .mx-foot{translate:0 var(--grow-d,0px);position:relative;z-index:1;background-color:var(--surface)}
+/* ...and that cover takes the card's own bottom corners, so the grow clip's few px of margin never shows a square foot
+   past the card's rounded edge (owner, 2 Dec: Command palette's square bottom corners) */
+.v2 .growing>.mx-foot{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
+/* (grow() wraps what the box holds, the foot included, in one .dm-grow, so the corners pass through it to the foot too) */
+.v2 .growing>.dm-grow,.v2 .growing>.dm-grow>.mx-foot{border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 /* ---------- tooltip and popover ---------- */
 .v2 .tip{position:fixed;z-index:1000;pointer-events:none;background:var(--tip-bg,var(--ink));color:var(--tip-fg,var(--on-ink));box-shadow:var(--tip-ring,none);font-size:12px;line-height:1.35;padding:6px 9px;border-radius:var(--r-sm);max-width:240px;opacity:0;transform:translateY(4px);filter:blur(2px);transition:opacity .18s var(--ease),transform .25s var(--ease),filter .18s}
 .v2 .tip.show{opacity:1;transform:none;filter:none}
@@ -8104,7 +8109,7 @@
    status dot and its figure, opening its detail right under it) and the agent's next move with its button. The rows are split
    by hairlines, with no fill, shadow or card of their own (owner, 9 Nov). The state shows only in the status dots and the
    ring, and the weakest factor off track gets an ink label */
-.v2 .hsc{display:flex;flex-direction:column;gap:var(--s-3);width:100%;padding:var(--s-4);container-type:inline-size;--vm:var(--ok-mark);--vf:var(--ok);--hsc-w:calc(44px / 2 + 4px + var(--s-3))}
+.v2 .hsc{display:flex;flex-direction:column;gap:var(--s-3);width:100%;padding:var(--s-4);container-type:inline-size;--vm:var(--ok-mark);--vf:var(--ok);--hsc-w:calc(8px + var(--s-3));--hsc-sw:calc(14px + var(--s-3))}
 .v2 .hsc[data-v="warn"]{--vm:var(--warn-mark);--vf:var(--warn)}
 .v2 .hsc[data-v="bad"]{--vm:var(--bad-mark);--vf:var(--bad)}
 .v2 .hsc-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -8135,13 +8140,16 @@
 .v2 .hsc-k{grid-area:k;display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;line-height:20px;color:var(--fg2);transition:color var(--t-fast)}
 .v2 .hsc-n{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v2 .hsc-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--sm);transition:background var(--t) var(--ease)}
-/* under the score's head the status dot sits centred under the ring's 44px column (owner, 18 Nov), and the name, an open
-   row's detail and the agent's words start the normal 12px after the dot (--hsc-w: the ring's middle, half the dot, 12px),
-   with no empty run between the dot and the words. (Rows on their own, as in a sheet that shows only the factors, keep the
-   dot before the name) */
+/* under the score's head the status dot sits on the content's left edge, where the title and the ring start (owner, 2 Dec:
+   "the padding on the left for these items is ridiculous", replacing the dot centred under the ring of 18 Nov), and the name
+   and an open row's detail start 12px after it (--hsc-w: the dot, 12px). (Rows on their own, as in a sheet that shows only
+   the factors, keep the dot before the name) */
 .v2 .hsc-h~.hsc-l .hsc-k{position:relative;padding-left:var(--hsc-w)}
-.v2 .hsc-h~.hsc-l .hsc-dot{position:absolute;left:calc(44px / 2 - 4px);top:6px}
+.v2 .hsc-h~.hsc-l .hsc-dot{position:absolute;left:0;top:6px}
 .v2 .hsc-h~.hsc-l .hsc-dc{padding-left:var(--hsc-w)}
+/* (Weakest keeps 8px after the name, and on a narrow block where it wraps under the name it starts on the name's column) */
+.v2 .hsc-h~.hsc-l .hsc-k{column-gap:var(--s-2)}
+.v2 .hsc-h~.hsc-l .hsc-wk{margin-left:0}
 /* the weakest factor that is off track says so with the library's grey tag (.tag), on the row's centre line */
 .v2 .hsc-wk{flex:none;display:none;margin-left:2px}
 .v2 .hsc-t[data-weak] .hsc-wk{display:inline-flex}
@@ -8163,13 +8171,14 @@
 .v2 .hsc-dp+.hsc-dp{margin-top:2px;color:var(--fg2)}
 .v2 .hsc-pt{display:flex;align-items:center;gap:var(--s-2);margin:var(--s-2) 0 0;font-size:12px;color:var(--muted)}
 .v2 .hsc-pt i{width:4px;height:4px;border-radius:50%;background:var(--faint)}
-/* the agent's next move: a plain row under a hairline, the spark centred in the ring's column on the first line of its words,
-   the words on the verdict's column, and its button on the content's right edge, centred on the words */
+/* the agent's next move: a plain row under a hairline, the spark on the content's left edge on the first line of its words,
+   the words 12px after it (--hsc-sw: the spark, 12px), and its button on the content's right edge, centred on the words
+   (owner, 2 Dec) */
 /* the foot's hairline closes the last factor row, as each row's own hairline opens it, so that row sits evenly between its
    two lines (11px each way; check-rules R2, 27 Nov), with no extra gap before it */
 .v2 .hsc-s{display:flex;align-items:center;gap:var(--s-3);min-height:44px;margin-top:calc(-1 * var(--s-3));padding-top:var(--s-4);border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent);font-size:12.5px;line-height:1.45;color:var(--fg2)}
 .v2 .hsc-say{flex:1;min-width:0;display:flex;align-items:flex-start}
-.v2 .hsc-say .i{flex:none;margin:2px calc(var(--hsc-w) - 15px - 14px) 0 15px;color:var(--accent-mark,var(--accent))}
+.v2 .hsc-say .i{flex:none;margin:2px var(--s-3) 0 0;color:var(--accent-mark,var(--accent))}
 /* its words ease to a new line count rather than jump (grow()), the spark and words staying side by side */
 .v2 .hsc-say>.dm-grow{flex:1 1 auto;min-width:0;flex-direction:row;align-items:flex-start}
 .v2 .hsc-st{flex:1;min-width:0;text-wrap:pretty}
@@ -8192,8 +8201,8 @@
 /* Clean (owner, 21 Nov: "clean up the bottom part… make it look more like the Clean component… try not to break the text into
    three lines… if you have to, make the text span full width and add a button below that… Clean is just Soft with a different
    corner radius"). The account sits in an off-white head strip and the agent's next move in an off-white foot strip, each
-   under a hairline, edge to edge. In the foot its words run the strip's width (two lines at most) on the verdict's column, the
-   spark in the ring's, and its button (or Booked) sits under them on the same column. The factors are Clean's 10px rows with no
+   under a hairline, edge to edge. In the foot its words run the strip's width (two lines at most) 12px after the
+   spark, which sits on the content's left edge, and its button (or Booked) sits beside them on the content's right edge. The factors are Clean's 10px rows with no
    hairlines between them, under one gliding hover (hoverGlide); the ring's track is sunk with Clean's inner shadow */
 :root[data-style="clean"] .v2 .hsc.panel{padding:0 16px}
 :root[data-style="clean"] .v2 .hsc-ac{margin:0 -16px;padding:var(--strip-y) 16px;background:var(--strip);border-bottom:1px solid var(--line);border-radius:var(--r-card) var(--r-card) 0 0}
@@ -8212,7 +8221,7 @@
   .v2 .hsc-h~.hsc-l .hsc-k{flex-wrap:wrap;row-gap:var(--s-1)}
   .v2 .hsc-s{flex-wrap:wrap;row-gap:var(--s-2)}
   .v2 .hsc-say{flex:1 1 100%}
-  .v2 .hsc-s :is(.pill,.hsc-done){margin-left:var(--hsc-w)}
+  .v2 .hsc-s :is(.pill,.hsc-done){margin-left:var(--hsc-sw)}
 }
 /* ---------- Activity heatmap ---------- */
 .v2 .hmx{padding:var(--s-4);display:flex;flex-direction:column;gap:10px}
