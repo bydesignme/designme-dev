@@ -59,7 +59,8 @@ every session and every agent.
   Radial goals' centre figure (22px, weight 600, with no "of targets" under it) is a fourth (owner, 20 Nov: "bigger bolder
   text").
 - No monospace fonts in the interface, keyboard hints included. Code blocks and inline code are the exception.
-- Until a visitor picks a style, it follows their theme (owner, 4 Nov): light opens in Soft, dark opens in Blueprint; Blueprint's default accent is lime `#d4f84a`. Primary buttons use the accent, with
+- Until a visitor picks a style, the site opens in Clean, light or dark as their system is (owner, 2 Dec; it was Soft for light and
+  Blueprint for dark, 4 Nov). Blueprint's default accent is lime `#d4f84a`. Primary buttons use the accent, with
   `--on-accent` icons and text on accent fills: dark on Blueprint's lime, white on Soft's blue.
 - Greys: one neutral scale for the site chrome and Soft (no blue-tinted greys anywhere). Blueprint keeps its warm greys
   as their own named set.

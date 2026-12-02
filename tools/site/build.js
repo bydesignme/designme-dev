@@ -1183,7 +1183,7 @@ Every CSS variable starts with \`--dm-\` in every version, and in the React vers
 <title>Page not found · Designme.dev</title><meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>${require('./url-style.js').JS}</script>
-<script>try{var t=localStorage.getItem('dmui-theme'),s=localStorage.getItem('dmui-style');if(t)document.documentElement.setAttribute('data-theme',t);if(s==='blueprint')s='bp';if(s==='mine')s='soft';if(s!=='bp'&&s!=='soft'&&s!=='clean')s=(t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))==='dark'?'bp':'soft';document.documentElement.setAttribute('data-style',s)}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dmui-theme'),s=localStorage.getItem('dmui-style');if(t)document.documentElement.setAttribute('data-theme',t);if(s==='blueprint')s='bp';if(s==='mine')s='soft';if(s!=='bp'&&s!=='soft'&&s!=='clean')s='clean';document.documentElement.setAttribute('data-style',s)}catch(e){}</script>
 <style>
 ${fonts}
 :root{--bg:#fff;--fg:#121212;--dim:#525252;--stage:#fafafa;--line:rgba(18,18,18,.08);--ink:#121212;--on-ink:#fff;--focus:#858585;color-scheme:light}

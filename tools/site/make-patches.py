@@ -388,8 +388,9 @@ patch("""      c.querySelector('.comp-title').addEventListener('click', () => { 
 # ---------- restyle: Soft first, the site's pages in the sidebar, no saved list ----------
 # Soft is the style a first visit opens in; a visitor who picks Blueprint keeps it
 patch("""var st=localStorage.getItem("dmui-style");if(st)document.documentElement.setAttribute("data-style",st)""",
-      # until a visitor picks a style, it follows their theme: dark opens in Blueprint dark, light in Soft light (owner, 4 Nov)
-      """var st=localStorage.getItem("dmui-style")||((t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))==="dark"?"bp":"soft");if(st==="soft"||st==="mine")document.documentElement.setAttribute("data-style","soft");else if(st==="clean")document.documentElement.setAttribute("data-style","clean")""")
+      # until a visitor picks a style, the site opens in Clean, light or dark as their system is (owner, 2 Dec; was Soft for
+      # light and Blueprint for dark, 4 Nov)
+      """var st=localStorage.getItem("dmui-style")||"clean";if(st==="soft"||st==="mine")document.documentElement.setAttribute("data-style","soft");else if(st==="clean")document.documentElement.setAttribute("data-style","clean")""")
 # "Your theme" (st "mine") is Soft with a visitor's pasted shadcn/Tailwind v4 theme over the demos: build.js inlines the script
 # that applies it (tools/site/theme-bridge.js, previewScript) right after this one, so it is on before the page paints
 # the sidebar's call to action names what the agency builds, Astro first, for search (owner, 4 Nov)
