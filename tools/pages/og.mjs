@@ -21,7 +21,7 @@ const total = COMPONENTS.length, agents = SECTIONS.filter(s => s.kind === 'agent
 // and each component stopped at a moment that shows it whole (ms after it starts; shots.mjs picks the same moments)
 const COLS = [
   { x:40, y:560, items:[['trace-view', 11500]] },
-  { x:930, y:10, items:[['agent-tree', 12000], ['permission-gate', 4200], ['run-cost', 6000]] },
+  { x:930, y:10, items:[['delegation-tree', 12000], ['permission-gate', 4200], ['run-cost', 6000]] },
   { x:1394, y:64, items:[['context-meter', 10500], ['live-answer', 6500]] },
 ];
 const reg = name => {

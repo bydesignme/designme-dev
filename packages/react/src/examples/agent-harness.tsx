@@ -8,7 +8,7 @@ import {
   AgentHarness, type AgentHarnessBlock, type AgentHarnessConversation, type AgentHarnessPanel, type AgentHarnessState,
   type AgentHarnessStatus, type AgentHarnessTab
 } from '../components/agent-harness/AgentHarness';
-import type { AgentLane, LaneTone } from '../components/agent-lanes/AgentLanes';
+import type { AgentLane, LaneTone } from '../components/parallel-agents/ParallelAgents';
 import type { ArtifactVersion } from '../components/artifact-card/ArtifactCard';
 
 import type { DecisionQuestion } from '../components/decision-prompt/DecisionPrompt';
@@ -164,7 +164,7 @@ const PAST = (openDoc: () => void): Conv[] => [
     user(S.team.ask), say('s1', 'Three quick questions before I split the work.'),
     { key: 'dp', kind: 'decision-prompt', props: { questions: QUESTIONS, defaultAnswers: [0, 0, 0], startLabel: 'Starting the redesign', started: true, startedLabel: 'Started the redesign' } },
     say('s2', "I've handed the brief to three agents. Each one passes its work to the next."),
-    { key: 'al', kind: 'agent-lanes', props: { lanes: doneLanes(), seconds: 51 } },
+    { key: 'al', kind: 'parallel-agents', props: { lanes: doneLanes(), seconds: 51 } },
     say('s3', 'The reviewer signed off. The three files are ready for you to review.')
   ] },
   { id: 'dropoff', title: S.dropoff.title, state: 'done', context: 24, status: { state: 'done', label: 'Answered', meta: '3 sources' }, blocks: [
@@ -367,7 +367,7 @@ export default function AgentHarnessDemo() {
       // the lanes play a little faster than on their own card
       let lanes: AgentLane[] = LANES.map(p => ({ key: p.key, name: p.name, icon: p.icon, tone: p.tone, status: 'queued', activity: p.wait ?? 'Queued', done: 0, log: [] }));
       let handoff: { from: string; to: string; what: string } | undefined, secs = 0;
-      const show = () => t.put({ key: 'al', kind: 'agent-lanes', props: { lanes, handoff, seconds: secs } });
+      const show = () => t.put({ key: 'al', kind: 'parallel-agents', props: { lanes, handoff, seconds: secs } });
       const set = (key: string, more: Partial<AgentLane> | ((l: AgentLane) => Partial<AgentLane>)) => { lanes = lanes.map(l => l.key === key ? { ...l, ...(typeof more === 'function' ? more(l) : more) } : l); show(); };
       const t0 = performance.now(), clock = () => { const s = Math.floor((performance.now() - t0) / 1000); if (s !== secs) { secs = s; show(); t.status({ state: 'working', label: 'Agents working', meta: Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') }); } };
       const work = async (p: (typeof LANES)[number]) => {

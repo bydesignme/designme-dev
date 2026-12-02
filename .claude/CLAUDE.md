@@ -200,9 +200,9 @@ every session and every agent.
   collaborate join Phase II as well; Reactions and Context menu stay in Phase I. The owner is confirming the rest batch by batch; the Roadmap and the
   Changelog follow once the Phase I list is final.
 - Launch list (owner, 23 Nov): the site launches with these 35 components, and the rest follow one by one as "New component
-  live on DesignMe Dev" posts. Agent tree, Trace view, Agent lanes, Agent inbox, Thinking, Composer, Context meter, Web
-  search, Decision prompt, Attachment tray, Agent run timeline, Run cost, Scheduled runs, Reasoning trail, Model picker,
-  Permission gate, Plan review, Event calendar, File explorer, Command palette, Memory panel, Inline text diff, Terminal
+  live on DesignMe Dev" posts. Delegation tree, Trace view, Parallel agents, Approval queue, Thinking, Composer, Context meter, Web
+  search, Decision prompt, Attachment tray, Agent run timeline, Run cost, Recurring jobs, Reasoning trail, Model picker,
+  Permission gate, Plan review, Event calendar, File explorer, Command palette, Team memory, Inline text diff, Terminal
   stream, Live answer, Step loader, Thinking states, Source stack, Citation hover card, Answer action bar, Response
   versions, Feedback sheet, Tools and connections, Knowledge sources, Run drawer, Status pill. Toast (the Job toast) and Toast
   stack launch too (owner, 26 Nov), so 37 are live at launch. Eight components taken out
@@ -219,6 +219,12 @@ every session and every agent.
   harness; the Agent inbox view stays, so Draft review and Rewrite toolbar go live too (owner, 27 Nov). New components from the templates: the
   Whiteboard's tool rail and zoom bar, and the CRM's agent action cards; their buttons show hover and pressed states and link
   to nothing. Meeting card (the "live call") comes back too.
+- Five components are renamed (owner, 2 Dec: they shared affectUI's names), everywhere a visitor or installer reads them:
+  Agent tree is Delegation tree (`delegation-tree`), Agent lanes is Parallel agents (`parallel-agents`), Agent inbox is
+  Approval queue (`approval-queue`), Scheduled runs is Recurring jobs (`recurring-jobs`) and Memory panel is Team memory
+  (`team-memory`). Their old page and registry addresses redirect to the new ones (`_redirects`), and the CLI reads an old
+  name as the new one. The Sales CRM's own "Agent inbox" view keeps its label. Their class prefixes (`atr`, `aln`, `aib`,
+  `shx`, `mmx`) don't spell the old names and stay.
 - What is live (owner, 24 Nov): each component has a live flag in the build. Only live components are in the library, the
   sidebar, search, the registry index, the installs and the sitemap; the others stay in the code, unlisted and unpublished
   (their pages send visitors on to `/library`), until their post goes out. At launch the 37 above are live. Making one live
@@ -226,7 +232,7 @@ every session and every agent.
   At launch the library is one list with no "Agent components / App basics" split, and copy says "37 components" without
   the agent / app-basic breakdown, because only one app basic (Event calendar) is live; the split comes back when more are
   (owner, 24 Nov).
-- Soft keeps its look; the "Soft refreshed" lab is dropped. Six components have their Studio touches (Agent tree,
+- Soft keeps its look; the "Soft refreshed" lab is dropped. Six components have their Studio touches (Delegation tree,
   Agent run timeline, Status pill, Context meter, Run cost, Meeting card); the others render with Studio's tokens and get
   theirs later.
 
@@ -262,7 +268,7 @@ every session and every agent.
   hand of slides): its animations happen within it.
 - A showcase can run longer and show more of the component working (several lanes, not one), and switch styles (Blueprint,
   Soft, Studio) and light and dark during the video. A component shown with others keeps them only where the setting needs
-  them (Agent lanes doesn't need the inbox above it).
+  them (Parallel agents doesn't need the inbox above it).
 - Two video formats (owner, 1 Dec, with two reference reels):
   - Components stay steady: the component sits centred on a plain light background and the camera is still. It pushes in
     on the one item that is acting, holds still while it changes state in place, and goes back out. No pans and no drift.
@@ -299,7 +305,7 @@ every session and every agent.
   carries on when the pointer leaves. Demo timing goes through the controller's waits (`c.wait`, `c.later`, `c.every`,
   `c.loop`, story beats; `useStory` in React), so the hold reaches it.
 - Except an agent at work (owner, 3 Nov): agent progress and loading demos (`DM.PLAYS`: Status pill, Step loader, Thinking,
-  Reasoning trail, Agent lanes, Agent run timeline, Trace view, Agent tree, Run queue, Terminal stream, Browser session,
+  Reasoning trail, Parallel agents, Agent run timeline, Trace view, Delegation tree, Run queue, Terminal stream, Browser session,
   Action log, Attachment tray, Live answer, Agent harness; `useStory(ref, run, { hold: false })` in React) keep playing while the pointer
   rests on them.
 - Loader text, the words that say what is running ("Writing the findings…", "Searching…"), uses the highlight sweep

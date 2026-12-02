@@ -6,7 +6,7 @@ Designme.dev docs. The same page with navigation: https://designme.dev/docs/intr
 
 ## What it is
 
-55 free components: 39 for the agent itself, like status pills, reasoning trails, agent trees, permission gates, plan reviews and run costs, and 16 app basics around it.
+55 free components: 39 for the agent itself, like status pills, reasoning trails, delegation trees, permission gates, plan reviews and run costs, and 16 app basics around it.
 
 Every component plays as a demo in the [library](https://designme.dev/library), and has a page of its own with its install command, React props, code and questions.
 
@@ -42,9 +42,9 @@ Each style has a light and a dark theme. Switch them in the header of any page h
 
 - [Thinking](https://designme.dev/components/thinking.md)
 - [Reasoning trail](https://designme.dev/components/reasoning-trail.md)
-- [Agent lanes](https://designme.dev/components/agent-lanes.md)
-- [Agent tree](https://designme.dev/components/agent-tree.md)
-- [Agent inbox](https://designme.dev/components/agent-inbox.md)
+- [Parallel agents](https://designme.dev/components/parallel-agents.md)
+- [Delegation tree](https://designme.dev/components/delegation-tree.md)
+- [Approval queue](https://designme.dev/components/approval-queue.md)
 - [Trace view](https://designme.dev/components/trace-view.md)
 - [Web search](https://designme.dev/components/web-search.md)
 - [Agent run timeline](https://designme.dev/components/agent-run-timeline.md)
@@ -76,10 +76,10 @@ Each style has a light and a dark theme. Switch them in the header of any page h
 - [Zoom bar](https://designme.dev/components/zoom-bar.md)
 - [Run drawer](https://designme.dev/components/run-drawer.md)
 - [Command palette](https://designme.dev/components/command-palette.md)
-- [Memory panel](https://designme.dev/components/memory-panel.md)
+- [Team memory](https://designme.dev/components/team-memory.md)
 - [Tools and connections](https://designme.dev/components/tool-connections.md)
 - [Knowledge sources](https://designme.dev/components/knowledge-sources.md)
-- [Scheduled runs](https://designme.dev/components/scheduled-runs.md)
+- [Recurring jobs](https://designme.dev/components/recurring-jobs.md)
 - [File explorer](https://designme.dev/components/file-explorer.md)
 
 There are also 16 app basics for the product around the agent: charts and tables, dates, forms and inputs, collaboration and product. They are all in the [library](https://designme.dev/library#s-charts).

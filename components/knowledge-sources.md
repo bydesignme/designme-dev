@@ -394,9 +394,9 @@ export function KnowledgeSources({ sources, onUpload, onAddWebsite, address, def
 - [Zoom bar](https://designme.dev/components/zoom-bar.md): Undo, redo, zoom and fit in one floating bar for a canvas.
 - [Run drawer](https://designme.dev/components/run-drawer.md): A workflow's run under its canvas: the steps, the log and the data.
 - [Command palette](https://designme.dev/components/command-palette.md): Jump anywhere or hand a task to the agent from one box.
-- [Memory panel](https://designme.dev/components/memory-panel.md): What the agent remembers about your team, editable and removable.
+- [Team memory](https://designme.dev/components/team-memory.md): What the agent remembers about your team, editable and removable.
 - [Tools and connections](https://designme.dev/components/tool-connections.md): The tools the agent can reach, and how much it may do with each.
-- [Scheduled runs](https://designme.dev/components/scheduled-runs.md): Tasks the agent runs on a schedule, with their last result and a switch.
+- [Recurring jobs](https://designme.dev/components/recurring-jobs.md): Tasks the agent runs on a schedule, with their last result and a switch.
 - [File explorer](https://designme.dev/components/file-explorer.md): Project files, with the ones the agent touched marked.
 
 All components: https://designme.dev/llms.txt

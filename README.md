@@ -1,7 +1,7 @@
 # designme.dev
 
 Free, MIT-licensed UI components for products built around AI agents. 55 of them: 39 agent components (status pills,
-reasoning trails, agent trees, permission gates, plan reviews, run costs and more) and 16 app basics around them (charts and tables, dates, forms and inputs, collaboration and product).
+reasoning trails, delegation trees, permission gates, plan reviews, run costs and more) and 16 app basics around them (charts and tables, dates, forms and inputs, collaboration and product).
 
 Each one comes as plain HTML, CSS and JavaScript, as a typed React component, or as an Astro component. Every component
 comes in three styles, Soft, Blueprint and Studio, with light and dark mode.

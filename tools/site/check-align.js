@@ -24,7 +24,7 @@ if (!ids.length) { console.error('IDS=<card ids> required'); process.exit(2); }
 function sample(id){
   const comp = document.querySelector(`.comp[data-v2="${id}"]`), sin = comp.querySelector('.v2.stage-in');
   const out = [];
-  // (while something in the card plays, only the baselines are checked, so a card whose demo never settles, like Agent lanes'
+  // (while something in the card plays, only the baselines are checked, so a card whose demo never settles, like Parallel agents'
   // tracks, still has its head checked; two words are compared unless something between them and the row they share is
   // moving: an animation of position or size on one of them and not the other. A fade, a colour, a pseudo-element's
   // highlight gliding behind a list, or a move of the whole row does not shift one word against the other)
@@ -56,7 +56,7 @@ function sample(id){
   // words and controls a script places by coordinates (a chart's axis labels round a radar, a point's label) sit where the chart's
   // geometry puts them, not on the card's columns, so they are left out of the column checks
   const placed = e => { for (let a = e; a && a !== card; a = a.parentElement) if (/(^|;)\s*(left|--x0)\s*:/.test(a.getAttribute('style') || '')) return true; return false; };
-  // baselines (owner, 23 Nov: Agent lanes' "0:05" sat 2px above "3 agents working"): words that sit side by side on one line
+  // baselines (owner, 23 Nov: Parallel agents' "0:05" sat 2px above "3 agents working"): words that sit side by side on one line
   // share one baseline, whatever their sizes. A row with align-items:center centres each box, so a 12.5px time beside a 14px
   // title ends up with its baseline higher; the centres check above can't see that, since the centres do match.
   //  - each run of words (a text node on one line) is measured by its baseline: a zero-size probe placed in the text's
@@ -229,7 +229,7 @@ function sample(id){
     const boxes = A.filter(a => !inStrip(a.e) && !fl(a.e)).map(a => { const d = own(a, drawn(a)); return Object.assign(clip(a.e, d), { noRight:d.noRight, alt:d.alt && clip(a.e, d.alt) }); });
     const fill = (cs, cbgOk) => !((cs.backgroundColor === 'rgba(0, 0, 0, 0)' || (!cbgOk && cs.backgroundColor === cbg)) && !(parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0) && !shade(cs));
     // a row's hover or selected fill reaches 8px out round the row, into the padding, while the row's content keeps the card's
-    // 16px column (owner, 26 Nov: "none of the padding makes sense again", on Agent tree's rows pushed 8px in to keep their
+    // 16px column (owner, 26 Nov: "none of the padding makes sense again", on Delegation tree's rows pushed 8px in to keep their
     // fills inside it). Such a fill (half the card wide or more, no edge or lift of its own, a quiet inset ring at most, its
     // content 6px or more inside it) is not the content's edge: what it holds is measured as it is
     // (what it holds is read from what is drawn: its words, icons and filled marks, not the boxes they sit in)

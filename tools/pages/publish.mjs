@@ -32,6 +32,8 @@ for (const dir of ['components/thumbs', 'components/og', ...fs.readdirSync(path.
     if (UNLISTED.includes(name)) fs.rmSync(path.join(ROOT, dir, f));
   }
 }
+// components renamed on 2 Dec (they shared affectUI's names): old name, new name
+const RENAMED = { 'agent-tree':'delegation-tree', 'agent-lanes':'parallel-agents', 'agent-inbox':'approval-queue', 'scheduled-runs':'recurring-jobs', 'memory-panel':'team-memory' };
 fs.writeFileSync(path.join(ROOT, '_redirects'), [
   '# written by tools/pages/publish.mjs',
   '# the Fundraising CRM template is off the site for now (owner, 9 Nov); its code is in tools/pages/src/templates/fundraising-crm',
@@ -56,6 +58,10 @@ fs.writeFileSync(path.join(ROOT, '_redirects'), [
   '# section it was in in the library, and its Markdown copy to the library',
   ...[['thread-panel', 's-conversation'], ['image-generation', 's-conversation'], ['tool-call', 's-conversation'], ['voice-capture', 's-conversation'], ['voice-orb', 's-conversation'], ['prompt-starters', 's-conversation'], ['prompt-library', 's-conversation'], ['browser-session', 's-status'], ['run-summary', 's-status'], ['agent-phases', 's-status'], ['action-log', 's-status'], ['run-queue', 's-status'], ['error-recovery', 's-status'], ['change-review', 's-review'], ['human-handoff', 's-review'], ['design-tuner', 's-review'], ['launch-checklist', 's-review'], ['steering', 's-review'], ['design-review', 's-review'], ['code-viewer', 's-data'], ['field-extraction', 's-data'], ['step-inspector', 's-workspace'], ['model-compare', 's-workspace'], ['color-picker', 's-forms'], ['onboarding-checklist', 's-product']]
     .filter(([n]) => !LIVE.has(n) && !UNLISTED.includes(n)).flatMap(([n, s]) => [`/components/${n} /library${site.sections.some(x => x.id === s) ? '#' + s : ''} 301`, `/components/${n}.md /library 301`]),
+  '# five components were renamed (owner, 2 Dec): their old pages, Markdown copies and registry files (which the CLI and the',
+  '# shadcn CLI fetch) go to the new ones',
+  ...Object.entries(RENAMED).flatMap(([o, n]) => LIVE.has(n) ? [`/components/${o} /components/${n} 301`, `/components/${o}.md /components/${n}.md 301`,
+    ...['', 'react/', 'astro/', 'shadcn/', 'shadcn/astro/'].map(r => `/r/${r}${o}.json /r/${r}${n}.json 301`)] : [`/components/${o} /library 302`, `/components/${o}.md /library 302`]),
   '# the docs start at their introduction',
   '/docs /docs/introduction 302', '/docs/ /docs/introduction 302', ''
 ].join('\n'));

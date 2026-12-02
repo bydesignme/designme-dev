@@ -1024,15 +1024,15 @@ patch("""    const LOG = [
         ['improved','Success, warning and error colours are more saturated in both themes, and warning bars and dots use a brighter orange'],
         ['new','Photo avatars for the people in the demos on the site. Installed components keep their initials'],
         ['new','Desktop, Tablet and Mobile previews on the pages of the full-screen components',['Agent harness','Automation canvas','Canvas toolbar','Event calendar','Kanban board','Rich text editor']],
-        ['improved','Agents at work keep playing while your mouse rests on them, like Status pill, Thinking and Agent lanes'] ] },
+        ['improved','Agents at work keep playing while your mouse rests on them, like Status pill, Thinking and Parallel agents'] ] },
       { v:'v0.14', d:'30 October 2026', t:'Design switches', items:[
-        ['new','A design switch on ten cards to try other designs of the same component. The first, Default, is what the CLI installs',['Agent tree','Eval results','Agent settings','Attachment tray','Agent lanes']],
+        ['new','A design switch on ten cards to try other designs of the same component. The first, Default, is what the CLI installs',['Delegation tree','Eval results','Agent settings','Attachment tray','Parallel agents']],
         ['improved','No coloured glows: pulsing rings pulse in a neutral grey, and running bars and steps lose their coloured halos'],
         ['improved','Fields look the same everywhere: white with a quiet grey edge, a step stronger on focus',['Automation canvas','Set limit','Event calendar','Kanban board']] ] },
       { v:'v0.13', d:'29 October 2026', t:'Calmer fields and livelier demos', items:[
         ['improved','Demos hold still while your mouse rests on a component, so nothing moves under the pointer, and carry on when it leaves'],
         ['improved','Fields have a dimmed grey edge that turns a step stronger on focus, and only the keyboard shows a focus ring, in grey'],
-        ['improved','Livelier demos',['Trace view','Agent lanes','Thinking','Command palette','Terminal stream','Attachment tray','Agent run timeline','Memory panel']],
+        ['improved','Livelier demos',['Trace view','Parallel agents','Thinking','Command palette','Terminal stream','Attachment tray','Agent run timeline','Team memory']],
         ['improved','Grey borders and hairlines are half as strong, with one light grey behind hovered rows'] ] },
       { v:'v0.12', d:'25 to 27 October 2026', t:'Keyboard, phones and a new logo', items:[
         ['improved','Phone layouts',['Event calendar','Kanban board','Task table','Agent harness','Details panel']],
@@ -1050,7 +1050,7 @@ patch("""    const LOG = [
         ['improved','Components keep their height when they end on something shorter, so they stay centred'],
         ['improved','Text on a picked accent colour is chosen for contrast, so violet, rose and green get white text'] ] },
       { v:'v0.10', d:'23 October 2026', t:'New components and a calmer site', items:[
-        ['new','New components',['Model picker','Answer action bar','Inline text diff','Draft review','Agent tree','Agent inbox','Eval results','Knowledge sources','Scheduled runs','Segmented control','OTP field','Multi-select','Profile menu','Filter menu','Trace view','Terminal stream']],
+        ['new','New components',['Model picker','Answer action bar','Inline text diff','Draft review','Delegation tree','Approval queue','Eval results','Knowledge sources','Recurring jobs','Segmented control','OTP field','Multi-select','Profile menu','Filter menu','Trace view','Terminal stream']],
         ['improved','A calmer site: 14px type, one 1400px width, and Changelog, Roadmap and FAQ in the sidebar'],
         ['new','The FAQ is a page of its own'],
         ['improved','Composer, Thinking and Context meter reworked as our own designs',['Composer','Thinking','Context meter']],
@@ -1580,7 +1580,7 @@ patch(
   """      let shown = 0;
       $$('.lib-sec').forEach(sec => {""",
   """      let shown = 0;
-      const lead = $('#launch'), WEEK = ['agent-tree','trace-view','agent-lanes','permission-gate','run-cost','agent-inbox'];
+      const lead = $('#launch'), WEEK = ['delegation-tree','trace-view','parallel-agents','permission-gate','run-cost','approval-queue'];
       if (lead){
         if (mode === 'recent') [...lead.querySelectorAll('.comp')].forEach(c => { const g = c.dataset.home && $('#' + c.dataset.home + ' .grid'); if (g) g.appendChild(c); });
         else WEEK.forEach(id => { const c = $(`.comp[data-v2="${id}"]`); if (c) lead.appendChild(c); });

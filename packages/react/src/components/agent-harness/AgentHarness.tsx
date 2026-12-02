@@ -5,7 +5,7 @@ import { useControllable, useCopied, useIsoLayoutEffect, useReducedMotion } from
 import { Icon, type IconName } from '../../lib/icons';
 import { Fold, Spin, Swap, Think, Tip, enter } from '../../lib/motion';
 import { usePopover } from '../../lib/popover';
-import { AgentLanes, type AgentLanesProps } from '../agent-lanes/AgentLanes';
+import { ParallelAgents, type ParallelAgentsProps } from '../parallel-agents/ParallelAgents';
 import { ArtifactCard, type ArtifactCardProps } from '../artifact-card/ArtifactCard';
 import { Composer, type ComposerAttachment, type ComposerProps } from '../composer/Composer';
 import { DecisionPrompt, type DecisionPromptProps } from '../decision-prompt/DecisionPrompt';
@@ -37,7 +37,7 @@ export type AgentHarnessBlock = { key: string } & (
   | { kind: 'source-stack'; props: SourceStackProps }
   | { kind: 'artifact-card'; props: ArtifactCardProps }
   | { kind: 'decision-prompt'; props: DecisionPromptProps }
-  | { kind: 'agent-lanes'; props: AgentLanesProps }
+  | { kind: 'parallel-agents'; props: ParallelAgentsProps }
   /** Anything else, as it is */
   | { kind: 'node'; node: ReactNode }
 );
@@ -152,7 +152,7 @@ function Message({ b }: { b: AgentHarnessBlock }) {
     case 'source-stack': return <SourceStack {...b.props} />;
     case 'artifact-card': return <ArtifactCard {...b.props} />;
     case 'decision-prompt': return <DecisionPrompt {...b.props} />;
-    case 'agent-lanes': return <AgentLanes {...b.props} />;
+    case 'parallel-agents': return <ParallelAgents {...b.props} />;
     case 'node': return <>{b.node}</>;
     default: return null;
   }

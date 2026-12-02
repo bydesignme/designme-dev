@@ -34,11 +34,11 @@ ${head('Agent ops', 'Pricing page redesign, sprint 14. 6 agents and 12 people on
   ${comp('stat-cards')}
   ${comp('line-chart', { span:8 })}
   ${comp('health-score', { span:4 })}
-  ${comp('agent-tree', { span:12 })}
+  ${comp('delegation-tree', { span:12 })}
   ${comp('bar-chart', { span:4 })}
   ${comp('donut-chart', { span:4 })}
   ${comp('run-cost', { span:4 })}
-  ${comp('agent-lanes', { span:12 })}
+  ${comp('parallel-agents', { span:12 })}
   ${comp('task-table', { span:12 })}
 </div>`;
 
@@ -95,7 +95,7 @@ const inbox = () => `
 <div class="ti">
   <aside class="ti-list" aria-label="Runs">
     <div class="ti-lh"><h2>Runs</h2><div class="seg2 tp-seg" role="group" aria-label="Show"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Mine</button><button type="button" aria-pressed="false">Team</button></div></div>
-    ${comp('agent-inbox')}
+    ${comp('approval-queue')}
     ${comp('notifications')}
   </aside>
   <section class="ti-detail" aria-label="Redesign the pricing page">
@@ -135,7 +135,7 @@ const BODIES = { 'agent-ops':agentOps, chat, inbox, crm };
 const ICONS = { 'agent-ops':'gauge', chat:'comment', inbox:'mail', crm:'users' };
 const LAYOUT = { 'agent-ops':'page', chat:'full', inbox:'full', crm:'page' };
 const SEO = {
-  'agent-ops':['Agent ops dashboard template, HTML and React | Designme.dev', 'A free agent operations dashboard made of designme.dev components: run stats, an agent tree, the run queue, spend, charts and a health score.'],
+  'agent-ops':['Agent ops dashboard template, HTML and React | Designme.dev', 'A free agent operations dashboard made of designme.dev components: run stats, a delegation tree, the run queue, spend, charts and a health score.'],
   chat:['AI chat workspace template, HTML and React | Designme.dev', 'A free AI chat workspace made of designme.dev components: past chats, live answers with tool calls and artifacts, the composer, sources and reasoning.'],
   inbox:['Agent inbox template, HTML and React | Designme.dev', 'A free agent inbox made of designme.dev components: runs that need you, a plan to review, a permission gate and a hand-off to a person.'],
   crm:['AI CRM home template, HTML and React | Designme.dev', 'A free CRM home made of designme.dev components: an account table, a signup funnel, an activity heatmap, an agenda and an agent summary.'],

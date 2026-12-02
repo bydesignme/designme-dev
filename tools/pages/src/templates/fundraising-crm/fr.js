@@ -938,7 +938,7 @@
     };
   }
 
-  /* ---------- Agent inbox: Agent inbox's grouped list on the left, the selected item opened as a conversation on the right ---------- */
+  /* ---------- Agent inbox: Approval queue's grouped list on the left, the selected item opened as a conversation on the right ---------- */
   const ibv = $('#fr-v-inbox', app), ibx = $('.fr-aib', app), igs = $('.aib-gs', ibx), ipv = $('.fr-ipv', app);
   const IBG = [['intro', 'Intro requests'], ['follow', 'Follow-ups after meetings'], ['nudge', 'Nudges for quiet funds'], ['reply', 'Term sheet replies'], ['book', 'Meetings to book'], ['fix', 'Pipeline fixes'], ['done', 'Done']];
   const IBS = { intro:['intro request'], follow:['follow-up'], nudge:['nudge'], reply:['reply', 'replies'], book:['meeting to book', 'meetings to book'], fix:['fix', 'fixes'] };

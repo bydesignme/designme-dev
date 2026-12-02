@@ -79,8 +79,8 @@ const bentoCss = BENTO_H.bands.map(([b], i) => i ? `@media (max-width:${BENTO_H.
 // chosen to end close to level while every card plays (owner, 20 Nov: "do not leave spaces"): each candidate's height was
 // sampled live for 110 seconds, every card in view, at a stack's width in each style, and these twelve, in these stacks,
 // keep the stacks' feet within about 70px of each other for 90% of the time, also when the cards start at different
-// moments. Agent tree (it grows by 260px over its run and starts again), Trace view (its detail lifts it by 390px for a few
-// seconds), Eval results and Agent inbox (each empties for a moment as it starts again) are left out, and so is Top pages
+// moments. Delegation tree (it grows by 260px over its run and starts again), Trace view (its detail lifts it by 390px for a few
+// seconds), Eval results and Approval queue (each empties for a moment as it starts again) are left out, and so is Top pages
 // (its ranks are set in monospace). Three stacks from
 // 1440px (the first wider, for Activity heatmap), two from 1100px (placed by the script under the bento), one below, in the
 // three stacks' order. When a card here changes its height, sample them again and choose again.
@@ -89,25 +89,25 @@ const bentoCss = BENTO_H.bands.map(([b], i) => i ? `@media (max-width:${BENTO_H.
 // picker and Terminal stream change height by 110 to 340px as they play and are left out. Run cost sits in the first, wider
 // stack, where its Raise cap button has room. Sampled for 60 seconds at 1440 with every card in view, the three stacks' feet
 // were within about 45px of each other half of the time and 80px nine times in ten in Soft and Blueprint (their average
-// bottoms within 25px), and about 70px and 113px in Studio, whose taller Knowledge sources and Scheduled runs lift the third stack.
-// Knowledge sources, Plan review, Inline text diff, Agent lanes and Scheduled runs each still move by 35 to 90px as they play,
+// bottoms within 25px), and about 70px and 113px in Studio, whose taller Knowledge sources and Recurring jobs lift the third stack.
+// Knowledge sources, Plan review, Inline text diff, Parallel agents and Recurring jobs each still move by 35 to 90px as they play,
 // so no choice of these twelve keeps the feet within 24px all the time. Since 26 Nov each card keeps the room its component
 // takes at its tallest, with the component centred in it, and the stacks end level, so these moves stay inside their cards
 // (run tools/site/measure-bento.js when a card here changes its height or a card is swapped)
 const BENTO3 = [
-  ['event-calendar', 'run-cost', 'run-drawer', 'agent-lanes'],
-  ['tool-connections', 'memory-panel', 'plan-review', 'inline-text-diff'],
-  ['agent-run-timeline', 'scheduled-runs', 'file-explorer', 'knowledge-sources'],
+  ['event-calendar', 'run-cost', 'run-drawer', 'parallel-agents'],
+  ['tool-connections', 'team-memory', 'plan-review', 'inline-text-diff'],
+  ['agent-run-timeline', 'recurring-jobs', 'file-explorer', 'knowledge-sources'],
 ];
 const BENTO2 = [
-  ['event-calendar', 'knowledge-sources', 'run-drawer', 'tool-connections', 'run-cost', 'scheduled-runs'],
-  ['memory-panel', 'agent-run-timeline', 'plan-review', 'file-explorer', 'agent-lanes', 'inline-text-diff'],
+  ['event-calendar', 'knowledge-sources', 'run-drawer', 'tool-connections', 'run-cost', 'recurring-jobs'],
+  ['team-memory', 'agent-run-timeline', 'plan-review', 'file-explorer', 'parallel-agents', 'inline-text-diff'],
 ];
 if ([...BENTO3.flat()].sort().join() !== [...BENTO2.flat()].sort().join()) throw new Error('landing: the bento\'s two layouts hold different cards');
 const BENTO = BENTO3.map(stack => stack.map(comp));
 // on phones the hero shows three of them, in this order, and the others are neither shown nor loaded (owner, 2 Dec: "way too
 // many of them in the hero section")
-const PHONE_CARDS = ['agent-run-timeline', 'agent-lanes', 'run-cost'];
+const PHONE_CARDS = ['agent-run-timeline', 'parallel-agents', 'run-cost'];
 if (!PHONE_CARDS.every(id => BENTO3.flat().includes(id))) throw new Error('landing: a phone card is not in the bento');
 // the templates' views, whole apps made of the components, each shown live in one frame on its own, without the app's sidebar
 // (?embed=1&nav=0, and ?view= picks the view), so they read as the many views of one product (owner, 21 Nov: "show them, oh wow,
@@ -259,7 +259,7 @@ const jsonld = [
     <script is:inline>
     // the section headings at 14px, as the type rule sets text everywhere else, to compare with the large ones: /?headings=small
     if (/[?&]headings=small(&|$)/.test(location.search)) document.documentElement.setAttribute('data-lp-h', 'small');
-    // the library used to be here: its old addresses (/#/changelog, /#s-status, /#/agent-tree, /?q=…) open it at /library
+    // the library used to be here: its old addresses (/#/changelog, /#s-status, /#/delegation-tree, /?q=…) open it at /library
     (function(){ var h = location.hash, q = /[?&]q=/.test(location.search); if (q || /^#(\/|s-|c-|components$)/.test(h)) location.replace('/library' + location.search + h); })();
     </script>
     <script async src="https://plausible.io/js/pa-0ymYxWA7A4pvtqpGbOCwQ.js"></script>

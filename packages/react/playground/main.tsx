@@ -8,7 +8,7 @@ import { Seg } from '../src/lib/motion';
 // every file in src/examples named after a registry item is one card, in the site's order
 const examples = import.meta.glob<{ default: ComponentType }>('../src/examples/*.tsx', { eager: true });
 // the cards that span the full width on designme.dev
-const WIDE = new Set(['agent-lanes', 'agent-run-timeline', 'task-table', 'automation-canvas', 'stat-cards', 'account-table', 'date-range-picker',
+const WIDE = new Set(['parallel-agents', 'agent-run-timeline', 'task-table', 'automation-canvas', 'stat-cards', 'account-table', 'date-range-picker',
   'event-calendar', 'buttons', 'kanban-board', 'pricing-cards', 'agent-harness', 'terminal-stream', 'rich-text-editor',
   'context-switcher', 'banner', 'design-tuner', 'human-handoff']);
 ['canvas-toolbar', 'image-generation', 'run-drawer', 'meeting-card'].forEach(n => WIDE.add(n));

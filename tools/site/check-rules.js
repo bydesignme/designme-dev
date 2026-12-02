@@ -300,7 +300,7 @@ function rulesLib(){
       // at the end of a button) may sit as close to the side as it sits to the top and bottom: the corners stay concentric)
       if (it.k === 'shape' && !big && (it.shape.radius >= .4 * Math.min(W(it.q), H(it.q)) || it.el.matches('button,.pill,.ib,.kbd'))){ const v = Math.min(q.t - c.edge.t, c.edge.b - q.b); if (v >= 2) mn = { h:Math.min(mn.h, v - .5), v:mn.v }; }
       // (a row's hover or selected fill in a card, strip or band reaches 8px out round the row, into the padding, while the row's
-      // content stays on the shape's 16px column (owner, 26 Nov: "none of the padding makes sense again", on Agent tree's rows
+      // content stays on the shape's 16px column (owner, 26 Nov: "none of the padding makes sense again", on Delegation tree's rows
       // pushed 8px in to keep their fills inside it). Such a fill (a row with no edge or lift of its own, a quiet ring at most)
       // may sit 8px from the sides, as long as everything drawn in it keeps the full inset from the shape's edges: on those
       // sides the content is what is measured, not the fill)

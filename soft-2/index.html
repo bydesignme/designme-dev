@@ -322,7 +322,7 @@ th:last-child>.col-rz{display:none}
 .seg2 button[aria-pressed="true"]{color:var(--fg)}
 .seg2 .knob{position:absolute;top:2px;bottom:2px;border-radius:var(--r-pill);background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.08);transition:left var(--t) var(--ease),width var(--t) var(--ease)}
 .seg button:focus-visible,.seg2 button:focus-visible{outline-offset:-2px;border-radius:var(--r-pill)}
-/* underline tabs (owner, 28 Nov; Notifications first, then Run drawer and Memory panel): a row of tabs under a card's head, on a
+/* underline tabs (owner, 28 Nov; Notifications first, then Run drawer and Team memory): a row of tabs under a card's head, on a
    hairline that runs edge to edge, the picked tab's 2px line sliding along it. A tab's words are muted, and the picked one (or
    one under the pointer) is the text colour. Each component sets the row's margins so its hairline reaches its card's edges
    and the first tab's words start on the content's 16px column. Studio puts the row in the head strip, on its off-white, and
@@ -392,7 +392,7 @@ th:last-child>.col-rz{display:none}
 /* a shut fold is hidden as well as clear once it has folded, so Tab passes over what is inside it */
 .fold.shut{grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows var(--t) var(--ease),opacity var(--t) var(--ease),visibility 0s var(--t)}
 
-/* grow(): a container that grows with its content, eased (any component; Plan review and Agent tree use it) */
+/* grow(): a container that grows with its content, eased (any component; Plan review and Delegation tree use it) */
 .growing{overflow:clip;overflow-clip-margin:6px;--grow-t:.55s}
 .growing>.dm-grow{display:flex;flex-direction:column;gap:inherit;flex:none}
 /* a foot marked .mx-foot (a footer strip at the card's bottom) rides the card's bottom edge while the card springs to a change
@@ -1030,7 +1030,7 @@ th:last-child>.col-rz{display:none}
 :root[data-style="studio"] .ctm-go:not(.warn):hover{background:linear-gradient(180deg,var(--btn2-1),var(--btn2-2));box-shadow:var(--btn2-hover)}
 :root[data-style="studio"] .ctm-go:not(.warn):active{box-shadow:var(--btn2-press)}
 @media (prefers-reduced-motion:reduce){:root[data-style="studio"] :is(.ctm-pop,.ctm-bar i,.ctm-tg){transition:none!important}}
-/* ---------- Agent tree ---------- */
+/* ---------- Delegation tree ---------- */
 /* an orchestrator and the agents it hands work to, as a tree that grows while the run plays: a header with the run's title,
    its status, the time and the total cost, then the tree. A parent's line runs down from its mark and each child branches
    off it; Soft turns each corner with a curve, Blueprint cuts it at 45 degrees. A line is one tint (the accent mixed into
@@ -1200,7 +1200,7 @@ th:last-child>.col-rz{display:none}
 :root[data-style="studio"] .atr-ct:not(.bare){padding-bottom:7px}
 :root[data-style="studio"] .atr-cm:not(.bare){padding:16px 16px 12px}
 :root[data-style="studio"] .atr-cm:not(.bare) .atr-h{padding:0}
-/* ---------- Agent tree designs ---------- */
+/* ---------- Delegation tree designs ---------- */
 /* the card's design switch: Default, Cost tree and Cost map, with the switch under the tree (on designme.dev it is the
    card's footer tabs). Each design sits centred in the room the card keeps for the tallest of them, and grows from there
    with its content, up and down alike (owner, 17 Nov) */
@@ -1304,7 +1304,7 @@ th:last-child>.col-rz{display:none}
 :root[data-style="bp"] .atr-cm-b{clip-path:inset(0 calc(100% - var(--w,0px) + 2px) 0 0);transition-duration:.45s;transition-timing-function:steps(5,end)}
 :root[data-style="bp"] .atr-cm-b[data-s="fail"] .bg{background-image:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--bad) 14%,transparent) 4px 5px)}
 :root[data-style="bp"] .atr-cm-lg .own{border-radius:0}
-/* ---------- Agent inbox ---------- */
+/* ---------- Approval queue ---------- */
 /* every run in one list, grouped by what it needs: Needs you, Running, Done. A run glides to its new group when it moves.
    The card sits on two columns (owner, 18 Nov), its content 16px from every edge: the head's neutral mark in a 28px column
    with the agents' marks under it, and the title and each run's words 12px after it; the buttons and the clocks end on the
@@ -1949,7 +1949,7 @@ th:last-child>.col-rz{display:none}
 .ccx-fl .flag{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px color-mix(in srgb,var(--line) 50%,transparent)}
 /* Studio: equal padding (owner, 17 Nov): its content 20px in from every edge */
 :root[data-style="studio"] .ccx.panel{padding:9px 10px 18px 6px}
-/* ---------- Agent lanes ---------- */
+/* ---------- Parallel agents ---------- */
 /* each agent has its own hue (--c, with its tint --cb): its badge, its track, its tag and its stretch of the relay line that
    joins the badges. A hand-off sends a light down that line from one agent to the next, and the stretch it crossed stays lit */
 /* the card's content, the head and the lanes, sits 16px in from every edge: each lane's badge starts and its tag ends on the
@@ -2127,7 +2127,7 @@ th:last-child>.col-rz{display:none}
 :root[data-style="studio"] .aln-tr i{transition:background-color var(--t-fast) var(--ease)}
 :root[data-style="studio"] .aln-row:hover .aln-tr i:not(.on){background:color-mix(in srgb,var(--fg) 10%,transparent)}
 @media (max-width:400px){:root[data-style="studio"] .aln.panel .aln-t{margin-left:16px}}
-/* ---------- Agent lanes designs ---------- */
+/* ---------- Parallel agents designs ---------- */
 /* the card's three designs, picked in the switch under it: Default (the component above, as it ships), Swimlanes and Crew, each filling the width and
    centred in the room kept for the tallest of them */
 .dm.aln-dm{min-height:0}
@@ -6923,7 +6923,7 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 :root[data-style="studio"] .rdr-ask .pill.line:active{box-shadow:var(--btn2-press)}
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov) */
 :is(.rdr,.rdr-dw) :is(.ib,.pill):active,:root[data-style="studio"] :is(.rdr,.rdr-dw) .ib:active{transform:none}
-/* ---------- Memory panel ---------- */
+/* ---------- Team memory ---------- */
 /* each memory shows where it came from, as that source's own mark (Slack, Figma, GitHub, Notion, Linear, Drive) or an icon
    (something said in chat, an edit), and its kind in the kind's colour (--k). A memory the agent learns arrives with a spinner
    on its mark and its words shimmering while it works the rule out, then a New tag (no tinted band, owner 18 Nov); the
@@ -7213,7 +7213,7 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 :root[data-style="studio"] .ksx-pop .ph{padding-inline:10px}
 :root[data-style="studio"] .ksx-in{margin:0;padding-right:var(--s-1);border-radius:calc(var(--r-card) - 6px)}
 :root[data-style="studio"] .ksx-em{padding:28px 16px 30px}
-/* ---------- Scheduled runs ---------- */
+/* ---------- Recurring jobs ---------- */
 /* recurring agent tasks: the schedule in words, when it runs next and how its last run went, with Run now and an on/off
    switch. The card sits on two columns (owner, 18 Nov), its content 16px from every edge: the head's neutral mark in a 28px
    column with each run's mark under it, and the title and each run's words 12px after it; each run's mark, its three lines
@@ -8195,7 +8195,7 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
    chrome */
 :root[data-style="studio"] .hsc-h~.hsc-l .hsc-t{width:calc(100% + 2 * var(--s-2));margin:0 calc(-1 * var(--s-2));padding-inline:var(--s-2);transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
 :root[data-style="studio"] .hsc-say .i{color:var(--fg2)}
-/* (Weakest's grey tag turns white on a row under the pointer, so it still reads on the hover fill, as Agent lanes' tags do) */
+/* (Weakest's grey tag turns white on a row under the pointer, so it still reads on the hover fill, as Parallel agents' tags do) */
 :root[data-style="studio"] .hsc-wk{transition:background-color var(--t-fast) var(--ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .hsc-t:hover .hsc-wk{background:var(--surface)}}
 /* Studio (owner, 21 Nov: "clean up the bottom part… make it look more like the Studio component… try not to break the text into
@@ -12077,7 +12077,7 @@ button.pvb-row:focus-visible{outline-offset:-2px}
 /* the account menu's button: the one hover, and the stronger fill while its menu is open */
 :root[data-style="studio"] .pfm-tr:hover{background:var(--row)}
 :root[data-style="studio"] .pfm-tr[aria-expanded="true"]{background:var(--row-on)}
-/* a field's own Send (Comments, Composer, Attachment tray's composer, Agent lanes' note; owner, 21 Nov): it sits in the field's
+/* a field's own Send (Comments, Composer, Attachment tray's composer, Parallel agents' note; owner, 21 Nov): it sits in the field's
    corner with the same room above, below and beside it, and its corners are the field's less that room (each component sets
    the radius). Empty, it is a quiet glyph with no fill; once there is something to send, the ink button fades in under it.
    Only the ink presses */
@@ -12348,8 +12348,8 @@ button.pvb-row:focus-visible{outline-offset:-2px}
 </div></template>
   <div class="card-f"><span>Hover a part, then compact</span><span class="sp"></span><button class="replay" aria-label="Replay Context meter"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
-<article class="card" data-c="agent-tree" id="c-agent-tree">
-  <div class="card-h"><div><h3>Agent tree</h3><p>An orchestrator and its sub-agents, with cost rolled up per branch.</p></div></div>
+<article class="card" data-c="delegation-tree" id="c-delegation-tree">
+  <div class="card-h"><div><h3>Delegation tree</h3><p>An orchestrator and its sub-agents, with cost rolled up per branch.</p></div></div>
   <div class="stage"><div class="stage-in"></div></div>
   <template><div class="dm atr-dm" data-designs="card"><div class="dm-main">
 <div class="atr panel" data-s="run">
@@ -12359,18 +12359,18 @@ button.pvb-row:focus-visible{outline-offset:-2px}
   <p class="atr-sr" role="status"></p>
 </div>
 </div>
-<div class="demo"><div class="seg2" role="group" aria-label="Agent tree design"><button aria-pressed="true" data-v="classic">Default</button><button aria-pressed="false" data-v="cost">Cost tree</button><button aria-pressed="false" data-v="map">Cost map</button></div></div>
+<div class="demo"><div class="seg2" role="group" aria-label="Delegation tree design"><button aria-pressed="true" data-v="classic">Default</button><button aria-pressed="false" data-v="cost">Cost tree</button><button aria-pressed="false" data-v="map">Cost map</button></div></div>
 </div></template>
-  <div class="card-f"><span>Hover a cost, fold a branch, approve the post</span><span class="sp"></span><button class="replay" aria-label="Replay Agent tree"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+  <div class="card-f"><span>Hover a cost, fold a branch, approve the post</span><span class="sp"></span><button class="replay" aria-label="Replay Delegation tree"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
-<article class="card" data-c="agent-inbox" id="c-agent-inbox">
-  <div class="card-h"><div><h3>Agent inbox</h3><p>Every run that needs you, is running or is done, in one list.</p></div></div>
+<article class="card" data-c="approval-queue" id="c-approval-queue">
+  <div class="card-h"><div><h3>Approval queue</h3><p>Every run that needs you, is running or is done, in one list.</p></div></div>
   <div class="stage"><div class="stage-in"></div></div>
   <template><div class="aib panel mx-grow">
   <div class="aib-h"><b>Inbox</b></div>
   <div class="aib-gs"></div>
 </div></template>
-  <div class="card-f"><span>Approve a run, retry a failure</span><span class="sp"></span><button class="replay" aria-label="Replay Agent inbox"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+  <div class="card-f"><span>Approve a run, retry a failure</span><span class="sp"></span><button class="replay" aria-label="Replay Approval queue"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 <article class="card" data-c="browser-session" id="c-browser-session">
   <div class="card-h"><div><h3>Browser session</h3><p>The agent browsing for you, step by step, with Pause and Take over.</p></div></div>
@@ -12461,17 +12461,17 @@ button.pvb-row:focus-visible{outline-offset:-2px}
 </div></template>
   <div class="card-f"><span>Hover the stack, fix the problem, swipe one away</span><span class="sp"></span><button class="replay" aria-label="Replay Toast stack"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
-<article class="card wide" data-c="agent-lanes" id="c-agent-lanes">
-  <div class="card-h"><div><h3>Agent lanes</h3><p>Several agents working in parallel, each with its own lane and hand-offs.</p></div></div>
+<article class="card wide" data-c="parallel-agents" id="c-parallel-agents">
+  <div class="card-h"><div><h3>Parallel agents</h3><p>Several agents working in parallel, each with its own lane and hand-offs.</p></div></div>
   <div class="stage"><div class="stage-in"></div></div>
   <template><div class="dm aln-dm" data-designs="card"><div class="dm-main"><div class="aln panel">
   <div class="aln-h"><span class="aln-ic">{users}</span><span class="aln-tx"><span class="aln-t">3 agents working</span><span class="aln-m muted num">0:00</span><span class="aln-ct num">0 of 9 steps</span></span><button class="pill line sm aln-pause mx-ic"><span class="mx-icon">{pause}</span><span class="aln-pl mx-w">Pause all</span></button></div>
   <div class="aln-rows"></div>
   <div class="aln-say" aria-live="polite">3 agents queued</div>
 </div></div>
-<div class="demo"><div class="seg2" role="group" aria-label="Agent lanes design"><button aria-pressed="true" data-v="classic">Default</button><button aria-pressed="false" data-v="swimlanes">Swimlanes</button><button aria-pressed="false" data-v="crew">Crew</button></div></div>
+<div class="demo"><div class="seg2" role="group" aria-label="Parallel agents design"><button aria-pressed="true" data-v="classic">Default</button><button aria-pressed="false" data-v="swimlanes">Swimlanes</button><button aria-pressed="false" data-v="crew">Crew</button></div></div>
 </div></template>
-  <div class="card-f"><span>Pause all, or open a lane</span><span class="sp"></span><button class="replay" aria-label="Replay Agent lanes"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+  <div class="card-f"><span>Pause all, or open a lane</span><span class="sp"></span><button class="replay" aria-label="Replay Parallel agents"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 <article class="card wide" data-c="agent-run-timeline" id="c-agent-run-timeline">
   <div class="card-h"><div><h3>Agent run timeline</h3><p>Every model and tool step of a run on one time axis.</p></div></div>
@@ -13311,8 +13311,8 @@ button.pvb-row:focus-visible{outline-offset:-2px}
 <div class="pop rdr-lvm mx-pop mx-rows mx-glide" role="menu" aria-label="Show"><button class="mi mx-press" role="menuitemradio" aria-checked="true" data-close data-v="all" tabindex="-1"><span>All levels</span><span class="r num"></span></button><button class="mi mx-press" role="menuitemradio" aria-checked="false" data-close data-v="warn" tabindex="-1"><span>Warnings</span><span class="r num"></span></button><button class="mi mx-press" role="menuitemradio" aria-checked="false" data-close data-v="error" tabindex="-1"><span>Errors</span><span class="r num"></span></button></div></template>
   <div class="card-f"><span>Approve the step it waits on, then read the log</span><span class="sp"></span><button class="replay" aria-label="Replay Run drawer"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
-<article class="card" data-c="memory-panel" id="c-memory-panel">
-  <div class="card-h"><div><h3>Memory panel</h3><p>What the agent remembers about your team, editable and removable.</p></div></div>
+<article class="card" data-c="team-memory" id="c-team-memory">
+  <div class="card-h"><div><h3>Team memory</h3><p>What the agent remembers about your team, editable and removable.</p></div></div>
   <div class="stage"><div class="stage-in"></div></div>
   <template><div class="mmx panel mx-grow mx-ic" data-reveal="flat">
   <div class="mmx-h"><span class="mmx-ic"><svg class="i s"><use href="#i-book"/></svg></span><b class="mmx-ht">Team memory</b></div>
@@ -13320,7 +13320,7 @@ button.pvb-row:focus-visible{outline-offset:-2px}
   <div class="mmx-list mx-glide" role="tabpanel"></div>
   <div class="mmx-f" aria-live="polite"><span class="mmx-fi" aria-hidden="true">{spark}</span><span class="mmx-ft">Used in 14 answers this week</span></div>
 </div></template>
-  <div class="card-f"><span>Edit or forget a memory, watch it learn and get used</span><span class="sp"></span><button class="replay" aria-label="Replay Memory panel"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+  <div class="card-f"><span>Edit or forget a memory, watch it learn and get used</span><span class="sp"></span><button class="replay" aria-label="Replay Team memory"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 <article class="card" data-c="tool-connections" id="c-tool-connections">
   <div class="card-h"><div><h3>Tools and connections</h3><p>The tools the agent can reach, and how much it may do with each.</p></div></div>
@@ -13347,11 +13347,11 @@ button.pvb-row:focus-visible{outline-offset:-2px}
 </div></template>
   <div class="card-f"><span>Add a website, retry the file that failed</span><span class="sp"></span><button class="replay" aria-label="Replay Knowledge sources"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
-<article class="card" data-c="scheduled-runs" id="c-scheduled-runs">
-  <div class="card-h"><div><h3>Scheduled runs</h3><p>Tasks the agent runs on a schedule, with their last result and a switch.</p></div></div>
+<article class="card" data-c="recurring-jobs" id="c-recurring-jobs">
+  <div class="card-h"><div><h3>Recurring jobs</h3><p>Tasks the agent runs on a schedule, with their last result and a switch.</p></div></div>
   <div class="stage"><div class="stage-in"></div></div>
   <template><div class="shx panel mx-grow" data-reveal="flat">
-  <div class="shx-h"><span class="shx-hi" aria-hidden="true"><svg class="i xs"><use href="#i-clock"/></svg></span><div><b>Scheduled runs</b></div></div>
+  <div class="shx-h"><span class="shx-hi" aria-hidden="true"><svg class="i xs"><use href="#i-clock"/></svg></span><div><b>Recurring jobs</b></div></div>
   <div class="shx-list" role="list" aria-label="Schedules"></div>
   <div class="shx-ft"><button class="shx-add mx-press" data-pop=".shx-pop" aria-haspopup="dialog" aria-expanded="false"><svg class="i xs"><use href="#i-plus"/></svg>New schedule</button></div>
   <div class="pop shx-pop mx-pop" role="dialog" aria-label="New schedule"><form class="shx-f">
@@ -13362,7 +13362,7 @@ button.pvb-row:focus-visible{outline-offset:-2px}
     <div class="shx-ff"><span class="muted shx-sum"></span><button class="pill accent sm shx-mk" type="submit" disabled>Create</button></div>
   </form></div>
 </div></template>
-  <div class="card-f"><span>Run one now, pause one, make a new one</span><span class="sp"></span><button class="replay" aria-label="Replay Scheduled runs"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+  <div class="card-f"><span>Run one now, pause one, make a new one</span><span class="sp"></span><button class="replay" aria-label="Replay Recurring jobs"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 </div>
 <div class="sec-h" id="s-harness"><h2>Harness</h2><p>A live agent conversation built only from the components above.</p></div>
@@ -14817,7 +14817,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 const DM = {
   defs:{},
   // agents at work: their demos keep playing while a mouse rests on them, instead of holding (see mount)
-  PLAYS:new Set(['status-pill','toast','toast-stack','step-loader','thinking','reasoning-trail','agent-lanes','agent-run-timeline','trace-view','agent-tree','terminal-stream','browser-session','attachment-tray','progress','web-search','thinking-states','run-drawer','live-answer','harness','response-versions','memory-panel','tool-connections','knowledge-sources','scheduled-runs','event-calendar','form','comments']),
+  PLAYS:new Set(['status-pill','toast','toast-stack','step-loader','thinking','reasoning-trail','parallel-agents','agent-run-timeline','trace-view','delegation-tree','terminal-stream','browser-session','attachment-tray','progress','web-search','thinking-states','run-drawer','live-answer','harness','response-versions','team-memory','tool-connections','knowledge-sources','recurring-jobs','event-calendar','form','comments']),
   def(id, fn){ this.defs[id] = fn; },
   /* the markup a card starts from: its <template>, or, when the markup is written out in its stage, what the stage holds
      before it first mounts, kept as a template so Replay starts from it again */
@@ -15623,7 +15623,7 @@ DM.def('context-meter', (r, c) => {
     await s.tap(tg); s.away(); await s.beat(2);
   });
 });
-/* ---------- Agent tree ---------- */
+/* ---------- Delegation tree ---------- */
 /* the lines and the flow, drawn every frame from where the marks are. The tree's rows are treeitems (.atr-n, with data-id
    and data-s) whose mark is .atr-g (data-m); atrLines reads them from the page, so whatever draws the rows (this script,
    or React) gets the same lines. A row that appears after the start opens its space (data-ph="open"), its parent's line
@@ -15787,7 +15787,7 @@ function atrLines(tree){
   // a row's phase: open (its space is opening), wait (its line is drawing to it), in (rising in) or shown
   return { sync, frame, phase:id => (S.get(id) || {}).ph };
 }
-DM.def('agent-tree', (r, c) => {
+DM.def('delegation-tree', (r, c) => {
   // the run: the orchestrator splits the work between three agents, and each agent between its steps. Each agent has its
   // avatar colour (av) and icon (ic); each step the app it works in (app) or an icon. s is the state it joins in and t what
   // it is on. One step fails and the orchestrator reroutes it to a retry; the last one waits for a person to approve it
@@ -15973,12 +15973,12 @@ DM.def('agent-tree', (r, c) => {
   });
   paint();
 });
-/* ---------- Agent tree designs ---------- */
+/* ---------- Delegation tree designs ---------- */
 /* the homepage card's design switch, shown as its footer tabs: Default is the component above, and the others are the
    directions the owner chose. The switch is the card's alone: the registry, the code view and the component page install
    Default, as it was (build.js leaves a data-designs="card" switch out of them) */
 {
-  const classic = DM.defs['agent-tree'];
+  const classic = DM.defs['delegation-tree'];
   // the card has three designs, picked with the switch under the tree (on designme.dev, the card's footer tabs): Default, the
   // tree; Cost tree, the same tree with each branch's share of the cost as a bar in the accent; and Cost map, every agent and
   // step as a block as wide as its cost. The two cost designs play Default's run, with its agents, steps and marks: the
@@ -16254,7 +16254,7 @@ DM.def('agent-tree', (r, c) => {
   // component (as in Agent harness), and in the registry, the code view and the component page (build.js leaves a
   // data-designs="card" switch out of them), it is the classic tree on its own
   const ATR_DS = { cost:[ATR_COST, atrCost], map:[ATR_MAP, atrMap] };
-  DM.def('agent-tree', (r, c, card) => {
+  DM.def('delegation-tree', (r, c, card) => {
     let dm = $(':scope>.atr-dm', r);
     if (!dm) return classic(r, c, card);
     if (!c.card || r !== c.st){ dm.replaceWith(...$(':scope>.dm-main', dm).childNodes); return classic(r, c, card); }
@@ -16276,8 +16276,8 @@ DM.def('agent-tree', (r, c) => {
     });
   });
 }
-/* ---------- Agent inbox ---------- */
-DM.def('agent-inbox', (r, c) => {
+/* ---------- Approval queue ---------- */
+DM.def('approval-queue', (r, c) => {
   // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.aib', r), '.aib-i', { keep:'.mv' }));
   // the runs, grouped by what they need: one waits for approval, one failed and can be retried, two are running with their
@@ -17288,14 +17288,14 @@ DM.def('currency-converter', (r, c) => {
     await c.step(1300); sw.click();
   });
 });
-/* ---------- Agent lanes ---------- */
+/* ---------- Parallel agents ---------- */
 // Pause and Resume: the icon crossfades and the words ease the pill to their width (motion pieces, 26 Nov)
 function alnPause(b, on, word){
   const ic = $('.mx-icon', b), w = $('.aln-pl', b);
   if (!ic || !w){ b.innerHTML = I(on ? 'play' : 'pause','xs') + (on ? 'Resume' : word); return; }
   iconSwap(ic, () => { ic.innerHTML = I(on ? 'play' : 'pause','xs'); }, { inner:true }); swap(w, on ? 'Resume' : word);
 }
-DM.def('agent-lanes', (r, c) => {
+DM.def('parallel-agents', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{users}', I('users')).replace('{pause}', I('pause','xs'));
   // each agent has a hue of its own (t names the palette slot): its badge, its track, its tag and its stretch of the relay line
   const L = [
@@ -17373,7 +17373,7 @@ DM.def('agent-lanes', (r, c) => {
     swap($('.aln-t', r), 'All 3 agents finished'); pb.remove(); tell();
   });
 });
-/* ---------- Agent lanes designs ---------- */
+/* ---------- Parallel agents designs ---------- */
 /* the homepage card's design switch, shown as its footer tabs: Default is the component above, and Swimlanes (every
    agent's work on one clock, each lane in its agent's hue) and Crew (a card per agent with its own pause and steer) are
    the directions under review. The card keeps the pick (card._dv), so Replay and the story's next round play the same
@@ -17381,7 +17381,7 @@ DM.def('agent-lanes', (r, c) => {
    harness, the lanes are Default, and the registry, the code view and the component page install Default (build.js
    leaves the switch out of them) */
 {
-  const classic = DM.defs['agent-lanes'];
+  const classic = DM.defs['parallel-agents'];
   // the run Swimlanes and Crew play: three agents on one clock, in seconds. Each does its steps; the designer and the
   // reviewer start on their own work, then wait for the hand-off from the one before them. t is the agent's palette slot (its
   // lane's hue), av its avatar colour, and each step's ic the icon on its bar
@@ -17564,7 +17564,7 @@ DM.def('agent-lanes', (r, c) => {
   }
   // the switch: the design the card last showed (Default to begin with) is drawn, and picking another starts the card
   // again with it, as Animate does (on designme.dev through the card's own replay, so its footer tabs follow)
-  DM.def('agent-lanes', (r, c, card) => {
+  DM.def('parallel-agents', (r, c, card) => {
     const dm0 = $(':scope>.aln-dm', r);
     if (!dm0) return classic(r, c, card);
     // placed inside another component (as in Agent harness, where the card's own stage is not there), it is Default, as it was
@@ -23101,8 +23101,8 @@ DM.def('run-drawer', (r, c) => {
     await s.tap($('.rdr-ds [data-s="research"]', r)); await s.beat(3);
   });
 });
-/* ---------- Memory panel ---------- */
-DM.def('memory-panel', (r, c) => {
+/* ---------- Team memory ---------- */
+DM.def('team-memory', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{book}', I('book')).replace('{spark}', I('spark','xs'));
   // where a memory came from: an app's own mark, or an icon for something said in chat or an edit
   const ICON = { chat:'comment', edit:'edit' };
@@ -23387,8 +23387,8 @@ DM.def('knowledge-sources', (r, c) => {
     await s.until(() => S.every(x => x.st === 'ready')); await s.beat(1);
   });
 });
-/* ---------- Scheduled runs ---------- */
-DM.def('scheduled-runs', (r, c) => {
+/* ---------- Recurring jobs ---------- */
+DM.def('recurring-jobs', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{plus}', I('plus','xs')).replace('{clock}', I('clock','xs'));
   // in this preview it is Saturday afternoon, so Monday at 9:00 is two days off, and every new schedule runs at 9:00. A run's
   // mark is its tool's logo, or its icon on a vivid tile of its colour
@@ -23613,7 +23613,7 @@ DM.def('harness', (r, c) => {
       t.status('run', 'Starting 3 agents'); t.ctx(18); await t.wait(1400);
       const run = $('.dpx-run', dp); if (run) run.innerHTML = `<span style="color:var(--ok)">${I('check','xs')}</span><span>Started the redesign</span>`;
       await t.say("I've handed the brief to three agents. Each one passes its work to the next.");
-      const al = t.comp('agent-lanes', .6);
+      const al = t.comp('parallel-agents', .6);
       await t.until(() => { const s = $('.aln-t', al).textContent; t.status('run', /paused/.test(s) ? 'Agents paused' : 'Agents working', $('.aln-m', al).textContent); return /finished/.test(s); }, 300);
       t.ctx(52); await t.wait(600);
       await t.say('The reviewer signed off. The three files are ready for you to review.'); t.ctx(58);

@@ -99,15 +99,15 @@ A background job in one toast, from start to finish.
 Agent notifications that stack and fan out on hover.  
 `toasts: ToastData[]` (Toast's toasts, oldest first, the last one in front; the same `id` changes a card in place), `onDismiss(id, reason)` (`close`, `timeout`, `swipe` or `escape`), `expanded` (fans out under the pointer, the focus or a tap when left out), `max` (6). Each card is a `ToastCard`, so `npx designme add toast-stack --react` adds Toast too.
 
-**AgentLanes** · `agent-lanes/AgentLanes.tsx`  
+**ParallelAgents** · `parallel-agents/ParallelAgents.tsx`  
 Several agents working in parallel, each with its own lane and hand-offs.  
 `lanes: { key, name, icon, tone?, status: 'queued' | 'waiting' | 'working' | 'paused' | 'done', activity, steps?, done?, progress?, log?: { text, time? }[] }[]` (`tone` colours the lane's badge, track, tag and stretch of relay line; `progress`, 0 to 1, fills the step in hand), `title`, `seconds` (counts by itself when left out), `paused` / `defaultPaused` / `onPausedChange` (adds Pause all and Resume), `handoff: { from, to, what }` (a light runs down the relay line to the next badge and the stretch stays lit; clear it and its line slides away), `expanded` / `defaultExpanded` / `onExpandedChange`, `bare`.
 
-**AgentTree** · `agent-tree/AgentTree.tsx`  
+**DelegationTree** · `delegation-tree/DelegationTree.tsx`  
 An orchestrator and its sub-agents, with cost rolled up per branch.  
 `root: { id, name, task, status: 'queued' | 'running' | 'waiting' | 'done' | 'failed', color?, icon?, app?, cost?, tokens?, seconds?, rerouted?, fix?: { label, onClick }, approval?: { approveLabel?, holdLabel?, onApprove, onHold? }, children? }` (a node added after the first render draws its line in, then rises in; a branch's cost adds up everything under it, split on hover), `title`, `status` (defaults to "3 running", "Needs you", "1 failed", "Wrapping up" or "Done"), `seconds` (counts by itself until the root is done), `collapsed` / `defaultCollapsed` / `onCollapsedChange`, `selected` / `defaultSelected` / `onSelectedChange` (the node whose cost split and tokens show under the tree), `formatCost`, `variant: 'panel' | 'bare'`, `slim` (hides the header), `style`. The arrow keys move through it as a tree view.
 
-**AgentInbox** · `agent-inbox/AgentInbox.tsx`  
+**ApprovalQueue** · `approval-queue/ApprovalQueue.tsx`  
 Every run that needs you, is running or is done, in one list.  
 `runs: { id, title, agent, color?, group: 'needs' | 'running' | 'done', detail?, failed?, why?, seconds?, ended? }[]` (running clocks count on from `seconds`), `onApprove(id)`, `onRetry(id)` (each adds its button), `title`. Each group shows its count, a group with no runs is hidden, and a run that changes group glides to its new place.
 
@@ -203,7 +203,7 @@ Project files, with the ones the agent touched marked.
 A workflow's run under its canvas: the steps, the log and the data.  
 `runId`, `label`, `state: 'running' | 'waiting' | 'passed' | 'failed' | 'stopped'`, `time`, `tokens`, `cost`, `steps: { id, title, kind, icon?, input?, output? }[]` (Data shows `input` and `output` a field and its value a row), `spans: { id, step, name, kind, icon?, level?: 0 | 1, start, end?, state?: 'ok' | 'bad' | 'wait' | 'stop' }[]` (a kind of `retry` is the hatched wait before a retry), `log: { at, level: 'debug' | 'info' | 'warn' | 'error', title, message? }[]`, `waiting: { step, title, detail? }` with `onApprove` / `onReject`, `onStop`, `onRunAgain`, `tab` / `defaultTab` / `onTabChange` (Steps, Log and Data, underline tabs under the head; Left and Right move between them), `level` / `defaultLevel` / `onLevelChange` (the log's filter, a menu at the end of the log's head row: `'all' | 'warn' | 'error'`), `follow` / `defaultFollow` / `onFollowChange`, `expanded` / `defaultExpanded` / `onExpandedChange`, `height` / `defaultHeight` / `onHeightChange`, `selected` / `defaultSelected` / `onSelectedChange`, `canvas` (what sits over the drawer: the steps as a strip by default, `null` for the drawer alone).
 
-**MemoryPanel** · `memory-panel/MemoryPanel.tsx`  
+**TeamMemory** · `team-memory/TeamMemory.tsx`  
 What the agent remembers about your team, editable and removable.  
 `title`, `icon`, `kinds: { value, label, color }[]`, `memories` / `defaultMemories` / `onMemoriesChange` (`{ id, kind, text, source?, isNew? }[]`), `filter` / `defaultFilter` / `onFilterChange` (underline tabs under the head; Left and Right move between them), `allLabel`, `countLabel(n)`, `editedSource`, `onEdit`, `onForget`, `onRestore`, `undoFor`, `bare`. Edit in place; Forget leaves an Undo row for a few seconds.
 
@@ -215,7 +215,7 @@ The tools the agent can reach, and how much it may do with each.
 The files, sites and folders the agent knows, and how far each is indexed.  
 `sources: { key, name, kind: 'files' | 'web' | 'folder', count, unit?: 'pages' | 'files', state: 'queued' | 'indexing' | 'ready' | 'failed', done?, synced?, error?, fix?, note?, chunks? }[]`, `onUpload(files)`, `onAddWebsite(address)`, `address` / `defaultAddress` / `onAddressChange`, `folders: { key, name, detail? }[]` and `onConnectFolder(key)` (the Add source menu shows each option you handle), `onResync(key)`, `onRemove(key)`, `onFix(key)` (the button a failed source shows, labelled with its `fix`), `title`, `status`. Indexing shows a bar and "64 of 142 pages"; the line under the title adds up the sources' `chunks`.
 
-**ScheduledRuns** · `scheduled-runs/ScheduledRuns.tsx`  
+**RecurringJobs** · `recurring-jobs/RecurringJobs.tsx`  
 Tasks the agent runs on a schedule, with their last result and a switch.  
 `runs` / `defaultRuns` / `onRunsChange` (`{ key, name, schedule, next?, enabled?, result?: 'passed' | 'failed' | 'running' | 'never', ago?, error?, fix?, fixing?, brand? or icon? and color? }[]`), `onRunNow(key)` (adds a labelled Run now ghost button before the switch), `onFix(key)` (the button a failed run shows, labelled with its `fix`), `onCreate({ task, repeat, days, schedule, next })` (adds New schedule: Every day, Every Monday or Custom days), `time`, `hour`, `title`, `status`. The switch pauses a run: its row dims and says Paused.
 

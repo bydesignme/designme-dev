@@ -9,6 +9,8 @@ const react = args.includes('--react'), astro = !react && args.includes('--astro
 // React and Astro components go where the project keeps its components, the HTML ones into ./designme
 const reactDir = fs.existsSync(path.join(process.cwd(), 'src')) ? 'src/components/designme' : 'components/designme';
 const outDir = path.resolve(process.cwd(), flag('dir', react || astro ? reactDir : 'designme'));
+// components renamed on 2 Dec 2026: an old name installs the component under its new one
+const RENAMED = { 'agent-tree':'delegation-tree', 'agent-lanes':'parallel-agents', 'agent-inbox':'approval-queue', 'scheduled-runs':'recurring-jobs', 'memory-panel':'team-memory' };
 const c = { dim:s => `\x1b[2m${s}\x1b[0m`, bold:s => `\x1b[1m${s}\x1b[0m`, ok:s => `\x1b[32m${s}\x1b[0m`, err:s => `\x1b[31m${s}\x1b[0m` };
 
 async function get(name){
@@ -113,6 +115,7 @@ function importPath(file){
 }
 async function add(names){
   const force = args.includes('--force');
+  names = names.map(n => { const k = n.toLowerCase(); if (!RENAMED[k]) return k; console.log(c.dim(`"${k}" was renamed to "${RENAMED[k]}": adding ${RENAMED[k]}`)); return RENAMED[k]; });
   if (bridge && !names.length) return addBridge(force);
   if (!names.length){ console.log('Name at least one component, for example: npx designme add status-pill'); process.exit(1); }
   if (react || astro){ await (react ? addReact(names, force) : addAstro(names, force)); if (bridge) await addBridge(force); return; }

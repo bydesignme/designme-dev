@@ -1084,7 +1084,7 @@
     toast(st === 'won' ? 'ok' : 'info', st === 'won' ? `Won: ${c.n}, ${money(d.v)}` : st === 'lost' ? `Lost: ${c.n}, ${money(d.v)}` : `${d.n} moved to ${ST[st].t}`, st === 'won' ? `${d.n}. Added to this quarter's closed won` : st === 'lost' ? `${d.n}. Out of the open pipeline` : `${c.n}, win probability now ${d.p}%`, { label:'Undo', run:() => { setStage(d, was); refresh(); } });
   }
 
-  /* ---------- Agent inbox: Agent inbox's grouped list on the left, the selected item's preview on the right ---------- */
+  /* ---------- Agent inbox: Approval queue's grouped list on the left, the selected item's preview on the right ---------- */
   const ibv = $('.crm-ib', app), ibx = $('.crm-aib', app), igs = $('.aib-gs', ibx), ipv = $('.crm-ipv', app);
   const IBG = [['follow', 'Follow-ups drafted'], ['slip', 'Close dates passed'], ['fix', 'Data fixes'], ['done', 'Done']];
   const IBI = { follow:'mail', slip:'cal', fix:'wand' }, IBK = { follow:'Follow-up drafted', slip:'Close date passed', fix:'Data fix' };

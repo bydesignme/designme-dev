@@ -15,6 +15,8 @@ const postcss = require('postcss'), acorn = require('acorn');
 const { splitAssets, hashedAsset } = require('./split-assets.js'), V2_PARTS = [];
 const [SITE, SOFT, OUT, REGDIR] = process.argv.slice(2);
 let site = fs.readFileSync(SITE, 'utf8');
+// five components were renamed (owner, 2 Dec: they shared affectUI's names); the original page still names two of them
+for (const [a, b] of [['Agent lanes', 'Parallel agents'], ['agent lanes', 'parallel agents'], ['Memory panel', 'Team memory'], ['memory panel', 'team memory']]) site = site.split(a).join(b);
 const soft = fs.readFileSync(SOFT, 'utf8');
 const warn = [];
 /* three styles (owner, 17 Nov): Blueprint, Soft and Studio. soft-2/index.html draws Soft as its base, Blueprint as
@@ -26,18 +28,18 @@ const BP_ROOT = ':not([data-style="soft"],[data-style="studio"])', STUDIO = '[da
 /* ---------- site card -> new component ---------- */
 const MAP = {
   c22:'status-pill', c1:'step-loader', c2:'reasoning-trail', c60:'thinking', c23:'context-meter', c7:'action-log', c5:'run-queue',
-  c27:'run-cost', c58:'toast', c28:'toast-stack', c106:'run-summary', c109:'error-recovery', c26:'agent-lanes', c67:'agent-run-timeline',
+  c27:'run-cost', c58:'toast', c28:'toast-stack', c106:'run-summary', c109:'error-recovery', c26:'parallel-agents', c67:'agent-run-timeline',
   c3:'live-answer', c8:'thread-panel', c6:'composer', c24:'voice-capture', c107:'tool-call', c108:'artifact-card', c29:'prompt-starters',
   c30:'attachment-tray', c31:'response-versions', c32:'feedback-sheet', c4:'decision-prompt', c9:'proposal-card', c20:'rewrite-toolbar',
   c19:'design-tuner', c33:'permission-gate', c34:'launch-checklist', c105:'plan-review', c11:'change-review', c10:'source-stack',
   c17:'metric-insight', c13:'task-table', c18:'code-viewer', c66:'details-panel', c68:'citation-hover', c36:'field-extraction',
-  c14:'workspace-rail', c15:'command-palette', c38:'agent-settings', c39:'file-explorer', c16:'automation-canvas', c69:'memory-panel',
+  c14:'workspace-rail', c15:'command-palette', c38:'agent-settings', c39:'file-explorer', c16:'automation-canvas', c69:'team-memory',
   c71:'model-compare', c99:'harness', c41:'line-chart', c42:'bar-chart', c43:'donut-chart', c102:'funnel', c103:'top-pages',
   c65:'health-score', c45:'activity-heatmap', c44:'stat-cards', c12:'account-table', c46:'date-picker', c47:'date-range-picker',
   c62:'event-calendar', c63:'agenda', c49:'buttons', c52:'tooltip', c53:'search-input', c57:'country-select', c51:'social-signin',
   c55:'sign-in', c50:'form', c64:'payment-form', c54:'comments', c56:'notifications', c61:'invite', c59:'reactions', c104:'ticket-list',
   c101:'kanban', c70:'pricing-cards', c72:'onboarding-checklist', c73:'stepper', c74:'set-limit', c75:'currency-converter',
-  c110:'tool-connections', c111:'design-review', c112:'model-picker', c113:'answer-action-bar', c120:'inline-text-diff', c121:'draft-review', c114:'agent-tree', c115:'agent-inbox', c122:'voice-orb', c123:'prompt-library', c116:'steering', c117:'eval-results', c131:'knowledge-sources', c132:'scheduled-runs', c124:'segmented-control', c125:'otp-field', c126:'multi-select', c127:'profile-menu', c128:'filter-menu', c129:'browser-session', c130:'trace-view', c133:'terminal-stream', c134:'human-handoff', c135:'rich-text-editor',
+  c110:'tool-connections', c111:'design-review', c112:'model-picker', c113:'answer-action-bar', c120:'inline-text-diff', c121:'draft-review', c114:'delegation-tree', c115:'approval-queue', c122:'voice-orb', c123:'prompt-library', c116:'steering', c117:'eval-results', c131:'knowledge-sources', c132:'recurring-jobs', c124:'segmented-control', c125:'otp-field', c126:'multi-select', c127:'profile-menu', c128:'filter-menu', c129:'browser-session', c130:'trace-view', c133:'terminal-stream', c134:'human-handoff', c135:'rich-text-editor',
   c140:'badge', c143:'context-switcher', c144:'banner'
 };
 Object.assign(MAP, { c141:'canvas-toolbar' });
@@ -49,14 +51,14 @@ const EXTRA = [
   { cid:'c113', id:'answer-action-bar', reg:'answer-action-bar', title:'Answer action bar', section:'Conversation', after:'c31', icon:'thumb_up' },
   { cid:'c120', id:'inline-text-diff', reg:'inline-text-diff', title:'Inline text diff', section:'Review and approve', after:'c34', icon:'spellcheck' },
   { cid:'c121', id:'draft-review', reg:'draft-review', title:'Draft review', section:'Review and approve', after:'c34', icon:'alternate_email' },
-  { cid:'c114', id:'agent-tree', reg:'agent-tree', title:'Agent tree', section:'Agent status', after:'c26', icon:'account_tree' },
-  { cid:'c115', id:'agent-inbox', reg:'agent-inbox', title:'Agent inbox', section:'Agent status', after:'c114', icon:'notifications' },
+  { cid:'c114', id:'delegation-tree', reg:'delegation-tree', title:'Delegation tree', section:'Agent status', after:'c26', icon:'account_tree' },
+  { cid:'c115', id:'approval-queue', reg:'approval-queue', title:'Approval queue', section:'Agent status', after:'c114', icon:'notifications' },
   { cid:'c122', id:'voice-orb', reg:'voice-orb', title:'Voice orb', section:'Conversation', after:'c24', icon:'graphic_eq' },
   { cid:'c123', id:'prompt-library', reg:'prompt-library', title:'Prompt library', section:'Conversation', after:'c29', icon:'edit_note' },
   { cid:'c116', id:'steering', reg:'steering', title:'Steering', section:'Review and approve', after:'c121', icon:'shuffle' },
   { cid:'c117', id:'eval-results', reg:'eval-results', title:'Eval results', section:'Review and approve', after:'c116', icon:'readiness_score' },
   { cid:'c131', id:'knowledge-sources', reg:'knowledge-sources', title:'Knowledge sources', section:'Workspace', after:'c110', icon:'description' },
-  { cid:'c132', id:'scheduled-runs', reg:'scheduled-runs', title:'Scheduled runs', section:'Workspace', after:'c131', icon:'schedule' },
+  { cid:'c132', id:'recurring-jobs', reg:'recurring-jobs', title:'Recurring jobs', section:'Workspace', after:'c131', icon:'schedule' },
   { cid:'c124', id:'segmented-control', reg:'segmented-control', title:'Segmented control', section:'Dates', after:'c46', icon:'splitscreen' },
   { cid:'c125', id:'otp-field', reg:'otp-field', title:'OTP field', section:'Forms and inputs', after:'c55', icon:'lock' },
   { cid:'c126', id:'multi-select', reg:'multi-select', title:'Multi-select', section:'Forms and inputs', after:'c57', icon:'tag' },
@@ -644,11 +646,11 @@ main = main.replace(/<article([^>]*\bid="(c\d+)"[^>]*)>([\s\S]*?)<\/article>/g, 
 const SECTIONS_FIRST = ['s-conversation', 's-status'], GRP = {};
 const ORDER = {
   's-conversation': ['live-answer', 'composer', 'artifact-card', 'rich-text-editor', 'tool-call', 'voice-orb', 'answer-action-bar', 'response-versions', 'model-picker', 'attachment-tray', 'feedback-sheet'],
-  's-status': ['thinking', 'reasoning-trail', 'agent-lanes', 'agent-tree', 'agent-inbox', 'trace-view', 'browser-session', 'agent-run-timeline', 'context-meter', 'run-cost', 'toast-stack', 'toast', 'status-pill', 'step-loader'],
+  's-status': ['thinking', 'reasoning-trail', 'parallel-agents', 'delegation-tree', 'approval-queue', 'trace-view', 'browser-session', 'agent-run-timeline', 'context-meter', 'run-cost', 'toast-stack', 'toast', 'status-pill', 'step-loader'],
   's-review': ['plan-review', 'permission-gate', 'human-handoff', 'decision-prompt', 'proposal-card', 'design-tuner', 'rewrite-toolbar', 'inline-text-diff',
     'draft-review', 'steering', 'eval-results'],
   's-data': ['code-viewer', 'terminal-stream', 'citation-hover', 'source-stack', 'metric-insight', 'details-panel', 'task-table'],
-  's-workspace': ['automation-canvas', 'command-palette', 'memory-panel', 'agent-settings', 'tool-connections', 'knowledge-sources', 'scheduled-runs', 'file-explorer', 'workspace-rail'],
+  's-workspace': ['automation-canvas', 'command-palette', 'team-memory', 'agent-settings', 'tool-connections', 'knowledge-sources', 'recurring-jobs', 'file-explorer', 'workspace-rail'],
 };
 // Banner leads Collaboration (owner, 3 Nov); a half-width card further down fills the row the move opens (grid dense)
 ORDER['s-collab'] = ['banner', 'comments', 'notifications', 'invite', 'reactions', 'profile-menu', 'context-switcher', 'filter-menu', 'ticket-list', 'kanban'];
@@ -895,7 +897,7 @@ if (REGDIR){
    first screen, and the docs still list each one in the section it belongs to (SECTION_ORDER, read below) */
 // four wide cards and two normal ones: Permission gate takes Steering's place (owner, 16 Nov) beside Run cost, so every row is
 // full
-const LAUNCH = ['agent-tree', 'trace-view', 'agent-lanes', 'permission-gate', 'run-cost', 'agent-inbox'].filter(id => ON.has(id));
+const LAUNCH = ['delegation-tree', 'trace-view', 'parallel-agents', 'permission-gate', 'run-cost', 'approval-queue'].filter(id => ON.has(id));
 let SECTION_ORDER = null;
 /* ---------- the components' script goes last ---------- */
 {
@@ -1099,7 +1101,7 @@ console.log('swapped', done.length, 'cards; size', site.length);
   const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join('');
   let md = `# Designme.dev
 
-> ${count} free, MIT-licensed UI components for products built around AI agents: status pills, reasoning trails, agent trees, permission gates, plan reviews, run costs and more${SPLIT && nBasics ? `, plus the app ${nBasics === 1 ? 'basic' : 'basics'} around them (${list(basicsAre)})` : ''}. Each one comes as plain HTML, CSS and JS, as a typed React component with no dependencies beyond React, or as an Astro component, in three styles (Soft, Blueprint and Studio) with light and dark mode.
+> ${count} free, MIT-licensed UI components for products built around AI agents: status pills, reasoning trails, delegation trees, permission gates, plan reviews, run costs and more${SPLIT && nBasics ? `, plus the app ${nBasics === 1 ? 'basic' : 'basics'} around them (${list(basicsAre)})` : ''}. Each one comes as plain HTML, CSS and JS, as a typed React component with no dependencies beyond React, or as an Astro component, in three styles (Soft, Blueprint and Studio) with light and dark mode.
 
 Install with the CLI, which copies each component's source into your project so you own it:
 

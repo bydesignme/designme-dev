@@ -1,0 +1,34 @@
+---
+// Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync.
+// Recurring jobs: Tasks the agent runs on a schedule, with their last result and a switch.
+// The markup, CSS and script are designme.dev's own, run by the shared core in ../core, which mounts the component when it scrolls
+// into view and plays its demo. To show your own data, change recurring-jobs.js. The markup is kept exactly as it is (is:raw).
+import type { HTMLAttributes } from 'astro/types';
+import '../core/designme.css';
+import './recurring-jobs.css';
+
+export interface Props extends HTMLAttributes<'div'> {
+  /** "soft" or "studio" draws it in that style. Leave it out for Blueprint, or for the style set on <html> (data-style="soft" or "studio") */
+  'data-style'?: 'soft' | 'studio';
+}
+const { class: className, ...rest } = Astro.props;
+---
+<div class:list={['card', className]} data-c="recurring-jobs" {...rest}>
+  <div class="stage-in"><Fragment is:raw>
+<div class="shx panel mx-grow" data-reveal="flat">
+  <div class="shx-h"><span class="shx-hi" aria-hidden="true"><svg class="i xs"><use href="#i-clock"/></svg></span><div><b>Recurring jobs</b></div></div>
+  <div class="shx-list" role="list" aria-label="Schedules"></div>
+  <div class="shx-ft"><button class="shx-add mx-press" data-pop=".shx-pop" aria-haspopup="dialog" aria-expanded="false"><svg class="i xs"><use href="#i-plus"/></svg>New schedule</button></div>
+  <div class="pop shx-pop mx-pop" role="dialog" aria-label="New schedule"><form class="shx-f">
+    <h4>New schedule</h4>
+    <input class="shx-in" placeholder="What should the agent do?" aria-label="What should the agent do?" spellcheck="false" autocomplete="off">
+    <div class="seg2 shx-rep" role="group" aria-label="Repeat"><button type="button" aria-pressed="true" data-v="day">Every day</button><button type="button" aria-pressed="false" data-v="mon">Every Monday</button><button type="button" aria-pressed="false" data-v="custom">Custom</button></div>
+    <div class="shx-days" role="group" aria-label="Days" hidden></div>
+    <div class="shx-ff"><span class="muted shx-sum"></span><button class="pill accent sm shx-mk" type="submit" disabled>Create</button></div>
+  </form></div>
+</div>
+  </Fragment></div>
+</div>
+<script>
+  import './recurring-jobs.js';
+</script>

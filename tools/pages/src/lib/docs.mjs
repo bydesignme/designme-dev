@@ -90,7 +90,7 @@ const BODY = {
     sections: [
       ['What it is', [
         // one count while the library is one list (SPLIT, tools/site/build.js), the two sets' counts once it is two
-        ['p', SPLIT ? `${count} free components: ${nOf('agent')} for the agent itself, like status pills, reasoning trails, agent trees, permission gates, plan reviews and run costs, and ${basicsN()} around it.` : `${count} free components for the AI agents in your product, like status pills, reasoning trails, agent trees, permission gates, plan reviews and run costs.`],
+        ['p', SPLIT ? `${count} free components: ${nOf('agent')} for the agent itself, like status pills, reasoning trails, delegation trees, permission gates, plan reviews and run costs, and ${basicsN()} around it.` : `${count} free components for the AI agents in your product, like status pills, reasoning trails, delegation trees, permission gates, plan reviews and run costs.`],
         ['p', 'Every component plays as a demo in the [library](/library), and has a page of its own with its install command, React props, code and questions.'],
       ]],
       ['Three styles, light and dark', [

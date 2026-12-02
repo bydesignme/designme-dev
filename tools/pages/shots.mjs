@@ -17,11 +17,11 @@ const only = process.argv.slice(2);
 const names = site.sections.flatMap(s => s.cards.map(c => c.reg)).filter(n => !only.length || only.includes(n));
 // most demos have settled after 6 seconds; these cycle, so they are taken at a moment that shows them whole. The longer
 // stories are taken at the end that tells them: Design review once approved, Model picker once Sonnet on high is set,
-// and Answer action bar on its second version, Inline text diff while the edit the agent isn't sure of says why, Agent tree
-// once the run is done, folded and summed up, and Agent inbox with the publish approved and the failed export still waiting for Retry.
+// and Answer action bar on its second version, Inline text diff while the edit the agent isn't sure of says why, Delegation tree
+// once the run is done, folded and summed up, and Approval queue with the publish approved and the failed export still waiting for Retry.
 // Voice orb is taken while the agent answers, Prompt library once every blank is filled in, Steering once the run is done with
 // your change in it, and Eval results with the run in and the price check failing. Knowledge sources is taken with the scanned PDF
-// failed and offering OCR while the new website indexes, and Scheduled runs with the design QA running beside the failed token sync.
+// failed and offering OCR while the new website indexes, and Recurring jobs with the design QA running beside the failed token sync.
 // Banner is taken once its first drawing has drawn itself in, before the next banner takes its place.
 // Segmented control shows the month, OTP field the verified code, and Multi-select its list open with two tags picked.
 // Profile menu is taken open on Acme Labs with the theme switched, and Filter menu with both filters on and 4 of 24 issues left
@@ -29,11 +29,11 @@ const names = site.sections.flatMap(s => s.cards.map(c => c.reg)).filter(n => !o
 // passed and summed itself up, and Hand-off to a person once Alex has it and the agent is paused. Rich text editor is taken with the
 // shorter sentence streamed in beside the struck one, ready to accept. Context switcher is taken with the project's switcher open on
 // the search for "inv"
-const WAIT = { toast:2600, 'status-pill':3300, 'model-picker':13000, 'answer-action-bar':17000, composer:18000, thinking:11000, 'context-meter':10500, 'inline-text-diff':9500, 'agent-tree':16500, 'agent-inbox':5000, 'eval-results':7000, 'knowledge-sources':8200, 'scheduled-runs':4000, 'segmented-control':7000, 'otp-field':10800, 'multi-select':5500, 'profile-menu':11500, 'filter-menu':12500, 'trace-view':11500, 'terminal-stream':20000, 'rich-text-editor':16800, 'context-switcher':4600, banner:2600, 'voice-orb':8500, steering:16800, 'browser-session':9500, 'human-handoff':15500 };
+const WAIT = { toast:2600, 'status-pill':3300, 'model-picker':13000, 'answer-action-bar':17000, composer:18000, thinking:11000, 'context-meter':10500, 'inline-text-diff':9500, 'delegation-tree':16500, 'approval-queue':5000, 'eval-results':7000, 'knowledge-sources':8200, 'recurring-jobs':4000, 'segmented-control':7000, 'otp-field':10800, 'multi-select':5500, 'profile-menu':11500, 'filter-menu':12500, 'trace-view':11500, 'terminal-stream':20000, 'rich-text-editor':16800, 'context-switcher':4600, banner:2600, 'voice-orb':8500, steering:16800, 'browser-session':9500, 'human-handoff':15500 };
 // Canvas toolbar is taken mid-run, with Stop on the bar and the wires lighting up
 Object.assign(WAIT, { 'canvas-toolbar':12800 });
-// Agent lanes is taken as the light carries the brief down to the Designer
-Object.assign(WAIT, { 'agent-lanes':6800 });
+// Parallel agents is taken as the light carries the brief down to the Designer
+Object.assign(WAIT, { 'parallel-agents':6800 });
 // Command palette is taken once it has run the token export, the search still in the box
 Object.assign(WAIT, { 'command-palette':4600 });
 // Attachment tray is taken once the agent has read the three files
@@ -42,8 +42,8 @@ Object.assign(WAIT, { 'attachment-tray':6500 });
 Object.assign(WAIT, { 'meeting-card':12600 });
 // Agent run timeline is taken once the run is done, the retry joined to the failed tests and the playhead green at the finish
 Object.assign(WAIT, { 'agent-run-timeline':9000 });
-// Memory panel is taken once the launch email has used three memories, each with its Used tag
-Object.assign(WAIT, { 'memory-panel':12500 });
+// Team memory is taken once the launch email has used three memories, each with its Used tag
+Object.assign(WAIT, { 'team-memory':12500 });
 // the new components of 4 Nov: Progress mid-run past the warning, Context menu with its submenu open, Carousel's drafts with the third
 // kept, Eval radar with its note, Cost vs quality with the outliers ringed, Score breakdown with the proposal, Colour picker with
 // its scale, Web search reading, Agent phases waiting for you
@@ -77,7 +77,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 // a box of the given shape around the component, inside the demo, in page pixels
 // a component too tall for the shared picture's shape is pictured from its top (its title), not cut through the middle
-const TOP = new Set(['agent-run-timeline', 'memory-panel', 'kanban-board']);
+const TOP = new Set(['agent-run-timeline', 'team-memory', 'kanban-board']);
 const boxAround = (comp, demo, ratio, pad, top = false) => {
   let w = comp.width + pad * 2, h = comp.height + pad * 2;
   if (w / h < ratio) w = h * ratio; else h = w / ratio;

@@ -1,0 +1,441 @@
+# Team memory
+
+> What the agent remembers about your team, editable and removable.
+
+Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/team-memory
+
+## Install
+
+```sh
+npx designme add team-memory          # HTML, CSS and JS, with the shared core
+npx designme add team-memory --react  # React 19 component and its CSS
+npx designme add team-memory --astro  # Astro component, with the HTML version's CSS and JS
+```
+
+The CLI copies the source into your project, so you own it and can change anything.
+
+With the shadcn CLI, in a project set up for shadcn/ui:
+
+```sh
+npx shadcn@latest add https://designme.dev/r/shadcn/team-memory.json
+npx shadcn@latest add https://designme.dev/r/shadcn/astro/team-memory.json  # Astro
+```
+
+## About
+
+A list of the things an agent remembers about a team, such as brand rules and working habits. Each memory shows where it came from, with that app's own mark (Slack, Figma, GitHub, Notion, Linear, Drive) or an icon for something said in chat, and what kind of memory it is, in the kind's colour. People can filter memories by kind, fix one in place, or tell the agent to forget it. A memory the agent learns arrives shimmering, then gets a New tag, and the memories an answer uses pulse once and keep a Used tag, so the agent's long-term memory is visible, alive and correctable.
+
+### When to use it
+
+- When your agent keeps memories across sessions and people should be able to see them, and where each one came from.
+- When someone needs to correct a rule the agent learned wrong.
+- When you want to show the agent learning something new while the panel is open.
+- When people should see which memories shaped an answer.
+- As a settings page or a flat block inside a chat thread.
+
+### What it does
+
+- Underline tabs under the head filter the list: All plus one per entry in `kinds`, on a hairline that runs edge to edge, the picked tab's line sliding to it. Under each memory its kind's `label` is written in the kind's `color`, followed by its `source`, like "A thread in #design-system, Sep 4". Switching tabs moves the list: the memories that stay glide to their new places, the ones that go fade where they were and the new ones come in after one another.
+- Each memory shows where it came from: `brand` for an app's own mark (google, github, figma, slack, notion, linear, gmail or drive), or `icon` for anything else.
+- `learning` shimmers a memory's text, shows a spinner where its source goes and hides Edit and Forget. When it is learned, the text crossfades to the rule and the source's mark comes in.
+- A memory marked `isNew` has a New tag (`newLabel`), and grows into the list when it arrives while the panel is open.
+- A memory marked `used` pulses once with a quiet grey as it turns on, its source lifts, and it keeps a Used tag (`usedLabel`).
+- `activity` sets the line at the foot, like the answer the agent is writing with its memory now: its `text`, an optional `brand` or `icon` (a spark by default), and `live` to shimmer it.
+- Edit turns a memory into editable text; Enter or leaving the field saves it, gives it the `editedSource` line and an edit icon in place of its source, and calls `onEdit`.
+- Forget removes a memory and leaves an Undo in its place for `undoFor` ms (4000 by default), calling `onForget` and, if undone, `onRestore`.
+- The panel has no count or row of marks under its title, since the list shows them. It grows and shrinks with its list, eased, so it keeps no room for a memory still to come.
+- In Blueprint the pulse steps in hard beats, with the source's edge blinking instead of lifting.
+- It draws its own container by default; set `bare` to sit it flat in a chat thread.
+
+### Accessibility
+
+- The filter is a `tablist` labelled "Filter": each tab reports `aria-selected`, Left and Right move between them, and the list is its `tabpanel`.
+- Each memory's kind, source and tags are written as text; the source marks are `aria-hidden`, so the colours and logos are never the only way to tell them apart.
+- The line at the foot is `aria-live="polite"`, so a change in what the agent is doing is read out.
+- The Edit and Forget icon buttons have aria-labels and tooltips that also show on keyboard focus, and are disabled while a memory is still being learned.
+- Pressing Enter while editing a memory saves it.
+- With reduced motion, the grow animation for a new memory is skipped, and the shimmer, the pulse and the lift stop.
+
+## Usage in React
+
+```tsx
+import { TeamMemory } from '@/components/designme/team-memory/TeamMemory';
+```
+
+### Example
+
+```tsx
+'use client';
+// The animated preview from designme.dev, rebuilt from the React component: an example of driving it from your own state.
+import { useRef, useState } from 'react';
+import { TeamMemory, type MemoryActivity, type MemoryItem, type MemoryKind } from './TeamMemory';
+import type { BrandName } from '../lib/brands';
+import type { IconName } from '../lib/icons';
+import { useStory } from '../lib/useScript';
+
+const KINDS: MemoryKind[] = [
+  { value: 'brand', label: 'Brand', color: 'var(--dm-pl)' },
+  { value: 'process', label: 'Process', color: 'var(--dm-pt)' }
+];
+// where each memory came from: an app's mark, or an icon for something said in chat
+const START: MemoryItem[] = ([
+  ['brand', 'Primary buttons use the accent blue, never black', 'figma', 'Pricing review in Figma, Sep 12'],
+  ['brand', 'Headlines stay under eight words', '', 'You told the agent, Aug 30'],
+  ['process', 'Ask Maya before publishing to the shared library', 'slack', 'A thread in #design-system, Sep 4'],
+  ['brand', 'Card radius is 16px on web, 12px in the app', 'github', 'tokens.css on GitHub, Sep 18'],
+  ['process', 'Run the launch checklist before every PR', 'notion', 'Launch checklist in Notion, Sep 20'],
+  ['process', 'File design bugs in the Design QA project', 'linear', 'DES-214 in Linear, Sep 26'],
+  ['brand', 'No em dashes in product copy', 'drive', 'Voice and tone guide in Drive, Oct 2']
+] as const).map(([kind, text, brand, source], id) => ({ id, kind, text, source, ...(brand ? { brand: brand as BrandName } : { icon: 'comment' as IconName }) }));
+const IDLE: MemoryActivity = { text: 'Used in 14 answers this week' };
+
+/* ---------- Team memory: the agent learns a rule from your edit in Figma, then drafts an email in Gmail with three memories, which pulse as it uses them ---------- */
+export default function TeamMemoryDemo() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [list, setList] = useState(START);
+  const [activity, setActivity] = useState(IDLE);
+  const set = (id: number, patch: Partial<MemoryItem>) => setList(l => l.map(m => (m.id === id ? { ...m, ...patch } : m)));
+  // the story stops for good at your first click, key or focus inside the panel; whatever it was halfway through settles
+  useStory(ref, async ({ wait, taken }) => {
+    await wait(2200);
+    setList(l => [{ id: 100, kind: 'brand', text: 'Learning from your edit in Pricing v4', source: 'Just now', brand: 'figma', learning: true }, ...l]);
+    const learnt = { learning: false, text: 'Use “Start free” instead of “Sign up” on CTAs', source: 'Your edit in Pricing v4, just now' };
+    taken(() => { setList(l => l.map(m => (m.id === 100 && m.learning ? { ...m, ...learnt } : m))); setActivity(IDLE); });
+    await wait(1500);
+    set(100, { ...learnt, isNew: true });
+    await wait(2600);
+    set(100, { isNew: false, source: 'Your edit in Figma, today' });
+    await wait(1000);
+    setActivity({ text: 'Drafting the launch email in Gmail', live: true, brand: 'gmail' });
+    await wait(1100);
+    for (const id of [100, 1, 6]) { set(id, { used: true }); await wait(700); }
+    setActivity({ text: 'Used 3 memories in the launch email draft', brand: 'gmail' });
+    // an agent at work, so it carries on under the pointer
+  }, { hold: false });
+  return (
+    <div ref={ref} style={{ width: '100%' }}>
+      <TeamMemory kinds={KINDS} memories={list} onMemoriesChange={setList} activity={activity} />
+    </div>
+  );
+}
+```
+
+## Props
+
+| Prop | Type | What it does |
+| --- | --- | --- |
+| `title` (optional) | `ReactNode` | Like "Team memory" |
+| `icon` (optional) | `IconName` |  |
+| `kinds` | `MemoryKind[]` |  |
+| `memories` (optional) | `MemoryItem[]` | Every memory, newest first. Leave it out to let Edit and Forget keep their own list |
+| `defaultMemories` (optional) | `MemoryItem[]` |  |
+| `onMemoriesChange` (optional) | `(memories: MemoryItem[]) => void` |  |
+| `filter` (optional) | `string` | The tab that is showing: 'all' or a kind's value |
+| `defaultFilter` (optional) | `string` |  |
+| `onFilterChange` (optional) | `(filter: string) => void` |  |
+| `allLabel` (optional) | `string` | The first tab |
+| `activity` (optional) | `MemoryActivity` | The line at the foot, like what the agent is answering with its memory now |
+| `editedSource` (optional) | `string` | The source an edited memory gets |
+| `newLabel` (optional) | `string` | The tag on a memory marked `isNew` |
+| `usedLabel` (optional) | `string` | The tag on a memory marked `used` |
+| `onEdit` (optional) | `(memory: MemoryItem) => void` | Called with the memory after an edit |
+| `onForget` (optional) | `(memory: MemoryItem) => void` | Called when a memory is forgotten. It can still come back with Undo for `undoFor` ms |
+| `onRestore` (optional) | `(memory: MemoryItem) => void` | Called when Undo brings a forgotten memory back |
+| `undoFor` (optional) | `number` | How long Undo stays, in ms |
+| `bare` (optional) | `boolean` | Draws its own container (the default, as on designme.dev). Set true to sit it flat in a chat thread |
+| `className` (optional) | `string` |  |
+
+## Usage in Astro
+
+```astro
+---
+import TeamMemory from '../components/designme/team-memory/TeamMemory.astro';
+---
+<TeamMemory />
+<TeamMemory data-style="soft" class="my-class" />
+```
+It plays its demo; change `team-memory.js` to show your own data. `data-style="soft"` draws it in Soft, and other attributes go on its root element. See https://designme.dev/docs/astro.md.
+
+## Questions
+
+**How do I save an edited memory to my backend?**
+
+Use `onEdit`. It is called with the updated memory after an edit, with its new text, the `editedSource` line and the edit icon. If the text is left empty, the old text is kept.
+
+**When should I delete a forgotten memory for good?**
+
+`onForget` fires as soon as someone clicks Forget, and `onRestore` fires if they click Undo within `undoFor` ms. Wait out that window, or handle both callbacks, before deleting it on the server.
+
+**How do I show a memory the agent just learned?**
+
+Add it to the front of `memories` with `learning: true` while the agent works it out, then replace its text and set `learning` to false and `isNew` to true. It grows into the list with its New tag; set `isNew` back to false later to clear the tag.
+
+**How do I show which memories an answer used?**
+
+Set `used: true` on each one as the agent reads it, and set `activity` to say what it is writing, with `live: true` while it works. Each memory pulses as it turns on and keeps its Used tag until you set `used` back to false.
+
+**Can I use my own categories?**
+
+Yes. Pass `kinds` with a value, a tab label and a colour for each; every memory points to one by its `kind`. Pick a colour that reads as text, since the kind's label is written in it.
+
+## Source
+
+`TeamMemory.tsx`, as `npx designme add team-memory --react` installs it:
+
+```tsx
+'use client';
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { cx } from '../lib/cx';
+import { useControllable, useIsoLayoutEffect, useReducedMotion } from '../lib/hooks';
+import { Icon, type IconName } from '../lib/icons';
+import { Brand, type BrandName } from '../lib/brands';
+import { Swap, SwapIcon, Tip, UTabs, useGrow, useReflow } from '../lib/motion';
+import { useHoverGlide } from '../lib/glide';
+import '../designme.css';
+import './team-memory.css';
+
+/** A group of memories, with its own filter tab and colour */
+export interface MemoryKind {
+  value: string;
+  /** Its tab, and the word under each of its memories, like "Brand" */
+  label: string;
+  /** Its colour, for that word, like 'var(--dm-pl)'. Pick one that reads as text, 4.5:1 on your surface */
+  color: string;
+}
+
+/** Something the agent remembers */
+export interface MemoryItem {
+  id: string | number;
+  /** Which kind it is, by value */
+  kind: string;
+  /** What it remembers, like "Headlines stay under eight words" */
+  text: string;
+  /** Where it came from, like "A thread in #design-system, Sep 4" */
+  source?: string;
+  /** The app it came from, shown as its own mark, like 'slack' or 'figma' */
+  brand?: BrandName;
+  /** An icon for where it came from when that isn't an app, like 'comment' for something said in chat. Used without a `brand` */
+  icon?: IconName;
+  /** Marks it as just learned, with a New tag */
+  isNew?: boolean;
+  /** Still being learned: the text shimmers, a spinner stands in for its source, and it can't be edited yet */
+  learning?: boolean;
+  /** Used in the answer the agent is writing: it pulses once when this turns on, and keeps a Used tag */
+  used?: boolean;
+}
+
+/** The line at the foot of the panel */
+export interface MemoryActivity {
+  /** Like "Drafting the launch email in Gmail" or "Used in 14 answers this week" */
+  text: string;
+  /** Shimmers the text, while the agent is at work */
+  live?: boolean;
+  brand?: BrandName;
+  icon?: IconName;
+}
+
+export interface TeamMemoryProps {
+  /** Like "Team memory" */
+  title?: ReactNode;
+  icon?: IconName;
+  kinds: MemoryKind[];
+  /** Every memory, newest first. Leave it out to let Edit and Forget keep their own list */
+  memories?: MemoryItem[];
+  defaultMemories?: MemoryItem[];
+  onMemoriesChange?: (memories: MemoryItem[]) => void;
+  /** The tab that is showing: 'all' or a kind's value */
+  filter?: string;
+  defaultFilter?: string;
+  onFilterChange?: (filter: string) => void;
+  /** The first tab */
+  allLabel?: string;
+  /** The line at the foot, like what the agent is answering with its memory now */
+  activity?: MemoryActivity;
+  /** The source an edited memory gets */
+  editedSource?: string;
+  /** The tag on a memory marked `isNew` */
+  newLabel?: string;
+  /** The tag on a memory marked `used` */
+  usedLabel?: string;
+  /** Called with the memory after an edit */
+  onEdit?: (memory: MemoryItem) => void;
+  /** Called when a memory is forgotten. It can still come back with Undo for `undoFor` ms */
+  onForget?: (memory: MemoryItem) => void;
+  /** Called when Undo brings a forgotten memory back */
+  onRestore?: (memory: MemoryItem) => void;
+  /** How long Undo stays, in ms */
+  undoFor?: number;
+  /** Draws its own container (the default, as on designme.dev). Set true to sit it flat in a chat thread */
+  bare?: boolean;
+  className?: string;
+}
+
+interface Gone { m: MemoryItem; at: number; leaving: boolean }
+
+const Mark = ({ brand, icon }: { brand?: BrandName; icon?: IconName }) => brand ? <Brand name={brand} /> : icon ? <Icon name={icon} size="xs" /> : null;
+
+/** What the agent remembers about the team, filtered by kind, each memory with the app or place it came from, editable in
+    place or forgotten with an undo. New memories arrive with a New tag, and the ones an answer uses pulse. The panel grows and
+    shrinks with its list, eased. */
+export function TeamMemory({
+  title = 'Team memory', icon = 'book', kinds, memories, defaultMemories = [], onMemoriesChange, filter, defaultFilter = 'all', onFilterChange,
+  allLabel = 'All', activity, editedSource = 'Edited by you, just now', newLabel = 'New', usedLabel = 'Used',
+  onEdit, onForget, onRestore, undoFor = 4000, bare = false, className
+}: TeamMemoryProps) {
+  // Studio's one hover glides from memory to memory
+  const listRef = useRef<HTMLDivElement>(null);
+  useHoverGlide(listRef, '.dm-mmx-m');
+  const [list, setList] = useControllable(memories, defaultMemories, onMemoriesChange);
+  const [f, setF] = useControllable(filter, defaultFilter, onFilterChange);
+  const tid = useId();
+  const [gone, setGone] = useState<Gone[]>([]);
+  const [editing, setEditing] = useState<MemoryItem['id'] | null>(null);
+  const timers = useRef(new Map<MemoryItem['id'], ReturnType<typeof setTimeout>>());
+  const edit = useRef<HTMLSpanElement>(null);
+  const kindOf = (kind: string) => kinds.find(k => k.value === kind);
+
+  // a new tab changes the list: the rows that stay glide to their new places, the ones that go fade where they were, the new
+  // ones come in after one another (motion pieces), and any Undo goes away
+  const [, setPaint] = useState(0);
+  const order = useRef(new Map<MemoryItem['id'], number>());
+  const first = useRef(true);
+  useIsoLayoutEffect(() => {
+    if (first.current) { first.current = false; return; }
+    timers.current.forEach(clearTimeout); timers.current.clear();
+    order.current.clear(); setGone([]); setPaint(p => p + 1);
+  }, [f]);
+  useEffect(() => { const t = timers.current; return () => t.forEach(clearTimeout); }, []);
+
+  // editing starts with the caret at the end of the text
+  useIsoLayoutEffect(() => {
+    const t = edit.current; if (editing === null || !t) return;
+    t.focus();
+    const s = document.getSelection(); s?.selectAllChildren(t); s?.collapseToEnd();
+  }, [editing]);
+
+  // a memory that has just been learned crossfades from its shimmering line to what it remembers, and its source comes in
+  const learnt = useRef(new Set<MemoryItem['id']>());
+  list.forEach(m => { if (m.learning) learnt.current.add(m.id); });
+
+  const commit = (m: MemoryItem, text: string) => {
+    const next: MemoryItem = { ...m, text: text.trim() || m.text, source: editedSource, brand: undefined, icon: 'edit' };
+    setEditing(null);
+    setList(list.map(x => (x.id === m.id ? next : x)));
+    onEdit?.(next);
+  };
+  const forget = (m: MemoryItem) => {
+    const at = list.indexOf(m);
+    setList(list.filter(x => x !== m)); onForget?.(m);
+    order.current.delete(m.id);
+    setGone(g => [...g, { m, at, leaving: false }]);
+    timers.current.set(m.id, setTimeout(() => {
+      setGone(g => g.map(x => (x.m === m ? { ...x, leaving: true } : x)));
+      timers.current.set(m.id, setTimeout(() => { setGone(g => g.filter(x => x.m !== m)); timers.current.delete(m.id); }, 320));
+    }, undoFor));
+  };
+  const restore = (g: Gone) => {
+    clearTimeout(timers.current.get(g.m.id)); timers.current.delete(g.m.id);
+    setGone(x => x.filter(y => y !== g));
+    const next = [...list]; next.splice(Math.min(g.at, next.length), 0, g.m);
+    setList(next); onRestore?.(g.m);
+  };
+
+  // forgotten memories hold their place with an Undo until it times out
+  const rows: ({ m: MemoryItem; g?: undefined } | { g: Gone; m?: undefined })[] = list.map(m => ({ m }));
+  for (const g of gone) rows.splice(Math.min(g.at, rows.length), 0, { g });
+  const shown = rows.filter(r => f === 'all' || (r.m ?? r.g.m).kind === f);
+  // rows that were there when the tab painted stagger in; anything that arrives later comes in on its own
+  if (!order.current.size) shown.forEach((r, i) => { if (r.m) order.current.set(r.m.id, i); });
+  const delay = (id: MemoryItem['id']) => (order.current.get(id) ?? 0) * 40 + 'ms';
+  // a memory the agent learns while the panel is open opens its own height, so the panel grows instead of jumping
+  const reduce = useReducedMotion(), grown = useRef(new WeakSet<HTMLElement>());
+  const growRow = (el: HTMLDivElement | null) => {
+    if (!el || grown.current.has(el)) return; grown.current.add(el);
+    if (reduce || !el.animate) return;
+    // (Studio fades without a blur)
+    const cs = getComputedStyle(el), ease = cs.getPropertyValue('--dm-ease').trim() || 'ease', blur = cs.getPropertyValue('--dm-motion').trim() === 'studio' ? 0 : 4;
+    el.animate([{ height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0, filter: `blur(${blur}px)`, overflow: 'hidden' },
+      { height: cs.height, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, opacity: 1, filter: 'blur(0px)', overflow: 'hidden' }], { duration: 560, easing: ease });
+  };
+  // no room is kept for a memory still to come (owner, 17 Nov): the panel grows and shrinks with its list, eased (as grow() on
+  // the site)
+  const [box, inner] = useGrow();
+  useReflow(box, '.dm-mmx-m', { blur: true, enter: false, host: listRef });
+
+  return (
+    <div data-dm="" ref={box} className={cx('dm-mmx dm-growing dm-mx-grow dm-mx-ic', !bare && 'dm-panel', className)} style={bare ? { paddingInline: 0 } : undefined}>
+      <div ref={inner} className="dm-grow">
+      {/* the head names the panel; a count and a row of the sources' marks would repeat what the list shows */}
+      <div className="dm-mmx-h">
+        <span className="dm-mmx-ic"><Icon name={icon} /></span>
+        <b className="dm-mmx-ht">{title}</b>
+      </div>
+      {/* the filter: underline tabs under the head */}
+      <UTabs className="dm-mmx-ut" label="Filter" value={f} onChange={setF} idBase={tid} options={[{ value: 'all', label: allLabel }, ...kinds.map(k => ({ value: k.value, label: k.label }))]} />
+      <div ref={listRef} className="dm-mmx-list dm-mx-glide" role="tabpanel" aria-labelledby={`${tid}-${f}`}>
+        {shown.map(r => {
+          if (r.g) {
+            const { m, leaving } = r.g;
+            return (
+              <div key={`gone-${m.id}`} className={cx('dm-mmx-gone', leaving ? 'dm-leave' : 'dm-enter')}>
+                <span>Forgot “{m.text.slice(0, 32)}{m.text.length > 32 ? '…' : ''}”</span>
+                <button type="button" onClick={() => restore(r.g)}>Undo</button>
+              </div>
+            );
+          }
+          const m = r.m, arriving = !!(m.isNew || m.learning) && !order.current.has(m.id), k = kindOf(m.kind);
+          const fresh = learnt.current.has(m.id) && !m.learning;
+          return (
+            // a memory that turns `used` pulses once, as the class arrives
+            <div key={m.id} data-key={String(m.id)} ref={arriving ? growRow : undefined}
+              className={cx('dm-mmx-m', !arriving && 'dm-enter', m.learning && 'dm-learn', m.used && 'dm-use')}
+              style={{ '--dm-k': k?.color ?? 'var(--dm-muted)', ...(arriving ? null : { animationDelay: delay(m.id) }) } as CSSProperties}>
+              <span key={m.learning ? 'learn' : 'from'} className={cx('dm-mmx-src', fresh && 'dm-enter')} aria-hidden="true">
+                {m.learning ? <span className="dm-spin" /> : <Mark brand={m.brand} icon={m.icon} />}
+              </span>
+              <span className="dm-mmx-b">
+                {editing === m.id
+                  ? <span key="edit" ref={edit} className="dm-t" spellCheck={false} contentEditable suppressContentEditableWarning
+                      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }}
+                      onBlur={e => commit(m, e.currentTarget.textContent ?? '')}>{m.text}</span>
+                  : <Swap key="view" className={cx('dm-t', m.learning && 'dm-shim')}>{m.text}</Swap>}
+                <span className="dm-mmx-meta">
+                  {k && <span className="dm-k">{k.label}</span>}
+                  {k && m.source && <span aria-hidden="true">·</span>}
+                  {m.source && <span className="dm-s">{m.source}</span>}
+                  {m.isNew && <span className="dm-tag dm-nw">{newLabel}</span>}
+                  {m.used && <span className="dm-tag dm-nw">{usedLabel}</span>}
+                </span>
+              </span>
+              <span className="dm-acts">
+                <Tip label="Edit"><button type="button" className="dm-ib dm-mx-press" aria-label="Edit" disabled={m.learning} onClick={() => setEditing(m.id)}><Icon name="edit" size="xs" /></button></Tip>
+                <Tip label="Forget"><button type="button" className="dm-ib dm-mx-press" aria-label="Forget" disabled={m.learning} onClick={() => forget(m)}><Icon name="trash" size="xs" /></button></Tip>
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {activity && (
+        <div className="dm-mmx-f" aria-live="polite">
+          <span className="dm-mmx-fi" aria-hidden="true"><SwapIcon id={activity.brand ?? activity.icon ?? 'spark'}><Mark brand={activity.brand} icon={activity.icon ?? (activity.brand ? undefined : 'spark')} /></SwapIcon></span>
+          <Swap className={cx('dm-mmx-ft', activity.live && 'dm-shim')}>{activity.text}</Swap>
+        </div>
+      )}
+      </div>
+    </div>
+  );
+}
+```
+
+## More in Workspace
+
+- [Tool rail](https://designme.dev/components/tool-rail.md): A board's tools in one vertical rail: pick one, and its name and key show on hover.
+- [Zoom bar](https://designme.dev/components/zoom-bar.md): Undo, redo, zoom and fit in one floating bar for a canvas.
+- [Run drawer](https://designme.dev/components/run-drawer.md): A workflow's run under its canvas: the steps, the log and the data.
+- [Command palette](https://designme.dev/components/command-palette.md): Jump anywhere or hand a task to the agent from one box.
+- [Tools and connections](https://designme.dev/components/tool-connections.md): The tools the agent can reach, and how much it may do with each.
+- [Knowledge sources](https://designme.dev/components/knowledge-sources.md): The files, sites and folders the agent knows, and how far each is indexed.
+- [Recurring jobs](https://designme.dev/components/recurring-jobs.md): Tasks the agent runs on a schedule, with their last result and a switch.
+- [File explorer](https://designme.dev/components/file-explorer.md): Project files, with the ones the agent touched marked.
+
+All components: https://designme.dev/llms.txt
