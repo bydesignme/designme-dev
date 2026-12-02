@@ -124,7 +124,11 @@ function sample(id){
     }
   }
   if (running.length){ baselines(); return { out }; }
-  sin.querySelectorAll('button,.pill,.ib,.tag,[role="switch"]').forEach(e => { if (!card.contains(e) || !vis(e) || e.closest('.pop') || placed(e) || (e.parentElement && e.parentElement.closest('button,.pill,.tag'))) return; const b = e.getBoundingClientRect(); if (b.width < 8 || b.height < 8 || b.width > C.width * .6) return; A.push({ k:'ctl', e, b:bare(e) || listRow(e) ? inner(e) : b, box:b }); });
+  sin.querySelectorAll('button,.pill,.ib,.tag,[role="switch"]').forEach(e => { if (!card.contains(e) || !vis(e) || e.closest('.pop') || placed(e) || (e.parentElement && e.parentElement.closest('button,.pill,.tag'))) return; const b = e.getBoundingClientRect(); if (b.width < 8 || b.height < 8 || b.width > C.width * .6) return;
+    // (a segment of a switch, a bare tab on the switch's drawn track, is measured by the track, as a filled control is by its
+    // box: the track is what ends on the content's edge, not the icon in its last segment)
+    const tr = e.parentElement; if (bare(e) && tr && tr !== card && tr.matches('[role="tablist"],[role="radiogroup"]') && !bare(tr)){ if (!A.some(x => x.e === tr)){ const tb = tr.getBoundingClientRect(); A.push({ k:'ctl', e:tr, b:tb, box:tb }); } return; }
+    A.push({ k:'ctl', e, b:bare(e) || listRow(e) ? inner(e) : b, box:b }); });
   const tw = document.createTreeWalker(card, NodeFilter.SHOW_TEXT); let n;
   const sets = e => { const cs = getComputedStyle(e), pe = e.parentElement, ps = pe && getComputedStyle(pe);
     if (/center/.test(cs.textAlign) || (ps && /grid|flex/.test(ps.display) && (/center/.test(ps.justifyContent) || /center/.test(ps.justifyItems) || /center/.test(ps.placeItems))) || (/grid|flex/.test(cs.display) && /center/.test(cs.justifyContent + cs.justifyItems))) return 'centre';
@@ -229,23 +233,35 @@ function sample(id){
     // fills inside it). Such a fill (half the card wide or more, no edge or lift of its own, a quiet inset ring at most, its
     // content 6px or more inside it) is not the content's edge: what it holds is measured as it is
     // (what it holds is read from what is drawn: its words, icons and filled marks, not the boxes they sit in)
-    const rowFill = (e, b, cs) => { if (b.width < Math.min(120, C.width * .5) || b.height > 160 || b.left - C.left < 6 || C.right - b.right < 6) return false;
+    // (a highlight drawn on its own behind a row, a list's picked-row span or a ::before that glides from row to row, holds no
+    // words itself: the row it sits behind, as tall as it or nearly and within it, is what it holds)
+    const behind = (e, b) => [...card.querySelectorAll('*')].find(k => { if (k === e || k.contains(e) || !vis(k) || !k.textContent.trim()) return false; const kb = k.getBoundingClientRect(); return kb.top >= b.top - 2 && kb.bottom <= b.bottom + 2 && kb.height >= b.height * .6 && kb.left >= b.left - 2 && kb.right <= b.right + 2 && kb.width >= b.width - 40; });
+    const rowFill = (e, b, cs, own) => { if (b.width < Math.min(120, C.width * .5) || b.height > 160 || b.left - C.left < 6 || C.right - b.right < 6) return false;
       if (parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderLeftWidth) > 0) return false;
       if (cs.boxShadow !== 'none' && cs.boxShadow.split(/,(?![^(]*\))/).some(s => !/inset/.test(s) && !clear(s))) return false;
-      if (!e.textContent.trim()) return false;
+      if (own || !e.textContent.trim()){ const k = behind(e, b); if (!k) return false; e = k; }
       let l = Infinity, r = -Infinity; const take = q => { if (q.width > 0 && q.height > 0){ l = Math.min(l, q.left); r = Math.max(r, q.right); } };
-      const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())){ if (!n.textContent.trim() || !vis(n.parentElement)) continue; const g = document.createRange(); g.selectNodeContents(n); take(g.getBoundingClientRect()); }
+      // (words cut short by an ellipsis are drawn only up to their element's edge, though the range that measures them runs on)
+      const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())){ if (!n.textContent.trim() || !vis(n.parentElement)) continue; const g = document.createRange(); g.selectNodeContents(n); const gb = g.getBoundingClientRect(), pe = n.parentElement;
+        if (getComputedStyle(pe).overflowX === 'visible') take(gb); else { const pb = pe.getBoundingClientRect(); take({ left:Math.max(gb.left, pb.left), right:Math.min(gb.right, pb.right), width:Math.min(gb.right, pb.right) - Math.max(gb.left, pb.left), height:gb.height }); } }
       e.querySelectorAll('svg,img').forEach(k => { if (!k.closest('svg svg') && vis(k)) take(k.getBoundingClientRect()); });
       e.querySelectorAll('*').forEach(k => { if (k.closest('svg') || !vis(k)) return; const kb = k.getBoundingClientRect(); if (kb.width > b.width * .6) return; if (fill(getComputedStyle(k), true)) take(kb); });
       return l < Infinity && l - b.left >= 6 && b.right - r >= 6; };
     card.querySelectorAll('*').forEach(e => { if (!vis(e) || inStrip(e) || fl(e) || e.closest('.pop,.hand,.tip')) return; const cs = getComputedStyle(e);
       if (cs.position !== 'static') for (const ps of ['::before', '::after']){ const q = getComputedStyle(e, ps); if (q.content === 'none' || q.display === 'none' || q.position !== 'absolute' || +q.opacity < .1 || !fill(q, true)) continue;
         const eb = e.getBoundingClientRect(), w = parseFloat(q.width), h = parseFloat(q.height), l = eb.left + parseFloat(cs.borderLeftWidth) + parseFloat(q.left) + parseFloat(q.marginLeft), t = eb.top + parseFloat(cs.borderTopWidth) + parseFloat(q.top) + parseFloat(q.marginTop);
-        if (w > 2 && h > 2 && w < C.width - 4 && [l, t].every(Number.isFinite)) boxes.push(clip(e, { left:l, right:l + w, top:t, bottom:t + h })); }
+        if (w > 2 && h > 2 && w < C.width - 4 && [l, t].every(Number.isFinite) && !rowFill(e, { left:l, right:l + w, top:t, bottom:t + h, width:w, height:h }, q, true)) boxes.push(clip(e, { left:l, right:l + w, top:t, bottom:t + h })); }
       const b = e.getBoundingClientRect(); if (b.height <= 2 || b.width <= 2 || b.width > C.width - 4) return;
       if (!fill(cs)){ const g = ring(e); if (g && !A.some(x => x.e === e)) boxes.push(Object.assign(clip(e, { left:b.left - g, right:b.right + g, top:b.top - g, bottom:b.bottom + g }), { alt:clip(e, b) })); return; }
       if (rowFill(e, b, cs)) return;
       boxes.push(clip(e, b)); });
+    // (a list row that is one wide button, left out of the anchors above, is measured by the words it shows, by their line box;
+    // its left-set words are not measured on the right, as a ragged line end is not an edge)
+    sin.querySelectorAll('button').forEach(e => { if (!card.contains(e) || !vis(e) || inStrip(e) || fl(e) || e.closest('.pop,.hand') || e.getBoundingClientRect().width <= C.width * .6) return;
+      const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let t; while ((t = tw.nextNode())){ const pe = t.parentElement; if (!t.textContent.trim() || !vis(pe)) continue; const g = document.createRange(); g.selectNodeContents(t);
+        [...g.getClientRects()].filter(q => q.width > 2).forEach(q => { const lh = parseFloat(getComputedStyle(pe).lineHeight), hl = lh > q.height ? (lh - q.height) / 2 : 0; boxes.push(Object.assign(clip(pe, { left:q.left, right:q.right, top:q.top - hl, bottom:q.bottom + hl }), { noRight:sets(pe) !== 'right' })); }); }
+      // (and its icons, a trailing chevron included, by their box)
+      e.querySelectorAll('svg').forEach(k => { if (k.parentElement.closest('svg') || !vis(k)) return; const kb = k.getBoundingClientRect(); if (kb.width > 2 && kb.height > 2) boxes.push(clip(k, kb)); }); });
     const measure = alt => { const live = boxes.map(r => alt && r.alt ? Object.assign({}, r.alt, { noRight:r.noRight }) : r).filter(r => r.right - r.left > 1 && r.bottom - r.top > 1); if (!live.length) return null;
       const rl = live.filter(r => !r.noRight), rmax = rl.length ? Math.max(...rl.map(r => r.right)) : -Infinity;
       const sT = strips.some(s => Math.abs(s.getBoundingClientRect().top - C.top) < 3), sB = strips.some(s => Math.abs(Math.min(s.getBoundingClientRect().bottom, C.bottom) - C.bottom) < 3);
