@@ -89,7 +89,10 @@ const FINAL = [
   // menu, the arrow resting where it clicked, for 1.45 s after the knob lands (3.2 s in all), before the transition
   // v6c (owner, 2 Dec: "you don't have to stay like a second on the dropdown when it changes colour"): the shot cuts 0.22 s
   // after the page turns dark, as the knob lands on Dark (frame 97), with no hold on the dark menu
-  ['profile-menu', 'sl', f(6), f(97), 104, 'down, then right: the arrow opens the menu down from the avatar, picks the moon, the knob slides right to Dark and the page and the menu turn dark', [],
+  // v6 fast (owner, 2 Dec: "it can be sped up but the dropdown could stay a bit longer"): at 1.5x like the rest, the switcher
+  // stays on the dark open menu for 0.6 s of the film after the page turns dark (this page's frame 84, the film's 56), the
+  // knob landing and the menu settling inside that beat, before the hard cut (138 frames here, 92 in the film, 1.53 s)
+  ['profile-menu', 'sl', f(6), f(138), 104, 'down, then right: the arrow opens the menu down from the avatar, picks the moon, the knob slides right to Dark and the page and the menu turn dark', [],
     { own:true, home:{ to:'.pfm-tr', dx:-170, dy:120 },
       acts:[{ t:0, d:.55, to:'.pfm-tr', fx:.3, press:.6 }, { t:.72, d:.62, to:'.pfm-tho[data-v="dark"]', fx:.58, fy:.66, press:1.4, sets:'theme' }] }],
   // v6: Soft dark, the first one entering through the transition
@@ -116,7 +119,10 @@ const FINAL = [
   ['terminal-stream', 'sd', f(125), f(236), 120, 'down: the build\'s output streams in line by line', []],
   ['web-search', 'sd', f(362), f(234), 104, 'down: searches and the pages read stream in under each other', []],
   ['knowledge-sources', 'sd', f(372), f(166), 104, 'down, then right: a website joins the sources, a scanned PDF fails with its fix, bars fill right', []],
-  ['run-cost', 'sd', f(410), f(227), 104, 'right: the credits bar fills right and counts up to the 90% cap, where it pauses and turns to the warning colour', []],
+  // v6 fast (owner, 2 Dec: "fade out blur zoom out at the end"): the last shot plays on 0.6 s of the film more (real 1.5x
+  // frames, 282 here, 188 in the film), and over those last 0.6 s the frame zooms out from 1 to .94 about the component's
+  // centre, blurs from 0 to 12 px and fades to the dark page colour on a soft ease-in, then 3 frames of plain #1a1a1a (OUTRO)
+  ['run-cost', 'sd', f(410), f(282), 104, 'right: the credits bar fills right and counts up to the 90% cap, where it pauses and turns to the warning colour', []],
 ];
 /* v6b: a component shown in one of its card's designs (tools/pages/data/designs.json, written by tools/site/build.js's
    designsOf: the design's markup, its CSS and the script that switches it, run after the component's own), picked as its card's
@@ -133,6 +139,10 @@ if (!SURVEY_IDS.length && new Set(LIST.map(l => l[0])).size !== LIST.length) thr
 const DARK_BG = '#1a1a1a';
 // v6 fast: the film runs at SPEED; the entrance is .25 s of the film (ENT in this page's time), with no blur
 const SPEED = 1.5, FPS = 60, ENT = .25 * SPEED, BLUR = 0, SCALE0 = .96, W = 1920, H = 1200;
+// v6 fast: the outro over the last shot's last 0.6 s of the film (in this page's time), its zoom, blur and ease-in, and the
+// plain dark frames after it. The film applies it to the filmed frames with the sub-pixel camera (the capture's outro.py);
+// the page shows the same when it plays in a browser
+const OUT_T = .6 * SPEED, OUT_Z = .94, OUT_BLUR = 12, OUT_TAIL = 3;
 /* v6: the transition into dark (TR s on a soft ease-in-out, cubic-bezier(.45,0,.55,1)): the outgoing frame's component zooms
    out to Z_OUT and blurs to TBLUR video px as it fades; the incoming one zooms in from Z_IN and unblurs as it fades in; the
    page colour between them crosses on the same curve. Neutral only: no colour of ours, no glow */
@@ -147,7 +157,9 @@ const SHOTS = LIST.map(([id, look, S0, L, m, dir, cuts = [], o = {}], k) => {
   cuts = cuts.slice().sort((p, q) => p[0] - q[0]);
   cuts.forEach(([a, g], i) => { if (!(g > 0) || (i && a < cuts[i - 1][0] + cuts[i - 1][1])) throw new Error(id + ': bad cuts'); });
   const s = { k, id, look, S0, L, m, dir, cuts, R0:+realOf(cuts, S0).toFixed(4), a:+at.toFixed(4), vw:8 * m, vh:5 * m, dsf:+(240 / m).toFixed(6), w:width(id),
-    enter:o.enter || 'blur', out:0, acts:o.acts || null, home:o.home || null, own:!!o.own };
+    enter:o.enter || 'blur', out:0, acts:o.acts || null, home:o.home || null, own:!!o.own, speed:o.speed || SPEED,
+    // (speed: how fast the capture films the shot; ent: its entrance in this page's time, .25 s of the film at that speed)
+    ent:+(.25 * (o.speed || SPEED)).toFixed(4) };
   at += Math.round(L * FPS) / FPS; return s;
 });
 // a shot that enters through the transition keeps the one before it on screen (and playing) for TR s more, at the same framing
@@ -333,7 +345,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
   const FONTS = ${J(FONTS)}, FRAME_CSS = ${J(FRAME_CSS)}, ADOPT = ${J(ADOPT)}, LAYER = ${J(LAYER)}, SEED = ${J(SEED)}, PTR = ${J(PTR)};
   // (SPEED: the capture films this page at 1.5x, stepping its clock SPEED / FPS s per output frame)
   const SPEED = ${SPEED}, FPS = ${FPS}, ENT = ${ENT}, BLUR = ${BLUR}, SCALE0 = ${SCALE0}, W = ${W}, H = ${H};
-  const DARK_BG = ${J(DARK_BG)};
+  const DARK_BG = ${J(DARK_BG)}, OUT_T = ${OUT_T}, OUT_Z = ${OUT_Z}, OUT_BLUR = ${OUT_BLUR}, OUT_TAIL = ${OUT_TAIL};
   const TR = ${TR}, TBLUR = ${TBLUR}, Z_OUT = ${Z_OUT}, Z_IN = ${Z_IN};
   const q = new URLSearchParams(location.search), MANUAL = q.has('manual'), ONE = q.has('shot') ? +q.get('shot') : null, PAIR = q.has('pair') ? +q.get('pair') : null;
   // one shot alone (?shot=k): its own clock, frame 0 its first frame; a transition (?pair=k): shot k-1 from its first frame,
@@ -355,6 +367,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
   const EASE = bez(.22, 1, .36, 1);
   /* v6, the transition: a soft ease-in-out (cubic-bezier(.45,0,.55,1)) */
   const EASE_IO = bez(.45, 0, .55, 1);
+  /* v6 fast: the outro's soft ease-in, cubic-bezier(.4,0,1,1) */
+  const EASE_IN = bez(.4, 0, 1, 1);
   const rgb = c => { c = c.replace('#', ''); if (c.length === 3) c = c.replace(/./g, x => x + x); return [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)); };
   const mix = (a, b, e) => { const A = rgb(a), B = rgb(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * e)).join(',') + ')'; };
 
@@ -398,13 +412,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
     if (key !== cur){ F.forEach((x, i) => { x.box.style.visibility = i === k || i === tr ? 'visible' : 'hidden'; }); cur = key; }
     if (tr < 0){ const bg = s.acts ? bgOf(R) : R.bg; if (fit.style.background !== bg){ fit.style.background = bg; document.body.style.background = bg; } }
     if (s.enter === 'blur'){
-      const u = Math.max(0, Math.min(1, (t - s.a) / ENT)), e = EASE(u);
+      const u = Math.max(0, Math.min(1, (t - s.a) / (s.ent || ENT))), e = EASE(u);
       look(R, e, BLUR * (1 - e) * s.vw / W, SCALE0 + (1 - SCALE0) * e);
     } else if (tr >= 0){
       const e = EASE_IO(Math.max(0, Math.min(1, (t - s.a) / TR))), P = SHOTS[tr], O = F[tr];
       look(O, 1 - e, TBLUR * e * P.vw / W, 1 + (Z_OUT - 1) * e);
       look(R, e, TBLUR * (1 - e) * s.vw / W, Z_IN + (1 - Z_IN) * e);
       const bg = mix(bgOf(O), R.bg, e); fit.style.background = bg; document.body.style.background = bg;
+    } else if (!SC.film && k === SHOTS.length - 1 && ONE == null && PAIR == null && t > T - OUT_T){
+      // the outro (in the film it is applied afterwards, frame by frame, with the sub-pixel camera)
+      const e = EASE_IN(Math.min(1, (t - (T - OUT_T)) / OUT_T));
+      look(R, 1 - e, OUT_BLUR * e * s.vw / W, 1 + (OUT_Z - 1) * e);
     } else look(R, 1, 0, 1);
     SHOTS.forEach((x, i) => { if (x.acts && (i === k || i === tr) && F[i].mounted && !F[i].gone) F[i].f.contentWindow.RUN.person(t - x.a); });
     return k;
@@ -438,5 +456,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
 `;
 const OUT = process.env.OUT || path.join(__dirname, 'index.html');
 fs.writeFileSync(OUT, page);
-console.log('wrote', OUT, (page.length / 1024).toFixed(0) + ' KB', 'T', T, 'frames', N, 'film at ' + SPEED + 'x:', (T / SPEED).toFixed(2) + ' s');
+const FILM = SHOTS.reduce((a, s) => a + Math.round(Math.round(s.L * FPS) / s.speed), 0) / FPS;
+console.log('wrote', OUT, (page.length / 1024).toFixed(0) + ' KB', 'T', T, 'frames', N, 'film:', FILM.toFixed(2) + ' s');
 SHOTS.forEach(s => console.log(`${String(s.k + 1).padStart(2)} ${s.id.padEnd(20)} ${s.look} at ${s.a.toFixed(2)} S0 ${s.S0} L ${s.L} zoom ${s.dsf.toFixed(3)} (${s.vw}x${s.vh}) ${s.dir}`));
