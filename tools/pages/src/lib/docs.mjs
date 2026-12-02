@@ -96,9 +96,9 @@ const BODY = {
       ['Three styles, light and dark', [
         ['styles', 'decision-prompt'],
         ['items', [
-          ['Soft', [['p', 'Quiet, rounded surfaces with a blue accent.']]],
+          ['Soft', [['p', 'Quiet, rounded surfaces with a blue accent. designme.dev opens in Soft.']]],
           ['Blueprint', [['p', 'The same components drawn as a technical sheet, with square corners, hairline edges and a lime accent.']]],
-          ['Clean', [['p', 'Black, white and grey, with an ink primary button and fully round controls. Data, selection and status keep their colours. designme.dev opens in Clean.']]],
+          ['Studio', [['p', 'Black, white and grey, with an ink primary button and fully round controls. Data, selection and status keep their colours.']]],
         ]],
         ['p', `Each style has a light and a dark theme. Switch them in the header of any page here. In your own project, two attributes on \`<html>\` pick them. See ${D('theming')}.`],
       ]],
@@ -261,11 +261,11 @@ const BODY = {
       ['Props', [
         ['p', 'Each component has a typed `Props` interface: every attribute of a `<div>` (Astro\'s `HTMLAttributes<\'div\'>`), plus `data-style`. They all go on the component\'s root element.'],
         ['table', ['Prop', 'What it does'], [
-          ['`data-style="soft"`, `data-style="clean"`', 'Draws the component in the Soft or the Clean style. Leave it out for Blueprint, or for the style set on `<html>`'],
+          ['`data-style="soft"`, `data-style="studio"`', 'Draws the component in the Soft or the Studio style. Leave it out for Blueprint, or for the style set on `<html>`'],
           ['`class`', 'Added to the root element\'s own classes'],
           ['`style`, `id`, `aria-*` and the rest', 'Set on the root element as they are'],
         ]],
-        ['p', `\`data-style\` takes \`"soft"\` or \`"clean"\`: Blueprint is what the components draw without it. A component can be Soft or Clean on a Blueprint page, but not Blueprint on a Soft or Clean one. See ${D('theming')}.`],
+        ['p', `\`data-style\` takes \`"soft"\` or \`"studio"\`: Blueprint is what the components draw without it. A component can be Soft or Studio on a Blueprint page, but not Blueprint on a Soft or Studio one. See ${D('theming')}.`],
       ]],
       ['Your own data', [
         ['p', 'The Astro components play the demos from designme.dev. To show your own data, change the component\'s `.js` (and its markup in the `.astro` file), as you would with the HTML version.'],
@@ -273,7 +273,7 @@ const BODY = {
       ]],
       ['Style, theme and fonts', [
         ['ul', [
-          '`data-style="soft"` on `<html>` makes every component Soft, and `data-style="clean"` Clean; on one component, just that one.',
+          '`data-style="soft"` on `<html>` makes every component Soft, and `data-style="studio"` Studio; on one component, just that one.',
           '`data-theme="dark"` or `data-theme="light"` on `<html>` fixes the theme. Without it, the components follow the device.',
           'Load Inter and JetBrains Mono for the full look. Without them, the components fall back to the system font.',
           `The components use plain class names, as the HTML version does, and CSS variables that start with \`--dm-\`, so they never meet your page\'s own. For a shadcn/ui or Tailwind v4 theme, add the theme bridge: \`npx designme add --astro --theme-bridge\`. See ${D('installation')}.`,
@@ -283,16 +283,16 @@ const BODY = {
   },
 
   theming: {
-    lead: 'Two attributes on `<html>` pick the style (Blueprint, Soft or Clean) and the theme, and one accent colours the rest.',
+    lead: 'Two attributes on `<html>` pick the style (Blueprint, Soft or Studio) and the theme, and one accent colours the rest.',
     sections: [
       ['Style', [
         ['items', [
           ['Blueprint', [['p', 'What the components draw by default.'], ['code', 'html', '<html>']]],
           ['Soft', [['p', 'Add `data-style="soft"` to `<html>`, or to any element around the components to make just those Soft. Tooltips sit on the page, so they keep the page\'s style.'], ['code', 'html', '<html data-style="soft">']]],
-          ['Clean', [['p', 'Black, white and grey with an ink primary button, hairline outlines and fully round controls. In light mode the accent stays blue for data, selection and links; in dark mode it turns white. Add `data-style="clean"` to `<html>`, or to any element around the components to make just those Clean.'], ['code', 'html', '<html data-style="clean">']]],
+          ['Studio', [['p', 'Black, white and grey with an ink primary button, hairline outlines and fully round controls. In light mode the accent stays blue for data, selection and links; in dark mode it turns white. Add `data-style="studio"` to `<html>`, or to any element around the components to make just those Studio.'], ['code', 'html', '<html data-style="studio">']]],
         ]],
-        ['p', 'Until you pick a style in the header, designme.dev opens in Clean, light or dark to match your system. It remembers the style and theme you pick.'],
-        ['p', 'To link to a style on designme.dev, add it to the address: `?style=blueprint`, `?style=soft` or `?style=clean`, with `&theme=light` or `&theme=dark` if you like. The address follows the header\'s switches, so copying it shares what you see.'],
+        ['p', 'Until you pick a style in the header, designme.dev opens in Soft, light or dark to match your system. It remembers the style and theme you pick.'],
+        ['p', 'To link to a style on designme.dev, add it to the address: `?style=blueprint`, `?style=soft` or `?style=studio`, with `&theme=light` or `&theme=dark` if you like. The address follows the header\'s switches, so copying it shares what you see.'],
       ]],
       ['Light and dark', [
         ['p', 'Without `data-theme`, the components follow the device\'s setting. Set it to fix the theme:'],

@@ -6,13 +6,13 @@ import { Icon } from '../../lib/icons';
 import { Swap, Tip } from '../../lib/motion';
 import { useHoverGlide } from '../../lib/glide';
 import '../../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../../lib/glide';
 import './context-switcher.css';
 
 /** A badge's colour, the same tones as Badge: neutral grey, the accent's tint, the three states, or a tag colour */
 export type ContextSwitcherTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'blue' | 'violet' | 'green' | 'orange' | 'red' | 'yellow' | 'pink' | 'teal';
-/** The colour of an item's tile: the avatars' fills (white letters on blue, violet, red and pink). Clean draws every tile grey */
+/** The colour of an item's tile: the avatars' fills (white letters on blue, violet, red and pink). Studio draws every tile grey */
 export type ContextSwitcherTint = 'blue' | 'violet' | 'green' | 'orange' | 'red' | 'yellow' | 'pink' | 'teal';
 
 /** One organisation, project or environment */
@@ -118,7 +118,7 @@ export function ContextSwitcher({ segments, value, defaultValue, onChange, onCre
 
   const root = useRef<HTMLDivElement>(null), bar = useRef<HTMLElement>(null), pop = useRef<HTMLDivElement>(null), mpop = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null), list = useRef<HTMLDivElement>(null), moreBtn = useRef<HTMLButtonElement>(null), mi = useRef<HTMLLIElement>(null);
-  // Clean's one hover: a highlight that glides from row to row
+  // Studio's one hover: a highlight that glides from row to row
   useHoverGlide(list, '.dm-csw-o');
   const trigs = useRef<(HTMLButtonElement | null)[]>([]), opts = useRef<(HTMLDivElement | null)[]>([]);
 

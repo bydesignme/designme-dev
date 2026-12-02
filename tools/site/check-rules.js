@@ -13,8 +13,8 @@
 //   R3 Baseline     words side by side on one line share a baseline (±0.5px), measured with a zero-size inline-block probe
 //   R4 Shape        a shape rounded to 40% or more of its shorter side is a true circle or a clear pill
 //   R5 Disabled     nothing inside a disabled control keeps an accent, status or strong fill or colour
-//   R6 Visible fill a chip, selected or hover fill differs from what is behind it by at least as much as Clean's own chip
-//                   (hover fills are judged in Clean only: Soft and Blueprint keep the quiet --row hover, owner, 24 Nov)
+//   R6 Visible fill a chip, selected or hover fill differs from what is behind it by at least as much as Studio's own chip
+//                   (hover fills are judged in Studio only: Soft and Blueprint keep the quiet --row hover, owner, 24 Nov)
 //   R7 Same look    buttons with one job (primary, secondary, ghost, icon, chip, key chip) have one look per style and theme
 //   R8 Collisions   two sibling chips, buttons or tags are at least 4px apart and never overlap
 // Each violation has the rule, the page, style, theme, width and moment, the selectors, the numbers and a 2x crop with the
@@ -22,7 +22,7 @@
 //
 // usage (from the repo root, with the built site served on PORT):
 //   node tools/site/check-rules.js
-//   IDS=web-search,rich-text-editor STYLES=soft,bp,clean THEMES=light,dark WIDTHS=1440,390 JOBS=5 OUT=/tmp/rules node tools/site/check-rules.js
+//   IDS=web-search,rich-text-editor STYLES=soft,bp,studio THEMES=light,dark WIDTHS=1440,390 JOBS=5 OUT=/tmp/rules node tools/site/check-rules.js
 //   (IDS takes component ids, and template ids as templates/<id>; SECS and STEP set how long and how often the demo is
 //   sampled; FRESH=1 ignores the results of an earlier run in OUT, which are otherwise kept and skipped; REPORT=1 only writes
 //   the report from the runs already in OUT)
@@ -32,15 +32,15 @@ const fs = require('fs'), path = require('path'), os = require('os'), crypto = r
 
 const PORT = process.env.PORT || 8890, HOST = `http://127.0.0.1:${PORT}`;
 const OUT = path.resolve(process.env.OUT || path.join(os.tmpdir(), 'check-rules'));
-const STYLES = (process.env.STYLES || 'soft,bp,clean').split(',').filter(Boolean);
+const STYLES = (process.env.STYLES || 'soft,bp,studio').split(',').filter(Boolean);
 const THEMES = (process.env.THEMES || 'light,dark').split(',').filter(Boolean);
 const WIDTHS = (process.env.WIDTHS || '1440,390').split(',').filter(Boolean).map(Number);
 const SECS = +(process.env.SECS || 26), STEP = +(process.env.STEP || .5), MAXS = +(process.env.MAXS || 18), JOBS = +(process.env.JOBS || 4);
 const HOVERS = +(process.env.HOVERS || 14), POPS = +(process.env.POPS || 3), SETTLE = +(process.env.SETTLE || 700);
 const T0 = Date.parse('2026-11-23T09:00:00Z');
-const STYLE_NAME = { soft:'Soft', bp:'Blueprint', clean:'Clean' };
+const STYLE_NAME = { soft:'Soft', bp:'Blueprint', studio:'Studio' };
 
-// Phase II (owner, 21 and 22 Nov): left out of the Clean review, kept as they are on staging, reported after Phase I
+// Phase II (owner, 21 and 22 Nov): left out of the Studio review, kept as they are on staging, reported after Phase I
 const PHASE2 = new Set(['kanban-board', 'pricing-cards', 'stepper', 'scatter-chart', 'funnel-chart', 'top-pages', 'radar-chart',
   'agent-harness', 'bar-chart', 'radial-goals', 'canvas-toolbar', 'automation-canvas', 'data-picker', 'currency-converter',
   'payment-form', 'otp-field', 'number-field', 'slider', 'country-select', 'social-sign-in', 'carousel', 'date-range-picker',
@@ -402,21 +402,21 @@ function rulesLib(){
     const r5 = () => disabledCheck(V);
 
     // R6 Visible fill: a chip's, a selected item's or a hovered item's fill differs from what is behind it by at least the
-    // difference Clean's own chip has in the same theme (OPT.ref, measured at the start of the run)
+    // difference Studio's own chip has in the same theme (OPT.ref, measured at the start of the run)
     const SEL = '[aria-selected="true"],[aria-pressed="true"],[aria-checked="true"],[aria-current]:not([aria-current="false"]),.on,.sel,.active,.is-on,.selected,[data-on="true"]';
     const r6 = () => { const thr = OPT.ref; if (!thr) return; const done = new Set();
       const test = (s, kind) => { if (done.has(s) || !stableShape(s) || isMoving(s.el)) return; done.add(s); const de = s.de; if (!(de.fill || de.fc && de.fc[3] > .02)) return;
         if (de.all && de.borderDE >= thr || de.ring && de.ringDE >= thr || de.inRing && de.ringDE >= thr) return; // its edge shows it
         if (de.fillDE < .3 || de.fillDE >= thr * .9) return;
-        V('R6', `${kind} ${sLabel(s)} has a fill ${de.fillDE.toFixed(1)} from what is behind it (Clean's chip: ${thr.toFixed(1)})`, [sLabel(s)], { diff:+de.fillDE.toFixed(2), ref:+thr.toFixed(2), fill:hex(de.fill), kind }, [s.edge], { sub:kind }); };
+        V('R6', `${kind} ${sLabel(s)} has a fill ${de.fillDE.toFixed(1)} from what is behind it (Studio's chip: ${thr.toFixed(1)})`, [sLabel(s)], { diff:+de.fillDE.toFixed(2), ref:+thr.toFixed(2), fill:hex(de.fill), kind }, [s.edge], { sub:kind }); };
       for (const s of shapes){ if (s.ps) continue; const e = s.el, h = H(s.edge);
         // (a small square tile with a letter or an icon, like a favicon or an avatar, is not a chip)
         if (e.matches(CHIP) || (h <= 32 && W(s.edge) > h * 1.3 && W(s.edge) <= 240 && e.textContent.trim() && !e.matches('input,textarea,select') && !de0(s))) test(s, 'chip');
         if (e.matches(SEL) && !e.matches(EXCL)) test(s, 'selected'); }
       if (hover){ const at = document.elementFromPoint(hover.x, hover.y); const cands = shapes.filter(s => hover.x > s.edge.l && hover.x < s.edge.r && hover.y > s.edge.t && hover.y < s.edge.b && (s.ps ? s.el.contains(at) || (at && at.contains(s.el)) : s.el.contains(at) || s.el === at || (s.backdrop && s.host && s.host.contains(at))));
         // (only a fill the hover brought: one the element did not have before the pointer came, as R.restAt noted)
-        const hc = cands.filter(s => (s.backdrop || /row|control|chip|icon|field/.test(s.role)) && (s.ps ? (s.el.__restPs || {})[s.ps] : s.el.__restBg) !== (s.ps ? s.cs.backgroundColor + s.cs.opacity : s.cs.backgroundColor)).sort((a, b) => area(a.edge) - area(b.edge)); // (Soft and Blueprint keep their quiet --row hover, #fafafa on white: owner, 24 Nov. Only Clean's hover is judged)
-        if (hc[0] && document.documentElement.dataset.style === 'clean') test(hc[0], 'hover'); } };
+        const hc = cands.filter(s => (s.backdrop || /row|control|chip|icon|field/.test(s.role)) && (s.ps ? (s.el.__restPs || {})[s.ps] : s.el.__restBg) !== (s.ps ? s.cs.backgroundColor + s.cs.opacity : s.cs.backgroundColor)).sort((a, b) => area(a.edge) - area(b.edge)); // (Soft and Blueprint keep their quiet --row hover, #fafafa on white: owner, 24 Nov. Only Studio's hover is judged)
+        if (hc[0] && document.documentElement.dataset.style === 'studio') test(hc[0], 'hover'); } };
     const de0 = s => s.de.all || s.de.ring || s.de.inRing; // a chip-sized shape drawn by its edge is not a fill
 
     // R7 Same job, same look: the looks of buttons, chips and key chips, collected here and compared across components
@@ -482,7 +482,7 @@ function rulesLib(){
     return [...ROOT.querySelectorAll('[data-pop],[aria-haspopup]:not([aria-haspopup="false"]),[aria-expanded="false"]')].filter(e => vis(e) && !e.matches(':disabled')).slice(0, max).map(e => { const b = e.getBoundingClientRect(); return { x:(b.left + b.right) / 2, y:(b.top + b.bottom) / 2, sel:path(e) + words(e) }; }).filter(t => t.y > 0 && t.y < innerHeight); };
   R.menuTargets = (max) => { ROOT = rootEl(); gcsC = new Map(); visC = new Map(); const pop = [...document.querySelectorAll('.pop.open,[role="menu"],[role="listbox"]')].find(p => vis(p) && p.getBoundingClientRect().height > 20); if (!pop) return [];
     return [...pop.querySelectorAll('button,[role="option"],[role="menuitem"],li')].filter(e => vis(e)).slice(0, max).map(e => { const b = e.getBoundingClientRect(); return { x:(b.left + b.right) / 2, y:(b.top + b.bottom) / 2, sel:path(e) + words(e) }; }).filter(t => t.y > 0 && t.y < innerHeight); };
-  // Clean's own chip, as the reference for R6: a .chip on a panel in the stage, its fill against the panel
+  // Studio's own chip, as the reference for R6: a .chip on a panel in the stage, its fill against the panel
   R.reference = () => { const root = document.querySelector(OPT.root) || document.body, host = root.querySelector('.panel') || root; const p = document.createElement('span'); p.className = 'chip'; p.textContent = 'Chip';
     p.style.cssText = 'position:absolute;left:16px;top:16px'; host.appendChild(p); gcsC = new Map(); behC = new Map(); backdrops = []; const cs = getComputedStyle(p), bh = behind(p), f = over(rgba(cs.backgroundColor), bh);
     const r = { chipDE:dE(f, bh), chip:hex(f), panel:hex(bh), card:bh }; p.remove(); return r; };
@@ -590,9 +590,9 @@ async function runJob(browser, job, ref){
 }
 
 async function reference(browser, th){
-  const { ctx, page } = await newPage(browser, 'clean', th, 1440, false);
+  const { ctx, page } = await newPage(browser, 'studio', th, 1440, false);
   await page.goto(HOST + '/components/web-search.html', { waitUntil:'load' }); await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(o => window.__rules.setup(o), { root:'.pg-demo > .card > .stage-in', theme:th, style:'clean' });
+  await page.evaluate(o => window.__rules.setup(o), { root:'.pg-demo > .card > .stage-in', theme:th, style:'studio' });
   const r = await page.evaluate(() => window.__rules.reference()); await ctx.close();
   // the card surface of each style in this theme, for R7's "on a white card"
   const cards = {};
@@ -649,7 +649,7 @@ function report(all, ref, summary, errors){
   const spot = v => [v.rule, v.page, ...v.sels.map(s => s.replace(/\d+(\.\d+)?/g, '#'))].join('|');
   const md = [];
   md.push('# Rule check', '', `${new Date().toISOString().slice(0, 16).replace('T', ' ')}. Styles ${STYLES.map(s => STYLE_NAME[s]).join(', ')}; themes ${THEMES.join(', ')}; widths ${WIDTHS.join(', ')}.`, '');
-  md.push(`R6 reference (Clean's chip against its panel): ${Object.entries(ref).map(([t, r]) => `${t} ${r.chipDE.toFixed(2)} (${r.chip} on ${r.panel})`).join('; ')}.`, '');
+  md.push(`R6 reference (Studio's chip against its panel): ${Object.entries(ref).map(([t, r]) => `${t} ${r.chipDE.toFixed(2)} (${r.chip} on ${r.panel})`).join('; ')}.`, '');
   md.push('A violation is one spot in one style, theme and width. A spot is the same selectors on one page, wherever it shows.', '');
   md.push('## Counts per rule', '', '| Rule | Phase I | Phase I spots | Phase II | Phase II spots | Excepted |', '|---|---|---|---|---|---|');
   for (const r of rules){ const p1 = live.filter(v => v.rule === r && v.phase === 'I'), p2 = live.filter(v => v.rule === r && v.phase === 'II');
@@ -680,7 +680,7 @@ const main = async () => {
   if (process.env.FRESH) { for (const f of fs.readdirSync(path.join(OUT, 'jobs'))) fs.unlinkSync(path.join(OUT, 'jobs', f)); for (const f of fs.readdirSync(path.join(OUT, 'crops'))) fs.unlinkSync(path.join(OUT, 'crops', f)); }
   const browser = await chromium.launch();
   const ref = {}; for (const th of THEMES) ref[th] = await reference(browser, th);
-  console.log('R6 reference, Clean chip against its panel:', Object.entries(ref).map(([t, r]) => `${t} ${r.chipDE.toFixed(2)}`).join(', '));
+  console.log('R6 reference, Studio chip against its panel:', Object.entries(ref).map(([t, r]) => `${t} ${r.chipDE.toFixed(2)}`).join(', '));
   const pages = listPages(), jobs = [];
   for (const pg of pages) for (const w of WIDTHS) for (const st of STYLES) for (const th of THEMES) jobs.push({ pg, st, th, w, file:path.join(OUT, 'jobs', `${pg.tpl ? 't-' : ''}${pg.id}-${st}-${th}-${w}.json`) });
   // (REPORT=1 writes the report from the runs already in OUT, without running any)

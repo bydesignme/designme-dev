@@ -88,7 +88,7 @@ function Card({ stat, index, period, compare, drawn, range }: { stat: StatCardsS
         {compare && <span className="dm-scx-sr">{compare}</span>}
       </div>
       <div className="dm-scx-sp">
-        {/* the line and, under it, the area down to the axis, which Clean fills with the line's colour fading to nothing */}
+        {/* the line and, under it, the area down to the axis, which Studio fills with the line's colour fading to nothing */}
         <svg ref={spark} viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" style={{ color: stat.color ?? `var(--dm-c${index % 6 + 1})` }}>
           <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity=".22" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></linearGradient></defs>
           <path className="dm-ar" style={{ fill: `url(#${gid})` }} d={(drawn ? d : FLAT) + ' L100 30 L0 30 Z'} />

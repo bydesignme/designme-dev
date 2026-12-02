@@ -2,7 +2,7 @@
 
 > Search with scoped filters, recent queries and an agent answer.
 
-App basics / Forms and inputs. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/search-input
+App basics / Forms and inputs. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/search-input
 
 ## Install
 
@@ -37,7 +37,7 @@ Search input is a search box that opens to show recent searches, matching result
 - While the box is empty it lists `recent` searches, and picking one fills the box.
 - Typing @ lists your `sources`; picking one sets the `scope` chip, and Backspace in an empty box removes it.
 - Results show their source, and the matched word in each label is highlighted. The list is as wide as the box, with the box's corners, and opens 6px under it, or over it when the window has no room below, keeping that side while it is open.
-- The `answer` string appears above the results once it has its first word, as the list's head section: no box and no tint, a hairline under it and the spark its only colour (in Clean, the list's off-white head strip). Each new word fades in as you feed it more text, and the list grows smoothly with it.
+- The `answer` string appears above the results once it has its first word, as the list's head section: no box and no tint, a hairline under it and the spark its only colour (in Studio, the list's off-white head strip). Each new word fades in as you feed it more text, and the list grows smoothly with it.
 - By default an item matches the whole search or any word longer than two letters, and `filter` replaces that rule.
 - Enter picks the highlighted row through `onSelect`, or calls `onSubmit` with the search and scope when no row is highlighted.
 
@@ -269,7 +269,7 @@ export function SearchInput({ items, sources = [], recent = [], value, defaultVa
   const paint = `${opens}|${text}|${sc}`;
   // places are read against the list, which opens from the box
   const list = useRef<HTMLDivElement>(null), field = useRef<HTMLDivElement>(null), pop = useRef<HTMLDivElement>(null);
-  // Clean's one hover: a highlight that glides from row to row
+  // Studio's one hover: a highlight that glides from row to row
   useHoverGlide(pop, '.dm-six-it');
   useReflow(pop, '.dm-six-res > [data-key]', { host: list });
   // the list opens under the box, or over it when the room under it in the window is too short, and keeps that side while it

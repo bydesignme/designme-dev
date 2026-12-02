@@ -7,7 +7,7 @@ DM.def('inline-text-diff', (r, c) => {
   const E = T.filter(x => typeof x === 'object');
   const root = $('.itd', r), tx = $('.itd-t', r), st = $('.itd-st', r), bar = $('.itd-bar', r), why = $('.itd-why', r), f = $('.itd-f', r), acts = $('.itd-a', r), acc = $('.itd-acc', r), rej = $('.itd-rej', r);
   // no room is kept for the end: the card eases shorter as edits fold into the text, and grows for the note at the end.
-  // grow() starts once the card's entrance (which scales it from .98 in Clean) has ended, so it measures its real size
+  // grow() starts once the card's entrance (which scales it from .98 in Studio) has ended, so it measures its real size
   Promise.resolve().then(() => Promise.all(root.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && root.isConnected) c.offs.push(grow(root)); });
   tx.innerHTML = T.map(x => typeof x === 'string' ? x : `<span class="itd-c${x.why ? ' unsure' : ''}" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false"><del>${x.o}</del><ins>${x.n}</ins></span>`).join('');
   const chunks = $$('.itd-c', tx);

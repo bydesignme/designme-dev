@@ -7,7 +7,7 @@ import { enter, Fold, Swap, Tip, useGrow } from '../../lib/motion';
 import { useHoverGlide } from '../../lib/glide';
 import { usePopover } from '../../lib/popover';
 import '../../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../../lib/glide';
 import './knowledge-sources.css';
 
@@ -128,7 +128,7 @@ function Row({ s, delay, onResync, onRemove, onFix }: { s: KnowledgeSource; dela
 export function KnowledgeSources({ sources, onUpload, onAddWebsite, address, defaultAddress = '', onAddressChange, folders = [], onConnectFolder,
   onResync, onRemove, onFix, title = 'Knowledge sources', status, className }: KnowledgeSourcesProps) {
   const file = useRef<HTMLInputElement>(null);
-  // Clean's one hover: a highlight that glides from source to source
+  // Studio's one hover: a highlight that glides from source to source
   const listRef = useRef<HTMLDivElement>(null);
   useHoverGlide(listRef, '.dm-ksx-s');
   const field = useRef<HTMLInputElement>(null);

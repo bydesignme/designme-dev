@@ -262,7 +262,7 @@ export function SignIn({
         </div>
       )}
       </div></div>
-      {/* the foot: the step's action or the line that says how it is going, in one place for every step (Clean's foot strip);
+      {/* the foot: the step's action or the line that says how it is going, in one place for every step (Studio's foot strip);
           it changes with the step in the same moment, so it is never empty */}
       <div ref={foot} className="dm-sgx-ft dm-growing"><div ref={footIn} className="dm-grow">
         {now === 'email' && <button type="submit" form={formId} className="dm-pill dm-primary dm-sgx-go">{busy || sending ? <Spin /> : sendLabel}</button>}

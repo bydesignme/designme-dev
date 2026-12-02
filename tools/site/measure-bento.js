@@ -2,7 +2,7 @@
 // all three styles, and writes bento-heights.json. The landing page (tools/pages/src/pages/index.astro) gives each card
 // that height, so a card never moves the cards under it, and its component sits centred in it at every moment.
 // usage (from tools/site, after a build): node measure-bento.js     needs Playwright: PW=<path to playwright> or npm i playwright
-// PLAY=60000 sets how long each page plays (ms); STYLES=clean measures one style and keeps the others as they are.
+// PLAY=60000 sets how long each page plays (ms); STYLES=studio measures one style and keeps the others as they are.
 const fs = require('fs'), path = require('path');
 const { chromium } = require(process.env.PW || 'playwright');
 
@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(__dirname, 'bento
 // a 1440 and wider (three stacks, the bento at its widest), b 1100 to 1439 (two stacks), c 768 to 1099 (one, 720px wide),
 // d 641 to 767, then the phones: e 520 to 640, f 430 to 519, g 390 to 429, h below 390
 const BANDS = [['a', 1440], ['b', 1100], ['c', 768], ['d', 641], ['e', 520], ['f', 430], ['g', 390], ['h', 360]];
-const STYLES = process.env.STYLES ? process.env.STYLES.split(',') : ['bp', 'soft', 'clean'];
+const STYLES = process.env.STYLES ? process.env.STYLES.split(',') : ['bp', 'soft', 'studio'];
 const PLAY = +(process.env.PLAY || 60000), EVERY = 100;
 
 const TYPES = { '.html':'text/html', '.js':'text/javascript', '.json':'application/json', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.woff2':'font/woff2' };
@@ -29,7 +29,7 @@ const serve = page => page.route('**/*', route => {
   const browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
   const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null;
   const out = { bands: BANDS };
-  for (const st of ['bp', 'soft', 'clean']) if (!STYLES.includes(st)){
+  for (const st of ['bp', 'soft', 'studio']) if (!STYLES.includes(st)){
     if (!old || old.bands.map(x => x.join()).join() !== BANDS.map(x => x.join()).join()) throw new Error('bento-heights.json has other bands: measure every style');
     out[st] = old[st];
   }

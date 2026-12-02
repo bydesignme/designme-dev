@@ -2,7 +2,7 @@
 
 > An account's health: a score ring, four factors that open, and the agent's next move.
 
-App basics / Charts and tables. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/health-score
+App basics / Charts and tables. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/health-score
 
 ## Install
 
@@ -35,12 +35,12 @@ One account's health at a glance: the score out of 100 in a small ring with its 
 
 - The score sits in a small ring that fills to it and takes the verdict's colour: green from 70, orange from 50 and red below. The verdict word beside it is in the same colour.
 - A line such as "Account health, 2 of 4 on track", and the change against the score 30 days ago, such as "−13 in 30 days".
-- Four full-width rows split by hairlines, each with a status dot, its name, its figure ("11d ago", "0 late", "61%", "None booked") and a chevron. Each dot sits on the content's left edge, where the title and the ring start, each name starts 12px after its dot, and the figures and chevrons end on the right edge with the change in the header. No card, fill or shadow per factor. In Clean the rows have no hairlines: they are rounded rows under one quiet grey fill that glides to the row under the pointer, the account sits in an off-white head strip, and the agent's next move sits in an off-white foot strip.
+- Four full-width rows split by hairlines, each with a status dot, its name, its figure ("11d ago", "0 late", "61%", "None booked") and a chevron. Each dot sits on the content's left edge, where the title and the ring start, each name starts 12px after its dot, and the figures and chevrons end on the right edge with the change in the header. No card, fill or shadow per factor. In Studio the rows have no hairlines: they are rounded rows under one quiet grey fill that glides to the row under the pointer, the account sits in an off-white head strip, and the agent's next move sits in an off-white foot strip.
 - The weakest factor that is off track has a grey Weakest tag beside its name. Colour only marks state, in the dots and the ring.
 - Clicking a row opens its detail right under it: what happened, and its points out of its maximum. One row is open at a time.
 - The agent's suggestion is a plain row with the spark icon on the content's left edge, its words 12px after it, and a button on the content's right edge. Pressing it shows a spinner, then a done chip such as "Booked", and the factors it changed update, for example 58 becoming 78 with Next step turning green. When its words take a line more or less, the row eases to its new height.
 - Switching accounts sweeps the ring and counts the score to the new value, and the words and figures crossfade. An open row stays open on the same factor.
-- In Soft and Blueprint, under 360px of room the agent's button goes under its words, on their column, so it fits a narrow sheet; Clean keeps it beside them. In React, `account`, `onAction` and `open` drive it from your own data.
+- In Soft and Blueprint, under 360px of room the agent's button goes under its words, on their column, so it fits a narrow sheet; Studio keeps it beside them. In React, `account`, `onAction` and `open` drive it from your own data.
 
 ### Accessibility
 
@@ -306,7 +306,7 @@ export function HealthScore({ account, label = 'Account health', period = '30 da
   const who = account.name ?? '';
   const [busy, setBusy] = useState<string | null>(null);
   const btn = useRef<HTMLButtonElement>(null), chip = useRef<HTMLSpanElement>(null), had = useRef(false);
-  // Clean's one hover: a highlight that glides from factor to factor
+  // Studio's one hover: a highlight that glides from factor to factor
   const factorsRef = useRef<HTMLDivElement>(null);
   useHoverGlide(factorsRef, '.dm-hsc-t');
   const [width, setWidth] = useState<number | undefined>();

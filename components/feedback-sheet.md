@@ -2,7 +2,7 @@
 
 > Rate an answer and tell the agent what missed.
 
-Agent components / Conversation. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/feedback-sheet
+Agent components / Conversation. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/feedback-sheet
 
 ## Install
 
@@ -36,7 +36,7 @@ Feedback sheet puts thumbs up and thumbs down under an agent's answer. A thumbs 
 - Thumbs up marks the answer as good and shows "Thanks, noted". Thumbs down opens the sheet and moves the cursor to the comment box once it has opened. As the sheet opens, its question, its reasons and the box rise in one after another.
 - The sheet shows a `question` heading, toggleable `reasons` chips, a comment box and a `note` about who sees the feedback.
 - Send stays disabled until a reason is picked or something is written. `onSubmit` receives `{ reasons, comment }`, and if it returns a promise the button shows a spinner until it settles.
-- If `onSubmit` throws, the sheet stays open so the person can try again. On success it closes and a thank-you line appears, which you can change with `thanks`. That line is the only confirmation: nothing beside the thumbs says it again. In Clean a rated thumb fills in, without a colour.
+- If `onSubmit` throws, the sheet stays open so the person can try again. On success it closes and a thank-you line appears, which you can change with `thanks`. That line is the only confirmation: nothing beside the thumbs says it again. In Studio a rated thumb fills in, without a colour.
 - Cancel closes the sheet and clears the rating.
 - Rating, open state, picked reasons, comment and sent state can each be controlled or left to the component. `bare={false}` gives it a card of its own.
 

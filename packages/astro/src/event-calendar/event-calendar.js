@@ -39,7 +39,7 @@ DM.def('event-calendar', (r, c) => {
     const pr = panel.getBoundingClientRect(), er = el.getBoundingClientRect(), w = 248;
     let x = er.right - pr.left + 8; if (x + w > pr.width - 16) x = er.left - pr.left - w - 8; x = Math.max(16, x);
     let y = er.top - pr.top; y = Math.max(16, Math.min(y, pr.height - pop.offsetHeight - 24));
-    // (it scales and fades from the event's side, where Clean's popovers start)
+    // (it scales and fades from the event's side, where Studio's popovers start)
     pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.style.setProperty('--dm-origin', (x > er.left - pr.left ? 'left' : 'right') + ' top');
     pop.classList.remove('open'); void pop.offsetWidth; pop.classList.add('open'); hideTip();
     $('.ecx-px', pop).onclick = closePop;

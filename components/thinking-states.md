@@ -2,7 +2,7 @@
 
 > Six thinking indicators to pick from, each with a status line.
 
-Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/thinking-states
+Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/thinking-states
 
 ## Install
 
@@ -38,7 +38,7 @@ Thinking states is a set of six indicators for the moment an agent is thinking, 
 - Pass `steps`, a list of status lines. Leave `current` out and they take turns every `interval` milliseconds (2600 by default), or set `current` to show the step your agent reports.
 - The status line has a highlight sweeping across it while the agent works, in every variant. Switching `variant` crossfades the new mark in for the last one. A new line crossfades in, except in Stream, where it types out a letter at a time.
 - `seconds` shows the time so far at the end of the line. Left out, it counts by itself; `false` hides it.
-- Marks use the accent and everything else stays grey. In Soft and Clean the mark has no tile or fill behind it and sits on the line's centre line. In Blueprint it sits on a square tile with a hairline edge, marks tick in steps and Stream's caret is a block. Clean is monochrome: the mark and the caret are ink, black in light mode and white in dark.
+- Marks use the accent and everything else stays grey. In Soft and Studio the mark has no tile or fill behind it and sits on the line's centre line. In Blueprint it sits on a square tile with a hairline edge, marks tick in steps and Stream's caret is a block. Studio is monochrome: the mark and the caret are ink, black in light mode and white in dark.
 - On designme.dev the switch under the demo picks the variant, and the HTML install ships both the switch and every variant.
 
 ### Accessibility

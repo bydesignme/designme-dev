@@ -2,7 +2,7 @@
 
 > Agent notifications that stack and fan out on hover.
 
-Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/toast-stack
+Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/toast-stack
 
 ## Install
 
@@ -41,7 +41,7 @@ Toast stack collects the news an agent sends while it works and piles it into a 
 - Each card has Close with a countdown ring when it has a `duration`, and Stop in its place while it is `working` with an `onStop`. Every countdown holds while the stack is fanned out, and while the pointer or the focus is on its card.
 - Swipe a card sideways to dismiss it, or press Escape while the focus is in it. `onDismiss` tells you how it was closed: `close`, `timeout`, `swipe` or `escape`. A new card rises in at the front, and a closed one fades 8px down as the others close the gap.
 - `max` caps how many toasts stay mounted (6 by default). Older ones drop off the back.
-- Each card looks as Toast does in each style: square in Blueprint, plush in Soft, and in Clean with its footer on an off-white strip, the ink primary, and the accent white in dark mode.
+- Each card looks as Toast does in each style: square in Blueprint, plush in Soft, and in Studio with its footer on an off-white strip, the ink primary, and the accent white in dark mode.
 
 ### Accessibility
 

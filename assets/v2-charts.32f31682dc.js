@@ -219,7 +219,7 @@ DM.def('health-score', (r, c) => {
       <span class="hsc-v"><b class="num"></b><span></span></span>${I('chev-d', 'xs hsc-cv')}</button>
     <div class="fold shut hsc-d" id="${id}-d${i}" role="region" aria-label="${L[k]} details"><div><div class="hsc-dc"></div></div></div>`;
   const root = $('.hsc', r), list = $('.hsc-l', root);
-  // Clean's one hover: a highlight that glides from factor to factor (hoverGlide)
+  // Studio's one hover: a highlight that glides from factor to factor (hoverGlide)
   c.offs.push(hoverGlide(list, '.hsc-t'));
   list.innerHTML = K.map(row).join('');
   const ring = $('.hsc-ring', root), fl = $('.fl', ring), num = $('b', ring), an = $('.hsc-ac b', root), as = $('.hsc-ac span', root);
@@ -333,7 +333,7 @@ DM.def('stat-cards', (r, c) => {
   ];
   const CMP = ['vs previous 7 days','vs previous 30 days','vs last quarter'];
   const grid = $('.scx-grid', r), uid = Math.random().toString(36).slice(2, 7); let per = 1;
-  // each sparkline is its line and, under it, the area down to the axis, which Clean fills with the line's colour fading to nothing
+  // each sparkline is its line and, under it, the area down to the axis, which Studio fills with the line's colour fading to nothing
   grid.innerHTML = S.map((s, i) => `<div class="scx-c panel"><span class="scx-k"><span class="ic">${I(s[0],'xs')}</span>${s[1]}</span><div class="scx-v"><b class="num">0</b><span class="scx-d num"></span><span class="scx-sr"></span></div><div class="scx-sp"><svg viewBox="0 0 100 30" preserveAspectRatio="none" style="color:var(--c${i + 1})"><defs><linearGradient id="scx-${uid}-${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="ar" style="fill:url(#scx-${uid}-${i})" d="M0 30 L100 30 Z"/><path class="ln" stroke="var(--c${i + 1})" d="M0 30 L100 30"/></svg></div></div>`).join('');
   const cards = $$('.scx-c', grid), cur = S.map(() => 0);
   const fmt = (s, v) => s[3] === '$' ? '$' + Math.round(v).toLocaleString('en-US') : Math.round(v).toLocaleString('en-US') + s[3];

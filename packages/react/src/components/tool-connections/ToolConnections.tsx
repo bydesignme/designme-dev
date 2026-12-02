@@ -7,7 +7,7 @@ import { Icon, type IconName } from '../../lib/icons';
 import { avatarInk, enter, mxT, Spin, Swap, Tip, useGrow } from '../../lib/motion';
 import { usePopover } from '../../lib/popover';
 import '../../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../../lib/glide';
 import './tool-connections.css';
 

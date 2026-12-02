@@ -2,7 +2,7 @@
 
 > A week view where the agent finds a free slot for you.
 
-App basics / Dates. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/event-calendar
+App basics / Dates. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/event-calendar
 
 ## Install
 
@@ -35,9 +35,9 @@ A work-week calendar where people drag events to a new time or day, click free t
 
 - Shows `days` columns from `week` (5 by default) and `hours` rows from `startHour` (9am to 5pm by default), with a today mark and a now line when `now` is set.
 - Dragging an event moves it to another time or day in 15-minute steps; a click without moving opens its details card. The card grows out of the event's side.
-- Every event keeps its colour at full strength. Under the pointer an event deepens in its own colour, and the one whose card is open is a step deeper with a faint ring in its colour (in Clean, a neutral grey ring; Clean's events are their tint with the title and time in their colour, with no line down the left).
+- Every event keeps its colour at full strength. Under the pointer an event deepens in its own colour, and the one whose card is open is a step deeper with a faint ring in its colour (in Studio, a neutral grey ring; Studio's events are their tint with the title and time in their colour, with no line down the left).
 - Hovering free time shows a "+ New event" slot, and clicking it adds an event, from `newEvent`, with a box to name it; Save keeps it and Discard removes it.
-- The details card shows the time and the people invited, plus Prep notes when `onPrepNotes` is set and Join when `onJoin` is set (in Clean, the title in a head strip and the buttons in a foot strip). "Writing" shimmers until a returned promise settles; then the notes show above the buttons and Prep notes keeps its place with a green tick.
+- The details card shows the time and the people invited, plus Prep notes when `onPrepNotes` is set and Join when `onJoin` is set (in Studio, the title in a head strip and the buttons in a foot strip). "Writing" shimmers until a returned promise settles; then the notes show above the buttons and Prep notes keeps its place with a green tick.
 - With `onAsk`, the header gets the agent's button; while `finding` is true it shows a thinking mark, its words shimmer and a scan line sweeps the week.
 - `suggestions` draw as outlined blocks; the first is the pick, with Book (`onBook`) and, while there are more, Other (`onSkip`). The header line reports the last move or addition, or your own `status`.
 - Under 520px wide, on a phone or in a narrow card, it shows one day at a time, picked from a row of days, so every event has room for its whole title and time. There each row is half an hour: an hour is two rows, and the time column reads 9:00, 9:30, 10:00. It opens on today, and on the day of the agent's pick when `suggestions` arrive; control the day with `day` and `onDayChange`.
@@ -419,7 +419,7 @@ export function EventCalendar({
     const pr = panel.getBoundingClientRect(), er = el.getBoundingClientRect(), w = 248;
     let x = er.right - pr.left + 8; if (x + w > pr.width - 8) x = er.left - pr.left - w - 8; x = Math.max(8, x);
     const y = Math.max(8, Math.min(er.top - pr.top, pr.height - p.offsetHeight - 8));
-    // (it scales and fades from the event's side, where Clean's popovers start)
+    // (it scales and fades from the event's side, where Studio's popovers start)
     setPlace({ left: x, top: y, ['--dm-origin' as string]: (x > er.left - pr.left ? 'left' : 'right') + ' top' });
   }, [open?.id, runs]);
   useEffect(() => {

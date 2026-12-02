@@ -68,7 +68,7 @@ DM.def('health-score', (r, c) => {
       <span class="hsc-v"><b class="num"></b><span></span></span>${I('chev-d', 'xs hsc-cv')}</button>
     <div class="fold shut hsc-d" id="${id}-d${i}" role="region" aria-label="${L[k]} details"><div><div class="hsc-dc"></div></div></div>`;
   const root = $('.hsc', r), list = $('.hsc-l', root);
-  // Clean's one hover: a highlight that glides from factor to factor (hoverGlide)
+  // Studio's one hover: a highlight that glides from factor to factor (hoverGlide)
   c.offs.push(hoverGlide(list, '.hsc-t'));
   list.innerHTML = K.map(row).join('');
   const ring = $('.hsc-ring', root), fl = $('.fl', ring), num = $('b', ring), an = $('.hsc-ac b', root), as = $('.hsc-ac span', root);

@@ -2,7 +2,7 @@
 
 > A board's tools in one vertical rail: pick one, and its name and key show on hover.
 
-Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/tool-rail
+Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/tool-rail
 
 ## Install
 
@@ -23,7 +23,7 @@ npx shadcn@latest add https://designme.dev/r/shadcn/astro/tool-rail.json  # Astr
 
 ## About
 
-Tool rail is the vertical rail of tools from the Whiteboard template: Select and Pan, then Sticky note, Pen, Eraser, Shape, Connector and Text, then Comment, in three groups split by short lines. One tool is picked at a time. The picked tool sits on a soft accent tint (in Clean, its neutral selected fill), and each tool shows its name and its letter in a tooltip on hover.
+Tool rail is the vertical rail of tools from the Whiteboard template: Select and Pan, then Sticky note, Pen, Eraser, Shape, Connector and Text, then Comment, in three groups split by short lines. One tool is picked at a time. The picked tool sits on a soft accent tint (in Studio, its neutral selected fill), and each tool shows its name and its letter in a tooltip on hover.
 
 ### When to use it
 
@@ -105,9 +105,9 @@ Listen for the keys on your board and set the tool yourself: in React pass `valu
 
 The rail is drawn down the side, as on the Whiteboard. For tools across the bottom of a canvas, Canvas toolbar is the horizontal bar.
 
-**Why does Clean show a grey fill on the picked tool?**
+**Why does Studio show a grey fill on the picked tool?**
 
-Clean keeps its controls monochrome: the picked tool takes its one neutral selected fill, where Soft and Blueprint use the accent tint.
+Studio keeps its controls monochrome: the picked tool takes its one neutral selected fill, where Soft and Blueprint use the accent tint.
 
 ## Source
 

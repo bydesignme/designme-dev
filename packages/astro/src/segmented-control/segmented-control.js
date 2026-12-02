@@ -5,7 +5,7 @@ DM.def('segmented-control', (r, c) => {
   const uid = Math.random().toString(36).slice(2, 7);
   const seg = $('.sgc-seg', r), knob = $('.sgc-k', r), tabs = $$('[role="tab"]', seg), panel = $('.sgc-p', r), title = $('.sgc-r', r), root = $('.sgc', r) || r;
   root.dataset.v = 'cal';
-  // Clean's one hover: a highlight that glides from row to row in the list (a day's hover is its own circle)
+  // Studio's one hover: a highlight that glides from row to row in the list (a day's hover is its own circle)
   c.offs.push(hoverGlide(panel, '.sgc-lr'));
   let inner = $('.sgc-in', r);
   tabs.forEach(t => { t.id = `sgc-${t.dataset.v}-${uid}`; t.setAttribute('aria-controls', 'sgc-p-' + uid); });

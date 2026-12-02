@@ -4,7 +4,7 @@ import { cx } from '../../lib/cx';
 import { useIsoLayoutEffect } from '../../lib/hooks';
 import { Icon, type IconName } from '../../lib/icons';
 import '../../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../../lib/glide';
 import './context-menu.css';
 

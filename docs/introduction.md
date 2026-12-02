@@ -14,15 +14,15 @@ Every component plays as a demo in the [library](https://designme.dev/library), 
 
 ### Soft
 
-Quiet, rounded surfaces with a blue accent.
+Quiet, rounded surfaces with a blue accent. designme.dev opens in Soft.
 
 ### Blueprint
 
 The same components drawn as a technical sheet, with square corners, hairline edges and a lime accent.
 
-### Clean
+### Studio
 
-Black, white and grey, with an ink primary button and fully round controls. Data, selection and status keep their colours. designme.dev opens in Clean.
+Black, white and grey, with an ink primary button and fully round controls. Data, selection and status keep their colours.
 
 Each style has a light and a dark theme. Switch them in the header of any page here. In your own project, two attributes on `<html>` pick them. See [Theming](https://designme.dev/docs/theming.md).
 
@@ -100,7 +100,7 @@ Avatars, icons, flags, brand logos and fonts keep their own licences. They are l
 
 - [Installation](https://designme.dev/docs/installation.md): Add components with the designme CLI or the shadcn CLI, as HTML, CSS and JavaScript, React or Astro, and give them your Tailwind v4 theme.
 - [Astro](https://designme.dev/docs/astro.md): Add the components to an Astro project as .astro files, with the same markup, CSS and script as the HTML version.
-- [Theming](https://designme.dev/docs/theming.md): Switch between Blueprint, Soft and Clean, light and dark, and set your own accent and its roles.
+- [Theming](https://designme.dev/docs/theming.md): Switch between Blueprint, Soft and Studio, light and dark, and set your own accent and its roles.
 - [Accessibility](https://designme.dev/docs/accessibility.md): The roles, keyboard support, touch tap areas, reduced motion and contrast work built into the components.
 - [Using with AI](https://designme.dev/docs/using-with-ai.md): Point a coding agent at the Markdown copy of every page and at llms.txt, and prompt it to install components with the CLI.
 
@@ -108,7 +108,7 @@ Avatars, icons, flags, brand logos and fonts keep their own licences. They are l
 
 - [Installation](https://designme.dev/docs/installation.md): Add components with the designme CLI or the shadcn CLI, as HTML, CSS and JavaScript, React or Astro, and give them your Tailwind v4 theme.
 - [Astro](https://designme.dev/docs/astro.md): Add the components to an Astro project as .astro files, with the same markup, CSS and script as the HTML version.
-- [Theming](https://designme.dev/docs/theming.md): Switch between Blueprint, Soft and Clean, light and dark, and set your own accent and its roles.
+- [Theming](https://designme.dev/docs/theming.md): Switch between Blueprint, Soft and Studio, light and dark, and set your own accent and its roles.
 - [Accessibility](https://designme.dev/docs/accessibility.md): The roles, keyboard support, touch tap areas, reduced motion and contrast work built into the components.
 - [Using with AI](https://designme.dev/docs/using-with-ai.md): Point a coding agent at the Markdown copy of every page and at llms.txt, and prompt it to install components with the CLI.
 

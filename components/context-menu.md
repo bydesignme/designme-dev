@@ -2,7 +2,7 @@
 
 > Right-click an agent reply for its actions, with a submenu that asks the agent about it.
 
-App basics / Collaboration. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/context-menu
+App basics / Collaboration. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/context-menu
 
 ## Install
 
@@ -189,7 +189,7 @@ import { cx } from '../lib/cx';
 import { useIsoLayoutEffect } from '../lib/hooks';
 import { Icon, type IconName } from '../lib/icons';
 import '../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../lib/glide';
 import './context-menu.css';
 

@@ -28,7 +28,7 @@ every session and every agent.
   library, the docs and Book a call through its own buttons and links. Source: `tools/pages/src/pages/index.astro`.
 - On every other page, site navigation lives in the left sidebar: Library (`/library`), Docs, Changelog, Roadmap and FAQ.
   There is no top nav in the header on any page. The header holds the logo, the GitHub stars pill, the style switch and
-  the theme switch. The style switch offers Blueprint, Soft and Clean; Your theme is off it for now (owner, 18 Nov), and a
+  the theme switch. The style switch offers Blueprint, Soft and Studio; Your theme is off it for now (owner, 18 Nov), and a
   stored pick of it falls back to Soft.
 - The sidebar is the same on every page that has one (library, Changelog, Roadmap, FAQ, Docs, component pages): the search field,
   the site links, the compact component groups, and the "work with us" CTA pinned bottom left. Moving between pages
@@ -59,14 +59,14 @@ every session and every agent.
   Radial goals' centre figure (22px, weight 600, with no "of targets" under it) is a fourth (owner, 20 Nov: "bigger bolder
   text").
 - No monospace fonts in the interface, keyboard hints included. Code blocks and inline code are the exception.
-- Until a visitor picks a style, the site opens in Clean, light or dark as their system is (owner, 2 Dec; it was Soft for light and
-  Blueprint for dark, 4 Nov). Blueprint's default accent is lime `#d4f84a`. Primary buttons use the accent, with
+- Until a visitor picks a style, the site opens in Soft, light or dark as their system is (owner, 2 Dec; it was Studio earlier
+  that day, and Soft for light and Blueprint for dark from 4 Nov). A stored pick still wins. Blueprint's default accent is lime `#d4f84a`. Primary buttons use the accent, with
   `--on-accent` icons and text on accent fills: dark on Blueprint's lime, white on Soft's blue.
 - Greys: one neutral scale for the site chrome and Soft (no blue-tinted greys anywhere). Blueprint keeps its warm greys
   as their own named set.
 - Primary buttons are `.pill.primary` (on the accent). There are no ink buttons for now.
 - A secondary action on a white card is the white outlined button (`.pill.line`: white with a half-strength grey edge) in Soft
-  and Blueprint, never the grey filled `.pill.soft`, which reads as pressed or disabled on white (owner, 23 Nov). Clean keeps
+  and Blueprint, never the grey filled `.pill.soft`, which reads as pressed or disabled on white (owner, 23 Nov). Studio keeps
   its own flat secondary. The Buttons demo still shows `.pill.soft` as one of the styles.
 - Accents have roles: `--accent` fills, `--accent-fg` text (4.5:1), `--accent-mark` lines, rings and chart marks (3:1),
   `--accent-bg` / `--sel` tints. Charts follow the accent.
@@ -109,7 +109,7 @@ every session and every agent.
 - Grey borders are at half strength (`color-mix(in srgb,var(--line) 50%,transparent)` and the like), and the hover or
   highlight grey behind a row or ghost control is `--row` (`#fafafa` in Soft light).
 - Grey chips, tags and key caps in Soft and Blueprint are a step darker than `--chip` (the `--chip-fill` token, which is
-  `--hover`), so they read on white and on a hovered row; Clean keeps `--chip`. The row hover stays the quiet `--row`
+  `--hover`), so they read on white and on a hovered row; Studio keeps `--chip`. The row hover stays the quiet `--row`
   (owner, 24 Nov).
 
 ## Fields, focus and selection (owner's decisions, 29 Oct)
@@ -133,20 +133,21 @@ every session and every agent.
   (see Type and colour).
 - Pricing: only the recommended plan's button is primary (accent); the others are white with a grey outline.
 
-## Clean (owner, 17 Nov)
-- Three styles: Blueprint, Soft and Clean. Clean is `data-style="clean"` (storage `dmui-style` = `clean`), a layer over
-  Soft: Soft's component rules plus Clean's tokens and touches, written in `soft-2/index.html` as `:root[data-style="clean"]`
-  rules (the "Clean" CSS section for tokens and shared treatments, each component's own section for its touches). The build
-  writes Blueprint as `:not([data-style="soft"],[data-style="clean"])`, so Blueprint rules never reach Clean.
-- Clean's chrome is monochrome (owner, 17 Nov): surfaces, text, hairlines, the primary button (ink: black in light, white
+## Studio (was Clean, renamed 2 Dec) (owner, 17 Nov)
+- Three styles: Blueprint, Soft and Studio. Studio is `data-style="studio"` (storage `dmui-style` = `studio`; a stored `clean` and `?style=clean` are read as
+  Studio and saved back as `studio`, so old picks and links keep working, but the word never shows to a visitor or installer), a layer over
+  Soft: Soft's component rules plus Studio's tokens and touches, written in `soft-2/index.html` as `:root[data-style="studio"]`
+  rules (the "Studio" CSS section for tokens and shared treatments, each component's own section for its touches). The build
+  writes Blueprint as `:not([data-style="soft"],[data-style="studio"])`, so Blueprint rules never reach Studio.
+- Studio's chrome is monochrome (owner, 17 Nov): surfaces, text, hairlines, the primary button (ink: black in light, white
   in dark, its own `--btn-*` and `--on-btn` tokens), secondary buttons, switchers, knobs and toggles. In light mode, data and
-  status keep Soft's colours: `--accent` stays blue for data, selection and links. In dark mode Clean's accent is white (see
+  status keep Soft's colours: `--accent` stays blue for data, selection and links. In dark mode Studio's accent is white (see
   below). Both modes keep the chart palette's other colours, agents' own colours, pastel avatars and the status colours. Ticks are the vivid green (`--ok-mark`), never black. No red fill behind an error: a
   failed row keeps its red words and mark on the row as it is. Off-white head and foot strips; checkboxes and tracks have
   inner shadows. Only the ink primary button has depth (an inner light at the top, a soft shade at the bottom); secondary
   buttons and dropdown triggers are flat: a hairline border and a light fill that deepens a little on hover and press, with
   no press scale (owner, 18 Nov). Every button's edge is drawn inside it, so buttons side by side are the same height.
-- Clean's rounding (owner, 18 Nov, replacing "everything fully round" of 17 Nov, which turned heatmap cells, flags, OTP
+- Studio's rounding (owner, 18 Nov, replacing "everything fully round" of 17 Nov, which turned heatmap cells, flags, OTP
   boxes, text fields, images, calendar events and whole panels into pills and circles): pills and circles only for controls
   (buttons, chips, tags, toggles, switchers), avatars and dots. Everything else has ordinary rounded corners, a little rounder
   than Soft: fields 10px, rows 10px, cards and popovers about 22px with strips and inner panels following the card's corners,
@@ -155,11 +156,11 @@ every session and every agent.
 - Standard UX first (owner, 18 Nov): every component must look like how that component normally looks in well-made products.
   A checkbox is a rounded square, a drop zone is not a pill, progress has the shape of its thing (a ring round a round tile,
   a line under a row), content appears only once the process that makes it has made it, nothing sits outside its card,
-  text columns line up, hovers are a quiet fill. Empty states use the lab's Clean empty state (`lab/clean/clean.css`
+  text columns line up, hovers are a quiet fill. Empty states use the lab's Studio empty state (the lab keeps its old folder name: `lab/clean/clean.css`
   `.cle-em`/`.cle-art`): a small monochrome card sketch, a title, one muted line, an optional outline button.
-- Review Clean work on a separate preview before it reaches staging (owner, 18 Nov): batches of 5 components, each on its own
+- Review Studio work on a separate preview before it reaches staging (owner, 18 Nov): batches of 5 components, each on its own
   lab page (as `lab/six/`), and staging only gets them once the owner approves.
-- Padding is measured, not eyeballed (owner, 17 Nov; 16px since 18 Nov): every Clean card has its content 16px in from each
+- Padding is measured, not eyeballed (owner, 17 Nov; 16px since 18 Nov): every Studio card has its content 16px in from each
   edge, and so do the controls in its head and foot strips (owner, 21 Nov, replacing the 18 Nov 8px for strip controls: a
   strip's "Connect a tool" and "Test all" sat 8px off the rows' tiles and buttons). A strip control sits on the content's
   16px column at the sides and 16px from the strip's own top and bottom, so a foot strip's controls are 16px from the
@@ -167,33 +168,33 @@ every session and every agent.
   a select in a strip lines up by its words, not its hover box. Check with a script that measures
   each card's insets at 1440 and fix every mismatch above 1px. Measure through the whole demo (sampled while it plays, to its
   end state) and in every design a card can switch to, not one settled frame (owner, 18 Nov).
-- Clean has an outer glow only in dark mode, and only around buttons (owner, 18 Nov): a faint neutral glow around the white
+- Studio has an outer glow only in dark mode, and only around buttons (owner, 18 Nov): a faint neutral glow around the white
   primary button, never around cards, panels or popovers. This is an approved exception to "no glows"; it is white or
   neutral, never a hue. Light mode has no outer glow.
-- Clean's motion is Access Grid-like and calm (owner, 18 Nov: "it should be smoother"): ease cubic-bezier(.23,1,.32,1), the
-  card rises 8px from .98 over 680ms and its pieces follow 50ms apart (`REVEAL.clean`), hovers and fades 220ms, moves 340ms,
+- Studio's motion is Access Grid-like and calm (owner, 18 Nov: "it should be smoother"): ease cubic-bezier(.23,1,.32,1), the
+  card rises 8px from .98 over 680ms and its pieces follow 50ms apart (`REVEAL.studio`), hovers and fades 220ms, moves 340ms,
   entrances 560ms, only the ink primary presses (at .97), menus scale and fade from their trigger.
-- Clean's accent is white in dark mode and the accent colour in light mode (owner, 21 Nov, said four times: "dark mode clean
-  has white as accents and accent color in light mode"). Everything drawn in the accent turns white in Clean dark, with dark
+- Studio's accent is white in dark mode and the accent colour in light mode (owner, 21 Nov, said four times: "dark mode studio
+  has white as accents and accent color in light mode"). Everything drawn in the accent turns white in Studio dark, with dark
   text on white fills: count badges, loaders and spinners, animated dots, step and progress bars, relevance meters, selected
   marks, toggles, links and accent text. Links keep an underline, so they still read as links. This is the clearest
-  difference between Clean and Soft. Set it in Clean dark's tokens, not per component. Status colours, agents' own colours,
+  difference between Studio and Soft. Set it in Studio dark's tokens, not per component. Status colours, agents' own colours,
   avatars and the chart palette's other series keep their hues. An animated loader mark has no tile or fill behind it.
-- Clean's hover and selected states are one system across every component (owner, 21 Nov: "hover and active states are
-  inconsistent for clean style all over the components"; "it should feel premium and elevated"):
-  - One hover: a neutral fill in the item's own shape (a pill for controls and for segments inside a pill; Clean's 10px row
+- Studio's hover and selected states are one system across every component (owner, 21 Nov: "hover and active states are
+  inconsistent for studio style all over the components"; "it should feel premium and elevated"):
+  - One hover: a neutral fill in the item's own shape (a pill for controls and for segments inside a pill; Studio's 10px row
     corners for menu and list rows), clearly visible in light and dark, not a faint wash.
   - One selected or active state: the same shape and a stronger neutral fill (and the tick where a menu shows one), never a
     border or a hue.
   - In light mode the hover is `--row` (black at 4%) and the selected fill `--row-on` (black at 6.5%) (owner, 26 Nov: the
     selected row was "too dark" at 9%).
-  - Both ease in and out over Clean's 220ms with its ease, never instantly. In a menu or list, the hover highlight glides
+  - Both ease in and out over Studio's 220ms with its ease, never instantly. In a menu or list, the hover highlight glides
     from row to row as the pointer moves. With reduced motion, it only fades.
-  - Borders round Clean controls and pills are half strength.
-- Phase I is the Clean review now under way. These are left out of it and move to Phase II (owner, 21 Nov): Kanban,
+  - Borders round Studio controls and pills are half strength.
+- Phase I is the Studio review now under way. These are left out of it and move to Phase II (owner, 21 Nov): Kanban,
   Pricing cards, Stepper, Scatter chart, Funnel chart, Top pages, Eval radar, Agent harness, Bar chart and Radial goals.
   Until then they stay as they are on staging. Line chart and Donut chart take the new charts from the charts preview.
-  Canvas toolbar, Automation canvas and Data picker join Phase II too (owner, 22 Nov); Data picker's Clean and Soft designs
+  Canvas toolbar, Automation canvas and Data picker join Phase II too (owner, 22 Nov); Data picker's Studio and Soft designs
   are still updated now. Health score stays in Phase I. To launch with fewer components (owner, 22 Nov), Currency converter,
   Payment form, OTP field, Number field, Slider, Country select, Social sign-in, Carousel, Date range picker and Invite to
   collaborate join Phase II as well; Reactions and Context menu stay in Phase I. The owner is confirming the rest batch by batch; the Roadmap and the
@@ -205,7 +206,7 @@ every session and every agent.
   stream, Live answer, Step loader, Thinking states, Source stack, Citation hover card, Answer action bar, Response
   versions, Feedback sheet, Tools and connections, Knowledge sources, Run drawer, Status pill. Toast (the Job toast) and Toast
   stack launch too (owner, 26 Nov), so 37 are live at launch. Eight components taken out
-  in the 16 Nov library trim come back with Clean designs for the posts that follow: Hand-off to a person, Steering,
+  in the 16 Nov library trim come back with Studio designs for the posts that follow: Hand-off to a person, Steering,
   Browser session, Voice orb, Image generation, Tool call, Code viewer, Design tuner (their code is in the commit before
   f0e4fbfd).
 - Templates and the components behind them (owner, 27 Nov, for the Monday launch): the landing shows only template views whose
@@ -225,8 +226,8 @@ every session and every agent.
   At launch the library is one list with no "Agent components / App basics" split, and copy says "37 components" without
   the agent / app-basic breakdown, because only one app basic (Event calendar) is live; the split comes back when more are
   (owner, 24 Nov).
-- Soft keeps its look; the "Soft refreshed" lab is dropped. Six components have their Clean touches (Agent tree,
-  Agent run timeline, Status pill, Context meter, Run cost, Meeting card); the others render with Clean's tokens and get
+- Soft keeps its look; the "Soft refreshed" lab is dropped. Six components have their Studio touches (Agent tree,
+  Agent run timeline, Status pill, Context meter, Run cost, Meeting card); the others render with Studio's tokens and get
   theirs later.
 
 ## Showcase pieces for socials (owner, 26 Nov)
@@ -260,7 +261,7 @@ every session and every agent.
   product would really move it. Take the reels as a feel, not literally. No big visuals above a component (Toast's dealt
   hand of slides): its animations happen within it.
 - A showcase can run longer and show more of the component working (several lanes, not one), and switch styles (Blueprint,
-  Soft, Clean) and light and dark during the video. A component shown with others keeps them only where the setting needs
+  Soft, Studio) and light and dark during the video. A component shown with others keeps them only where the setting needs
   them (Agent lanes doesn't need the inbox above it).
 - Two video formats (owner, 1 Dec, with two reference reels):
   - Components stay steady: the component sits centred on a plain light background and the camera is still. It pushes in
@@ -284,14 +285,14 @@ every session and every agent.
   shadow; a white button on a tinted row or notice has a hairline edge (`--on-tint-btn`). Write new radii
   as `calc(<n>px * var(--rk))` or the radius tokens. Blueprint stays square.
 - Write Soft-only rules as the base rule and override them with `:root[data-style="bp"]`, never as
-  `:root:not([data-style="bp"])`: the registry build rewrites the latter into a selector that never matches. Clean rules are
-  `:root[data-style="clean"] ...`, after the Soft rule they change.
+  `:root:not([data-style="bp"])`: the registry build rewrites the latter into a selector that never matches. Studio rules are
+  `:root[data-style="studio"] ...`, after the Soft rule they change.
 - Use the spacing tokens (4px scale) and radius tokens for new and changed CSS. Existing off-scale values are snapped
   later in a separate pass, one category at a time, with before/after screenshots for the owner to review.
 
 ## Components
 - Installed code must look like its style with no wrapper: Blueprint with no `data-style`, Soft with
-  `data-style="soft"`, Clean with `data-style="clean"`. Nothing may depend on a page's demo stage.
+  `data-style="soft"`, Studio with `data-style="studio"`. Nothing may depend on a page's demo stage.
 - Demos (scripted autoplay) stop for good the moment a person clicks, focuses or types inside the component, and stay
   stopped until Animate/replay is pressed.
 - While a mouse rests on a component, its demo holds where it is (so it never moves what the person is about to click) and
@@ -311,7 +312,8 @@ every session and every agent.
   sits centred and glides up as its list opens.
 - Component pages show every state the library card does (owner, 4 Nov). A card with designs under review (a
   `data-designs="card"` switch) shows them on its page too, switched under the demo (`designsOf` in `tools/site/build.js`
-  writes `tools/pages/data/designs.json`), with a note that the CLI installs Classic. The registry still installs Classic only.
+  writes `tools/pages/data/designs.json`), with a note that the CLI installs the Default design (owner, 2 Dec: no "Classic" anywhere a visitor reads). The registry
+  still installs Default only.
   On a component page the switch under a demo sits at the demo's foot (24px up) and never moves as the designs change height;
   the demo keeps room for it (`--sw`).
 - Installs never share token names with the page they land in (owner, 4 Nov): every CSS variable in the HTML, Astro and
@@ -323,7 +325,7 @@ every session and every agent.
   into it quicker (`.mx-pop`), rows stagger in on open (`.mx-rows`), presses show at once as a deeper fill with no scale
   (`.mx-press`), icons crossfade (`.mx-ic`, `iconSwap`), words that change ease the box to its new width (`.mx-w`), one
   highlight glides between rows (`.mx-glide`), and content that changes height grows on the spring (`.mx-grow`). They roll
-  out to every component. Press give (a .97 dip) and blur in Clean stay off. When a component changes height (a thumb's
+  out to every component. Press give (a .97 dip) and blur in Studio stay off. When a component changes height (a thumb's
   reasons opening, a card pushed down), it moves smoothly in one motion: no jitter, no stepping, no jump as it re-centres.
 - Toast takes the Job toast design from the toast lab (`lab/toasts/2a.html`, owner, 26 Nov), and Toast stack follows it: a live glyph that is the news,
   states that morph in place (working, a problem with its fix, resolved), steps that open in the toast, and a visible
@@ -344,7 +346,7 @@ every session and every agent.
 - Every part sits on a shared column. A row's leading mark (icon, tile, checkbox, avatar) sits centred in the same column as
   the head's icon tile; its words start where the title's words start; a row's hover fill lines up with the head tile's box
   (the content's width, no wider). A select's words line up with the content's left edge, its hover box reaching out round
-  them. The last control in a row (a select, a button), in Clean's strips too, ends on the content's right edge, where the
+  them. The last control in a row (a select, a button), in Studio's strips too, ends on the content's right edge, where the
   meters and tags above end. A label or trigger outside a card lines up with the card's edge.
 - A list of hover rows inside a card keeps its content on the card's 16px column: the rows' marks, words and trailing values line
   up with the head's title, icon and total and with the foot, and the row's hover fill reaches 8px outward round the row
@@ -359,13 +361,13 @@ every session and every agent.
   fill in the button's own shape, with no border, shadow or size change (owner, 21 Nov: "you use like 10 different hover
   styles"). A button whose icon sits beside a word has no tile of its own behind the icon (Continue ↵).
 - A card's footer (its actions, or a status line such as a loader under the content) sits under a hairline divider in Soft and
-  Blueprint; Clean gives it its own foot strip (owner, 21 Nov: "multiple text layers and no segmentation"). A row whose
+  Blueprint; Studio gives it its own foot strip (owner, 21 Nov: "multiple text layers and no segmentation"). A row whose
   trailing control is missing (no chevron) ends its words on the content's right edge rather than leaving the control's room.
 - A menu or popover is never cut off by its stage or page: it opens upwards when there is no room below (`placePop`).
 - Nested corners are concentric, in every style (owner, 30 Nov: "we HAVE to make sure these are perfectly matched"): an
   inner shape's radius is the outer radius less the gap between them. Menus do it with `--pop-r` / `--pop-p` (`.pop .mi`);
   a menu that sets its own radius or padding sets those two with them. Same for an avatar or icon inside a pill.
-- A picked row that shows a tick has no fill in Soft and Blueprint (the tick says it); Clean's picked row keeps its stronger
+- A picked row that shows a tick has no fill in Soft and Blueprint (the tick says it); Studio's picked row keeps its stronger
   fill. When the visitor takes over a demo, whatever its pointer left lit goes dark, so only one row ever looks hovered.
 - A mouse click or tap never leaves a focus ring, even when a modifier key (a screenshot shortcut) follows.
 - No tinted band behind the active row: a pulsing icon and a spinner or "Working" chip say what is running.
@@ -377,7 +379,7 @@ every session and every agent.
 ## QA before every push
 - Follow the `ui-qa-gate` skill (`.claude/skills/ui-qa-gate/SKILL.md`) before any UI change is committed as done, published
   or shown to the owner, and paste its rules into every agent's brief.
-- All three styles (Soft, Blueprint and Clean), light and dark, at 1440, 768, 390 and 360.
+- All three styles (Soft, Blueprint and Studio), light and dark, at 1440, 768, 390 and 360.
 - No console errors and no sideways scroll.
 - The type rules above.
 - Centring checked at every settled moment, not only the tallest one.

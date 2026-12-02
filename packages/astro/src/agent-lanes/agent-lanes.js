@@ -26,7 +26,7 @@ DM.def('agent-lanes', (r, c) => {
   let paused = false, secs = 0, finished = false, steps = 0, hand = '', hands = 0;
   const count = () => swap(ct, `${steps} of ${STEPS} steps`);
   const clk = () => Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'), lc = t => t.charAt(0).toLowerCase() + t.slice(1);
-  // the line under the lanes (shown in Clean's foot strip): the hand-off under way, else what the agent at work last did,
+  // the line under the lanes (shown in Studio's foot strip): the hand-off under way, else what the agent at work last did,
   // and once the run is done, how it went
   const tell = () => { if (!say) return;
     if (finished) return swap(say, `${I('check','xs')}Done in ${clk()} · ${STEPS} steps · ${hands} hand-off${hands === 1 ? '' : 's'}`, true);

@@ -57,7 +57,7 @@ export function Agenda({ items, title = 'Today', subtitle, count, now, open, def
   const [opened, setOpened] = useControllable(open, defaultOpen, onOpenChange);
   // the card eases to its new height as an item's notes open or fold away
   const [root, inner] = useGrow();
-  // Clean's one hover: a highlight that glides from event to event; the open one keeps its own
+  // Studio's one hover: a highlight that glides from event to event; the open one keeps its own
   const list = useRef<HTMLDivElement>(null);
   useHoverGlide(list, '.dm-agx-e', { keep: '.dm-open' });
   // the now line goes after the last item that is over

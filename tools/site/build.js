@@ -17,11 +17,11 @@ const [SITE, SOFT, OUT, REGDIR] = process.argv.slice(2);
 let site = fs.readFileSync(SITE, 'utf8');
 const soft = fs.readFileSync(SOFT, 'utf8');
 const warn = [];
-/* three styles (owner, 17 Nov): Blueprint, Soft and Clean. soft-2/index.html draws Soft as its base, Blueprint as
-   [data-style="bp"] and Clean as [data-style="clean"] over Soft. The site and installs write Soft as data-style="soft",
-   Clean as data-style="clean" and Blueprint as neither, so a Blueprint rule becomes BP_ROOT: one :not() with both names, so
-   its weight stays what it was with Soft's alone and Clean (a layer over Soft) never picks up a Blueprint rule */
-const BP_ROOT = ':not([data-style="soft"],[data-style="clean"])', CLEAN = '[data-style="clean"]';
+/* three styles (owner, 17 Nov): Blueprint, Soft and Studio. soft-2/index.html draws Soft as its base, Blueprint as
+   [data-style="bp"] and Studio as [data-style="studio"] over Soft. The site and installs write Soft as data-style="soft",
+   Studio as data-style="studio" and Blueprint as neither, so a Blueprint rule becomes BP_ROOT: one :not() with both names, so
+   its weight stays what it was with Soft's alone and Studio (a layer over Soft) never picks up a Blueprint rule */
+const BP_ROOT = ':not([data-style="soft"],[data-style="studio"])', STUDIO = '[data-style="studio"]';
 
 /* ---------- site card -> new component ---------- */
 const MAP = {
@@ -118,7 +118,7 @@ for (const x of NEW){ MAP[x.cid] = x.id; EXTRA.push({ cid:x.cid, id:x.id, reg:x.
 /* the components taken out of the library (owner, 16 Nov: launch with fewer, each one polished). Their cards leave the page:
    a card cut from one of them is cut from the card that one was cut from, and the original page's cards for them go once
    the new cards are in place. Their registry entries go with them (the registry build below drops entries with no card).
-   Eight came back on 23 Nov for their Clean designs (owner): Hand-off to a person, Steering, Browser session, Voice orb, Image
+   Eight came back on 23 Nov for their Studio designs (owner): Hand-off to a person, Steering, Browser session, Voice orb, Image
    generation, Tool call, Code viewer and Design tuner; they stay unlisted until they are live */
 const REMOVED = new Set(['thread-panel', 'voice-capture', 'prompt-starters', 'prompt-library', 'run-summary', 'agent-phases', 'action-log',
   'run-queue', 'error-recovery', 'change-review', 'launch-checklist', 'design-review', 'field-extraction', 'step-inspector', 'model-compare',
@@ -252,7 +252,7 @@ const defOf = id => { const a = DEFS_JS.indexOf(`DM.def('${id}'`); if (a < 0) re
 /* ---------- CSS: scope everything to .v2, keyed to the site's style and theme ---------- */
 const SHELL = /(^|[\s>+~(,])(\.wrap|\.top|\.ctrls|\.acc|\.acc-[\w-]+|\.sec-h|\.grp-h|\.grid|\.card-h|\.card-f|\.replay|\.seg(?![\w-])|body|html)(?![\w-])/;
 function rootPart(sel){
-  // ":root[...]:not(...)" at the start, the site uses data-style="soft" (and "clean") where this page uses data-style="bp"
+  // ":root[...]:not(...)" at the start, the site uses data-style="soft" (and "studio") where this page uses data-style="bp"
   const m = sel.match(/^:root((?:\[[^\]]*\]|:not\([^)]*\))*)/);
   if (!m) return null;
   let attrs = m[1].replace(/\[data-style="bp"\]/g, BP_ROOT);
@@ -521,7 +521,7 @@ const GLIDE = `
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch(); })();
 </script>`;
 const HEIGHTS_CSS = !HEIGHTS ? '' : '\n<style id="card-heights">\n' + HEIGHTS.bands.map(([b, w], i) => {
-  // Soft's height for the component, and Blueprint's and Clean's where they were measured on their own
+  // Soft's height for the component, and Blueprint's and Studio's where they were measured on their own
   // the card keeps the stage's tallest height so nothing below it moves, and the component sits centred in it at every
   // moment, growing up and down from the middle (owner, 18 Nov); it no longer keeps its own tallest height inside
   const rule = `:is(.lib-sec,.launch) .comp>.stage{min-height:var(--rh-${b},420px)}`;
@@ -529,7 +529,7 @@ const HEIGHTS_CSS = !HEIGHTS ? '' : '\n<style id="card-heights">\n' + HEIGHTS.ba
 }).join('\n') + '\n</style>' + GLIDE;
 // the card's stage keeps its tallest height (--rh); the component's own measured heights (--rc, --rcb, --rcc) are kept
 // for measure-heights.js, but no longer reserve room, so the component stays centred as it grows
-const heightsOf = id => !HEIGHTS || !HEIGHTS.heights[id] ? '' : ` style="${HEIGHTS.bands.map(([b], i) => `--rh-${b}:${HEIGHTS.heights[id][i]}px` + (HEIGHTS.components ? `;--rc-${b}:${HEIGHTS.components[id][i]}px` : '') + (HEIGHTS.componentsBp && HEIGHTS.componentsBp[id] ? `;--rcb-${b}:${HEIGHTS.componentsBp[id][i]}px` : '') + (HEIGHTS.componentsClean && HEIGHTS.componentsClean[id] ? `;--rcc-${b}:${HEIGHTS.componentsClean[id][i]}px` : '')).join(';')}"`;
+const heightsOf = id => !HEIGHTS || !HEIGHTS.heights[id] ? '' : ` style="${HEIGHTS.bands.map(([b], i) => `--rh-${b}:${HEIGHTS.heights[id][i]}px` + (HEIGHTS.components ? `;--rc-${b}:${HEIGHTS.components[id][i]}px` : '') + (HEIGHTS.componentsBp && HEIGHTS.componentsBp[id] ? `;--rcb-${b}:${HEIGHTS.componentsBp[id][i]}px` : '') + (HEIGHTS.componentsStudio && HEIGHTS.componentsStudio[id] ? `;--rcc-${b}:${HEIGHTS.componentsStudio[id][i]}px` : '')).join(';')}"`;
 
 /* ---------- site: keep the site's own CSS below the components' ---------- */
 {
@@ -718,13 +718,13 @@ if (missing.length) warn.push('cards not swapped: ' + missing.join(','));
 
 /* ---------- the code people copy or install: original CSS and JS, Blueprint by default and Soft with data-style="soft" ---------- */
 const ELEM = /^(\*|button|input|textarea|select|b|strong|:focus-visible|\[hidden\])(?![\w-])/;
-/* the style hangs off the page, never off a stage: Blueprint is the default, Soft is data-style="soft" and Clean is
-   data-style="clean", on <html> or on any element around the components. So the base tokens (Soft's) also sit on any
-   [data-style="soft"] or [data-style="clean"], Clean's own rules also reach inside any [data-style="clean"], and every
+/* the style hangs off the page, never off a stage: Blueprint is the default, Soft is data-style="soft" and Studio is
+   data-style="studio", on <html> or on any element around the components. So the base tokens (Soft's) also sit on any
+   [data-style="soft"] or [data-style="studio"], Studio's own rules also reach inside any [data-style="studio"], and every
    Blueprint rule steps aside inside either. Blueprint's sweeping rules (every corner square, no blur, square svg shapes)
    reach only what the components draw: their card ([data-c]), the tooltip and the kanban drag ghost (both on <body>), never
    the rest of your page */
-const SOFT_HERE = '[data-style="soft"]', NOT_SOFT = ':not(:where([data-style="soft"],[data-style="soft"] *,[data-style="clean"],[data-style="clean"] *))';
+const SOFT_HERE = '[data-style="soft"]', NOT_SOFT = ':not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *))';
 const DRAWN = ['[data-c]', '.tip', '.kbx-k.ghost'];
 // adds a condition to the element a selector picks (its last compound), ahead of any pseudo-element
 function onSubject(sel, cond){
@@ -744,17 +744,17 @@ function styleScope(sel){
   }
   if (i < sel.length && !/\s/.test(sel[i])) return [sel];
   const attrs = sel.slice(5, i), rest = sel.slice(i).trim(), bp = attrs.includes(BP_ROOT);
-  const clean = !bp && attrs.includes(CLEAN);
-  if (!rest) return bp ? [sel] : clean ? [sel, attrs.replace(CLEAN, '') ? `:root${attrs.replace(CLEAN, '')} ${CLEAN}` : CLEAN]
-    : [sel, attrs ? `:root${attrs} ${SOFT_HERE}` : SOFT_HERE, attrs ? `:root${attrs} ${CLEAN}` : CLEAN];
-  if (!bp && !clean) return [sel];
+  const studio = !bp && attrs.includes(STUDIO);
+  if (!rest) return bp ? [sel] : studio ? [sel, attrs.replace(STUDIO, '') ? `:root${attrs.replace(STUDIO, '')} ${STUDIO}` : STUDIO]
+    : [sel, attrs ? `:root${attrs} ${SOFT_HERE}` : SOFT_HERE, attrs ? `:root${attrs} ${STUDIO}` : STUDIO];
+  if (!bp && !studio) return [sel];
   // a sweeping rule (every element, or an element by its tag) reaches only what the components draw
   let r = rest;
   if (/^\*/.test(r)) r = `:where(${DRAWN.flatMap(x => [x, x + ' *']).join(',')})` + r.slice(1);
   else if (/^[a-z]/.test(r)) r = `:where(${DRAWN.join(',')}) ` + r;
-  // a Clean rule: on <html>, or on any element around the components
-  // (and on the component's own root: data-style="clean" on the element the rule starts from)
-  if (clean){ const other = attrs.replace(CLEAN, ''); return [`:root${attrs} ${r}`, `:root${other} ${CLEAN} ${r}`, ...(/^[.[:]/.test(r) ? [`:root${other} ${CLEAN}${r}`] : [])]; }
+  // a Studio rule: on <html>, or on any element around the components
+  // (and on the component's own root: data-style="studio" on the element the rule starts from)
+  if (studio){ const other = attrs.replace(STUDIO, ''); return [`:root${attrs} ${r}`, `:root${other} ${STUDIO} ${r}`, ...(/^[.[:]/.test(r) ? [`:root${other} ${STUDIO}${r}`] : [])]; }
   return [`:root${attrs} ${onSubject(r, NOT_SOFT)}`];
 }
 function regCss(text){
@@ -775,7 +775,7 @@ function regCss(text){
   root.walkAtRules('media', at => { if (!at.nodes || !at.nodes.length) at.remove(); });
   return root.toString().replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
-const REG_CORE_CSS_SITE = `/* Designme shared core: tokens for Blueprint (default), Soft (data-style="soft") and Clean (data-style="clean"), on <html> or on any element around the components, light and dark (<html data-theme="dark">) */\n`
+const REG_CORE_CSS_SITE = `/* Designme shared core: tokens for Blueprint (default), Soft (data-style="soft") and Studio (data-style="studio"), on <html> or on any element around the components, light and dark (<html data-theme="dark">) */\n`
   + regCss(CSS.slice(0, CSS.indexOf('/* ---------- Status pill ---------- */')) + '\n' + CSS.slice(CSS.indexOf('/* ---------- Blueprint 2 ---------- */')))
   + `\n/* a component card: the template renders into .stage-in */\n[data-c]{width:440px;max-width:100%;font-family:var(--sans);font-size:14px;line-height:1.5;color:var(--fg);-webkit-font-smoothing:antialiased}\n[data-c].wide{width:720px}\n`;
 const REG_CORE_JS_SITE = CORE_JS.trim() + `\n\n/* ---------- icons: the sprite every <use href="#i-..."> points at ---------- */\nconst SPRITE = ${JSON.stringify(SPRITE)};\n`
@@ -799,9 +799,9 @@ const markupOf = id => {
   if (/\{(?:[a-z][\w-]*)\}/.test(r.innerHTML.replace(/\$\{[^}]*\}/g, ''))) warn.push('placeholder left in ' + id + ': ' + r.innerHTML.match(/\{[a-z][\w-]*\}/)[0]);
   return r.innerHTML;
 };
-/* a design switch that is the homepage card's alone (<div class="dm …" data-designs="card">, its main holding Classic, the
+/* a design switch that is the homepage card's alone (<div class="dm …" data-designs="card">, its main holding Default, the
    component as it ships): the card shows the designs under review as its footer tabs, and the registry, the code view and
-   the component page install Classic on its own, as it was. Classic can have a demo switch of its own (Health score's
+   the component page install Default on its own, as it was. Default can have a demo switch of its own (Health score's
    accounts), so the card's switch is the last one */
 const shipped = tpl => { const m = tpl.match(/^\s*<div class="dm [\w-]+" data-designs="card"><div class="dm-main">([\s\S]*)<\/div>\s*<div class="demo">(?:(?!<div class="demo">)[\s\S])*<\/div>\s*$/); return m ? m[1] : tpl; };
 const regHtml = id => { const C = CARDS[id], cls = ['card', ...C.cls.filter(c => c === 'wide' || c === 'bare')].join(' ');
@@ -810,7 +810,7 @@ const regHtml = id => { const C = CARDS[id], cls = ['card', ...C.cls.filter(c =>
   return `<div class="${cls}" data-c="${id}">\n  <div class="stage-in">\n${inner}\n  </div>\n</div>\n`; };
 /* the designs of a card with a data-designs="card" switch, for its component page (owner, 4 Nov: every state shows there
    too): the card with its switch (the template as the homepage has it), the designs' own CSS section and the block of script
-   that adds them over Classic. The page loads them after the registry's files; npx designme add still installs Classic */
+   that adds them over Default. The page loads them after the registry's files; npx designme add still installs Default */
 const designsOf = id => {
   const C = CARDS[id]; if (!/^\s*<div class="dm [\w-]+" data-designs="card">/.test(C.tpl)) return null;
   const cls = ['card', ...C.cls.filter(c => c === 'wide' || c === 'bare')].join(' ');
@@ -944,7 +944,7 @@ if (!SPLIT) site = site.replace('</head>', '<style id="one-list">.grp-sw,.grp-ne
 if (site.split('@@COUNT@@').length !== 2) throw new Error('the intro\'s component count (@@COUNT@@) is not on the page once');
 site = site.replace('@@COUNT@@', String(done.length));
 /* the roadmap's Coming next (make-patches.py writes it as @@NEXT@@): the components that aren't live yet (live.js), which go
-   live one by one after launch. The eight that came back on 23 Nov for their Clean designs come first, then the rest by their
+   live one by one after launch. The eight that came back on 23 Nov for their Studio designs come first, then the rest by their
    library section, Conversation and Agent status first as on the page. Each group is [label, [titles]] */
 {
   const FIRST = ['human-handoff', 'steering', 'browser-session', 'voice-orb', 'image-generation', 'tool-call', 'code-viewer', 'design-tuner'];
@@ -1008,13 +1008,13 @@ site = site.replace(/(<article\b[^>]*\bdata-reg="([\w-]+)"[^>]*>[\s\S]*?<h2 clas
 }
 // the site's own styles take the neutral greys (the components' styles, #v2-css, come from soft-2/index.html already neutral)
 site = site.replace(/(<style(?![^>]*id="v2-css")[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, css, b) => a + neutralSite(css) + b);
-// the site's own chrome (its header, sidebar, toolbars and pages) has two looks, Blueprint and Soft; Clean, a layer over Soft,
-// wears Soft's. So a chrome rule for Soft also reaches Clean, and a Blueprint one (not Soft) steps aside for it too. Only the
+// the site's own chrome (its header, sidebar, toolbars and pages) has two looks, Blueprint and Soft; Studio, a layer over Soft,
+// wears Soft's. So a chrome rule for Soft also reaches Studio, and a Blueprint one (not Soft) steps aside for it too. Only the
 // site's own styles: the components' (#v2-css) are scoped by style already
 {
   const keep = '\u0000';
   site = site.replace(/(<style(?![^>]*id="v2-css")[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, css, b) => a + css
-    .split(BP_ROOT).join(keep).replace(/:not\(\[data-style="soft"\]\)/g, keep).replace(/\[data-style="soft"\]/g, ':is([data-style="soft"],[data-style="clean"])')
+    .split(BP_ROOT).join(keep).replace(/:not\(\[data-style="soft"\]\)/g, keep).replace(/\[data-style="soft"\]/g, ':is([data-style="soft"],[data-style="studio"])')
     .split(keep).join(BP_ROOT) + b);
 }
 /* ---------- the cards' own chrome, written out the way the site's script leaves it as it starts: each card's "open its
@@ -1099,7 +1099,7 @@ console.log('swapped', done.length, 'cards; size', site.length);
   const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a.join('');
   let md = `# Designme.dev
 
-> ${count} free, MIT-licensed UI components for products built around AI agents: status pills, reasoning trails, agent trees, permission gates, plan reviews, run costs and more${SPLIT && nBasics ? `, plus the app ${nBasics === 1 ? 'basic' : 'basics'} around them (${list(basicsAre)})` : ''}. Each one comes as plain HTML, CSS and JS, as a typed React component with no dependencies beyond React, or as an Astro component, in three styles (Soft, Blueprint and Clean) with light and dark mode.
+> ${count} free, MIT-licensed UI components for products built around AI agents: status pills, reasoning trails, agent trees, permission gates, plan reviews, run costs and more${SPLIT && nBasics ? `, plus the app ${nBasics === 1 ? 'basic' : 'basics'} around them (${list(basicsAre)})` : ''}. Each one comes as plain HTML, CSS and JS, as a typed React component with no dependencies beyond React, or as an Astro component, in three styles (Soft, Blueprint and Studio) with light and dark mode.
 
 Install with the CLI, which copies each component's source into your project so you own it:
 
@@ -1183,7 +1183,7 @@ Every CSS variable starts with \`--dm-\` in every version, and in the React vers
 <title>Page not found · Designme.dev</title><meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>${require('./url-style.js').JS}</script>
-<script>try{var t=localStorage.getItem('dmui-theme'),s=localStorage.getItem('dmui-style');if(t)document.documentElement.setAttribute('data-theme',t);if(s==='blueprint')s='bp';if(s==='mine')s='soft';if(s!=='bp'&&s!=='soft'&&s!=='clean')s='clean';document.documentElement.setAttribute('data-style',s)}catch(e){}</script>
+<script>try{var t=localStorage.getItem('dmui-theme'),s=localStorage.getItem('dmui-style');if(t)document.documentElement.setAttribute('data-theme',t);if(s==='blueprint')s='bp';if(s==='mine')s='soft';if(s==='clean'){s='studio';localStorage.setItem('dmui-style','studio')}if(s!=='bp'&&s!=='soft'&&s!=='studio')s='soft';document.documentElement.setAttribute('data-style',s)}catch(e){}</script>
 <style>
 ${fonts}
 :root{--bg:#fff;--fg:#121212;--dim:#525252;--stage:#fafafa;--line:rgba(18,18,18,.08);--ink:#121212;--on-ink:#fff;--focus:#858585;color-scheme:light}
@@ -1211,13 +1211,13 @@ p code{font:12.5px ui-monospace,Menlo,monospace;color:var(--fg);background:var(-
 .hit i{font-style:normal;color:var(--dim)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0}
 .btn{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;font-weight:500;text-decoration:none;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
-/* the primary button is on the style's accent (Blueprint's lime, Soft's blue), as .pill.primary is on the site; Clean's is
+/* the primary button is on the style's accent (Blueprint's lime, Soft's blue), as .pill.primary is on the site; Studio's is
    its ink button. Until a visitor picks a style it follows their theme: light opens in Soft, dark in Blueprint */
 :root{--pri:#c2f23c;--on-pri:#121212}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pri:#d4f84a}}
 :root[data-theme="dark"]{--pri:#d4f84a}
 :root[data-style="soft"]{--pri:#116ff8;--on-pri:#fff}
-:root[data-style="clean"]{--pri:var(--ink);--on-pri:var(--on-ink)}
+:root[data-style="studio"]{--pri:var(--ink);--on-pri:var(--on-ink)}
 .btn.primary{background:var(--pri);color:var(--on-pri);box-shadow:none}
 /* keyboard focus: the site's quiet grey ring, never black */
 .btn:focus-visible,.hit:focus-visible{outline:2px solid var(--focus);outline-offset:2px}

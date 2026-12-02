@@ -7,7 +7,7 @@ import { enter, Fold, Spin, Swap, SwapIcon, Tip } from '../../lib/motion';
 import { useHoverGlide } from '../../lib/glide';
 import { usePopover } from '../../lib/popover';
 import '../../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../../lib/glide';
 import './model-picker.css';
 
@@ -82,7 +82,7 @@ export function ModelPicker({
   models, value, defaultValue, onValueChange, efforts = EFFORTS, effort, defaultEffort, onEffortChange, suggestion, note,
   label = 'Model for this chat', open, defaultOpen = true, onOpenChange, className
 }: ModelPickerProps) {
-  // Clean's one hover glides from model to model; the picked one keeps its stronger fill
+  // Studio's one hover glides from model to model; the picked one keeps its stronger fill
   const listRef = useRef<HTMLDivElement>(null);
   useHoverGlide(listRef, '.dm-mpk-o');
   const [cur, setCur] = useControllable(value, defaultValue ?? models[0]?.id ?? '', onValueChange);
@@ -96,10 +96,10 @@ export function ModelPicker({
   const picked = models.find(m => m.id === cur) ?? models[0];
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
   const trigger = useRef<HTMLButtonElement>(null);
-  // in Clean the first row's numbers show under its meters, so they never sit over the column heads
+  // in Studio the first row's numbers show under its meters, so they never sit over the column heads
   const root = useRef<HTMLDivElement>(null);
-  const [clean, setClean] = useState(false);
-  useEffect(() => { setClean(root.current?.closest('[data-style]')?.getAttribute('data-style') === 'clean'); }, []);
+  const [studio, setStudio] = useState(false);
+  useEffect(() => { setStudio(root.current?.closest('[data-style]')?.getAttribute('data-style') === 'studio'); }, []);
   // the confirmation enters each time it changes
   const [noteKey, setNoteKey] = useState(0);
   useEffect(() => { if (note) setNoteKey(k => k + 1); }, [note]);
@@ -141,7 +141,7 @@ export function ModelPicker({
                   <b>{m.name}<span className="dm-ck"><SwapIcon id={m.status === 'checking' ? 'spin' : 'check'}>{m.status === 'checking' ? <Spin /> : <Icon name="check" size="xs" />}</SwapIcon></span></b>
                   <Swap className="dm-d">{(m.status && m.status !== 'ready' && m.statusText) || m.note || ''}</Swap>
                 </span>
-                <Meter value={m.speed} tip={m.speedDetail} below={clean && !i} /><Meter value={m.quality} tip={m.qualityDetail} below={clean && !i} /><Meter value={m.cost} tip={m.costDetail} below={clean && !i} />
+                <Meter value={m.speed} tip={m.speedDetail} below={studio && !i} /><Meter value={m.quality} tip={m.qualityDetail} below={studio && !i} /><Meter value={m.cost} tip={m.costDetail} below={studio && !i} />
               </button>
             ))}
           </div>
@@ -159,8 +159,8 @@ export function ModelPicker({
             <div className="dm-mpk-thh"><Icon name="brain" size="xs" /><span className="dm-mpk-tw"><b>Thinking</b><Swap className="dm-muted dm-mpk-thd">{efforts.find(e => e.label === eff)?.detail ?? ''}</Swap></span></div>
             <button {...effMenu.trigger} type="button" className="dm-mpk-eb" aria-label="Thinking effort"><Swap className="dm-mpk-ev dm-mx-w">{eff}</Swap><Icon name="chev-d" size="xs" /></button>
           </div>
-          {/* in Clean the confirmation is the card's last strip, under Thinking */}
-          {clean && noteLine}
+          {/* in Studio the confirmation is the card's last strip, under Thinking */}
+          {studio && noteLine}
         </div>
       </Fold>
       <div {...effMenu.pop} className={cx(effMenu.pop.className, 'dm-mpk-pop dm-mx-pop dm-mx-rows dm-mx-glide')} role="menu" aria-label="Thinking effort">
@@ -170,7 +170,7 @@ export function ModelPicker({
           </button>
         ))}
       </div>
-      {!clean && noteLine}
+      {!studio && noteLine}
     </div>
   );
 }

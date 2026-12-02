@@ -2,7 +2,7 @@
 import { $, $$, DM, I, grow, hoverGlide, reflow, stagger, swap } from '../core/core.js';
 DM.def('file-explorer', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{search}', I('search','xs')).replace('{filter}', I('filter','xs'));
-  // Clean's one hover: a highlight that glides from row to row (hoverGlide)
+  // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.fxp-tree', r), '.fxp-n', { keep:'.sel' }));
   const T = { n:'', k:[
     { n:'src', k:[

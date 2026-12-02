@@ -2,7 +2,7 @@
 
 > One live line for what the agent is doing right now.
 
-Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/status-pill
+Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/status-pill
 
 ## Install
 
@@ -40,7 +40,7 @@ Status pill is a single line that tells people what the agent is doing right now
 - `file` adds a chip with a type badge, like TSX or PDF. `action` adds a button that calls your `onClick`.
 - `variant="bar"` makes it a small card with a `progress` track (0 to 100) under the line, both 16px in from every edge; while it holds a button the line grows a little round it, and shrinks back after. Switching variants morphs in steps so text and shape never move together.
 - The width is measured from the content, so the pill always hugs its text, and it is never wider than its container: on a narrow screen the label gives way with an ellipsis.
-- Ships in Clean too (`data-style="clean"`): a 36px hairline pill with fully round ends, its marks in their own colours (the green tick, the orange waiting dot), a step crossing with a short fade, Review as the round ink button, and the bar a round card with a 3px rail and Review a 28px pill.
+- Ships in Studio too (`data-style="studio"`): a 36px hairline pill with fully round ends, its marks in their own colours (the green tick, the orange waiting dot), a step crossing with a short fade, Review as the round ink button, and the bar a round card with a 3px rail and Review a 28px pill.
 
 ### Accessibility
 

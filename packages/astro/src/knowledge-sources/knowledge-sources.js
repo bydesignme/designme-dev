@@ -2,7 +2,7 @@
 import { $, $$, DM, I, REDUCE, closePops, enter, grow, hoverGlide, html, placePop, popRoom, stagger, swap } from '../core/core.js';
 DM.def('knowledge-sources', (r, c) => {
   r.innerHTML = r.innerHTML.replace(/\{plus\}/g, I('plus','xs')).replace('{refresh}', I('refresh','xs')).replace('{trash}', I('trash','xs')).replace('{book}', I('book','xs'));
-  // Clean's one hover: a highlight that glides from row to row (hoverGlide)
+  // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.ksx-list', r), '.ksx-s'));
   // a source's type gives it its icon, on a vivid tile of its colour: uploaded files, a website the agent crawls, or a
   // connected folder of docs

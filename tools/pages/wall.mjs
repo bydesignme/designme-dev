@@ -77,7 +77,7 @@ const page = (style, theme, batch) => `<!doctype html><html lang="en"${style ===
 ${COMPONENTS.map(c => `<style>${c.html.css}</style>`).join('\n')}
 <style>
 html,body{margin:0;background:${theme === 'dark' ? '#1c1c1c' : '#fafafa'};${theme === 'dark' ? 'color-scheme:dark;' : ''}font:14px/1.6 Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-:root[data-style="clean"] body{background:var(--dm-stage)}
+:root[data-style="studio"] body{background:var(--dm-stage)}
 .cell{width:1056px}
 .pg-demo{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;padding:56px 24px;min-height:max(560px,calc(var(--h-a) + 112px))}
 .pg-demo>.card{min-width:0;align-self:stretch;display:grid;place-items:center}
@@ -128,7 +128,7 @@ const frameOf = (tab, reg) => tab.evaluate(reg => {
 }, reg);
 const encode = (png, file) => execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'png_pipe', '-i', '-', '-vf', 'scale=480:300:flags=lanczos', '-c:v', 'libwebp', '-quality', '74', file], { input:png });
 if (process.env.BEST){
-  for (const style of (process.env.STYLES || 'soft,bp,clean').split(',')) for (const theme of (process.env.THEMES || 'light,dark').split(',')){
+  for (const style of (process.env.STYLES || 'soft,bp,studio').split(',')) for (const theme of (process.env.THEMES || 'light,dark').split(',')){
     const dir = path.join(OUT, `${style}-${theme}`); fs.mkdirSync(dir, { recursive:true });
     for (const c of list){
       current = page(style, theme, [c]);
@@ -159,7 +159,7 @@ if (process.env.BEST){
   }
   await browser.close(); server.close(); process.exit(0);
 }
-for (const style of (process.env.STYLES || 'soft,bp,clean').split(',')) for (const theme of (process.env.THEMES || 'light,dark').split(',')){
+for (const style of (process.env.STYLES || 'soft,bp,studio').split(',')) for (const theme of (process.env.THEMES || 'light,dark').split(',')){
   const dir = path.join(OUT, `${style}-${theme}`); fs.mkdirSync(dir, { recursive:true });
   for (const batch of BATCHES){
   current = page(style, theme, batch);

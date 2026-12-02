@@ -2,7 +2,7 @@
 
 > The files, sites and folders the agent knows, and how far each is indexed.
 
-Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/knowledge-sources
+Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/knowledge-sources
 
 ## Install
 
@@ -34,7 +34,7 @@ A list of what an agent knows: uploaded files, websites it crawls and connected 
 
 ### What it does
 
-- Each source in `sources` shows its type's icon on a vivid tile (`kind` of `files`, `web` or `folder`), its `name`, and a line under it that follows its `state`. In Clean the tiles are one neutral grey.
+- Each source in `sources` shows its type's icon on a vivid tile (`kind` of `files`, `web` or `folder`), its `name`, and a line under it that follows its `state`. In Studio the tiles are one neutral grey.
 - The line leads with its state's mark: a green tick once `ready`, a clock while `queued`, and a red sign when `failed`.
 - While indexing, the line becomes a progress bar and a count that shimmers, like "64 of 142 pages", from `done` and `count`; `unit` switches pages to files.
 - A ready source reads like "142 pages · Synced 2m ago" from its `synced`; a queued one reads "Queued", or your own `note`.
@@ -198,7 +198,7 @@ import { enter, Fold, Swap, Tip, useGrow } from '../lib/motion';
 import { useHoverGlide } from '../lib/glide';
 import { usePopover } from '../lib/popover';
 import '../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../lib/glide';
 import './knowledge-sources.css';
 
@@ -319,7 +319,7 @@ function Row({ s, delay, onResync, onRemove, onFix }: { s: KnowledgeSource; dela
 export function KnowledgeSources({ sources, onUpload, onAddWebsite, address, defaultAddress = '', onAddressChange, folders = [], onConnectFolder,
   onResync, onRemove, onFix, title = 'Knowledge sources', status, className }: KnowledgeSourcesProps) {
   const file = useRef<HTMLInputElement>(null);
-  // Clean's one hover: a highlight that glides from source to source
+  // Studio's one hover: a highlight that glides from source to source
   const listRef = useRef<HTMLDivElement>(null);
   useHoverGlide(listRef, '.dm-ksx-s');
   const field = useRef<HTMLInputElement>(null);

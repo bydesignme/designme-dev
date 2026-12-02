@@ -90,7 +90,7 @@ export function Notifications({ items, defaultItems = [], onItemsChange, onOpen,
   const uid = useId();
   // the card keeps no room for items to come: it eases taller as one arrives or a filter shows more, and shorter as it shows fewer
   const [root, inner] = useGrow();
-  // Clean's one hover: a highlight that glides from item to item
+  // Studio's one hover: a highlight that glides from item to item
   useHoverGlide(root, '.dm-ntx-n');
 
   return (

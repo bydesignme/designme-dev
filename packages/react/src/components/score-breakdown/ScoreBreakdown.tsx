@@ -88,7 +88,7 @@ export function ScoreBreakdown({ factors, title = 'Quality score', previous, sin
   // a style with round ends (--dm-sbx-cap: Soft's) draws each part that much shorter at both ends, so the caps keep the gaps
   const gauge = useRef<HTMLDivElement>(null), [cap, setCap] = useState(0);
   useEffect(() => { if (gauge.current) setCap((parseFloat(getComputedStyle(gauge.current).getPropertyValue('--dm-sbx-cap')) || 0) / RAD); }, []);
-  // Clean's one hover: a highlight that glides from factor to factor; the lit and the open one keep their own
+  // Studio's one hover: a highlight that glides from factor to factor; the lit and the open one keep their own
   const listRef = useRef<HTMLDivElement>(null);
   useHoverGlide(listRef, '.dm-sbx-r', { hl: '.dm-on', keep: '.dm-open' });
   let a = Math.PI;

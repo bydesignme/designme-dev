@@ -2,7 +2,7 @@
 
 > What the agent remembers about your team, editable and removable.
 
-Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/memory-panel
+Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/memory-panel
 
 ## Install
 
@@ -282,7 +282,7 @@ export function MemoryPanel({
   allLabel = 'All', activity, editedSource = 'Edited by you, just now', newLabel = 'New', usedLabel = 'Used',
   onEdit, onForget, onRestore, undoFor = 4000, bare = false, className
 }: MemoryPanelProps) {
-  // Clean's one hover glides from memory to memory
+  // Studio's one hover glides from memory to memory
   const listRef = useRef<HTMLDivElement>(null);
   useHoverGlide(listRef, '.dm-mmx-m');
   const [list, setList] = useControllable(memories, defaultMemories, onMemoriesChange);
@@ -352,8 +352,8 @@ export function MemoryPanel({
   const growRow = (el: HTMLDivElement | null) => {
     if (!el || grown.current.has(el)) return; grown.current.add(el);
     if (reduce || !el.animate) return;
-    // (Clean fades without a blur)
-    const cs = getComputedStyle(el), ease = cs.getPropertyValue('--dm-ease').trim() || 'ease', blur = cs.getPropertyValue('--dm-motion').trim() === 'clean' ? 0 : 4;
+    // (Studio fades without a blur)
+    const cs = getComputedStyle(el), ease = cs.getPropertyValue('--dm-ease').trim() || 'ease', blur = cs.getPropertyValue('--dm-motion').trim() === 'studio' ? 0 : 4;
     el.animate([{ height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0, filter: `blur(${blur}px)`, overflow: 'hidden' },
       { height: cs.height, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, opacity: 1, filter: 'blur(0px)', overflow: 'hidden' }], { duration: 560, easing: ease });
   };

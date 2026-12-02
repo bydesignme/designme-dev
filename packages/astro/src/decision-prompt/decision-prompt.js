@@ -11,7 +11,7 @@ DM.def('decision-prompt', (r, c) => {
   // its motion pieces (owner's trial, 26 Nov): Agent harness, which places it in its chat, keeps it as it was
   const mx = !r.closest('.ahx');
   // no room is kept for the next question or the summary: the card grows and shrinks with them, once its entrance (which
-  // scales it from .98 in Clean) has ended, so it measures the card at its real size
+  // scales it from .98 in Studio) has ended, so it measures the card at its real size
   Promise.resolve().then(() => Promise.all(card.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && card.isConnected) c.offs.push(grow(card)); });
   function paint(){
     k.textContent = 'Question ' + (qi + 1) + ' of 3';

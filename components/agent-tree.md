@@ -2,7 +2,7 @@
 
 > An orchestrator and its sub-agents, with cost rolled up per branch.
 
-Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/agent-tree
+Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/agent-tree
 
 ## Install
 
@@ -36,7 +36,7 @@ Agent tree shows one agent run as a tree that grows while it works: a header wit
 
 - `root` is the orchestrator. Each node has an `id`, a `name`, a `task` (what it is on now, shown after its name), a `status` of `queued`, `running`, `waiting`, `done` or `failed`, and `children`.
 - An agent's avatar is a solid tile in its `color` (one of the avatar colours, like `var(--dm-av-l)`, with its own ink) and its `icon`; the root's tile is ink. A step shows the `app` it works in (Figma, Slack and the other shared logos) or its `icon` on a plain tile. The lines never take these colours.
-- In Clean's dark mode the colour of a run in progress (its spinner, the waiting ring, the root's disc and the lines and band that follow the run) is white, as every Clean loader is; elsewhere it is the accent.
+- In Studio's dark mode the colour of a run in progress (its spinner, the waiting ring, the root's disc and the lines and band that follow the run) is white, as every Studio loader is; elsewhere it is the accent.
 - Each row starts with a small mark: a ring while queued, a spinner while running, a ring with a dot in the accent while waiting, and a filled disc with a tick or a cross once done or failed. The root's mark is the accent disc where the run starts. A new tick or cross draws itself.
 - A parent's line runs down from its mark and each child branches off it. Soft rounds each corner and Blueprint cuts it at 45 degrees. A line is the accent tint once its step has started, grey while it is queued, and red only for a failed step. Lines are drawn on every animation frame from where the marks are, so they meet each mark's edge and follow rows as they move.
 - A node added to `root` after the first render opens its space, its parent's line draws down to it and its branch out to its mark, and then its row rises in. New rows arrive one at a time.
@@ -49,7 +49,7 @@ Agent tree shows one agent run as a tree that grows while it works: a header wit
 - The header's status reads how many steps are running, Needs you, "1 failed", Wrapping up or Done, unless you pass `status`. The clock counts until the root is done, or shows `seconds`.
 - Click a branch's chevron to fold it; `collapsed`, `defaultCollapsed` and `onCollapsedChange` hold which branches are folded. A folded branch keeps its total.
 - `variant="bare"` leaves off the surface, `slim` hides the header, and `style` reaches the root. Narrow trees hide each row's task, then its time, so the names keep their room.
-- Ships in Clean too (`data-style="clean"`): the tree keeps its colours (green ticks, agents' own colours, red only for a failure, with no red fill), sits in a round card with its content 16px in from every edge and each row's hover concentric with its corners, and the cost split is an off-white foot strip. In every style the card grows with its rows instead of keeping room for the finished run.
+- Ships in Studio too (`data-style="studio"`): the tree keeps its colours (green ticks, agents' own colours, red only for a failure, with no red fill), sits in a round card with its content 16px in from every edge and each row's hover concentric with its corners, and the cost split is an off-white foot strip. In every style the card grows with its rows instead of keeping room for the finished run.
 
 ### Accessibility
 
@@ -442,7 +442,7 @@ export function AgentTree({ root, title, status, seconds, collapsed, defaultColl
   const [sel, setSel] = useControllable<string | null>(selected, defaultSelected, v => { if (v) onSelectedChange?.(v); });
   const [focus, setFocus] = useState(root.id);
   const treeRef = useRef<HTMLDivElement>(null);
-  // Clean's one hover glides from row to row, and the picked agent keeps its stronger fill
+  // Studio's one hover glides from row to row, and the picked agent keeps its stronger fill
   useHoverGlide(treeRef, '.dm-atr-b', { keep: '[aria-selected="true"]>.dm-atr-b' });
   // the panel grows with its rows and shrinks as a branch folds, staying centred where it is centred (owner, 17 Nov: no room
   // kept for a later state)

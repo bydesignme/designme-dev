@@ -2,7 +2,7 @@
 
 > Quiet labels on hover, with shortcuts and a richer preview card.
 
-App basics / Forms and inputs. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/tooltip
+App basics / Forms and inputs. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/tooltip
 
 ## Install
 
@@ -189,7 +189,7 @@ const DEFAULT_GROUPS: TooltipTool[][] = [
 /** A toolbar whose labels wait a moment, then follow you instantly between buttons, with a richer card for people. */
 export function Tooltip({ groups = DEFAULT_GROUPS, people = [], cardDelay = 300, openTip, openCard, className }: TooltipProps) {
   const root = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null);
-  // Clean's one hover: a highlight that glides from button to button
+  // Studio's one hover: a highlight that glides from button to button
   const barRef = useRef<HTMLDivElement>(null);
   useHoverGlide(barRef, '.dm-ib,.dm-ttp-av');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

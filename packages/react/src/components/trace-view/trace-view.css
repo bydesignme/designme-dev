@@ -86,7 +86,7 @@
 .dm-trv-dh b{min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-trv-dh .dm-ib{width:28px;height:28px;margin:0 0 0 auto}
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov) */
-.dm-trv :is(.dm-ib,.dm-pill):active,:root[data-style="clean"] .dm-trv .dm-ib:active,:root [data-style="clean"] .dm-trv .dm-ib:active,:root [data-style="clean"].dm-trv .dm-ib:active{transform:none}
+.dm-trv :is(.dm-ib,.dm-pill):active,:root[data-style="studio"] .dm-trv .dm-ib:active,:root [data-style="studio"] .dm-trv .dm-ib:active,:root [data-style="studio"].dm-trv .dm-ib:active{transform:none}
 /* where the open span sat in the run */
 .dm-trv-pos{position:relative;height:6px;border-radius:var(--dm-r-tiny,3px);background:var(--dm-line)}
 .dm-trv-pos i{position:absolute;top:0;bottom:0;min-width:3px;border-radius:var(--dm-r-tiny,3px);background:var(--dm-k);transition:width .25s linear}
@@ -96,9 +96,9 @@
 .dm-trv-kv b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dm-trv-io{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px;font-size:12px;color:var(--dm-muted)}
 .dm-trv-io code{font-family:var(--dm-mono);font-size:12px;color:var(--dm-fg2);background:var(--dm-chip-fill);padding:5px var(--dm-s-3);border-radius:var(--dm-r-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:root:not([data-style="soft"],[data-style="clean"]) .dm-trv-r.dm-run:not(.dm-slow):not([data-k="agent"]) .dm-trv-b i:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="clean"],[data-style="clean"] *)){background:repeating-linear-gradient(90deg,var(--dm-k) 0 4px,color-mix(in srgb,var(--dm-k) 55%,var(--dm-surface)) 4px 6px);animation:none}
-:root:not([data-style="soft"],[data-style="clean"]) .dm-trv-r.dm-run:not([data-k="agent"]) .dm-trv-b i:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="clean"],[data-style="clean"] *))::after{filter:none;background:linear-gradient(to left,var(--dm-e) 0 1px,transparent 1px);transform:translateX(calc(var(--dm-f,1) * 100% - 100%))}
-:root:not([data-style="soft"],[data-style="clean"]) .dm-trv-g i:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="clean"],[data-style="clean"] *)),:root:not([data-style="soft"],[data-style="clean"]) .dm-trv-g i.dm-el:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="clean"],[data-style="clean"] *))::after{background:var(--dm-faint)}
+:root:not([data-style="soft"],[data-style="studio"]) .dm-trv-r.dm-run:not(.dm-slow):not([data-k="agent"]) .dm-trv-b i:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){background:repeating-linear-gradient(90deg,var(--dm-k) 0 4px,color-mix(in srgb,var(--dm-k) 55%,var(--dm-surface)) 4px 6px);animation:none}
+:root:not([data-style="soft"],[data-style="studio"]) .dm-trv-r.dm-run:not([data-k="agent"]) .dm-trv-b i:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *))::after{filter:none;background:linear-gradient(to left,var(--dm-e) 0 1px,transparent 1px);transform:translateX(calc(var(--dm-f,1) * 100% - 100%))}
+:root:not([data-style="soft"],[data-style="studio"]) .dm-trv-g i:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)),:root:not([data-style="soft"],[data-style="studio"]) .dm-trv-g i.dm-el:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *))::after{background:var(--dm-faint)}
 /* narrow: the names keep their room. Tokens move into each span's details, the slow tag leaves the amber bar and time to
    say it (the time keeps its tooltip), the tree draws closer, and the details give the start its own line. The head's mark
    keeps its 32px tile, so each span's mark stays centred under it, with the words 8px after it; the same columns
@@ -110,13 +110,13 @@
   .dm-trv-n{gap:15px;padding-left:calc(7px + var(--dm-lv,0) * 10px)}
   .dm-trv-dc{padding-left:56px}.dm-trv-dh>.dm-trv-k{left:-33px}
 }
-/* Clean (owner, 18 Nov): the marks beside the names are one neutral grey, as file types are, and the head's has a hairline
+/* Studio (owner, 18 Nov): the marks beside the names are one neutral grey, as file types are, and the head's has a hairline
    like them; running bars are flat, with no bright edge; an open span's details are an off-white foot strip, edge to edge, its close button 16px from the strip's top (owner, 23 Nov) and on
    the 16px column */
-:root[data-style="clean"] .dm-trv-hi,:root [data-style="clean"] .dm-trv-hi,:root [data-style="clean"].dm-trv-hi{box-shadow:inset 0 0 0 1px var(--dm-hair)}
-:root[data-style="clean"] .dm-trv-r,:root [data-style="clean"] .dm-trv-r,:root [data-style="clean"].dm-trv-r{transition:background-color var(--dm-t-fast) var(--dm-ease)}
-:root[data-style="clean"] .dm-trv-r[aria-expanded="true"],:root [data-style="clean"] .dm-trv-r[aria-expanded="true"],:root [data-style="clean"].dm-trv-r[aria-expanded="true"]{background:var(--dm-row-on)}
-:root[data-style="clean"] .dm-trv-k,:root [data-style="clean"] .dm-trv-k,:root [data-style="clean"].dm-trv-k{color:var(--dm-fg2);background:var(--dm-chip);box-shadow:inset 0 0 0 1px var(--dm-hair)}
-:root[data-style="clean"] .dm-trv-r.dm-run:not([data-k="agent"]) .dm-trv-b i::after,:root [data-style="clean"] .dm-trv-r.dm-run:not([data-k="agent"]) .dm-trv-b i::after,:root [data-style="clean"].dm-trv-r.dm-run:not([data-k="agent"]) .dm-trv-b i::after{display:none}
-:root[data-style="clean"] .dm-trv-dc,:root [data-style="clean"] .dm-trv-dc,:root [data-style="clean"].dm-trv-dc{padding-top:var(--dm-strip-y);background:var(--dm-strip);border-top-color:var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
-:root[data-style="clean"] .dm-trv-io code,:root [data-style="clean"] .dm-trv-io code,:root [data-style="clean"].dm-trv-io code{background:var(--dm-surface);box-shadow:inset 0 0 0 1px var(--dm-hair)}
+:root[data-style="studio"] .dm-trv-hi,:root [data-style="studio"] .dm-trv-hi,:root [data-style="studio"].dm-trv-hi{box-shadow:inset 0 0 0 1px var(--dm-hair)}
+:root[data-style="studio"] .dm-trv-r,:root [data-style="studio"] .dm-trv-r,:root [data-style="studio"].dm-trv-r{transition:background-color var(--dm-t-fast) var(--dm-ease)}
+:root[data-style="studio"] .dm-trv-r[aria-expanded="true"],:root [data-style="studio"] .dm-trv-r[aria-expanded="true"],:root [data-style="studio"].dm-trv-r[aria-expanded="true"]{background:var(--dm-row-on)}
+:root[data-style="studio"] .dm-trv-k,:root [data-style="studio"] .dm-trv-k,:root [data-style="studio"].dm-trv-k{color:var(--dm-fg2);background:var(--dm-chip);box-shadow:inset 0 0 0 1px var(--dm-hair)}
+:root[data-style="studio"] .dm-trv-r.dm-run:not([data-k="agent"]) .dm-trv-b i::after,:root [data-style="studio"] .dm-trv-r.dm-run:not([data-k="agent"]) .dm-trv-b i::after,:root [data-style="studio"].dm-trv-r.dm-run:not([data-k="agent"]) .dm-trv-b i::after{display:none}
+:root[data-style="studio"] .dm-trv-dc,:root [data-style="studio"] .dm-trv-dc,:root [data-style="studio"].dm-trv-dc{padding-top:var(--dm-strip-y);background:var(--dm-strip);border-top-color:var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
+:root[data-style="studio"] .dm-trv-io code,:root [data-style="studio"] .dm-trv-io code,:root [data-style="studio"].dm-trv-io code{background:var(--dm-surface);box-shadow:inset 0 0 0 1px var(--dm-hair)}

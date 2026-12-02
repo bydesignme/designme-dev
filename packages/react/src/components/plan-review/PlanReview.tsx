@@ -53,7 +53,7 @@ let added = 0;
 
 /** A plan the agent proposes before it starts: edit a step, skip it, add one, then approve. */
 export function PlanReview({ title, steps, defaultSteps = [], onStepsChange, phase = 'review', status, note, meta, onApprove, onRequestChanges, onStop, onSeeChanges, bare = false, className }: PlanReviewProps) {
-  // Clean's one hover glides from step to step
+  // Studio's one hover glides from step to step
   const listRef = useRef<HTMLOListElement>(null);
   useHoverGlide(listRef, '.dm-plx-s');
   const [list, setList] = useControllable(steps, defaultSteps, onStepsChange);

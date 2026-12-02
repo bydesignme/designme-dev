@@ -105,7 +105,7 @@ export function SearchInput({ items, sources = [], recent = [], value, defaultVa
   const paint = `${opens}|${text}|${sc}`;
   // places are read against the list, which opens from the box
   const list = useRef<HTMLDivElement>(null), field = useRef<HTMLDivElement>(null), pop = useRef<HTMLDivElement>(null);
-  // Clean's one hover: a highlight that glides from row to row
+  // Studio's one hover: a highlight that glides from row to row
   useHoverGlide(pop, '.dm-six-it');
   useReflow(pop, '.dm-six-res > [data-key]', { host: list });
   // the list opens under the box, or over it when the room under it in the window is too short, and keeps that side while it

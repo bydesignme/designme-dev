@@ -24,8 +24,8 @@
   const embedded = document.documentElement.hasAttribute('data-embed');
   const phone = matchMedia('(max-width:640px)');
   const NS = 'http://www.w3.org/2000/svg';
-  // Blueprint is the page with no Soft or Clean style: its shapes are drawn square
-  const BP = () => !/^(soft|clean)$/.test(document.documentElement.dataset.style || '');
+  // Blueprint is the page with no Soft or Studio style: its shapes are drawn square
+  const BP = () => !/^(soft|studio)$/.test(document.documentElement.dataset.style || '');
   // the focus a script moves: after a mouse or a finger it shows no ring (the core's giveBack)
   const refocus = el => { if (!el) return; typeof giveBack === 'function' ? giveBack(el) : el.focus({ preventScroll:true }); };
 

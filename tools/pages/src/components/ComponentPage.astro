@@ -21,10 +21,10 @@ const TAIL = ' Free, in HTML, React and Astro.';
 const description = (c.desc + TAIL).length <= 160 ? c.desc + TAIL : c.desc;
 const lent = borrows(c);
 // a component with designs under review (its homepage card's footer tabs) shows them here too, switched under the demo; the
-// CLI installs Classic (dsn.classic: the first, unless another design is the classic one)
+// CLI installs Default (dsn.classic: the first, unless another design is the classic one)
 const dsn = c.designs;
 const list = n => n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0];
-const dsnNote = dsn ? `The demo switches between ${list(dsn.names)}. The CLI installs ${dsn.classic || dsn.names[0]}; the others are previews for now.` : '';
+const dsnNote = dsn ? `The demo switches between ${list(dsn.names)}. The CLI installs the ${dsn.classic || dsn.names[0]} design; the others are previews for now.` : '';
 // demos that fill the stage to its edges, with their own header in the top left
 const EDGE = ['automation-canvas', 'canvas-toolbar'];
 const others = sec.cards.filter(x => x.reg !== c.reg), shown = others.slice(0, 8);
@@ -87,8 +87,8 @@ const words = cmd => cmd.split(' ').map(w => /^https?:/.test(w) ? w.replace(/&/g
     {dsn && <style is:inline set:html={dsn.css} />}
     <style is:global>
       .cp-demo{position:relative;margin:28px 0 0;border-radius:14px;background:var(--pg-soft);overflow:hidden}
-      /* Clean's demo sits on Clean's own stage grey (#f7f7f7, near-black in dark), the ground it was designed on */
-      :root[data-style="clean"] .cp-demo{background:var(--dm-stage)}
+      /* Studio's demo sits on Studio's own stage grey (#f7f7f7, near-black in dark), the ground it was designed on */
+      :root[data-style="studio"] .cp-demo{background:var(--dm-stage)}
       .cp-anim{position:absolute;top:12px;right:12px;z-index:3;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border:0;border-radius:999px;background:var(--pg-bg);box-shadow:inset 0 0 0 1px var(--pg-line);color:var(--pg-dim);font:500 13px/1 var(--pg-sans);cursor:pointer;transition:color .2s}
       .cp-anim:hover{color:var(--pg-fg)}
       .cp-anim svg{width:14px;height:14px}
@@ -112,10 +112,10 @@ const words = cmd => cmd.split(' ').map(w => /^https?:/.test(w) ? w.replace(/&/g
       .pg-demo:has(>.card>.stage-in>:is(.acx,.ctb)){padding:0;justify-items:stretch}
       .pg-demo>.card:has(>.stage-in>:is(.acx,.ctb)){width:100%;place-items:stretch}
       /* Blueprint stages carry a faint square grid, at a fifth of the lab's strength so it is only just there */
-      :root:not([data-style="soft"],[data-style="clean"]){--bp-grid:rgba(20,20,12,.018)}
-      @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-style="soft"],[data-style="clean"]){--bp-grid:rgba(255,255,255,.014)}}
-      :root[data-theme="dark"]:not([data-style="soft"],[data-style="clean"]){--bp-grid:rgba(255,255,255,.014)}
-      :root:not([data-style="soft"],[data-style="clean"]) .pg-demo{background-image:linear-gradient(var(--bp-grid) 1px,transparent 1px),linear-gradient(90deg,var(--bp-grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
+      :root:not([data-style="soft"],[data-style="studio"]){--bp-grid:rgba(20,20,12,.018)}
+      @media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-style="soft"],[data-style="studio"]){--bp-grid:rgba(255,255,255,.014)}}
+      :root[data-theme="dark"]:not([data-style="soft"],[data-style="studio"]){--bp-grid:rgba(255,255,255,.014)}
+      :root:not([data-style="soft"],[data-style="studio"]) .pg-demo{background-image:linear-gradient(var(--bp-grid) 1px,transparent 1px),linear-gradient(90deg,var(--bp-grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}
       /* a section you jump to lands with its heading 32px under the section bar (SectionBar, 47px under the header): the
          header's and the bar's height and the room above the heading, less the section's own padding over it */
       .cp-sec{scroll-margin-top:calc(var(--pg-head) + var(--pg-bar, 0px) - 24px);padding-bottom:24px}

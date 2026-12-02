@@ -46,7 +46,7 @@ export interface ReasoningTrailProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Sits flat in a chat thread (the default, as on designme.dev). Set false to give it a card of its own. In the Clean
+  /** Sits flat in a chat thread (the default, as on designme.dev). Set false to give it a card of its own. In the Studio
    *  style it always has its card */
   bare?: boolean;
   className?: string;
@@ -86,18 +86,18 @@ export function ReasoningTrail({ running = false, seconds, title, plan, notes, s
     e.preventDefault(); if (!e.repeat) setOpen(!isOpen);
   };
 
-  // Clean: the trail is a card that grows with what it holds (as grow() on designme.dev): its height follows its content,
+  // Studio: the trail is a card that grows with what it holds (as grow() on designme.dev): its height follows its content,
   // eased, as steps change, views switch and it folds. Soft and Blueprint keep their own sizing
-  const rootRef = useRef<HTMLDivElement>(null), growRef = useRef<HTMLDivElement>(null), [clean, setClean] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null), growRef = useRef<HTMLDivElement>(null), [studio, setStudio] = useState(false);
   useIsoLayoutEffect(() => {
     const el = rootRef.current, w = growRef.current;
-    if (!el || !w || (el.closest('[data-style]') as HTMLElement | null)?.dataset.style !== 'clean') return;
-    setClean(true);
+    if (!el || !w || (el.closest('[data-style]') as HTMLElement | null)?.dataset.style !== 'studio') return;
+    setStudio(true);
     el.classList.add('dm-growing'); const stop = growFit(el, w);
     return () => { stop(); el.classList.remove('dm-growing'); };
   }, []);
 
-  // in Clean, a step that has just finished draws its tick and the rail down into the next, which starts to turn: each
+  // in Studio, a step that has just finished draws its tick and the rail down into the next, which starts to turn: each
   // plays once, when the plan moves on
   const states = plan?.map(p => p.state) ?? [], key = states.join(), prev = useRef<string[] | null>(null);
   const [fresh, setFresh] = useState<{ done: number[]; now: number[] }>({ done: [], now: [] });
@@ -105,7 +105,7 @@ export function ReasoningTrail({ running = false, seconds, title, plan, notes, s
     const was = prev.current; prev.current = states; if (!was) return;
     setFresh({ done: states.flatMap((s, i) => s === 'done' && was[i] && was[i] !== 'done' ? [i] : []), now: states.flatMap((s, i) => s === 'now' && was[i] === 'next' ? [i] : []) });
   }, [key]);
-  // the foot strip that closes a finished trail in Clean: how much of the plan is done, and what the agent read and changed
+  // the foot strip that closes a finished trail in Studio: how much of the plan is done, and what the agent read and changed
   const doneN = states.filter(s => s === 'done').length, allDone = !!plan?.length && doneN === plan.length;
   const footL = plan?.length ? (allDone ? `All ${count(plan.length, 'step')} done` : `${doneN} of ${count(plan.length, 'step')} done`) : '';
   const footR = [sources?.length ? count(sources.length, 'source') : '', edits?.length ? count(edits.length, 'edit') : ''].filter(Boolean).join(' · ');
@@ -127,7 +127,7 @@ export function ReasoningTrail({ running = false, seconds, title, plan, notes, s
     a0?.cancel();
     const to = el.offsetHeight;
     seen.current = { sig, h: to };
-    if (!was || !isOpen || reduce || clean || !from || Math.abs(from - to) < 1 || !el.animate) return;
+    if (!was || !isOpen || reduce || studio || !from || Math.abs(from - to) < 1 || !el.animate) return;
     const cs = getComputedStyle(el), ms = parseFloat(cs.getPropertyValue('--dm-t')) * 1000 || 450;
     el.style.overflow = 'hidden';
     const a = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: ms, easing: cs.getPropertyValue('--dm-ease').trim() || 'ease' });

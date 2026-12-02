@@ -192,8 +192,8 @@ DM.def('reasoning-trail', (r, c) => {
   const END = { done:plan.length, end:true, notes:[0, 1, 2], src:['read', 'read', 'edited', 'read'], edits:2 };
   // a view with nothing in it yet says so, on the row the first one will take
   const none = what => `<div class="rtr-li" data-key="none"><span class="g"><span class="dot" style="color:var(--faint)"></span></span><span class="muted">No ${what} yet</span></div>`;
-  // each step carries Clean's own mark (.rtr-m) beside Soft's glyph; the style shows one of them. The step that has just
-  // finished (just) and the one it hands on to play Clean's tick and rail once
+  // each step carries Studio's own mark (.rtr-m) beside Soft's glyph; the style shows one of them. The step that has just
+  // finished (just) and the one it hands on to play Studio's tick and rail once
   const tick = '<svg viewBox="0 0 24 24"><path pathLength="1" d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
   const views = {
     plan: S => plan.map((p, i) => { const s = i < S.done ? 'done' : i === S.done && !S.end ? 'now' : 'next';
@@ -224,8 +224,8 @@ DM.def('reasoning-trail', (r, c) => {
     };
     walk(body, t.content); return fresh;
   };
-  // Clean: the card grows with what it holds instead of keeping the room of its tallest view (grow()), and stays centred
-  const clean = (r.closest('[data-style]') || document.documentElement).dataset.style === 'clean';
+  // Studio: the card grows with what it holds instead of keeping the room of its tallest view (grow()), and stays centred
+  const studio = (r.closest('[data-style]') || document.documentElement).dataset.style === 'studio';
   // the header opens and folds the trail, by click, Enter or Space, and aria-expanded always says which
   let open = true;
   const setOpen = o => { open = o; fold.classList.toggle('shut', !o); fold.inert = !o; head.setAttribute('aria-expanded', o); };
@@ -246,7 +246,7 @@ DM.def('reasoning-trail', (r, c) => {
   // switching views, or a view taking in what the run has just made, grows or shrinks the open trail to its new height
   // instead of jumping to it (from wherever an earlier change has it)
   const ease = from => {
-    if (REDUCE || !open || clean) return; if (body._a) body._a.cancel();
+    if (REDUCE || !open || studio) return; if (body._a) body._a.cancel();
     const to = body.offsetHeight; if (Math.abs(to - from) < 1) return;
     const cs = getComputedStyle(body), ms = parseFloat(cs.getPropertyValue('--t')) * 1000 || 450;
     body.style.overflow = 'hidden';
@@ -266,7 +266,7 @@ DM.def('reasoning-trail', (r, c) => {
   };
   // grow() starts once the card's entrance has settled: it measures the content on screen, and the entrance's .98 scale
   // would otherwise leave the card that much short of it
-  if (clean) requestAnimationFrame(() => { const run = []; for (let e = rtr; e; e = e.parentElement) run.push(...e.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().endTime !== Infinity));
+  if (studio) requestAnimationFrame(() => { const run = []; for (let e = rtr; e; e = e.parentElement) run.push(...e.getAnimations().filter(a => a.effect && a.effect.getComputedTiming().endTime !== Infinity));
     Promise.all(run.map(a => a.finished.catch(() => {}))).then(() => { if (!c.dead) c.offs.push(grow(rtr)); }); });
   else {
     fit();
@@ -274,7 +274,7 @@ DM.def('reasoning-trail', (r, c) => {
     if (document.fonts) document.fonts.ready.then(() => { if (!c.dead){ fitW = 0; fit(); } });
   }
   c.every(1000, () => { if (!now.end){ secs++; time.textContent = secs + 's'; } });
-  // a plan step finishes: in Clean its tick draws and the rail runs down into the next one
+  // a plan step finishes: in Studio its tick draws and the rail runs down into the next one
   const step = () => { now.done++; just = now.done - 1; if (tab === 'plan') paint(false); just = -1; };
   // the run, 1.5s a step: each source shows while the agent reads it, each note once the step that finds it is done, and
   // each edit as the last step drafts it
@@ -293,7 +293,7 @@ DM.def('reasoning-trail', (r, c) => {
     await c.wait(600); now.edits = 2; update();
     await c.wait(500);
     now.done = plan.length; now.end = true; title.classList.remove('shim'); mark.classList.remove('on'); swap(title, 'Reasoned for ' + Math.max(secs, 5) + 's'); time.textContent = ''; just = plan.length - 1; if (tab === 'plan') paint(false); just = -1;
-    // Clean closes the trail with its foot strip: the plan done, and what the agent read and changed
+    // Studio closes the trail with its foot strip: the plan done, and what the agent read and changed
     $('.rtr-fd', r).textContent = `All ${plan.length} steps done`; $('.rtr-fs', r).textContent = '4 sources · 2 edits';
     $('.rtr-ff', r).classList.remove('shut');
   });
@@ -313,14 +313,14 @@ DM.def('thinking', (r, c) => {
   head.onclick = () => setOpen(tk.dataset.open !== '1');
   // the trace grows with its steps in every style (grow(), started once its entrance has settled, so it measures the card
   // at its real size), and its header says what the work came to as the last step finishes, never after it (owner, 18 Nov).
-  // Clean draws its finished mark as a tick on a green disc
-  const ds = r.closest('[data-style]'), clean = !!ds && ds.dataset.style === 'clean';
+  // Studio draws its finished mark as a tick on a green disc
+  const ds = r.closest('[data-style]'), studio = !!ds && ds.dataset.style === 'studio';
   Promise.resolve().then(() => Promise.all(tk.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && tk.isConnected) c.offs.push(grow(tk)); });
   // (the template's chevron names the sprite's icon directly, which the homepage renames, so it is drawn through I())
   $('.tk-chev', r).outerHTML = I('chev-d', 'xs tk-chev');
   // the header becomes what the work came to
-  // (the dots and the finished mark crossfade, iconSwap(); Clean draws its tick on its disc as before)
-  const finish = () => { live = false; head.classList.add('tk-fin'); if (clean){ mark.innerHTML = I('check','xs'); enter(mark.firstElementChild); } else iconSwap(mark, () => { mark.innerHTML = I('ok'); }); title.classList.remove('shim'); swap(title, '3 cards to fix, 2 changes planned'); };
+  // (the dots and the finished mark crossfade, iconSwap(); Studio draws its tick on its disc as before)
+  const finish = () => { live = false; head.classList.add('tk-fin'); if (studio){ mark.innerHTML = I('check','xs'); enter(mark.firstElementChild); } else iconSwap(mark, () => { mark.innerHTML = I('ok'); }); title.classList.remove('shim'); swap(title, '3 cards to fix, 2 changes planned'); };
   // the line under a step opens and then crossfades; what the step found writes itself in a word at a time, and a tip on it
   // holds the detail
   const words = t => t.split(' ').map((w, i, a) => `<span class="w" style="animation-delay:${i * 45}ms">${w}${i < a.length - 1 ? ' ' : ''}</span>`).join('');
@@ -329,8 +329,8 @@ DM.def('thinking', (r, c) => {
     clearTimeout(sp._tone); const set = () => sp.classList.toggle('warn', warn);
     if (found){ set(); sp._sw = null; sp.classList.remove('out'); sp.innerHTML = tip ? `<span data-tip="${tip}">${words(text)}</span>` : words(text); }
     else { const lag = !REDUCE && !!sp.textContent.trim() && sp.textContent !== text; swap(sp, text); if (lag) sp._tone = setTimeout(set, 170); else set(); } };
-  // (a step's mark crossfades on its tile, which keeps its fill: iconSwap(); Clean draws its disc and tick as before)
-  const glyph = (li, g) => { const mk = $('.mk', li), put = () => { mk.innerHTML = g; }; if (clean){ put(); enter(mk.firstElementChild); } else iconSwap(mk, put, { inner:true }); };
+  // (a step's mark crossfades on its tile, which keeps its fill: iconSwap(); Studio draws its disc and tick as before)
+  const glyph = (li, g) => { const mk = $('.mk', li), put = () => { mk.innerHTML = g; }; if (studio){ put(); enter(mk.firstElementChild); } else iconSwap(mk, put, { inner:true }); };
   let secs = 0, live = true; c.every(1000, () => { if (live){ secs++; time.textContent = secs + 's'; } });
   c.run(async () => {
     await c.wait(600);

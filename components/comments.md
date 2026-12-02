@@ -2,7 +2,7 @@
 
 > A design thread where you can @mention the agent and it replies.
 
-App basics / Collaboration. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/comments
+App basics / Collaboration. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/comments
 
 ## Install
 
@@ -34,13 +34,13 @@ Comments is a thread pinned to one spot in a design, where people reply to each 
 
 ### What it does
 
-- The first of `comments` starts the thread, and every later one is a reply, indented under it on one unbroken thin line that runs down from the first avatar, branches to each reply's avatar and ends at the last one, drawing itself down as a reply arrives. A hairline sets the head and the reply field off from the thread; in Clean the head is a strip and the reply field sits in a foot strip. The thread keeps no room for replies to come: it eases taller as they arrive and as the agent's words stream in, and the reply field glides down with it.
+- The first of `comments` starts the thread, and every later one is a reply, indented under it on one unbroken thin line that runs down from the first avatar, branches to each reply's avatar and ends at the last one, drawing itself down as a reply arrives. A hairline sets the head and the reply field off from the thread; in Studio the head is a strip and the reply field sits in a foot strip. The thread keeps no room for replies to come: it eases taller as they arrive and as the agent's words stream in, and the reply field glides down with it.
 - Typing @ and the start of a handle opens a menu of matching `people`, and Enter or a click inserts the handle.
 - @mentions in plain text comments are highlighted in the accent's tint, limited to known handles when `people` is given.
 - Each comment's Agree button shows on hover or keyboard focus, and always on a touch screen. It toggles yours in `agreed`, and a chip under the text counts everyone who agreed (`agrees` on the comment, plus you); the chip toggles yours too, and takes the accent's tint once you have agreed.
 - A comment with `thinking` shows the thinking dots; an `agent` comment's words fade in as its `text` grows.
 - `actions` add buttons under a comment, and setting `resolution` replaces them with a confirmation line like "Applied to 3 frames", a neutral line with a green tick.
-- Enter or the Send button calls `onSend` with the trimmed reply and clears the field; Send is disabled while the field is empty; in Clean it is a quiet glyph until there is something to send, when the ink button fades in under it.
+- Enter or the Send button calls `onSend` with the trimmed reply and clears the field; Send is disabled while the field is empty; in Studio it is a quiet glyph until there is something to send, when the ink button fades in under it.
 - The reply field has a dimmed edge at rest and a step stronger one while it has the focus, with no ring.
 - The Resolve button in the header toggles `resolved`: the pin turns green, a green Resolved chip shows beside the title and the reply field folds away. The thread keeps its colours. Pressed again, it reopens the thread.
 
@@ -187,7 +187,7 @@ import { useControllable } from '../lib/hooks';
 import { Icon } from '../lib/icons';
 import { Avatar, avatarInk, enter, Think, Tip, useGrow } from '../lib/motion';
 import '../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../lib/glide';
 import './comments.css';
 

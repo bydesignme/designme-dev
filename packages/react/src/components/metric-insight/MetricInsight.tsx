@@ -5,7 +5,7 @@ import { useControllable, useIsoLayoutEffect, useReducedMotion, useTween } from 
 import { Icon } from '../../lib/icons';
 import { enter, Fold, Seg, Swap, Think, Tip } from '../../lib/motion';
 import '../../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../../lib/glide';
 import './metric-insight.css';
 

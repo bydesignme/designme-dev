@@ -4,7 +4,7 @@ Free, MIT-licensed UI components for products built around AI agents. 55 of them
 reasoning trails, agent trees, permission gates, plan reviews, run costs and more) and 16 app basics around them (charts and tables, dates, forms and inputs, collaboration and product).
 
 Each one comes as plain HTML, CSS and JavaScript, as a typed React component, or as an Astro component. Every component
-comes in three styles, Soft, Blueprint and Clean, with light and dark mode.
+comes in three styles, Soft, Blueprint and Studio, with light and dark mode.
 
 [Browse the library](https://designme.dev/library) · [Docs](https://designme.dev/docs) · [Changelog](https://designme.dev/library#/changelog)
 
@@ -83,7 +83,7 @@ Two attributes on `<html>` pick the look:
 ```html
 <html>                     <!-- Blueprint, the default -->
 <html data-style="soft">   <!-- Soft -->
-<html data-style="clean">  <!-- Clean: black, white and grey, fully round controls -->
+<html data-style="studio">  <!-- Studio: black, white and grey, fully round controls -->
 <html data-theme="dark">   <!-- or "light"; without it, the components follow the device -->
 ```
 

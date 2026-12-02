@@ -2,7 +2,7 @@
 
 > Switch between views of the same thing, with a sliding indicator.
 
-App basics / Dates. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/segmented-control
+App basics / Dates. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/segmented-control
 
 ## Install
 
@@ -152,7 +152,7 @@ export default function SegmentedControlDemo() {
   const open = (k: string) => { setSel(k); setView('cal'); };
   // the panel is as tall as the view on show and eases to the next one's height
   const [panel, panelIn] = useGrow();
-  // Clean's one hover: a highlight that glides from row to row in the list
+  // Studio's one hover: a highlight that glides from row to row in the list
   useHoverGlide(panel, '.dm-sgc-lr');
 
   // the preview's story, calm: the calendar, the list, and back to the calendar

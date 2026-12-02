@@ -88,7 +88,7 @@ export function CommandPalette({ items, query, defaultQuery = '', onQueryChange,
   const kpT = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(kpT.current), []);
   const press = (k: string) => { setKp(k); clearTimeout(kpT.current); kpT.current = setTimeout(() => setKp(''), 140); };
-  // Clean's one hover: a highlight that glides from row to row (Clean hides the palette's own)
+  // Studio's one hover: a highlight that glides from row to row (Studio hides the palette's own)
   useHoverGlide(list, '.dm-cpl-i');
   const btns = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId(), reduce = useReducedMotion();

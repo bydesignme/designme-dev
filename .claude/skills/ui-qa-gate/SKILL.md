@@ -16,14 +16,14 @@ plainly in the report; never present unchecked work as done.
 Before writing CSS, look up the value the library already uses for that job, and use it. Don't invent a near neighbour.
 
 - **Buttons.** In Soft and Blueprint: primary `.pill.primary`; a secondary action on a white card is the white outlined
-  `.pill.line`, never the grey `.pill.soft`; ghost `.pill.ghost`; icon button `.ib`; warning action `.pill.warn`. Clean
+  `.pill.line`, never the grey `.pill.soft`; ghost `.pill.ghost`; icon button `.ib`; warning action `.pill.warn`. Studio
   has its ink primary and one flat secondary. Side-by-side buttons are the same drawn height.
 - **Insets.** A card's content is 16px from every edge.
 - **Heads and footers.** Their controls have 16px above and 16px below, measured from the hairline (Soft, Blueprint) or the
-  strip's edge (Clean), and sit on the content's 16px column at the sides. Clean strips take this from `--strip-y`.
+  strip's edge (Studio), and sit on the content's 16px column at the sides. Studio strips take this from `--strip-y`.
 - **Spacing.** Use the 4px-scale tokens (`--s-1` … ) and the radius tokens. A value off the scale needs a reason written
   next to it.
-- **Hover and selected.** One hover per style (`--row`) and one selected fill (`--row-on` in Clean), in the item's own shape,
+- **Hover and selected.** One hover per style (`--row`) and one selected fill (`--row-on` in Studio), in the item's own shape,
   never a ring, border, hue or size change.
 
 When the owner approves the spec that `tools/site/audit-system.js` proposes, that spec is the list to check against. Until
@@ -60,7 +60,7 @@ These also got through, and no script would have caught them:
   well-made products order that component; the answer comes first, with its actions under a divider.
 - **States that look broken.** A disabled button whose key chip stays in the accent fill looks half on. Every part of a
   disabled control goes quiet together.
-- **Selected states you can't see.** A rated thumb that is only a filled icon. In Clean, selected means `--row-on` behind it
+- **Selected states you can't see.** A rated thumb that is only a filled icon. In Studio, selected means `--row-on` behind it
   in the control's own shape.
 - **Fills too faint to see.** Chips on the stage whose grey barely differs from it. Compare the fill-to-background
   difference across styles.
@@ -76,7 +76,7 @@ Serve the build first. The scripts take `PORT`.
 1. **Alignment.** Run it on every changed card, in all three styles, light and dark, at W=1440 and W=390:
 
    ```
-   IDS=<ids> STYLES=clean,soft,blueprint W=1440 node tools/site/check-align.js
+   IDS=<ids> STYLES=studio,soft,blueprint W=1440 node tools/site/check-align.js
    ```
 
    It must report no new issues against the same run on the branch you started from. Read each reported issue, don't
@@ -103,7 +103,7 @@ enough that 2px shows. Crop:
 - the footer, with its hairline and the card's bottom edge;
 - each corner that holds a control.
 
-Look at them in Soft, Blueprint and Clean, light and dark, at the demo's settled states and at its end state. A whole-card
+Look at them in Soft, Blueprint and Studio, light and dark, at the demo's settled states and at its end state. A whole-card
 thumbnail is not a check.
 
 ## 5. Ship each fix as soon as it passes

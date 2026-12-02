@@ -1,11 +1,11 @@
 'use client';
 import { useEffect } from 'react';
 
-/* Clean's one hover in a menu or a list (owner, 21 Nov), as the shared core's hoverGlide() draws it: a single highlight that
+/* Studio's one hover in a menu or a list (owner, 21 Nov), as the shared core's hoverGlide() draws it: a single highlight that
    glides from row to row as the pointer moves, and fades in as the pointer enters the list and out as it leaves. It follows
    the keyboard too: the row with the focus (:focus-visible) and the row the arrows are on (opts.hl, .dm-hl by default). It is
    the list's own ::before (or its ::after when that one is taken), placed by CSS variables (--dm-hg-x, --dm-hg-y, --dm-hg-w,
-   --dm-hg-h and the row's own corners, --dm-hg-r), so it adds no element. Only Clean draws it (designme.css); there the rows'
+   --dm-hg-h and the row's own corners, --dm-hg-r), so it adds no element. Only Studio draws it (designme.css); there the rows'
    own hover fills give way to it, while a picked row (opts.keep) keeps its stronger fill over it. */
 
 export interface HoverGlideOptions {
@@ -101,7 +101,7 @@ export function useHoverGlide(ref: { current: HTMLElement | null }, rows: string
   useEffect(() => hoverGlide(ref.current, rows, { hl, keep }), [ref, rows, hl, keep]);
 }
 
-/* every menu's rows (.dm-mi) glide in Clean: a menu takes its glide the first time a pointer or the keyboard reaches one of
+/* every menu's rows (.dm-mi) glide in Studio: a menu takes its glide the first time a pointer or the keyboard reaches one of
    its rows, in the scrolling list its rows sit in, or the menu itself. Importing this file is all it takes */
 function menuGlide(mi: HTMLElement): Glided | null {
   if (mi.closest('.dm-kbx,.dm-ahx')) return null;

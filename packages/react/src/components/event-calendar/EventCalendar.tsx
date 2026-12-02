@@ -231,7 +231,7 @@ export function EventCalendar({
     const pr = panel.getBoundingClientRect(), er = el.getBoundingClientRect(), w = 248;
     let x = er.right - pr.left + 8; if (x + w > pr.width - 8) x = er.left - pr.left - w - 8; x = Math.max(8, x);
     const y = Math.max(8, Math.min(er.top - pr.top, pr.height - p.offsetHeight - 8));
-    // (it scales and fades from the event's side, where Clean's popovers start)
+    // (it scales and fades from the event's side, where Studio's popovers start)
     setPlace({ left: x, top: y, ['--dm-origin' as string]: (x > er.left - pr.left ? 'left' : 'right') + ' top' });
   }, [open?.id, runs]);
   useEffect(() => {

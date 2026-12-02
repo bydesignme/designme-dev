@@ -1,6 +1,6 @@
 # designme
 
-Free UI components for AI agent products, 55 of them (39 agent components plus 16 app basics), from [designme.dev](https://designme.dev). Each one comes as plain HTML, CSS and JavaScript, as a React component or as an Astro component, in three styles, Blueprint, Soft and Clean, with light and dark mode.
+Free UI components for AI agent products, 55 of them (39 agent components plus 16 app basics), from [designme.dev](https://designme.dev). Each one comes as plain HTML, CSS and JavaScript, as a React component or as an Astro component, in three styles, Blueprint, Soft and Studio, with light and dark mode.
 
 ```
 npx designme add status-pill thinking composer
@@ -46,7 +46,7 @@ import LiveAnswer from '../components/designme/live-answer/LiveAnswer.astro';
 <LiveAnswer data-style="soft" />
 ```
 
-`data-style="soft"` draws one in the Soft style and `data-style="clean"` in the Clean style; without it, Blueprint. Any other attribute, like `class` or `style`, goes on its root element. The component plays its demo from designme.dev; change its `.js` to show your own data.
+`data-style="soft"` draws one in the Soft style and `data-style="studio"` in the Studio style; without it, Blueprint. Any other attribute, like `class` or `style`, goes on its root element. The component plays its demo from designme.dev; change its `.js` to show your own data.
 
 ## shadcn CLI
 

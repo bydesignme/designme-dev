@@ -141,7 +141,7 @@ export function TicketList({ tickets, defaultTickets = [], onTicketsChange, filt
   const rows = list.filter(t => t.status === shown);
   // the card eases to its new height as tickets open, close, leave or change with the filter, and keeps no room for one to open
   const [box, boxIn] = useGrow();
-  // Clean's one hover: a highlight that glides from ticket to ticket; the open one keeps its own fill
+  // Studio's one hover: a highlight that glides from ticket to ticket; the open one keeps its own fill
   useHoverGlide(box, '.dm-tkx-r', { keep: ':not(*)' });
 
   return (

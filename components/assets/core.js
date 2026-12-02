@@ -142,7 +142,7 @@ function stagger(els, step = 60, base = 0){ els.forEach((e, i) => enter(e, base 
 // a motion token on el: a time in ms or a length in px when d is a number, else the value as written
 const mxT = (el, k, d) => { const v = getComputedStyle(el).getPropertyValue(k).trim(); if (!v) return d; return typeof d === 'number' ? parseFloat(v) * (/ms$/.test(v) ? 1 : /s$/.test(v) ? 1000 : 1) : v; };
 /* mxIn(): content just drawn arrives: it fades and rises a few px (o.y) out of a short blur (--blur-in; none in Blueprint and
-   Clean), one piece after another (o.step, the style's --mx-step); o.x brings it in from the side instead (the next question).
+   Studio), one piece after another (o.step, the style's --mx-step); o.x brings it in from the side instead (the next question).
    With reduced motion it only fades. mxOut(): content about to go leaves the same way, quicker (--t-out), upwards or to o.x;
    it stays gone until it is replaced or brought back with mxIn(). Both return a promise for the end, and either cancels the
    other on the same element */
@@ -324,12 +324,12 @@ function growFit(el, w){
   ro.observe(w);
   return () => { ro.disconnect(); cancelAnimationFrame(raf); el.style.height = ''; el.style.removeProperty('--dm-grow-d'); };
 }
-/* hoverGlide(): Clean's one hover in a menu or a list (owner, 21 Nov): a single highlight that glides from row to row as the
+/* hoverGlide(): Studio's one hover in a menu or a list (owner, 21 Nov): a single highlight that glides from row to row as the
    pointer moves, and fades in as the pointer enters the list and out as it leaves. It follows the keyboard too: the row with
    the focus (:focus-visible) and the row the arrows are on (o.hl, .hl by default). It is the list's own ::before (or its ::after
    when that one is taken), placed by CSS variables (--hg-x, --hg-y, --hg-w, --hg-h and the row's own corners, --hg-r) and
    drawn under the rows, so it adds no element and every :first-child and :last-child rule stays as it is. It eases over
-   Clean's 220ms with its ease; with reduced motion it only fades. Only Clean draws it (the CSS); there the rows' own hover
+   Studio's 220ms with its ease; with reduced motion it only fades. Only Studio draws it (the CSS); there the rows' own hover
    fills give way to it, while a picked row (o.keep) keeps its stronger --row-on fill over it. rows is a selector for the list's
    rows. Returns a function that stops it */
 function hoverGlide(list, rows = '.mi', o = {}){
@@ -397,10 +397,10 @@ function hoverGlide(list, rows = '.mi', o = {}){
     list.removeEventListener('pointerover', onOver); list.removeEventListener('pointerout', onLeave); list.removeEventListener('focusin', onIn); list.removeEventListener('focusout', onOut);
     list.classList.remove('hg', 'hg-pos', 'hg-jump'); delete list.dataset.hg; ['x', 'y', 'w', 'h', 'r', 'o'].forEach(k => list.style.removeProperty('--dm-hg-' + k)); all().forEach(r => delete r.dataset.hgr); list._hg = null; list._hgAt = null; };
 }
-/* every menu's rows (.mi) glide in Clean: a menu takes its glide the first time a pointer or the keyboard reaches one of its rows
+/* every menu's rows (.mi) glide in Studio: a menu takes its glide the first time a pointer or the keyboard reaches one of its rows
    (and as its component mounts), in the scrolling list its rows sit in, or the menu itself. Only the components' menus (in a
    card's stage) take it: the templates' own menus keep theirs. Kanban and Agent harness keep their menus as they are until
-   their own Clean pass (Phase II, owner, 21 Nov) */
+   their own Studio pass (Phase II, owner, 21 Nov) */
 function menuGlide(mi){
   if (mi.closest('.kbx,.ahx')) return mi.parentElement;
   const m = mi.closest('.pop,[role="menu"],[role="listbox"]') || mi.parentElement;
@@ -601,13 +601,13 @@ function carousel(c, tr, o = {}){
   return { go, measure, get at(){ return at; }, get stop(){ return stops[at]; } };
 }
 /* entrance: when a component mounts, its container rises into place and its parts follow one after another.
-   Soft rises out of a blur; Blueprint wipes down and ticks its parts in, in short hard beats; Clean rises calmly, 8px from .98. Each animation only
+   Soft rises out of a blur; Blueprint wipes down and ticks its parts in, in short hard beats; Studio rises calmly, 8px from .98. Each animation only
    names where it starts, so it ends on whatever the element's own styles say, and leaves nothing behind */
 const REVEAL = {
   soft:{ root:[{ opacity:0, transform:'translateY(14px)' }], rootMs:820, part:[{ opacity:0, filter:'blur(6px)', transform:'translateY(8px)' }], partMs:760, first:110, step:65, max:620, ease:'cubic-bezier(.16,1,.3,1)' },
-  // Clean: the card fades and rises 8px from .98 over 680ms, then its pieces follow 50ms apart, each rising 6px (owner, 17 Nov;
+  // Studio: the card fades and rises 8px from .98 over 680ms, then its pieces follow 50ms apart, each rising 6px (owner, 17 Nov;
   // calmer on 18 Nov)
-  clean:{ root:[{ opacity:0, transform:'translateY(8px) scale(.98)' }], rootMs:680, part:[{ opacity:0, transform:'translateY(6px)' }], partMs:560, first:140, step:50, max:520, ease:'cubic-bezier(.23,1,.32,1)' },
+  studio:{ root:[{ opacity:0, transform:'translateY(8px) scale(.98)' }], rootMs:680, part:[{ opacity:0, transform:'translateY(6px)' }], partMs:560, first:140, step:50, max:520, ease:'cubic-bezier(.23,1,.32,1)' },
   bp:{ root:[{ opacity:0, clipPath:'inset(0 0 100% 0)' }, { opacity:1, clipPath:'inset(0 0 0% 0)', offset:.35 }, { clipPath:'inset(0 0 0% 0)' }], rootMs:520, part:[{ opacity:0, transform:'translateY(4px)' }], partMs:320, first:160, step:45, max:420, ease:'cubic-bezier(.65,0,.25,1)' }
 };
 function revealParts(root){
@@ -633,7 +633,7 @@ function reveal(st){
     // a component can ask for less: data-reveal="flat" moves only its container, "none" skips the entrance
     const how = root.dataset.reveal; if (how === 'none') return;
     // "pop": a surface that is called up over the stage, like a command palette, drops in a little from above out of a blur as
-    // it scales up (Soft; Blueprint and Clean keep their own entrance: a motion piece, owner's trial of 26 Nov)
+    // it scales up (Soft; Blueprint and Studio keep their own entrance: a motion piece, owner's trial of 26 Nov)
     if (how === 'pop' && M === REVEAL.soft) go(root, [{ opacity:0, filter:`blur(${2 * mxT(root, '--dm-blur-in', 0)}px)`, transform:'translateY(-10px) scale(.94)' }, { opacity:1, filter:'blur(0px)', offset:.6 }, { opacity:1, filter:'blur(0px)' }], 640, 0);
     else go(root, M.root, M.rootMs, 0);
     if (how !== 'flat') revealParts(root).forEach((p, i) => go(p, M.part, M.partMs, Math.min(M.first + i * M.step, M.max)));
@@ -706,7 +706,7 @@ const DM = {
     // whatever the demo's pointer left lit goes dark, so only what the visitor points at or picks shows (owner, 30 Nov)
     c.taken(() => st.querySelectorAll('.hl').forEach(x => x.classList.toggle('hl', false)));
     try { this.defs[id] && this.defs[id](st, c, card); } catch(e){ console.error(id, e); }
-    // its menus' rows glide in Clean (hoverGlide), from the start, so the arrows' row has it before a pointer comes by
+    // its menus' rows glide in Studio (hoverGlide), from the start, so the arrows' row has it before a pointer comes by
     $$('.mi', st).forEach(mi => { if (!mi.closest('.hg')) menuGlide(mi); });
     // a design picked with the switch under the component swaps in place: the new design fades in where it stands, without
     // the entrance a first visit gets, so picking one never reads as the page reloading (owner, 4 Nov)

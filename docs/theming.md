@@ -1,6 +1,6 @@
 # Theming
 
-> Two attributes on `<html>` pick the style (Blueprint, Soft or Clean) and the theme, and one accent colours the rest.
+> Two attributes on `<html>` pick the style (Blueprint, Soft or Studio) and the theme, and one accent colours the rest.
 
 Designme.dev docs. The same page with navigation: https://designme.dev/docs/theming
 
@@ -22,17 +22,17 @@ Add `data-style="soft"` to `<html>`, or to any element around the components to 
 <html data-style="soft">
 ```
 
-### Clean
+### Studio
 
-Black, white and grey with an ink primary button, hairline outlines and fully round controls. In light mode the accent stays blue for data, selection and links; in dark mode it turns white. Add `data-style="clean"` to `<html>`, or to any element around the components to make just those Clean.
+Black, white and grey with an ink primary button, hairline outlines and fully round controls. In light mode the accent stays blue for data, selection and links; in dark mode it turns white. Add `data-style="studio"` to `<html>`, or to any element around the components to make just those Studio.
 
 ```html
-<html data-style="clean">
+<html data-style="studio">
 ```
 
-Until you pick a style in the header, designme.dev opens in Clean, light or dark to match your system. It remembers the style and theme you pick.
+Until you pick a style in the header, designme.dev opens in Soft, light or dark to match your system. It remembers the style and theme you pick.
 
-To link to a style on designme.dev, add it to the address: `?style=blueprint`, `?style=soft` or `?style=clean`, with `&theme=light` or `&theme=dark` if you like. The address follows the header's switches, so copying it shares what you see.
+To link to a style on designme.dev, add it to the address: `?style=blueprint`, `?style=soft` or `?style=studio`, with `&theme=light` or `&theme=dark` if you like. The address follows the header's switches, so copying it shares what you see.
 
 ## Light and dark
 

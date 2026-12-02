@@ -2,7 +2,7 @@
 import { $, $$, AV, DM, I, grow, hideTip, hoverGlide, html, stagger, utabs } from '../core/core.js';
 DM.def('notifications', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{bell}', I('bell'));
-  // Clean's one hover: a highlight that glides from row to row (hoverGlide)
+  // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.ntx', r), '.ntx-n'));
   // what the agent did shows its icon on its status's tint (tone: ok, warn, bad, accent or neutral); people show their avatar
   let N = [
@@ -17,7 +17,7 @@ DM.def('notifications', (r, c) => {
   // clicking an item opens it (onOpen in React) and marks it read; Mark as unread, on the row, takes it back
   const mark = (b, x, read) => { if (x.read === read) return; x.read = read; b.classList.toggle('read', read); $('.ntx-sr', b).textContent = read ? '' : 'Unread'; count(); };
   const wire = (b, x) => { $('.ntx-o', b).onclick = () => mark(b, x, true); $('.ntx-u', b).onclick = () => { hideTip(); mark(b, x, false); $('.ntx-o', b).focus({ preventScroll:true }); }; };
-  // an empty filter shows Clean's empty state: a small sketch of a list, a title and one muted line
+  // an empty filter shows Studio's empty state: a small sketch of a list, a title and one muted line
   const EMPTY = '<div class="ntx-em"><span class="ntx-em-art" aria-hidden="true"></span><b>Nothing here yet</b><span>New updates and mentions show up here</span></div>';
   function paint(anim){ const L = N.filter(x => f === 'all' || x.k === f); list.innerHTML = L.length ? L.map(row).join('') : EMPTY;
     $$('.ntx-n', list).forEach((b, i) => wire(b, L[i]));

@@ -4,12 +4,12 @@
 // It plays every component at once on the landing page itself (window.DM_WALL_MEASURE: the rows stand still, each card's
 // frame at a component page's width) and keeps the widest and tallest each one shows.
 // usage (from tools/site, after a build): node measure-wall.js     needs Playwright: PW=<path to playwright> or npm i playwright
-// PLAY=60000 sets how long each style plays (ms); STYLES=clean measures one style and keeps the others as they are.
+// PLAY=60000 sets how long each style plays (ms); STYLES=studio measures one style and keeps the others as they are.
 const fs = require('fs'), path = require('path');
 const { chromium } = require(process.env.PW || 'playwright');
 
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(__dirname, 'wall-sizes.json');
-const STYLES = process.env.STYLES ? process.env.STYLES.split(',') : ['bp', 'soft', 'clean'];
+const STYLES = process.env.STYLES ? process.env.STYLES.split(',') : ['bp', 'soft', 'studio'];
 const PLAY = +(process.env.PLAY || 60000), EVERY = 100;
 
 const TYPES = { '.html':'text/html', '.js':'text/javascript', '.json':'application/json', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg', '.woff2':'font/woff2' };
@@ -27,7 +27,7 @@ const serve = page => page.route('**/*', route => {
   const browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
   const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
   const out = {};
-  for (const st of ['bp', 'soft', 'clean']) if (!STYLES.includes(st)) out[st] = old[st] || {};
+  for (const st of ['bp', 'soft', 'studio']) if (!STYLES.includes(st)) out[st] = old[st] || {};
   for (const style of STYLES){
     // wide enough for each row's cards to stand side by side on screen, so every component plays
     const page = await browser.newPage({ viewport: { width: 5200, height: 1000 } });

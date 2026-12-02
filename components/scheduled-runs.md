@@ -2,7 +2,7 @@
 
 > Tasks the agent runs on a schedule, with their last result and a switch.
 
-Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/scheduled-runs
+Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/scheduled-runs
 
 ## Install
 
@@ -35,7 +35,7 @@ A list of tasks an agent runs on a schedule, like a weekly design QA. Each row s
 ### What it does
 
 - Each run in `runs` shows its `name`, its `schedule` in words with its `next` run, and its last `result`: "Passed 5 days ago", "Failed: Figma token expired", "Running now" or "No runs yet".
-- The result leads with its mark: a green tick when it passed, a red sign when it failed, and a turning ring while it runs, when its words shimmer. Its tile shows a service logo (`brand`) on white, or an `icon` on a vivid tile of its `color`; in Clean the tiles are one neutral grey.
+- The result leads with its mark: a green tick when it passed, a red sign when it failed, and a turning ring while it runs, when its words shimmer. Its tile shows a service logo (`brand`) on white, or an `icon` on a vivid tile of its `color`; in Studio the tiles are one neutral grey.
 - `onRunNow` adds Run now to each row, a labelled ghost button just before the switch, so the switch is the one control on the row's right edge; it is unavailable while the run is running or paused.
 - The switch pauses and resumes a run (`enabled`), and the change comes back through `onRunsChange`. A paused row dims and reads "Paused" in place of its next run.
 - A failed run with a `fix` shows a button with that label that calls `onFix`; set `fixing` to spin it. The button is as wide as its words and eases to "Reconnecting" and back.

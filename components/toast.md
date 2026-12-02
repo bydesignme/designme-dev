@@ -2,7 +2,7 @@
 
 > A background job in one toast, from start to finish.
 
-Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/toast
+Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/toast
 
 ## Install
 
@@ -38,13 +38,13 @@ Toast holds a job the agent runs in the background in one toast, from start to f
 - Six statuses: `working`, `success`, `error`, `warning`, `stopped` and `info`. While `working` the title has a highlight sweeping across it, and Stop (when you pass `onStop`) takes Close's place. Without a `glyph` the status picks the mark: the green tick, the red alert, the orange warning sign (its words stay in the text colour; give its fix `variant: 'warn'`), a grey info or pause mark, or a spinner.
 - `glyph` takes a live drawing in place of the mark. `DeckGlyph` is the one the demo uses: it sweeps a line down the notes while `reading`, lays out a dashed slot for each slide while `outlining`, deals each slide into its slot as it is drafted (`made`), draws the slide in progress (`active`) in the accent and in front, lifts a `flagged` slide in red, and closes the hand into a deck with a green tick when `done`.
 - `steps` adds a chevron to the head that opens them inside the toast, under a hairline, each with its mark (waiting, running, done, failed or paused) and an optional `detail` like "3 of 12". Use `stepsOpen` and `onStepsOpenChange` to control it, or leave them out.
-- `actions` puts one or two buttons in the footer, under a hairline (an off-white strip in Clean): a white outlined `secondary`, a `primary`, or `warn` for a warning's fix. The footer opens and closes smoothly as actions come and go.
+- `actions` puts one or two buttons in the footer, under a hairline (an off-white strip in Studio): a white outlined `secondary`, a `primary`, or `warn` for a warning's fix. The footer opens and closes smoothly as actions come and go.
 - The description crossfades when it changes, and a counter ticks over at once: a change that keeps the words before its first number, like "Slide 3 of 12" becoming "Slide 4 of 12".
 - `duration` closes the toast after that many milliseconds and draws it as a ring that drains round Close. The pointer or the focus on the toast holds the countdown. It is not counted while `working`.
 - Pass `from`, a ref to the button that started the job, and the toast grows out of it as it comes in and goes back into it as it leaves. Without it, the toast uses the style's own entrance and exit.
 - Swipe it sideways to dismiss it, or press Escape while the focus is in it. `onDismiss` tells you how it was closed: `close`, `timeout`, `swipe` or `escape`.
 - Up to 380px wide, and the full width of its container below that, so on a phone it takes the screen less your own 16px gutters. The actions always sit on a row of their own, in the footer.
-- In Clean the primary action is the ink button, the secondary is flat, and in dark mode everything drawn in the accent (the spinner, the slide in progress) turns white.
+- In Studio the primary action is the ink button, the secondary is flat, and in dark mode everything drawn in the accent (the spinner, the slide in progress) turns white.
 
 ### Accessibility
 
@@ -306,7 +306,7 @@ export interface ToastData {
   glyph?: ReactNode;
   /** The job's steps. A chevron in the head opens them inside the toast */
   steps?: ToastStep[];
-  /** The footer's buttons, under a hairline (a strip in Clean), at the right. One or two: a secondary, then a primary */
+  /** The footer's buttons, under a hairline (a strip in Studio), at the right. One or two: a secondary, then a primary */
   actions?: ToastAction[];
   /** While `working`, shows Stop in the head in place of Close */
   onStop?: () => void;
@@ -378,7 +378,7 @@ export function DeckGlyph({ phase, slides = 12, made = 0, active, flagged, class
 /* ---------- motion: the style's own, read from its tokens ---------- */
 const REVEAL: Record<string, { part: Keyframe; ms: number; step: number; ease: string }> = {
   soft: { part: { opacity: 0, filter: 'blur(6px)', transform: 'translateY(8px)' }, ms: 760, step: 65, ease: 'cubic-bezier(.16,1,.3,1)' },
-  clean: { part: { opacity: 0, transform: 'translateY(6px)' }, ms: 560, step: 50, ease: 'cubic-bezier(.23,1,.32,1)' },
+  studio: { part: { opacity: 0, transform: 'translateY(6px)' }, ms: 560, step: 50, ease: 'cubic-bezier(.23,1,.32,1)' },
   bp: { part: { opacity: 0, transform: 'translateY(4px)' }, ms: 320, step: 45, ease: 'cubic-bezier(.65,0,.25,1)' }
 };
 const motionOf = (el: Element) => {

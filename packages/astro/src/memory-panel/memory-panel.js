@@ -46,7 +46,7 @@ DM.def('memory-panel', (r, c) => {
   const draw = () => { list.innerHTML = ''; M.filter(m => f === 'all' || m.k === f).forEach(m => list.appendChild(item(m))); };
   function paint(){ draw(); stagger([...list.children], 40); }
   // a row that arrives opens its own height, so the panel grows smoothly instead of jumping
-  const growRow = el => { if (REDUCE) return; const cs = getComputedStyle(el), gap = parseFloat(getComputedStyle(list).rowGap) || 0, ease = getComputedStyle(r).getPropertyValue('--dm-ease').trim() || 'ease', blur = getComputedStyle(r).getPropertyValue('--dm-motion').trim() === 'clean' ? 0 : 4;
+  const growRow = el => { if (REDUCE) return; const cs = getComputedStyle(el), gap = parseFloat(getComputedStyle(list).rowGap) || 0, ease = getComputedStyle(r).getPropertyValue('--dm-ease').trim() || 'ease', blur = getComputedStyle(r).getPropertyValue('--dm-motion').trim() === 'studio' ? 0 : 4;
     el.animate([{ height:'0px', paddingTop:'0px', paddingBottom:'0px', marginBottom:-gap + 'px', opacity:0, filter:`blur(${blur}px)`, overflow:'hidden' }, { height:cs.height, paddingTop:cs.paddingTop, paddingBottom:cs.paddingBottom, marginBottom:'0px', opacity:1, filter:'blur(0px)', overflow:'hidden' }], { duration:560, easing:ease }); };
   // a filter moves the rows: the memories that stay glide to their new places, new ones rise in out of a short blur and the
   // ones that go fade where they were (reflow(), motion pieces), as the panel eases to its new height

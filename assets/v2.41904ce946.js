@@ -145,7 +145,7 @@ function stagger(els, step = 60, base = 0){ els.forEach((e, i) => enter(e, base 
 // a motion token on el: a time in ms or a length in px when d is a number, else the value as written
 const mxT = (el, k, d) => { const v = getComputedStyle(el).getPropertyValue(k).trim(); if (!v) return d; return typeof d === 'number' ? parseFloat(v) * (/ms$/.test(v) ? 1 : /s$/.test(v) ? 1000 : 1) : v; };
 /* mxIn(): content just drawn arrives: it fades and rises a few px (o.y) out of a short blur (--blur-in; none in Blueprint and
-   Clean), one piece after another (o.step, the style's --mx-step); o.x brings it in from the side instead (the next question).
+   Studio), one piece after another (o.step, the style's --mx-step); o.x brings it in from the side instead (the next question).
    With reduced motion it only fades. mxOut(): content about to go leaves the same way, quicker (--t-out), upwards or to o.x;
    it stays gone until it is replaced or brought back with mxIn(). Both return a promise for the end, and either cancels the
    other on the same element */
@@ -327,12 +327,12 @@ function growFit(el, w){
   ro.observe(w);
   return () => { ro.disconnect(); cancelAnimationFrame(raf); el.style.height = ''; el.style.removeProperty('--grow-d'); };
 }
-/* hoverGlide(): Clean's one hover in a menu or a list (owner, 21 Nov): a single highlight that glides from row to row as the
+/* hoverGlide(): Studio's one hover in a menu or a list (owner, 21 Nov): a single highlight that glides from row to row as the
    pointer moves, and fades in as the pointer enters the list and out as it leaves. It follows the keyboard too: the row with
    the focus (:focus-visible) and the row the arrows are on (o.hl, .hl by default). It is the list's own ::before (or its ::after
    when that one is taken), placed by CSS variables (--hg-x, --hg-y, --hg-w, --hg-h and the row's own corners, --hg-r) and
    drawn under the rows, so it adds no element and every :first-child and :last-child rule stays as it is. It eases over
-   Clean's 220ms with its ease; with reduced motion it only fades. Only Clean draws it (the CSS); there the rows' own hover
+   Studio's 220ms with its ease; with reduced motion it only fades. Only Studio draws it (the CSS); there the rows' own hover
    fills give way to it, while a picked row (o.keep) keeps its stronger --row-on fill over it. rows is a selector for the list's
    rows. Returns a function that stops it */
 function hoverGlide(list, rows = '.mi', o = {}){
@@ -400,10 +400,10 @@ function hoverGlide(list, rows = '.mi', o = {}){
     list.removeEventListener('pointerover', onOver); list.removeEventListener('pointerout', onLeave); list.removeEventListener('focusin', onIn); list.removeEventListener('focusout', onOut);
     list.classList.remove('hg', 'hg-pos', 'hg-jump'); delete list.dataset.hg; ['x', 'y', 'w', 'h', 'r', 'o'].forEach(k => list.style.removeProperty('--hg-' + k)); all().forEach(r => delete r.dataset.hgr); list._hg = null; list._hgAt = null; };
 }
-/* every menu's rows (.mi) glide in Clean: a menu takes its glide the first time a pointer or the keyboard reaches one of its rows
+/* every menu's rows (.mi) glide in Studio: a menu takes its glide the first time a pointer or the keyboard reaches one of its rows
    (and as its component mounts), in the scrolling list its rows sit in, or the menu itself. Only the components' menus (in a
    card's stage) take it: the templates' own menus keep theirs. Kanban and Agent harness keep their menus as they are until
-   their own Clean pass (Phase II, owner, 21 Nov) */
+   their own Studio pass (Phase II, owner, 21 Nov) */
 function menuGlide(mi){
   if (mi.closest('.kbx,.ahx')) return mi.parentElement;
   const m = mi.closest('.pop,[role="menu"],[role="listbox"]') || mi.parentElement;
@@ -604,13 +604,13 @@ function carousel(c, tr, o = {}){
   return { go, measure, get at(){ return at; }, get stop(){ return stops[at]; } };
 }
 /* entrance: when a component mounts, its container rises into place and its parts follow one after another.
-   Soft rises out of a blur; Blueprint wipes down and ticks its parts in, in short hard beats; Clean rises calmly, 8px from .98. Each animation only
+   Soft rises out of a blur; Blueprint wipes down and ticks its parts in, in short hard beats; Studio rises calmly, 8px from .98. Each animation only
    names where it starts, so it ends on whatever the element's own styles say, and leaves nothing behind */
 const REVEAL = {
   soft:{ root:[{ opacity:0, transform:'translateY(14px)' }], rootMs:820, part:[{ opacity:0, filter:'blur(6px)', transform:'translateY(8px)' }], partMs:760, first:110, step:65, max:620, ease:'cubic-bezier(.16,1,.3,1)' },
-  // Clean: the card fades and rises 8px from .98 over 680ms, then its pieces follow 50ms apart, each rising 6px (owner, 17 Nov;
+  // Studio: the card fades and rises 8px from .98 over 680ms, then its pieces follow 50ms apart, each rising 6px (owner, 17 Nov;
   // calmer on 18 Nov)
-  clean:{ root:[{ opacity:0, transform:'translateY(8px) scale(.98)' }], rootMs:680, part:[{ opacity:0, transform:'translateY(6px)' }], partMs:560, first:140, step:50, max:520, ease:'cubic-bezier(.23,1,.32,1)' },
+  studio:{ root:[{ opacity:0, transform:'translateY(8px) scale(.98)' }], rootMs:680, part:[{ opacity:0, transform:'translateY(6px)' }], partMs:560, first:140, step:50, max:520, ease:'cubic-bezier(.23,1,.32,1)' },
   bp:{ root:[{ opacity:0, clipPath:'inset(0 0 100% 0)' }, { opacity:1, clipPath:'inset(0 0 0% 0)', offset:.35 }, { clipPath:'inset(0 0 0% 0)' }], rootMs:520, part:[{ opacity:0, transform:'translateY(4px)' }], partMs:320, first:160, step:45, max:420, ease:'cubic-bezier(.65,0,.25,1)' }
 };
 function revealParts(root){
@@ -636,7 +636,7 @@ function reveal(st){
     // a component can ask for less: data-reveal="flat" moves only its container, "none" skips the entrance
     const how = root.dataset.reveal; if (how === 'none') return;
     // "pop": a surface that is called up over the stage, like a command palette, drops in a little from above out of a blur as
-    // it scales up (Soft; Blueprint and Clean keep their own entrance: a motion piece, owner's trial of 26 Nov)
+    // it scales up (Soft; Blueprint and Studio keep their own entrance: a motion piece, owner's trial of 26 Nov)
     if (how === 'pop' && M === REVEAL.soft) go(root, [{ opacity:0, filter:`blur(${2 * mxT(root, '--blur-in', 0)}px)`, transform:'translateY(-10px) scale(.94)' }, { opacity:1, filter:'blur(0px)', offset:.6 }, { opacity:1, filter:'blur(0px)' }], 640, 0);
     else go(root, M.root, M.rootMs, 0);
     if (how !== 'flat') revealParts(root).forEach((p, i) => go(p, M.part, M.partMs, Math.min(M.first + i * M.step, M.max)));
@@ -709,7 +709,7 @@ const DM = {
     // whatever the demo's pointer left lit goes dark, so only what the visitor points at or picks shows (owner, 30 Nov)
     c.taken(() => st.querySelectorAll('.hl').forEach(x => x.classList.toggle('hl', false)));
     try { this.defs[id] && this.defs[id](st, c, card); } catch(e){ console.error(id, e); }
-    // its menus' rows glide in Clean (hoverGlide), from the start, so the arrows' row has it before a pointer comes by
+    // its menus' rows glide in Studio (hoverGlide), from the start, so the arrows' row has it before a pointer comes by
     $$('.mi', st).forEach(mi => { if (!mi.closest('.hg')) menuGlide(mi); });
     // a design picked with the switch under the component swaps in place: the new design fades in where it stands, without
     // the entrance a first visit gets, so picking one never reads as the page reloading (owner, 4 Nov)
@@ -1155,7 +1155,7 @@ DM.def('agent-tree', (r, c) => {
     { id:'cop1', p:'cop', n:'Post to Slack', t:'Needs your OK', app:'slack', cost:.006, tok:140 }
   ];
   const root = $('.atr', r), tree = $('.atr-tree', r), meta = $('.atr-m', r), time = $('.atr-time', r), tot = $('.atr-tot', r), foot = $('.atr-f', r), sr = $('.atr-sr', r);
-  // Clean's one hover glides from row to row, and the picked agent keeps its stronger fill (Agent harness keeps its own)
+  // Studio's one hover glides from row to row, and the picked agent keeps its stronger fill (Agent harness keeps its own)
   if (!r.closest('.ahx')) c.offs.push(hoverGlide(tree, '.atr-b', { keep:'[aria-selected="true"]>.atr-b' }));
   const N = RUN.map(x => ({ cost:0, tok:0, ...x, s:x.s || 'queued', kids:[], secs:0, t0:0 })), by = id => N.find(n => n.id === id);
   N.forEach(n => { n.parent = n.p ? by(n.p) : null; n.lv = n.parent ? n.parent.lv + 1 : 0; if (n.parent) n.parent.kids.push(n); });
@@ -1326,14 +1326,14 @@ DM.def('agent-tree', (r, c) => {
   paint();
 });
 /* ---------- Agent tree designs ---------- */
-/* the homepage card's design switch, shown as its footer tabs: Classic is the component above, and the others are the
+/* the homepage card's design switch, shown as its footer tabs: Default is the component above, and the others are the
    directions the owner chose. The switch is the card's alone: the registry, the code view and the component page install
-   Classic, as it was (build.js leaves a data-designs="card" switch out of them) */
+   Default, as it was (build.js leaves a data-designs="card" switch out of them) */
 {
   const classic = DM.defs['agent-tree'];
-  // the card has three designs, picked with the switch under the tree (on designme.dev, the card's footer tabs): Classic, the
+  // the card has three designs, picked with the switch under the tree (on designme.dev, the card's footer tabs): Default, the
   // tree; Cost tree, the same tree with each branch's share of the cost as a bar in the accent; and Cost map, every agent and
-  // step as a block as wide as its cost. The two cost designs play Classic's run, with its agents, steps and marks: the
+  // step as a block as wide as its cost. The two cost designs play Default's run, with its agents, steps and marks: the
   // orchestrator splits the work between three agents, one design step fails on a token the library doesn't have and is
   // rerouted to a retry, and the copy agent's post waits for your OK. Every row is there from the start (the plan, in rings)
   // but the retry, which joins when the step fails. cost is what each spends itself, in dollars, and it grows while it
@@ -1385,13 +1385,13 @@ DM.def('agent-tree', (r, c) => {
   }
   const atrMoney = v => '$' + v.toFixed(2);
   const atrClock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-  // who: an agent's avatar in its colour, the orchestrator's in ink, or the app a step works in (as in Classic)
+  // who: an agent's avatar in its colour, the orchestrator's in ink, or the app a step works in (as in Default)
   const atrWho = n => n.app ? `<span class="atr-av app" aria-hidden="true">${BRAND[n.app]}</span>` : `<span class="atr-av${n.av || !n.lv ? '' : ' app'}" aria-hidden="true"${n.av ? ` style="--a:var(--av-${n.av});--ai:var(--av-${n.av}-ink)"` : ''}>${I(n.ic, 'xs')}</span>`;
   // a node's mark: the source disc for the orchestrator while it runs, else its state
   const atrM = n => n.lv ? n.s : n.s === 'run' ? 'src' : n.s;
   const atrG = m => `<span class="atr-g" data-m="${m}" aria-hidden="true">${atrMark(m)}</span>`;
   const atrWord = { queued:'queued', run:'running', wait:'needs you', done:'done', fail:'failed' };
-  // the run's header, as in Classic: its title, a dot and a word for how it is doing, the clock and the total
+  // the run's header, as in Default: its title, a dot and a word for how it is doing, the clock and the total
   const ATR_HEAD = t => `<div class="atr-h"><div class="atr-hd">${t}<span class="atr-s"><span class="atr-dot" aria-hidden="true"></span><span class="atr-m">Starting</span><span aria-hidden="true">·</span><span class="atr-time num">0:00</span></span></div><span class="atr-tot num">$0.00</span></div>`;
   function atrHead(r, M){
     const meta = $('.atr-m', r), time = $('.atr-time', r), root = $('.atr', r);
@@ -1405,7 +1405,7 @@ DM.def('agent-tree', (r, c) => {
     };
   }
 
-  // Cost tree: Classic's tree, its lines and its band, with each row's share of the whole run as a bar after its cost, and
+  // Cost tree: Default's tree, its lines and its band, with each row's share of the whole run as a bar after its cost, and
   // the run's cost by agent as one bar under the header
   const ATR_COST = `<div class="atr atr-ct panel" data-s="run">
     ${ATR_HEAD('<b class="atr-t">Redesign the pricing page</b>')}
@@ -1472,7 +1472,7 @@ DM.def('agent-tree', (r, c) => {
     tree.appendChild(build(M.T));
     head = atrHead(r, M); paint();
     L = atrLines(tree); c.loop(t => { L.frame(t); });
-    // the keyboard and the pointer, as in Classic: one row in the tab order, the arrows move through the rows you can see,
+    // the keyboard and the pointer, as in Default: one row in the tab order, the arrows move through the rows you can see,
     // Right and Left open and close a branch, and the chevron folds one
     const open = n => n.el.getAttribute('aria-expanded') !== 'false';
     const visible = () => M.all.filter(n => { if (!here(n)) return false; for (let p = n.parent; p; p = p.parent) if (!open(p)) return false; return true; });
@@ -1500,7 +1500,7 @@ DM.def('agent-tree', (r, c) => {
       await s.until(() => $('.atr-yes', r)); await s.beat(3); await tapIf($('.atr-yes', r)); s.away();
       await s.until(() => M.ended); await s.beat(5);
     });
-    // it grows with its rows, as Classic does (owner, 17 Nov): no room kept for its tallest moment
+    // it grows with its rows, as Default does (owner, 17 Nov): no room kept for its tallest moment
     c.offs.push(grow(box));
   }
 
@@ -1601,7 +1601,7 @@ DM.def('agent-tree', (r, c) => {
     });
   }
 
-  // the switch: the design the card last showed (Classic to begin with) is drawn, and picking another mounts the card again
+  // the switch: the design the card last showed (Default to begin with) is drawn, and picking another mounts the card again
   // with it, so it plays from the start, entrance and demo; a key that picked it keeps the focus on the switch. Inside another
   // component (as in Agent harness), and in the registry, the code view and the component page (build.js leaves a
   // data-designs="card" switch out of them), it is the classic tree on its own
@@ -1630,7 +1630,7 @@ DM.def('agent-tree', (r, c) => {
 }
 /* ---------- Agent inbox ---------- */
 DM.def('agent-inbox', (r, c) => {
-  // Clean's one hover: a highlight that glides from row to row (hoverGlide)
+  // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.aib', r), '.aib-i', { keep:'.mv' }));
   // the runs, grouped by what they need: one waits for approval, one failed and can be retried, two are running with their
   // clocks, two are done
@@ -1726,7 +1726,7 @@ DM.def('trace-view', (r, c) => {
   // an agent span counts the tokens of every span under it
   S.forEach((x, i) => { x.kids = []; for (let j = i + 1; j < S.length && S[j].lv > x.lv; j++) x.kids.push(S[j]); });
   const root = $('.trv', r), rows = $('.trv-rows', r), stEl = $('.trv-st', r), tot = $('.trv-tot', r), dt = $('.trv-dt', r), dc = $('.trv-dc', r), lg = $('.trv-lg', r);
-  // Clean's one hover glides from span to span; an open span keeps its stronger fill
+  // Studio's one hover glides from span to span; an open span keeps its stronger fill
   if (!r.closest('.ahx')) c.offs.push(hoverGlide(rows, '.trv-r', { keep:'[aria-expanded="true"]' }));
   // the head has the run's mark in a tile, the column every span's mark is centred in, and its total tokens beside its time
   const head = $('.trv-h', r);
@@ -1908,7 +1908,7 @@ DM.def('agent-lanes', (r, c) => {
   let paused = false, secs = 0, finished = false, steps = 0, hand = '', hands = 0;
   const count = () => swap(ct, `${steps} of ${STEPS} steps`);
   const clk = () => Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'), lc = t => t.charAt(0).toLowerCase() + t.slice(1);
-  // the line under the lanes (shown in Clean's foot strip): the hand-off under way, else what the agent at work last did,
+  // the line under the lanes (shown in Studio's foot strip): the hand-off under way, else what the agent at work last did,
   // and once the run is done, how it went
   const tell = () => { if (!say) return;
     if (finished) return swap(say, `${I('check','xs')}Done in ${clk()} · ${STEPS} steps · ${hands} hand-off${hands === 1 ? '' : 's'}`, true);
@@ -1967,11 +1967,11 @@ DM.def('agent-lanes', (r, c) => {
   });
 });
 /* ---------- Agent lanes designs ---------- */
-/* the homepage card's design switch, shown as its footer tabs: Classic is the component above, and Swimlanes (every
+/* the homepage card's design switch, shown as its footer tabs: Default is the component above, and Swimlanes (every
    agent's work on one clock, each lane in its agent's hue) and Crew (a card per agent with its own pause and steer) are
    the directions under review. The card keeps the pick (card._dv), so Replay and the story's next round play the same
    design, and a new pick plays it from the start. The switch is the card's alone: inside another component, as in Agent
-   harness, the lanes are Classic, and the registry, the code view and the component page install Classic (build.js
+   harness, the lanes are Default, and the registry, the code view and the component page install Default (build.js
    leaves the switch out of them) */
 {
   const classic = DM.defs['agent-lanes'];
@@ -2029,7 +2029,7 @@ DM.def('agent-lanes', (r, c) => {
       rows.append(el, tg); return { ...h, el, tg }; });
     // the lane's width is read when it changes size, never while the clock runs
     let W = 0, CW = 0, RB = 0, T = 0, V = null, paused = false, fin = false, said = '', TX = [];
-    // the axis labels' spans, read with the lane: the one the playhead's time passes over steps aside (Clean)
+    // the axis labels' spans, read with the lane: the one the playhead's time passes over steps aside (Studio)
     const ax = $('.aln-sw-ax', r), tks = $$('.aln-sw-ticks span', r);
     const lay = () => { const ln = $('.aln-sw-lane', A[0].el); W = ln.clientWidth; RB = parseFloat(getComputedStyle(ln).borderRightWidth) || 0; CW = now.offsetWidth; const a = ax.getBoundingClientRect().left; TX = tks.map(el => { const b = el.getBoundingClientRect(); return [b.left - a, b.right - a]; }); paint(); };
     const ro = new ResizeObserver(lay); ro.observe(rows); c.offs.push(() => ro.disconnect());
@@ -2092,7 +2092,7 @@ DM.def('agent-lanes', (r, c) => {
   // Crew: each agent keeps its own clock, which stops while you pause it, and a hand-off waits for the agent before it
   function alnCrew(r, c){
     const A = ALN_RUN(), H = ALN_HAND.map(h => ({ ...h })), list = $('.aln-cw-list', r), tot = $('.aln-cw-tot', r), tt = $('.aln-cw-tt', r);
-    // the line under the title (Clean shows it): the time and the steps so far, and once all are done, how the run went
+    // the line under the title (Studio shows it): the time and the steps so far, and once all are done, how the run went
     const sum = $('.aln-cw-sum', r), ALL = A.reduce((n, a) => n + a.steps.length, 0);
     let fin = false, ticks = 0;
     A.forEach((a, i) => {
@@ -2155,12 +2155,12 @@ DM.def('agent-lanes', (r, c) => {
       await s.until(() => fin); await s.beat(4);
     });
   }
-  // the switch: the design the card last showed (Classic to begin with) is drawn, and picking another starts the card
+  // the switch: the design the card last showed (Default to begin with) is drawn, and picking another starts the card
   // again with it, as Animate does (on designme.dev through the card's own replay, so its footer tabs follow)
   DM.def('agent-lanes', (r, c, card) => {
     const dm0 = $(':scope>.aln-dm', r);
     if (!dm0) return classic(r, c, card);
-    // placed inside another component (as in Agent harness, where the card's own stage is not there), it is Classic, as it was
+    // placed inside another component (as in Agent harness, where the card's own stage is not there), it is Default, as it was
     if (!c.card){ dm0.replaceWith(...$(':scope>.dm-main', dm0).childNodes); return classic(r, c, card); }
     const D = { swimlanes:[alnSwim, alnSwTpl], crew:[alnCrew, alnCrewTpl] }, dv = D[c.card._dv] ? c.card._dv : 'classic';
     if (dv === 'classic') classic(r, c, card);
@@ -2325,18 +2325,18 @@ DM.def('composer', (r, c) => {
 DM.def('attachment-tray', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{upload}', I('upload'));
   const tray = $('.atx', r), list = $('.atx-list', r), sum = $('.atx-sum', r);
-  // Clean: the whole card is the drop target. The drop zone gives way to the empty state (after the list, so it shows only
+  // Studio: the whole card is the drop target. The drop zone gives way to the empty state (after the list, so it shows only
   // while the list is empty), and the closing line moves into a foot strip with Add files, shown once there are files. The
   // card grows with its files (grow()); Soft and Blueprint as they were
-  const clean = (r.closest('[data-style]') || document.documentElement).dataset.style === 'clean';
-  if (clean){
+  const studio = (r.closest('[data-style]') || document.documentElement).dataset.style === 'studio';
+  if (studio){
     $('.atx-drop', r).remove();
     list.after(html(`<div class="atx-em"><span class="atx-em-art" aria-hidden="true"></span><b>Drop files here</b><span>or <label class="atx-br">browse your files<input type="file" multiple class="atx-file" aria-label="Choose files" title=""></label></span><button type="button" class="pill line sm atx-smp">${I('plus','xs')}Add sample files</button></div>`));
     const ft = html(`<div class="atx-ft"><label class="pill line sm atx-add">${I('plus','xs')}Add files<input type="file" multiple class="atx-file" aria-label="Add files" title=""></label></div>`);
     sum.replaceWith(ft); ft.prepend(sum);
     c.offs.push(grow(tray));
   }
-  const drop = clean ? tray : $('.atx-drop', r);
+  const drop = studio ? tray : $('.atx-drop', r);
   const kind = n => { const e = (n.split('.').pop() || '').toLowerCase(); return e === 'pdf' ? ['PDF','var(--pr)','var(--pr-bg)'] : /png|jpg|jpeg|gif|webp|fig/.test(e) ? [e.toUpperCase().slice(0,3),'var(--pl)','var(--pl-bg)'] : /csv|xlsx/.test(e) ? ['CSV','var(--pm)','var(--pm-bg)'] : [e.toUpperCase().slice(0,3) || 'TXT','var(--pb)','var(--pb-bg)']; };
   const size = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
   const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -2344,7 +2344,7 @@ DM.def('attachment-tray', (r, c) => {
   // a file uploads (its row fills with its hue and its ring closes), then the agent reads it and says what it found
   function add(name, bytes, i = 0, found){
     const k = kind(name), sz = size(bytes);
-    const it = html(`<div class="atx-it" style="--c:${k[1]};--cb:${k[2]}"><span class="atx-ti">${k[0]}</span><span class="atx-n"><span class="atx-nm">${esc(name)}</span><span class="atx-m"><span>${sz} · <span class="num pc">0%</span></span></span></span><svg class="atx-ring" viewBox="0 0 22 22" role="progressbar" aria-label="Uploading ${esc(name).replace(/"/g, '&quot;')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><circle cx="11" cy="11" r="8" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="11" cy="11" r="8" fill="none" stroke="${k[1]}" stroke-width="2" stroke-linecap="round" stroke-dasharray="50.3" stroke-dashoffset="50.3" transform="rotate(-90 11 11)"/></svg><button class="ib mx-press" aria-label="Remove ${esc(name).replace(/"/g, '&quot;')}" data-tip="Remove">${I('x','xs')}</button>${clean ? '<span class="atx-ln" aria-hidden="true"><i></i></span>' : ''}</div>`);
+    const it = html(`<div class="atx-it" style="--c:${k[1]};--cb:${k[2]}"><span class="atx-ti">${k[0]}</span><span class="atx-n"><span class="atx-nm">${esc(name)}</span><span class="atx-m"><span>${sz} · <span class="num pc">0%</span></span></span></span><svg class="atx-ring" viewBox="0 0 22 22" role="progressbar" aria-label="Uploading ${esc(name).replace(/"/g, '&quot;')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><circle cx="11" cy="11" r="8" fill="none" stroke="var(--line)" stroke-width="2"/><circle cx="11" cy="11" r="8" fill="none" stroke="${k[1]}" stroke-width="2" stroke-linecap="round" stroke-dasharray="50.3" stroke-dashoffset="50.3" transform="rotate(-90 11 11)"/></svg><button class="ib mx-press" aria-label="Remove ${esc(name).replace(/"/g, '&quot;')}" data-tip="Remove">${I('x','xs')}</button>${studio ? '<span class="atx-ln" aria-hidden="true"><i></i></span>' : ''}</div>`);
     list.appendChild(it); enter(it, i * 80);
     $('.ib', it).onclick = () => { it.classList.add('leave'); setTimeout(() => it.remove(), 320); };
     const svg = $('.atx-ring', it), ring = $$('circle', it)[1], m = $('.atx-m', it); let p = 0;
@@ -2356,10 +2356,10 @@ DM.def('attachment-tray', (r, c) => {
       // reading: the ring gives way to a spinner and the line shimmers, then says what the agent found
       svg.outerHTML = '<span class="atx-rd"><span class="spin"></span></span>'; swap(m, `<span class="shim">${sz} · Reading</span>`, true);
       c.later(REDUCE ? 0 : 900, () => {
-        const rd = $('.atx-rd', it); if (rd) rd.outerHTML = `<span class="atx-ok">${clean ? '<span class="atx-okc"><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M4.6 8.3l2.3 2.3 4.5-4.8"/></svg></span>' : I('ok')}</span>`;
+        const rd = $('.atx-rd', it); if (rd) rd.outerHTML = `<span class="atx-ok">${studio ? '<span class="atx-okc"><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength="1" d="M4.6 8.3l2.3 2.3 4.5-4.8"/></svg></span>' : I('ok')}</span>`;
         swap(m, found ? `${sz} · ${found}` : sz); read++;
-        if (!clean) { swap(sum, 'The agent can read ' + read + (read > 1 ? ' files' : ' file') + ' now'); return; }
-        // Clean: the foot strip opens with a green tick, and from then on only its count rolls
+        if (!studio) { swap(sum, 'The agent can read ' + read + (read > 1 ? ' files' : ' file') + ' now'); return; }
+        // Studio: the foot strip opens with a green tick, and from then on only its count rolls
         const w = read > 1 ? 'files' : 'file', rl = $('.atx-roll', sum);
         if (!rl) swap(sum, `<span class="atx-tk">${I('check','xs')}</span><span>The agent can read <span class="atx-roll num"><i>${read}</i></span> <span class="atx-w">${w}</span> now</span>`, true);
         else { rl.innerHTML = `<i class="in">${read}</i>`; $('.atx-w', sum).textContent = w; }
@@ -2367,11 +2367,11 @@ DM.def('attachment-tray', (r, c) => {
     });
   }
   const samples = () => [['brief.pdf', 2.4e6, '12 pages'],['Pricing.fig', 8.1e6, '6 frames'],['signups.csv', 3.2e5, '1,204 rows']].forEach((f, i) => add(f[0], f[1], i, f[2]));
-  $(clean ? '.atx-smp' : '.atx-sample', r).onclick = e => { e.preventDefault(); samples(); };
+  $(studio ? '.atx-smp' : '.atx-sample', r).onclick = e => { e.preventDefault(); samples(); };
   $$('.atx-file', r).forEach(inp => { inp.onchange = e => { Array.from(e.target.files).forEach((f, i) => add(f.name, f.size, i)); e.target.value = ''; }; });
   ['dragenter','dragover'].forEach(ev => c.on(drop, ev, e => { e.preventDefault(); drop.classList.add('over'); }));
-  // (in Clean the card holds the rows and buttons, so moving between them is not leaving it)
-  ['dragleave','drop'].forEach(ev => c.on(drop, ev, e => { if (clean && ev === 'dragleave' && drop.contains(e.relatedTarget)) return; drop.classList.remove('over'); }));
+  // (in Studio the card holds the rows and buttons, so moving between them is not leaving it)
+  ['dragleave','drop'].forEach(ev => c.on(drop, ev, e => { if (studio && ev === 'dragleave' && drop.contains(e.relatedTarget)) return; drop.classList.remove('over'); }));
   c.on(drop, 'drop', e => { e.preventDefault(); Array.from(e.dataTransfer.files).forEach((f, i) => add(f.name, f.size, i)); });
   /* the dashed edge follows the drop zone's size and corners, with the dashes spaced to meet evenly all the way round */
   const ants = $('.atx-ants rect', r);
@@ -2391,11 +2391,11 @@ DM.def('attachment-tray', (r, c) => {
   });
 });
 /* ---------- Attachment tray designs ---------- */
-/* the homepage card's design switch, shown as its footer tabs: Classic is the component above, and Composer (files riding
+/* the homepage card's design switch, shown as its footer tabs: Default is the component above, and Composer (files riding
    in the message box) and Context budget (what each file costs the agent's context) are the directions under review. The
    card keeps the pick (card._dv), so Replay and the story's next round play the same design, and a new pick plays it from
-   the start. The switch is the card's alone: inside another component the tray is Classic, and the registry, the code view
-   and the component page install Classic (build.js leaves the switch out of them) */
+   the start. The switch is the card's alone: inside another component the tray is Default, and the registry, the code view
+   and the component page install Default (build.js leaves the switch out of them) */
 {
   const classic = DM.defs['attachment-tray'];
   // the three sample files Composer and Context budget take: what the agent finds in each, and what each costs the agent's
@@ -2436,7 +2436,7 @@ DM.def('attachment-tray', (r, c) => {
     + '<path class="pl tr-f" d="M54.8 30L87.7 49L87.7 55L65.2 68L32.3 49L32.3 43Z"/><path class="ln" d="M54.8 30L87.7 49L65.2 62L32.3 43Z"/><path class="ln" d="M87.7 49L87.7 55L65.2 68L32.3 49L32.3 43"/><path class="ln" d="M65.2 62L65.2 68"/><path class="ln" d="M54.8 33.5L81.7 49L65.2 58.5L38.4 43Z"/><path class="ln tx" d="M38.4 43L38.4 47.5L54.8 38L81.7 53.5L81.7 49M54.8 33.5L54.8 38"/>'
     + '<g class="sh a"><path class="pl" d="M64.1 11.6L73.4 19.9L71.3 25.7L50.7 33.4L37.4 21.6Z"/><path class="ln" d="M64.1 11.6L73.4 19.9L71.3 25.7L50.7 33.4L37.4 21.6ZM73.4 19.9L67.3 22.2L71.3 25.7"/><path class="ln tx" d="M59.6 16.6L67.6 23.7M54.4 18.6L61.1 24.5M49.3 20.5L57.3 27.6"/></g>'
     + '<g class="sh b"><path class="pl" d="M63.1 3.9L76.4 10.1L77.5 16.1L62.1 27.1L43.1 18.2Z"/><path class="ln ac" d="M63.1 3.9L76.4 10.1L77.5 16.1L62.1 27.1L43.1 18.2ZM76.4 10.1L71.8 13.4L77.5 16.1"/><path class="ln tx" d="M61.5 9.5L72.9 14.9M57.7 12.3L66.2 16.3M53.8 15L64.3 19.9"/></g>';
-  // Soft's empty tray (owner, 18 Nov: the line drawing "is too abstract" in Soft, "more similar to clean but softer"): a small file
+  // Soft's empty tray (owner, 18 Nov: the line drawing "is too abstract" in Soft, "more similar to studio but softer"): a small file
   // card with three rows, each a tile and a line, the first file's tile in the accent's tint. Blueprint keeps the line drawing
   const ATX_CMP_SKETCH = '<span class="atx-cmp-sk" aria-hidden="true">' + '<span class="r"><i class="t"></i><i class="l"></i></span>'.repeat(3) + '</span>';
   const atxCmpTpl = () => `<div class="atx-cmp">
@@ -2455,10 +2455,10 @@ DM.def('attachment-tray', (r, c) => {
   function atxComposer(r, c){
     const box = $('.atx-cmp-box', r), tray = $('.atx-cmp-list', r), empty = $('.atx-cmp-empty', r), st = $('.atx-cmp-st', r), ta = $('.atx-cmp-ta', r), send = $('.atx-cmp-send', r);
     const files = [];
-    // Clean: the empty tray is Clean's empty state, as Classic's (a sketch of a file list, the title, one line and Add sample
+    // Studio: the empty tray is Studio's empty state, as Default's (a sketch of a file list, the title, one line and Add sample
     // files) in place of the drawing. In every style the box grows with what it holds (grow())
-    const clean = (r.closest('[data-style]') || document.documentElement).dataset.style === 'clean';
-    if (clean){
+    const studio = (r.closest('[data-style]') || document.documentElement).dataset.style === 'studio';
+    if (studio){
       empty.classList.add('atx-em');
       empty.innerHTML = `<span class="atx-em-art" aria-hidden="true"></span><b>Drop files for the agent</b><span>or press + to add them</span><button type="button" class="pill line sm atx-smp">${I('plus','xs')}Add sample files</button>`;
     }
@@ -2523,7 +2523,7 @@ DM.def('attachment-tray', (r, c) => {
     const drop = () => { if (!drag) return; const d = drag; drag = null; if (!d.on) return; files.forEach(g => { g.el.style.transform = ''; }); d.f.el.classList.remove('drag'); const i = files.indexOf(d.f); if (d.to !== undefined && d.to !== i) move(i, d.to); };
     c.on(tray, 'pointerup', drop); c.on(tray, 'pointercancel', drop);
     $('.atx-pick', r).onchange = e => { add(Array.from(e.target.files).map(f => ({ n:f.name, sz:f.size }))); e.target.value = ''; };
-    if (clean) $('.atx-smp', r).onclick = () => { if (!files.length) add(ATX_FILES()); };
+    if (studio) $('.atx-smp', r).onclick = () => { if (!files.length) add(ATX_FILES()); };
     atxDrop(c, box, add);
     // Enter sends, as the button's tip says; Shift with Enter starts a new line
     c.on(ta, 'keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); send.click(); } });
@@ -2552,16 +2552,16 @@ DM.def('attachment-tray', (r, c) => {
     <ol class="atx-ctx-list" aria-label="Files"></ol>
     <label class="atx-ctx-drop"><input type="file" multiple class="atx-pick" aria-label="Add files" title="">${I('plus','xs')}<span>Drop files or <u>browse</u></span></label>
   </div>`;
-  // Context budget: each file uploads (a line grows under its icon; in Clean a ring closes round it), then the agent counts its tokens and its share of the window grows.
+  // Context budget: each file uploads (a line grows under its icon; in Studio a ring closes round it), then the agent counts its tokens and its share of the window grows.
   // A switch leaves a file out, its name opens what the agent found, and a file too big to read whole says what it keeps
   function atxBudget(r, c){
     const list = $('.atx-ctx-list', r), segs = $('.atx-ctx-segs', r), bar = $('.atx-ctx-bar', r), st = $('.atx-ctx-st', r), pc = $('.atx-ctx-pc', r), free = $('.atx-ctx-free', r), dz = $('.atx-ctx-drop', r);
     const WIN = 128000, SYS = 4000, files = [], card = $('.atx-ctx', r);
     // the card grows with its files in every style (grow(); owner, 18 Nov: no room kept for the details that open later). In
-    // Clean the pill under the list becomes the card's foot strip (Drop files here, and Add files 8px from the corner), the
-    // whole card is the drop target, as Classic's is, and each file's upload is a ring round its round tile, not a line under it
-    const clean = (r.closest('[data-style]') || document.documentElement).dataset.style === 'clean';
-    if (clean){
+    // Studio the pill under the list becomes the card's foot strip (Drop files here, and Add files 8px from the corner), the
+    // whole card is the drop target, as Default's is, and each file's upload is a ring round its round tile, not a line under it
+    const studio = (r.closest('[data-style]') || document.documentElement).dataset.style === 'studio';
+    if (studio){
       dz.replaceWith(html(`<div class="atx-ctx-ft"><span>Drop files here</span><label class="pill line sm atx-add">${I('plus','xs')}Add files<input type="file" multiple class="atx-pick" aria-label="Add files" title=""></label></div>`));
     }
     c.offs.push(grow(card));
@@ -2582,7 +2582,7 @@ DM.def('attachment-tray', (r, c) => {
         // each file's share takes the next step of the accent, and its row a dot in the same step
         const step = `--c:var(--a${1 + files.length % 4})`;
         f.seg = html(`<i class="live" style="${step}"></i>`); segs.appendChild(f.seg);
-        f.el = html(`<li class="atx-ctx-it atx-popin" style="${step};animation-delay:${i * 90}ms"><div class="atx-ctx-r"><span class="atx-ctx-ic">${atxIcon(t)}${clean ? RING : '<span class="atx-ctx-up" aria-hidden="true"></span>'}</span><span class="atx-ctx-tx"><button type="button" aria-expanded="false" disabled><span>${atxEsc(f.n)}</span>${I('chev-d','xs')}</button><span class="atx-ctx-m">${atxSize(f.sz)} · uploading</span></span><span class="dot atx-ctx-kd" aria-hidden="true"></span><span class="atx-ctx-tk num">–</span><button class="toggle" type="button" role="switch" aria-checked="true" aria-label="Include ${atxEsc(f.n)}" data-tip="Include in context"></button></div><div class="fold shut"><div><div class="atx-ctx-det"></div></div></div></li>`);
+        f.el = html(`<li class="atx-ctx-it atx-popin" style="${step};animation-delay:${i * 90}ms"><div class="atx-ctx-r"><span class="atx-ctx-ic">${atxIcon(t)}${studio ? RING : '<span class="atx-ctx-up" aria-hidden="true"></span>'}</span><span class="atx-ctx-tx"><button type="button" aria-expanded="false" disabled><span>${atxEsc(f.n)}</span>${I('chev-d','xs')}</button><span class="atx-ctx-m">${atxSize(f.sz)} · uploading</span></span><span class="dot atx-ctx-kd" aria-hidden="true"></span><span class="atx-ctx-tk num">–</span><button class="toggle" type="button" role="switch" aria-checked="true" aria-label="Include ${atxEsc(f.n)}" data-tip="Include in context"></button></div><div class="fold shut"><div><div class="atx-ctx-det"></div></div></div></li>`);
         list.appendChild(f.el); files.push(f);
         const tg = $('.toggle', f.el), fb = $('.atx-ctx-tx button', f.el), fold = $('.fold', f.el); fold.inert = true;
         tg.onclick = () => { f.on = !f.on; tg.setAttribute('aria-checked', String(f.on)); f.el.classList.toggle('off', !f.on); f.seg.style.opacity = f.on ? '' : '0'; total(); };
@@ -2594,7 +2594,7 @@ DM.def('attachment-tray', (r, c) => {
           // the tokens count up as the agent reads it, and its share of the window grows with them, ten times a second
           const tk = $('.atx-ctx-tk', f.el), n = REDUCE ? 1 : 11;
           await new Promise(res => { let k = 0; const iv = c.every(100, () => { k++; const p = Math.min(1, k / n); f.p = 1 - Math.pow(1 - p, 3); tk.textContent = atxTk(Math.round(cost({ ...f, on:true }) * f.p)); total(); if (p >= 1){ clearInterval(iv); res(); } }); });
-          f.live = false; f.seg.classList.remove('live'); if (f.cut) f.seg.classList.add('cut'); if (clean) f.el.classList.add('done'); total();
+          f.live = false; f.seg.classList.remove('live'); if (f.cut) f.seg.classList.add('cut'); if (studio) f.el.classList.add('done'); total();
           fb.disabled = false;
           $('.atx-ctx-det', f.el).innerHTML = (f.cut ? `<p>Too big to read whole: the agent keeps the first ${f.cut.toLocaleString('en-US')} rows.</p>` : f.more ? `<p>${atxEsc(f.more)}</p>` : '') + (f.facts || []).map(x => `<span class="tag">${atxEsc(x)}</span>`).join('');
           swap($('.atx-ctx-m', f.el), f.cut ? `${atxSize(f.sz)} · <span class="w">first ${f.cut.toLocaleString('en-US')} rows</span>` : `${atxSize(f.sz)} · ${f.found || 'read'}`, true);
@@ -2602,7 +2602,7 @@ DM.def('attachment-tray', (r, c) => {
       });
     }
     $('.atx-pick', r).onchange = e => { add(Array.from(e.target.files).map(f => ({ n:f.name, sz:f.size }))); e.target.value = ''; };
-    if (clean) atxDrop(c, card, add); else { atxDrop(c, dz, add); atxDrop(c, list, add); }
+    if (studio) atxDrop(c, card, add); else { atxDrop(c, dz, add); atxDrop(c, list, add); }
     total();
     c.run(async () => { await c.step(800); if (!files.length) add(ATX_FILES()); });
     c.story(async s => {
@@ -2612,12 +2612,12 @@ DM.def('attachment-tray', (r, c) => {
       await s.tap($('.atx-ctx-tx button', files[2].el)); s.away(); await s.beat(3);
     });
   }
-  // the switch: the design the card last showed (Classic to begin with) is drawn, and picking another starts the card
+  // the switch: the design the card last showed (Default to begin with) is drawn, and picking another starts the card
   // again with it, as Animate does (on designme.dev through the card's own replay, so its footer tabs follow)
   DM.def('attachment-tray', (r, c, card) => {
     const dm0 = $(':scope>.atx-dm', r);
     if (!dm0) return classic(r, c, card);
-    // placed inside another component (the card's own stage is not there), it is Classic, as it was
+    // placed inside another component (the card's own stage is not there), it is Default, as it was
     if (!c.card){ dm0.replaceWith(...$(':scope>.dm-main', dm0).childNodes); return classic(r, c, card); }
     const D = { composer:[atxComposer, atxCmpTpl], budget:[atxBudget, atxCtxTpl] }, dv = D[c.card._dv] ? c.card._dv : 'classic';
     if (dv === 'classic') classic(r, c, card);
@@ -2715,12 +2715,12 @@ DM.def('model-picker', (r, c) => {
   // thinking effort, and what it may spend
   const E = [['Off', 'Answers straight away'], ['Low', 'Up to 2k thinking tokens'], ['Medium', 'Up to 8k thinking tokens'], ['High', 'Up to 24k thinking tokens']];
   const list = $('.mpk-list', r), tr = $('.mpk-tr', r), fold = $('.mpk-fold', r), sgf = $('.mpk-sgf', r), sgt = $('.mpk-sgt', r), note = $('.mpk-note', r), thd = $('.mpk-thd', r), ev = $('.mpk-ev', r), items = $$('.mpk-pop .mi', r);
-  // in Clean the first row's numbers show under its meters, so they never sit over the column heads
-  const clean = r.closest('[data-style]')?.dataset.style === 'clean';
-  const meter = (v, tip, i) => `<span class="mpk-m" data-tip="${tip}"${clean && !i ? ' data-tip-at="below"' : ''}>${[1, 2, 3, 4, 5].map(k => `<i${k <= v ? ' class="on"' : ''}></i>`).join('')}</span>`;
+  // in Studio the first row's numbers show under its meters, so they never sit over the column heads
+  const studio = r.closest('[data-style]')?.dataset.style === 'studio';
+  const meter = (v, tip, i) => `<span class="mpk-m" data-tip="${tip}"${studio && !i ? ' data-tip-at="below"' : ''}>${[1, 2, 3, 4, 5].map(k => `<i${k <= v ? ' class="on"' : ''}></i>`).join('')}</span>`;
   list.innerHTML = M.map((x, i) => `<button class="mpk-o mx-press" role="radio" aria-checked="false" tabindex="-1" data-i="${i}"><span class="mpk-mk" style="--mc:${x.c};--mt:${x.t}">${x.m}</span><span class="t"><b>${x.n}<span class="ck">${I('check','xs')}</span></b><span class="d">${x.d}</span></span>${meter(x.s, x.tps + ' tokens a second', i)}${meter(x.q, 'Quality ' + x.q + ' of 5', i)}${meter(x.p, '$' + x.cost.toFixed(3) + ' a reply', i)}</button>`).join('');
   const rows = $$('.mpk-o', list);
-  // Clean's one hover glides from model to model; the picked one keeps its stronger fill
+  // Studio's one hover glides from model to model; the picked one keeps its stronger fill
   if (!r.closest('.ahx')) c.offs.push(hoverGlide(list, '.mpk-o'));
   // Opus is at capacity when the demo starts (busy is its wait in seconds), and free again once you've waited it out
   let cur = 1, eff = 2, busy = 20, waiting = false;
@@ -2766,11 +2766,11 @@ DM.def('model-picker', (r, c) => {
   // the trigger sits centred on its own, and glides up as the list folds open; it aims for the open list's own height,
   // not the one it is easing through, so the two move as one
   const mpk = $('.mpk', r), effp = $('.mpk-pop', r);
-  // Clean: the confirmation is the card's own foot strip, not a line under it
-  if (clean) $('.mpk-p', r).appendChild(note);
-  // Clean leaves the centring to its stage, which centres it at every moment as the list folds open and the confirmation
+  // Studio: the confirmation is the card's own foot strip, not a line under it
+  if (studio) $('.mpk-p', r).appendChild(note);
+  // Studio leaves the centring to its stage, which centres it at every moment as the list folds open and the confirmation
   // strip opens and shuts (centre() measured the homepage card before its stage was laid out and kept it 145px too high)
-  const centred = clean ? () => {} : centre(c, mpk, () => { const shut = fold.classList.contains('shut'), sgx = sgf.classList.contains('shut') ? 0 : sgf.firstElementChild.scrollHeight;
+  const centred = studio ? () => {} : centre(c, mpk, () => { const shut = fold.classList.contains('shut'), sgx = sgf.classList.contains('shut') ? 0 : sgf.firstElementChild.scrollHeight;
     let h = mpk.offsetHeight - fold.offsetHeight + (shut ? 0 : fold.firstElementChild.scrollHeight - sgf.offsetHeight + sgx);
     return effp.classList.contains('open') ? Math.max(h, effp.offsetTop + effp.offsetHeight) : h; }, [fold.firstElementChild, effp]);
   // (its rows settle one after another each time it opens: .mx-play)
@@ -2914,11 +2914,11 @@ DM.def('permission-gate', (r, c) => {
   const root = $('.pgx', r), ok = $('.pgx-ok', r), no = $('.pgx-no', r), sc = $('.pgx-sc', r), title = $('.pgx-ht b', r), sub = $('.pgx-ht .muted', r);
   const first = { sc:sc.innerHTML, title:title.textContent, sub:sub.textContent, no:no.textContent };
   const boxes = () => $$('.pgx-o input', sc);
-  // the card fits what it holds at every moment, in every style (grow(), never a kept height: owner, 17 and 18 Nov). Clean
+  // the card fits what it holds at every moment, in every style (grow(), never a kept height: owner, 17 and 18 Nov). Studio
   // (owner, 18 Nov) has its own touches:
   // the count on Allow rolls, the answer gets a summary line in the foot strip, and the done mark is a tick that draws.
   // Soft and Blueprint keep theirs
-  const ds = r.closest('[data-style]'), clean = !!ds && ds.dataset.style === 'clean';
+  const ds = r.closest('[data-style]'), studio = !!ds && ds.dataset.style === 'studio';
   // grow() starts once the card's entrance (which scales it from .98) has ended, so it measures the card at its real size
   Promise.resolve().then(() => Promise.all(root.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && root.isConnected) c.offs.push(grow(root)); });
   // where a result row goes: in the card, or in grow()'s wrapper inside it
@@ -2927,29 +2927,29 @@ DM.def('permission-gate', (r, c) => {
   let dur = 'This task';
   const span = () => dur === 'Always' ? 'always' : 'for ' + dur.toLowerCase();
   const word = n => n > 1 ? 'scopes' : 'scope';
-  // Clean's Allow: its number in a window of its own, so a new count rolls in (up as a box is ticked, down as one clears)
+  // Studio's Allow: its number in a window of its own, so a new count rolls in (up as a box is ticked, down as one clears)
   const label = n => n ? `<span class="pgx-l">Allow <span class="pgx-cnt"><i>${n}</i></span> <span class="pgx-w">${word(n)}</span></span>` : 'Pick a scope';
   let shown = 0;
   const roll = (cnt, n, up) => { const old = cnt.lastElementChild, nu = document.createElement('i'); nu.textContent = n; nu.className = up ? 'iu' : 'id'; if (old){ old.className = up ? 'ou' : 'od'; setTimeout(() => old.remove(), REDUCE ? 0 : 300); } cnt.appendChild(nu); };
-  // Clean asks again for its one scope as a plain row (nothing to tick), and its button just says Allow
+  // Studio asks again for its one scope as a plain row (nothing to tick), and its button just says Allow
   const one = () => $('.pgx-o.one', sc);
   const count = () => { if (one()){ ok.disabled = false; shown = 0; return swap(ok, 'Allow'); }
     const n = boxes().filter(b => b.checked).length; ok.disabled = !n;
-    if (!clean) return swap(ok, n ? 'Allow ' + n + (n > 1 ? ' scopes' : ' scope') : 'Pick a scope');
+    if (!studio) return swap(ok, n ? 'Allow ' + n + (n > 1 ? ' scopes' : ' scope') : 'Pick a scope');
     const cnt = $('.pgx-cnt', ok);
     if (n && shown && cnt && !ok._sw){ if (n !== shown){ roll(cnt, n, n > shown); swap($('.pgx-w', ok), word(n)); } }
     else swap(ok, label(n), true);
     shown = n; };
-  if (clean){ shown = boxes().filter(b => b.checked).length; ok.innerHTML = label(shown); }
+  if (studio){ shown = boxes().filter(b => b.checked).length; ok.innerHTML = label(shown); }
   c.on(sc, 'change', count);
   $$('.pgx-pop .mi', r).forEach(m => m.addEventListener('click', () => { dur = m.dataset.v; $$('.pgx-pop .mi', r).forEach(x => x.setAttribute('aria-checked', x === m)); swap($('.pgx-dv', r), dur === 'Always' ? 'Always' : 'For ' + dur.toLowerCase()); }));
   const body = [sc, $('.pgx-f', r)];
   // the scopes give way to a shorter result row, and the card eases to its height (grow())
-  // (in Clean the foot strip fades in once the card has grown to hold it, so no button shows cut off by the card's edge as it grows)
-  const show = on => { body.forEach(e => e.hidden = !on); if (on){ if (clean){ enter(body[0]); enter(body[1], 400); } else stagger(body, 50); } };
-  // Clean's summary line in the foot strip: the scopes you allowed, by name, or how many on a narrow stage
+  // (in Studio the foot strip fades in once the card has grown to hold it, so no button shows cut off by the card's edge as it grows)
+  const show = on => { body.forEach(e => e.hidden = !on); if (on){ if (studio){ enter(body[0]); enter(body[1], 400); } else stagger(body, 50); } };
+  // Studio's summary line in the foot strip: the scopes you allowed, by name, or how many on a narrow stage
   let names = [];
-  const sum = (el, text, short = text) => { if (!clean) return; const s = el.appendChild(html(`<span class="pgx-sum"><span class="l"></span><span class="s"></span></span>`)); s.firstChild.textContent = text; s.lastChild.textContent = short; };
+  const sum = (el, text, short = text) => { if (!studio) return; const s = el.appendChild(html(`<span class="pgx-sum"><span class="l"></span><span class="s"></span></span>`)); s.firstChild.textContent = text; s.lastChild.textContent = short; };
   // the frames the agent edits once it may. Plan toggle is a library component, so editing it needs Publish library
   const F = ['Hero', 'Plan cards', 'Compare table', 'FAQ', 'Plan toggle', 'Checkout summary'], LIB = 4;
   let granted = 0, publish = false, skip = false, done = 0, run = 0, panel = null;
@@ -2971,7 +2971,7 @@ DM.def('permission-gate', (r, c) => {
         done++;
       }
       // (the spinner crossfades to the done mark: iconSwap(), motion pieces)
-      panel.classList.replace('run', 'ok'); const g = $('.g', panel); iconSwap(g, () => { g.innerHTML = clean ? I('check') : I('ok'); }, { inner:true });
+      panel.classList.replace('run', 'ok'); const g = $('.g', panel); iconSwap(g, () => { g.innerHTML = studio ? I('check') : I('ok'); }, { inner:true });
       swap(a, skip ? `Done. ${F.length - 1} frames edited` : `Done. ${F.length} frames edited`);
       swap(d, skip ? 'On a new page. Plan toggle skipped' : 'On a new page. Plan toggle published');
     });
@@ -2982,7 +2982,7 @@ DM.def('permission-gate', (r, c) => {
     root.classList.add('esc'); swap(title, 'Also allow Publish library?'); swap(sub, `${F[LIB]}, frame ${LIB + 1} of ${F.length}, is a library component`);
     c.later(300, () => {
       p.remove();
-      sc.innerHTML = clean
+      sc.innerHTML = studio
         ? `<div class="pgx-o one" data-k="publish"><span class="oi">${I('upload')}</span><span class="t">Publish library<span class="d">Updates Checkout, Marketing site, Email kit and Docs</span></span><span class="tag warn">Risky</span></div>`
         : `<label class="pgx-o" data-k="publish"><input type="checkbox" checked><span class="bx">${I('check','xs')}</span><span class="t">Publish library<span class="d">Updates Checkout, Marketing site, Email kit and Docs</span></span><span class="tag warn">Risky</span></label>`;
       no.textContent = 'Skip this frame'; count(); show(true);
@@ -2998,13 +2998,13 @@ DM.def('permission-gate', (r, c) => {
     granted += picked.length; if (picked.some(o => o.dataset.k === 'publish')) publish = true;
     names.push(...picked.map(o => $('.t', o).firstChild.textContent));
     { const w0 = ok.offsetWidth; ok.innerHTML = '<span class="spin"></span>'; if (!REDUCE) mxWidth(ok, w0); } await c.wait(500);
-    // Clean: the scopes fade up and out before the card eases to the result row's height
-    if (clean){ sc.classList.add('leave'); await c.wait(180); sc.classList.remove('leave'); }
+    // Studio: the scopes fade up and out before the card eases to the result row's height
+    if (studio){ sc.classList.add('leave'); await c.wait(180); sc.classList.remove('leave'); }
     show(false);
     if (root.classList.contains('esc')){ root.classList.remove('esc'); swap(title, first.title); swap(sub, first.sub); }
     // placed inside another component (Agent harness), it reports back without the run
     if (!c.card){ row(); swap($('.pgx-a', panel), `Allowed ${granted} ${granted > 1 ? 'scopes' : 'scope'} ${span()}`); swap($('.pgx-d', panel), 'Applying the pricing fixes now');
-      c.later(1400, () => { if (!panel) return; panel.classList.replace('run', 'ok'); const g = $('.g', panel); iconSwap(g, () => { g.innerHTML = clean ? I('check') : I('ok'); }, { inner:true }); swap($('.pgx-d', panel), 'Done. 6 frames edited on a new page'); }); return; }
+      c.later(1400, () => { if (!panel) return; panel.classList.replace('run', 'ok'); const g = $('.g', panel); iconSwap(g, () => { g.innerHTML = studio ? I('check') : I('ok'); }, { inner:true }); swap($('.pgx-d', panel), 'Done. 6 frames edited on a new page'); }); return; }
     work();
   });
   no.onclick = () => {
@@ -3016,10 +3016,10 @@ DM.def('permission-gate', (r, c) => {
   c.story(async s => {
     await s.beat(3);
     const pub = $('[data-k="publish"]', sc);
-    // Clean ticks the box the way a visitor would, without the browser's own input event, which reads as the visitor taking
+    // Studio ticks the box the way a visitor would, without the browser's own input event, which reads as the visitor taking
     // over and stopped the story after its first tick
     const tick = async el => {
-      if (!clean) return s.tap(el);
+      if (!studio) return s.tap(el);
       await s.point(el, false); const h = $('.hand', c.st); if (h){ h.classList.remove('down'); void h.offsetWidth; h.classList.add('down'); }
       await s.beat(.32); const i = $('input', el); i.checked = !i.checked; i.dispatchEvent(new Event('change', { bubbles:true }));
       c.later(340, () => h && h.classList.remove('down'));
@@ -3035,7 +3035,7 @@ DM.def('permission-gate', (r, c) => {
   });
 });
 /* ---------- the sections' components, loaded the first time a section comes near (DEF_PARTS in build.js) ---------- */
-const PARTS = {"files":{"s-status":"/assets/v2-status.47d1b96d91.js","s-product":"/assets/v2-product.090ba87bb1.js","s-review":"/assets/v2-review.c96370f639.js","s-data":"/assets/v2-data.2c5202934c.js","s-workspace":"/assets/v2-workspace.57d6f5ce56.js","s-charts":"/assets/v2-charts.927941d8da.js","s-dates":"/assets/v2-dates.802013b0f9.js","s-forms":"/assets/v2-forms.ca28a006a8.js","s-collab":"/assets/v2-collab.ba16a17c89.js"},"of":{"status-pill":"s-status","step-loader":"s-status","thinking-states":"s-status","reasoning-trail":"s-status","thinking":"s-status","context-meter":"s-status","toast":"s-status","toast-stack":"s-status","set-limit":"s-product","agent-run-timeline":"s-status","decision-prompt":"s-review","plan-review":"s-review","inline-text-diff":"s-review","source-stack":"s-data","terminal-stream":"s-data","citation-hover":"s-data","command-palette":"s-workspace","file-explorer":"s-workspace","tool-rail":"s-workspace","zoom-bar":"s-workspace","action-cards":"s-review","run-drawer":"s-workspace","memory-panel":"s-workspace","tool-connections":"s-workspace","knowledge-sources":"s-workspace","scheduled-runs":"s-workspace","line-chart":"s-charts","health-score":"s-charts","stat-cards":"s-charts","date-picker":"s-dates","segmented-control":"s-dates","event-calendar":"s-dates","meeting-card":"s-dates","tooltip":"s-forms","search-input":"s-forms","form":"s-forms","comments":"s-collab","notifications":"s-collab","banner":"s-collab","profile-menu":"s-collab","context-menu":"s-collab","web-search":"s-status"},"all":[]};
+const PARTS = {"files":{"s-status":"/assets/v2-status.608e50a224.js","s-product":"/assets/v2-product.090ba87bb1.js","s-review":"/assets/v2-review.bd3677d9e4.js","s-data":"/assets/v2-data.2c5202934c.js","s-workspace":"/assets/v2-workspace.65540181b1.js","s-charts":"/assets/v2-charts.32f31682dc.js","s-dates":"/assets/v2-dates.947f7c8d28.js","s-forms":"/assets/v2-forms.7a893a9bfd.js","s-collab":"/assets/v2-collab.13eec0ac32.js"},"of":{"status-pill":"s-status","step-loader":"s-status","thinking-states":"s-status","reasoning-trail":"s-status","thinking":"s-status","context-meter":"s-status","toast":"s-status","toast-stack":"s-status","set-limit":"s-product","agent-run-timeline":"s-status","decision-prompt":"s-review","plan-review":"s-review","inline-text-diff":"s-review","source-stack":"s-data","terminal-stream":"s-data","citation-hover":"s-data","command-palette":"s-workspace","file-explorer":"s-workspace","tool-rail":"s-workspace","zoom-bar":"s-workspace","action-cards":"s-review","run-drawer":"s-workspace","memory-panel":"s-workspace","tool-connections":"s-workspace","knowledge-sources":"s-workspace","scheduled-runs":"s-workspace","line-chart":"s-charts","health-score":"s-charts","stat-cards":"s-charts","date-picker":"s-dates","segmented-control":"s-dates","event-calendar":"s-dates","meeting-card":"s-dates","tooltip":"s-forms","search-input":"s-forms","form":"s-forms","comments":"s-collab","notifications":"s-collab","banner":"s-collab","profile-menu":"s-collab","context-menu":"s-collab","web-search":"s-status"},"all":[]};
 const partRun = src => eval(src);
 // the markup of the cards whose section has a file of its own comes with that file
 const TPLS = {};

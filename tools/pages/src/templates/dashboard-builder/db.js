@@ -466,7 +466,7 @@
   $('.dbb-cancel', app).addEventListener('click', e => closeEditor(false, !e.isTrusted));
   $('.dbb-x', app).addEventListener('click', e => closeEditor(false, !e.isTrusted));
 
-  // an empty dashboard: Clean's empty state over the cells
+  // an empty dashboard: Studio's empty state over the cells
   function empty(){
     let e = $('.dbb-empty', cv);
     if (draft && !draft.items.length){

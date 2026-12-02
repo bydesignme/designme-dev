@@ -39,7 +39,7 @@ export interface DonutChartProps {
 }
 
 /* the half ring: centred on the middle of its base, the parts 4px apart. Its thickness and corner radius are the style's
-   (--dm-dnx-th and --dm-dnx-cr: 18px and 4px, Clean 14px and 5px), read once it is on the page */
+   (--dm-dnx-th and --dm-dnx-cr: 18px and 4px, Studio 14px and 5px), read once it is on the page */
 const CX = 110, CY = 110, RO = 104, GAP = 4;
 const P = (rho: number, a: number) => `${(CX + rho * Math.cos(a)).toFixed(2)} ${(CY - rho * Math.sin(a)).toFixed(2)}`;
 /* one part, from f0 to f1 of the sweep (left to right over the top). Its corners are rounded by a stroke of their radius drawn
@@ -61,8 +61,8 @@ export function DonutChart({ segments, title, max, label = 'Total', unit = '', f
   const pickRow = (i: number) => setSel(sel === i ? null : i);
   const shown = hl ?? sel;
   const uid = 'dm-dnx' + useId().replace(/:/g, '');
-  /* Clean's hover on the legend is one fill under the rows that glides to the row in question; it appears where it is the
-     first time rather than sliding in (Clean's CSS shows it; the other styles fill the row itself) */
+  /* Studio's hover on the legend is one fill under the rows that glides to the row in question; it appears where it is the
+     first time rather than sliding in (Studio's CSS shows it; the other styles fill the row itself) */
   const lg = useRef<HTMLDivElement>(null), hv = useRef<HTMLElement>(null), hvOn = useRef(false), svg = useRef<SVGSVGElement>(null);
   const [ring, setRing] = useState({ ri: 86, cr: 4 });
   useLayoutEffect(() => { const el = svg.current; if (!el) return; const cs = getComputedStyle(el);
@@ -96,7 +96,7 @@ export function DonutChart({ segments, title, max, label = 'Total', unit = '', f
       {title && <div className="dm-dnx-h">{title}</div>}
       <div className={cx('dm-dnx-g', pick && 'dm-hov')}>
         <svg className="dm-dnx-svg" ref={svg} viewBox="0 0 220 110" aria-hidden="true" style={{ '--dm-dnx-in': `url(#${uid}-in)` } as CSSProperties}>
-          {/* Clean's inner shadow for the track (Clean's CSS turns it on): a 1px ring just inside the edge and a soft shade from
+          {/* Studio's inner shadow for the track (Studio's CSS turns it on): a 1px ring just inside the edge and a soft shade from
               the top, each the track's own shape cut out of a blurred or shrunk copy of it */}
           <defs>
             <filter id={`${uid}-in`} filterUnits="userSpaceOnUse" x="-4" y="-4" width="228" height="118" colorInterpolationFilters="sRGB">

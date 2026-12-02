@@ -1,5 +1,5 @@
 // System audit: how consistent the component library really is (owner, 23 Nov: "I don't want to have ten different
-// secondary button styles, 10 different spacing values, padding that's all over the place, it has to look clean").
+// secondary button styles, 10 different spacing values, padding that's all over the place, it has to look studio").
 //
 // It plays every card's component page (/components/<page>.html) in each style and theme, at each width, through every
 // design the card can switch to, and at a few settled moments of its demo it reads what the browser actually draws:
@@ -11,7 +11,7 @@
 //             Also the gap between buttons side by side.
 //   insets    the room from each card's edge (inside its border) to its content, per side; and the padding of boxes
 //             inside a card (a quote, a field group, an inner panel)
-//   heads     head and foot: the room above and below their controls (Soft and Blueprint from the hairline, Clean from the
+//   heads     head and foot: the room above and below their controls (Soft and Blueprint from the hairline, Studio from the
 //             strip's edge), their height and their side insets, and the whole as one line
 //   rows      rows of a list (three or more alike, stacked): height, padding at the sides, the gap between a row's leading
 //             mark and its words, the gap between rows
@@ -36,7 +36,7 @@
 // A change may not add a distinct value either: compare the "Distinct values" table with the last run.
 //
 // spec.json: { "All": { "<category>": { "<kind> · <what>": [allowed values] } }, "Soft": {...}, "Blueprint": {...},
-// "Clean": {...}, "Soft light": {...}, ... }. Categories and "<kind> · <what>" are as report.md names them (buttons, insets,
+// "Studio": {...}, "Soft light": {...}, ... }. Categories and "<kind> · <what>" are as report.md names them (buttons, insets,
 // heads, rows, gaps, radii, hover, type, lines); a kind of "*" matches every kind. The most particular list wins: a style and
 // theme's, then a style's, then All's. Values are compared as written in the report; numbers also match within 0.5px (an off one becomes the nearest allowed, the larger on a tie); a
 // value written "/.../" is a pattern (for colours with a shape after them); a list that is just "→ <what to use>" allows
@@ -44,10 +44,10 @@
 //
 // usage (from the repo root, after a build, with the built site served on PORT):
 //   PORT=8890 IDS=all node tools/site/audit-system.js
-//   PORT=8890 IDS=permission-gate,model-picker STYLES=clean THEMES=light WIDTHS=1440 OUT=/some/dir node tools/site/audit-system.js
+//   PORT=8890 IDS=permission-gate,model-picker STYLES=studio THEMES=light WIDTHS=1440 OUT=/some/dir node tools/site/audit-system.js
 // env:
 //   IDS      card ids, comma separated, or "all" for the Phase I list below (default all)
-//   STYLES   clean,soft,blueprint (default all three)      THEMES  light,dark (default both)
+//   STYLES   studio,soft,blueprint (default all three)      THEMES  light,dark (default both)
 //   WIDTHS   1440,390 (default both)                       SAMPLES seconds into each design's demo to sample (default 1.5,5,10)
 //   HOVER    0 to skip the hover pass (default on, at the widest width only)
 //   CONC     pages run side by side (default 4)            OUT     folder for report.json and report.md (default .)
@@ -61,7 +61,7 @@
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const { chromium } = (() => { for (const m of [process.env.PW, 'playwright', '/opt/node-tools/node_modules/playwright'].filter(Boolean)) { try { return require(m); } catch (e) {} } throw new Error('Playwright not found: set PW=<path to playwright>'); })();
 
-// Phase I cards (CLAUDE.md, "Clean": what is left once Phase II has taken its list)
+// Phase I cards (CLAUDE.md, "Studio": what is left once Phase II has taken its list)
 const PHASE1 = 'model-picker,permission-gate,agent-lanes,reasoning-trail,attachment-tray,trace-view,agent-inbox,composer,thinking,rich-text-editor,response-versions,feedback-sheet,answer-action-bar,web-search,toast-stack,toast,thinking-states,plan-review,step-loader,decision-prompt,proposal-card,rewrite-toolbar,inline-text-diff,draft-review,eval-results,terminal-stream,citation-hover,source-stack,metric-insight,details-panel,task-table,data-picker,run-drawer,command-palette,memory-panel,agent-settings,agent-tree,run-cost,agent-run-timeline,context-meter,status-pill,meeting-card,tool-connections,knowledge-sources,scheduled-runs,file-explorer,workspace-rail,line-chart,donut-chart,health-score,score-breakdown,activity-heatmap,stat-cards,account-table,date-picker,segmented-control,event-calendar,agenda,buttons,badge,progress,tooltip,search-input,multi-select,sign-in,form,banner,comments,notifications,reactions,profile-menu,context-menu,context-switcher,filter-menu,ticket-list,set-limit';
 // cards whose page name differs from their id
 const PAGE = { 'citation-hover':'citation-hover-card', harness:'agent-harness', funnel:'funnel-chart', 'social-signin':'social-sign-in', invite:'invite-to-collaborate', kanban:'kanban-board' };
@@ -72,10 +72,10 @@ const SPACING = new Set(['padding x', 'icon gap', 'gap', 'left', 'right', 'top',
 
 const port = process.env.PORT || 8790, OUT = process.env.OUT || '.';
 const ids = (!process.env.IDS || process.env.IDS === 'all' ? PHASE1 : process.env.IDS).split(',').map(s => s.trim()).filter(Boolean);
-const styles = (process.env.STYLES || 'soft,blueprint,clean').split(','), themes = (process.env.THEMES || 'light,dark').split(',');
+const styles = (process.env.STYLES || 'soft,blueprint,studio').split(','), themes = (process.env.THEMES || 'light,dark').split(',');
 const widths = (process.env.WIDTHS || '1440,390').split(',').map(Number), SAMPLES = (process.env.SAMPLES || '1.5,5,10').split(',').map(Number);
 const HOVER = process.env.HOVER !== '0', CONC = +(process.env.CONC || 4);
-const STYLE_KEY = { soft:'soft', clean:'clean', blueprint:'bp', bp:'bp' }, STYLE_NAME = { soft:'Soft', clean:'Clean', blueprint:'Blueprint', bp:'Blueprint' };
+const STYLE_KEY = { soft:'soft', studio:'studio', blueprint:'bp', bp:'bp' }, STYLE_NAME = { soft:'Soft', studio:'Studio', blueprint:'Blueprint', bp:'Blueprint' };
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* In the page: helpers shared by the measuring functions, installed once per page load as window.__A                   */
@@ -102,14 +102,14 @@ function install(){
   A.shade = cs => cs.boxShadow !== 'none' && cs.boxShadow.split(/,(?![^(]*\))/).some(s => !A.clear(s));
   // a ring drawn with box-shadow (0 0 0 Npx), inset or not: its width and colour
   A.ring = cs => { if (cs.boxShadow === 'none') return null; for (const s of cs.boxShadow.split(/,(?![^(]*\))/)){ const c = (s.match(/rgba?\([^)]*\)|color\([^)]*\)|oklab\([^)]*\)|#[\da-f]+/i) || [''])[0]; const v = s.replace(c, '').replace('inset', '').trim().split(/\s+/).map(parseFloat); if (v.length >= 4 && !v[0] && !v[1] && !v[2] && v[3] > 0 && A.col(c) !== 'none') return { w:v[3], c:A.col(c), inset:/inset/.test(s) }; } return null; };
-  // a fill, a gradient's colours included (Clean draws its buttons' fills as gradients)
+  // a fill, a gradient's colours included (Studio draws its buttons' fills as gradients)
   A.fill = cs => { const bg = A.col(cs.backgroundColor); if (cs.backgroundImage === 'none' || !/gradient/.test(cs.backgroundImage)) return bg; const cs2 = [...new Set((cs.backgroundImage.match(/rgba?\([^)]*\)|color\([^)]*\)|oklab\([^)]*\)|#[\da-f]{3,8}/gi) || []).map(A.col))]; return (bg !== 'none' ? bg + ' + ' : '') + 'gradient ' + cs2.join(' → '); };
   A.bare = cs => A.col(cs.backgroundColor) === 'none' && cs.backgroundImage === 'none' && !A.shade(cs) && !(parseFloat(cs.borderTopWidth) > 0 && A.col(cs.borderTopColor) !== 'none');
   // the words of an element, as one box (or null when it has none on show)
   A.words = e => { const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, b = null; while ((n = tw.nextNode())){ if (!n.textContent.trim() || !A.vis(n.parentElement)) continue; const r = document.createRange(); r.selectNodeContents(n); for (const q of r.getClientRects()){ if (q.width < 1) continue; b = b ? { left:Math.min(b.left, q.left), right:Math.max(b.right, q.right), top:Math.min(b.top, q.top), bottom:Math.max(b.bottom, q.bottom) } : { left:q.left, right:q.right, top:q.top, bottom:q.bottom }; } } return b; };
   A.CTL = 'button,a[href],[role="button"],[role="tab"],[role="radio"]:not(input),[role="switch"],.pill,.ib,.chip,summary,select';
   A.FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),textarea,select,[contenteditable="true"],[role="combobox"],[role="textbox"]';
-  // the accent fill and Clean's ink button fill, to tell a primary button by its look
+  // the accent fill and Studio's ink button fill, to tell a primary button by its look
   const rs = getComputedStyle(document.documentElement);
   A.accent = [A.col(rs.getPropertyValue('--accent').trim()), A.col(rs.getPropertyValue('--btn-bg').trim())].filter(c => c && c !== 'none');
   // a control's kind: its classes first, then its look
@@ -215,7 +215,7 @@ function sample(){
     for (let i = 1; i < list.length; i++){ const a = list[i - 1].getBoundingClientRect(), b = list[i].getBoundingClientRect(); if (Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) > 3 || b.left < a.right - 1 || b.left - a.right > 32) continue; rec('buttons', 'side by side', 'side by side', fmt(b.left - a.right), list[i], `${kinds.get(list[i - 1])} + ${kinds.get(list[i])}`); } });
 
   /* cards: insets, inner boxes, heads and feet --------------------------------------------------------------------- */
-  const isClean = document.documentElement.dataset.style === 'clean';
+  const isStudio = document.documentElement.dataset.style === 'studio';
   cards.forEach(card => {
     const I = A.inner(card), cs = getComputedStyle(card), D = A.drawn(card); if (!D.length) return;
     const left = Math.min(...D.map(d => d.left)) - I.left, top = Math.min(...D.map(d => d.top)) - I.top, bottom = I.bottom - Math.max(...D.map(d => d.bottom));
@@ -340,7 +340,7 @@ function hoverCollect(sel){
 }
 function hoverLook(i){
   const A = window.__A, it = window.__c[i]; if (!it || !it.e.isConnected) return null; const e = it.e;
-  // (a fill is read with its gradient, so Clean's buttons, whose fills are gradients, show their hover)
+  // (a fill is read with its gradient, so Studio's buttons, whose fills are gradients, show their hover)
   const g = s => ({ bg:A.fill(s), bi:'', sh:A.shade(s) ? s.boxShadow : '', bd:parseFloat(s.borderTopWidth) ? `${A.px(s.borderTopWidth)}px ${A.col(s.borderTopColor)}` : '', tf:s.transform === 'none' ? '' : s.transform, rad:s.borderTopLeftRadius, op:s.opacity, col:A.col(s.color), w:s.width, h:s.height, trn:s.transition });
   const cs = getComputedStyle(e), r = e.getBoundingClientRect();
   const ps = k => { const s = getComputedStyle(e, k); return s.content !== 'none' && s.content !== 'normal' ? g(s) : null; };

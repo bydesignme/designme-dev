@@ -6,11 +6,11 @@ import { Icon, type IconName } from '../../lib/icons';
 import { avatarInk, Fold, Swap, Tip } from '../../lib/motion';
 import { usePopover } from '../../lib/popover';
 import '../../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../../lib/glide';
 import './profile-menu.css';
 
-/** The colour of a workspace's tile: the avatars' fills (white letters on blue, violet, red and pink). Clean draws every tile grey */
+/** The colour of a workspace's tile: the avatars' fills (white letters on blue, violet, red and pink). Studio draws every tile grey */
 export type ProfileMenuTint = 'pb' | 'pl' | 'pm' | 'pp' | 'pr' | 'py' | 'pk' | 'pt';
 
 /** The theme the menu's Theme row offers: follow the device, or always light or dark */

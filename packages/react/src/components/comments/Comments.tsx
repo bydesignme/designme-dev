@@ -5,7 +5,7 @@ import { useControllable } from '../../lib/hooks';
 import { Icon } from '../../lib/icons';
 import { Avatar, avatarInk, enter, Think, Tip, useGrow } from '../../lib/motion';
 import '../../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../../lib/glide';
 import './comments.css';
 

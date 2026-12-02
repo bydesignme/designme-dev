@@ -2,7 +2,7 @@
 
 > Message input with attachments, what to work on, a mode and dictation.
 
-Agent components / Conversation. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/composer
+Agent components / Conversation. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/composer
 
 ## Install
 
@@ -233,7 +233,7 @@ import { Icon, type IconName } from '../lib/icons';
 import { Spin, Swap, SwapIcon, Tip, useGrow } from '../lib/motion';
 import { focusMenu, menuStep } from '../lib/popover';
 import '../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../lib/glide';
 import './composer.css';
 

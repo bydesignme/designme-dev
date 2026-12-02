@@ -2,7 +2,7 @@
 
 > Jump anywhere or hand a task to the agent from one box.
 
-Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/command-palette
+Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/command-palette
 
 ## Install
 
@@ -34,8 +34,8 @@ A search box with a list of commands under it, grouped by heading, where a perso
 
 ### What it does
 
-- Filters `items` as you type, matching the letters of the query in order anywhere in the label, and marks the match in the accent: the query as one run where the label has it together, otherwise the letters it matched in order (in Clean, in the text colour a step heavier). As the list changes, rows that stay glide to their new places, new ones rise in and the ones that go fade where they were.
-- Lists commands under their `group` heading, each with an icon on a tile in its `tone` (blue, purple, green, orange, red, yellow, pink or teal, grey when left out; Clean draws every tile grey), an optional quiet `hint` after the label, and optional `keys` shown as keyboard chips.
+- Filters `items` as you type, matching the letters of the query in order anywhere in the label, and marks the match in the accent: the query as one run where the label has it together, otherwise the letters it matched in order (in Studio, in the text colour a step heavier). As the list changes, rows that stay glide to their new places, new ones rise in and the ones that go fade where they were.
+- Lists commands under their `group` heading, each with an icon on a tile in its `tone` (blue, purple, green, orange, red, yellow, pink or teal, grey when left out; Studio draws every tile grey), an optional quiet `hint` after the label, and optional `keys` shown as keyboard chips.
 - A grey highlight glides to the row the arrows or the pointer are on, and the keyboard chips on it turn white. The footer's key hints dip as you press ↑, ↓, Enter and Escape.
 - Adds an "Ask the agent" row at the end whenever the box has text, with the text in quotes and Enter shown while it is highlighted, which calls `onAsk` with that text.
 - Runs the highlighted command on click or Enter and calls `onRun` with it. The command's tile spins for a beat, then the footer says what ran on its left, beside the keys, or shows your own `status` text.
@@ -242,7 +242,7 @@ export function CommandPalette({ items, query, defaultQuery = '', onQueryChange,
   const kpT = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(kpT.current), []);
   const press = (k: string) => { setKp(k); clearTimeout(kpT.current); kpT.current = setTimeout(() => setKp(''), 140); };
-  // Clean's one hover: a highlight that glides from row to row (Clean hides the palette's own)
+  // Studio's one hover: a highlight that glides from row to row (Studio hides the palette's own)
   useHoverGlide(list, '.dm-cpl-i');
   const btns = useRef<(HTMLButtonElement | null)[]>([]);
   const id = useId(), reduce = useReducedMotion();

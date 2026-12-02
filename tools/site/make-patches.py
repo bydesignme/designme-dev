@@ -388,9 +388,10 @@ patch("""      c.querySelector('.comp-title').addEventListener('click', () => { 
 # ---------- restyle: Soft first, the site's pages in the sidebar, no saved list ----------
 # Soft is the style a first visit opens in; a visitor who picks Blueprint keeps it
 patch("""var st=localStorage.getItem("dmui-style");if(st)document.documentElement.setAttribute("data-style",st)""",
-      # until a visitor picks a style, the site opens in Clean, light or dark as their system is (owner, 2 Dec; was Soft for
-      # light and Blueprint for dark, 4 Nov)
-      """var st=localStorage.getItem("dmui-style")||"clean";if(st==="soft"||st==="mine")document.documentElement.setAttribute("data-style","soft");else if(st==="clean")document.documentElement.setAttribute("data-style","clean")""")
+      # until a visitor picks a style, the site opens in Soft, light or dark as their system is (owner, 2 Dec; it was Studio
+      # earlier that day, and Soft for light and Blueprint for dark from 4 Nov). A pick stored as "clean" (Studio's name until
+      # 2 Dec) is kept as "studio"
+      """var st=localStorage.getItem("dmui-style")||"soft";if(st==="clean"){st="studio";localStorage.setItem("dmui-style","studio")}if(st==="soft"||st==="mine")document.documentElement.setAttribute("data-style","soft");else if(st==="studio")document.documentElement.setAttribute("data-style","studio")""")
 # "Your theme" (st "mine") is Soft with a visitor's pasted shadcn/Tailwind v4 theme over the demos: build.js inlines the script
 # that applies it (tools/site/theme-bridge.js, previewScript) right after this one, so it is on before the page paints
 # the sidebar's call to action names what the agency builds, Astro first, for search (owner, 4 Nov)
@@ -467,9 +468,9 @@ patch("""Every week. Each release is listed in the """, """Often. Each release i
 patch("""Webflow and Framer exports are coming soon. Until then""",
       """Webflow and Framer exports are planned, and you can follow them on the <a href="#/roadmap">roadmap</a>. Until then""")
 patch("""Blueprint is technical and square with an orange accent, Soft is rounded with pastel colours, and both work in light and dark mode.""",
-      """Blueprint is technical and square with a lime accent, Soft is rounded and plush with a blue accent, and Clean is black, white and grey with fully round controls. All three work in light and dark mode. Until you pick one, the site follows your theme: light opens in Soft, dark in Blueprint.""")
-# three styles since Clean (owner, 17 Nov): the question names all three
-patch("""What are Blueprint and Soft?</span>""", """What are Blueprint, Soft and Clean?</span>""")
+      """Blueprint is technical and square with a lime accent, Soft is rounded and plush with a blue accent, and Studio is black, white and grey with fully round controls. All three work in light and dark mode. Until you pick one, the site follows your theme: light opens in Soft, dark in Blueprint.""")
+# three styles since Studio (owner, 17 Nov): the question names all three
+patch("""What are Blueprint and Soft?</span>""", """What are Blueprint, Soft and Studio?</span>""")
 patch("""Two visual styles for the same components.""", """Three visual styles for the same components.""")
 
 # ---------- a search from another page ----------
@@ -506,7 +507,7 @@ patch("""    function placeCodeBtns(){
     placeCodeBtns();""", """    const touch = matchMedia('(hover: none), (max-width: 640px)');
     const NAME = { anim:n => 'Animate ' + n, view:n => 'View the code of ' + n, copy:n => 'Copy the code of ' + n };
     function placeCodeBtns(){
-      const soft = /^(soft|clean)$/.test(root.getAttribute('data-style') || '');
+      const soft = /^(soft|studio)$/.test(root.getAttribute('data-style') || '');
       $$('.comp').forEach(c => {
         const btns = c.querySelector('.code-btns'); if (!btns) return;
         if (!btns._home){
@@ -898,10 +899,10 @@ patch(""".acc-sw{position:relative;width:28px;height:28px;flex:none;border-radiu
 patch(""".acc-sw[data-v="default"]{background:conic-gradient(#ff850d 0 50%,#116ff8 50% 100%)}
 html[data-style="soft"] .acc-sw[data-v="default"]{background:conic-gradient(#116ff8 0 50%,#ff850d 50% 100%)}""", """.acc-sw[data-v="default"]{background:#d4f84a}
 html[data-style="soft"] .acc-sw[data-v="default"]{background:#116ff8}
-html:not([data-style="soft"]) .acc-sw[data-v="#d4f84a"],html[data-style="soft"]:not([data-style="clean"]) .acc-sw[data-v="#116ff8"]{display:none}
-html[data-style="clean"] .acc-sw[data-v="default"]{background:#0a0a0a}
-html[data-style="clean"][data-theme="dark"] .acc-sw[data-v="default"]{background:#f5f5f5}
-@media (prefers-color-scheme: dark){html[data-style="clean"]:not([data-theme="light"]) .acc-sw[data-v="default"]{background:#f5f5f5}}""")
+html:not([data-style="soft"]) .acc-sw[data-v="#d4f84a"],html[data-style="soft"]:not([data-style="studio"]) .acc-sw[data-v="#116ff8"]{display:none}
+html[data-style="studio"] .acc-sw[data-v="default"]{background:#0a0a0a}
+html[data-style="studio"][data-theme="dark"] .acc-sw[data-v="default"]{background:#f5f5f5}
+@media (prefers-color-scheme: dark){html[data-style="studio"]:not([data-theme="light"]) .acc-sw[data-v="default"]{background:#f5f5f5}}""")
 patch("""const SW = [['default','Default',null],['#ff850d','Orange'],['#116ff8','Blue'],['#7c5cff','Violet'],['#e8366f','Rose'],['#12a150','Green'],['#0ea5a4','Teal']];""", """const SW = [['default','Default',null],['#d4f84a','Lime'],['#116ff8','Blue'],['#7c5cff','Violet'],['#e8366f','Rose'],['#12a150','Green'],['#0ea5a4','Teal'],['#ff850d','Orange']];""")
 
 # ---------- the logo: option 3, the blueprint of the wordmark ----------
@@ -993,7 +994,7 @@ patch("""    const LOG = [
 """, """    const LOG = [
       { v:'v1.2.0', d:'26 November 2026', t:'The launch', items:[
         ['new','designme.dev launches with 37 components, each in HTML, React and Astro. Add them with npx designme add, or with the shadcn CLI'],
-        ['new','Clean, a third style beside Blueprint and Soft: black, white and grey, with an ink primary button. All three come in light and dark'],
+        ['new','Studio, a third style beside Blueprint and Soft: black, white and grey, with an ink primary button. All three come in light and dark'],
         ['new','Four templates, whole apps made of the components: Sales CRM, Workflow editor, Dashboard builder and the new Whiteboard, in the sidebar under Templates'],
         ['improved','Toast holds a background job from start to finish: its glyph shows the work, its words and buttons change in place, its steps open inside it, and Close counts down',['Toast']],
         ['improved','designme.dev opens on a landing page, and the library moves to designme.dev/library'],
@@ -1025,7 +1026,7 @@ patch("""    const LOG = [
         ['new','Desktop, Tablet and Mobile previews on the pages of the full-screen components',['Agent harness','Automation canvas','Canvas toolbar','Event calendar','Kanban board','Rich text editor']],
         ['improved','Agents at work keep playing while your mouse rests on them, like Status pill, Thinking and Agent lanes'] ] },
       { v:'v0.14', d:'30 October 2026', t:'Design switches', items:[
-        ['new','A design switch on ten cards to try other designs of the same component. Classic stays the default and is what the CLI installs',['Agent tree','Eval results','Agent settings','Attachment tray','Agent lanes']],
+        ['new','A design switch on ten cards to try other designs of the same component. The first, Default, is what the CLI installs',['Agent tree','Eval results','Agent settings','Attachment tray','Agent lanes']],
         ['improved','No coloured glows: pulsing rings pulse in a neutral grey, and running bars and steps lose their coloured halos'],
         ['improved','Fields look the same everywhere: white with a quiet grey edge, a step stronger on focus',['Automation canvas','Set limit','Event calendar','Kanban board']] ] },
       { v:'v0.13', d:'29 October 2026', t:'Calmer fields and livelier demos', items:[
@@ -1092,7 +1093,7 @@ for a, b in [
 patch("""${it[2] ? `<span class="chg-links">${it[2].map(n => `<button class="chg-link" data-n="${n}">${n}</button>`).join('')}</span>` : ''}""",
       """${(it[2] || []).some(find) ? `<span class="chg-links">${it[2].filter(find).map(n => `<button class="chg-link" data-n="${n}">${n}</button>`).join('')}</span>` : ''}""")
 # the FAQ's Figma answer names the three styles
-patch("""with every component in Blueprint and Soft, light and dark mode and five accent colours""", """with every component in Blueprint, Soft and Clean, light and dark mode and five accent colours""")
+patch("""with every component in Blueprint and Soft, light and dark mode and five accent colours""", """with every component in Blueprint, Soft and Studio, light and dark mode and five accent colours""")
 # ---------- the roadmap at launch (owner, 26 Nov) ----------
 # its own list (used when the live one can't load) says what is true of the code: Kanban board and Rich text editor are built
 # but not live yet (tools/site/live.js), so they are planned, and the Figma library has all three styles
@@ -1389,7 +1390,7 @@ patch("""      $$('.acc-sw[data-v]').forEach(b => b.classList.toggle('on', b.dat
       $$('.acc-row').forEach(row => { const all = $$('.acc-sw[data-v]', row), sws = all.filter(b => !twin(b)), on = sws.find(b => b.dataset.v === cur) || sws[0]; all.forEach(b => { b.tabIndex = b === on ? 0 : -1; }); });""")
 patch("""    const pop = $('#acc-pop'), btn = $('#acc-btn');""", """    const pop = $('#acc-pop'), btn = $('#acc-btn');
     // the swatch the style hides, as its Default is the same colour
-    const twin = b => { const st = document.documentElement.getAttribute('data-style'); return st === 'clean' ? false : b.dataset.v === (st === 'soft' ? '#116ff8' : '#d4f84a'); };
+    const twin = b => { const st = document.documentElement.getAttribute('data-style'); return st === 'studio' ? false : b.dataset.v === (st === 'soft' ? '#116ff8' : '#d4f84a'); };
     document.addEventListener('keydown', e => {
       const b = e.target.closest && e.target.closest('.acc-row .acc-sw[data-v]'); if (!b) return;
       const sws = $$('.acc-sw[data-v]', b.parentElement).filter(x => !twin(x)), i = sws.indexOf(b);
@@ -1513,12 +1514,12 @@ patch("""</head>""", """<script>
 # Your theme is off the switch for now (owner, 18 Nov): its button is left out here and on the pages, and theme-bridge.js turns a
 # stored "mine" back into Soft; the bridge and its panel stay, for when it returns
 patch("""<span>Soft</span></button></div>""",
-      """<span>Soft</span></button><button data-v="clean"><svg class="ss-ic ss-pill" viewBox="0 0 256 256" aria-hidden="true"><rect x="24" y="76" width="208" height="104" rx="52" opacity="0.2"/><rect x="24" y="76" width="208" height="104" rx="52" fill="none" stroke="currentColor" stroke-width="16"/></svg><span>Clean</span></button></div>""")
+      """<span>Soft</span></button><button data-v="studio"><svg class="ss-ic ss-pill" viewBox="0 0 256 256" aria-hidden="true"><rect x="24" y="76" width="208" height="104" rx="52" opacity="0.2"/><rect x="24" y="76" width="208" height="104" rx="52" fill="none" stroke="currentColor" stroke-width="16"/></svg><span>Studio</span></button></div>""")
 patch("""const cur = root.getAttribute('data-style') || 'blueprint';""",
       """let cur = root.getAttribute('data-style') || 'blueprint';
     try { if (localStorage.getItem('dmui-style') === 'mine') cur = 'mine'; } catch(e) {}""")
 patch("""if (v === 'soft') root.setAttribute('data-style', 'soft'); else root.removeAttribute('data-style');""",
-      """if (v === 'soft' || v === 'mine') root.setAttribute('data-style', 'soft'); else if (v === 'clean') root.setAttribute('data-style', 'clean'); else root.removeAttribute('data-style');
+      """if (v === 'soft' || v === 'mine') root.setAttribute('data-style', 'soft'); else if (v === 'studio') root.setAttribute('data-style', 'studio'); else root.removeAttribute('data-style');
         if (window.dmTheme) window.dmTheme.apply(v === 'mine');""")
 patch("""    segInit(seg, v => {
       const restore = anchor();""",
@@ -1530,25 +1531,25 @@ patch("""    segInit(seg, v => {
 
 
 
-# ---------- Clean: a third style (owner, 17 Nov) ----------
-# Clean is a layer over Soft (monochrome, fully round, data-style="clean"). The switch above picks it; the site's own chrome
-# wears Soft's look in it (build.js rewrites the chrome's Soft selectors to reach Clean too), and wherever the site's script
-# asks "is this Soft?" Clean answers yes
+# ---------- Studio: a third style (owner, 17 Nov) ----------
+# Studio is a layer over Soft (monochrome, fully round, data-style="studio"). The switch above picks it; the site's own chrome
+# wears Soft's look in it (build.js rewrites the chrome's Soft selectors to reach Studio too), and wherever the site's script
+# asks "is this Soft?" Studio answers yes
 patch("""soft = r.getAttribute('data-style') === 'soft', t = r.getAttribute('data-theme');""",
-      """soft = /^(soft|clean)$/.test(r.getAttribute('data-style') || ''), t = r.getAttribute('data-theme');""")
+      """soft = /^(soft|studio)$/.test(r.getAttribute('data-style') || ''), t = r.getAttribute('data-theme');""")
 patch("""if (document.documentElement.getAttribute('data-style') === 'soft' && PH[name])""",
-      """if (/^(soft|clean)$/.test(document.documentElement.getAttribute('data-style') || '') && PH[name])""")
+      """if (/^(soft|studio)$/.test(document.documentElement.getAttribute('data-style') || '') && PH[name])""")
 patch("""const bp = document.documentElement.getAttribute('data-style') !== 'soft', M = MODES[""",
-      """const bp = !/^(soft|clean)$/.test(document.documentElement.getAttribute('data-style') || ''), M = MODES[""")
-patch("""      if (v === 'soft') b.animate([""", """      if (v === 'soft' || v === 'clean') b.animate([""")
+      """const bp = !/^(soft|studio)$/.test(document.documentElement.getAttribute('data-style') || ''), M = MODES[""")
+patch("""      if (v === 'soft') b.animate([""", """      if (v === 'soft' || v === 'studio') b.animate([""")
 patch("""(document.documentElement.getAttribute('data-style') === 'soft' ? 'Blue, the Soft default' :""",
-      """(document.documentElement.getAttribute('data-style') === 'clean' ? 'Ink, the Clean default' : document.documentElement.getAttribute('data-style') === 'soft' ? 'Blue, the Soft default' :""")
-# the card's stage in Clean is Clean's own stage grey (#f7f7f7, near-black #0a0a0a in dark), so a Clean card sits on the
+      """(document.documentElement.getAttribute('data-style') === 'studio' ? 'Ink, the Studio default' : document.documentElement.getAttribute('data-style') === 'soft' ? 'Blue, the Soft default' :""")
+# the card's stage in Studio is Studio's own stage grey (#f7f7f7, near-black #0a0a0a in dark), so a Studio card sits on the
 # ground it was designed on; the rest of the chrome stays Soft's
-patch("""<style id="accent-roles">""", """<style id="clean-chrome">
-:root[data-style="clean"]{--sh-stage:#f7f7f7}
-@media (prefers-color-scheme: dark){:root[data-style="clean"]:not([data-theme="light"]){--sh-stage:#0a0a0a}}
-:root[data-style="clean"][data-theme="dark"]{--sh-stage:#0a0a0a}
+patch("""<style id="accent-roles">""", """<style id="studio-chrome">
+:root[data-style="studio"]{--sh-stage:#f7f7f7}
+@media (prefers-color-scheme: dark){:root[data-style="studio"]:not([data-theme="light"]){--sh-stage:#0a0a0a}}
+:root[data-style="studio"][data-theme="dark"]{--sh-stage:#0a0a0a}
 </style>
 <style id="accent-roles">""")
 

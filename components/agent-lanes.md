@@ -2,7 +2,7 @@
 
 > Several agents working in parallel, each with its own lane and hand-offs.
 
-Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/agent-lanes
+Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/agent-lanes
 
 ## Install
 
@@ -368,7 +368,7 @@ export function AgentLanes({ lanes, title, seconds, paused, defaultPaused = fals
   const toneOf = (key: string) => hue(lanes.find(l => l.key === key));
   const head = title ?? (finished ? `All ${lanes.length} agents finished` : isPaused ? 'All agents paused' : `${lanes.length} agents working`);
   const total = lanes.reduce((n, l) => n + (l.steps ?? 3), 0), stepsDone = lanes.reduce((n, l) => n + Math.min(l.done ?? 0, l.steps ?? 3), 0);
-  // the line under the lanes (shown in Clean's foot strip): the hand-off under way, else what the agent at work last did,
+  // the line under the lanes (shown in Studio's foot strip): the hand-off under way, else what the agent at work last did,
   // and once the run is done, how it went
   const time = clock(seconds ?? counted), working = lanes.find(l => l.status === 'working'), did = working?.log?.[working.log.length - 1]?.text;
   const say = finished ? `Done in ${time} · ${total} steps · ${relayed.length} hand-off${relayed.length === 1 ? '' : 's'}`

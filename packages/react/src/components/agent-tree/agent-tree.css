@@ -15,7 +15,7 @@
    mark and trailing cost on the 16px column, with the row's hover fill reaching 8px out round it into the padding (owner,
    26 Nov: rows keep the head's and foot's columns); nothing in it grows or shrinks when it is pressed */
 .dm-atr :is(.dm-pill,.dm-ib):active{transform:none}
-:root:not([data-style="soft"],[data-style="clean"]) .dm-atr:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="clean"],[data-style="clean"] *)){--dm-atr-r:10;--dm-atr-cut:1}
+:root:not([data-style="soft"],[data-style="studio"]) .dm-atr:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){--dm-atr-r:10;--dm-atr-cut:1}
 .dm-atr.dm-bare{max-width:none;padding:0}
 .dm-atr-h{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--dm-s-3);padding:var(--dm-s-1) 0 var(--dm-s-3)}
 .dm-atr.dm-slim .dm-atr-h{display:none}
@@ -73,7 +73,7 @@
 /* its motion pieces (core's "motion pieces", 26 Nov): one highlight glides from row to row in Soft and Blueprint too (.mx-glide),
    in the rows' own hover fill; a press on a branch's chevron shows at once (.mx-press) */
 .dm-atr-tree.dm-mx-glide{--dm-hg-bg:color-mix(in srgb,var(--dm-fg) 5%,transparent)}
-:root[data-style="clean"] .dm-atr-tree.dm-mx-glide,:root [data-style="clean"] .dm-atr-tree.dm-mx-glide,:root [data-style="clean"].dm-atr-tree.dm-mx-glide{--dm-hg-bg:var(--dm-row)}
+:root[data-style="studio"] .dm-atr-tree.dm-mx-glide,:root [data-style="studio"] .dm-atr-tree.dm-mx-glide,:root [data-style="studio"].dm-atr-tree.dm-mx-glide{--dm-hg-bg:var(--dm-row)}
 .dm-atr-tg svg{width:12px;height:12px;transition:transform .32s var(--dm-ease)}
 .dm-atr-n[aria-expanded="false"]>.dm-atr-b .dm-atr-tg svg{transform:rotate(-90deg)}
 .dm-atr-sub{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--dm-muted)}
@@ -114,7 +114,7 @@
 /* the lines: one svg over the tree, under the marks. A grey rail and its tinted part under each parent, a branch to each
    child, and the bands on top */
 .dm-atr-ln{position:absolute;inset:0;z-index:1;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-:root:not([data-style="soft"],[data-style="clean"]) .dm-atr-ln:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="clean"],[data-style="clean"] *)){stroke-linejoin:miter}
+:root:not([data-style="soft"],[data-style="studio"]) .dm-atr-ln:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){stroke-linejoin:miter}
 .dm-atr-ln .dm-r{stroke:var(--dm-rail)}
 .dm-atr-ln .dm-on{stroke:var(--dm-atr-flow)}
 .dm-atr-ln .dm-bad{stroke:color-mix(in srgb,var(--dm-bad-mark) 70%,var(--dm-surface))}
@@ -146,26 +146,26 @@
   .dm-atr-g[data-drw] path{animation:none;stroke-dashoffset:0}
   .dm-atr-n[data-s="run"]>.dm-atr-b .dm-atr-sub{animation:none;background:none;color:var(--dm-fg);-webkit-text-fill-color:currentColor}
 }
-/* Clean (owner, 17 and 18 Nov): the tree keeps its colours (the accent where it runs, green ticks, agents' own colours, red for
+/* Studio (owner, 17 and 18 Nov): the tree keeps its colours (the accent where it runs, green ticks, agents' own colours, red for
    a failure); its rails are hairlines and the cost split is an off-white foot strip. Its content sits 16px in from every
    edge: the rows sit 8px in with 8px of their own, their hover concentric with the card's corners (22px = 14px + 8px) */
-:root[data-style="clean"] .dm-atr:not(.dm-bare),:root [data-style="clean"] .dm-atr:not(.dm-bare),:root [data-style="clean"].dm-atr:not(.dm-bare){padding:8px 8px 0}
-:root[data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-ct-mix,:root [data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-ct-mix,:root [data-style="clean"].dm-atr:not(.dm-bare) .dm-atr-ct-mix{margin-inline:8px}
-:root[data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-tree,:root [data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-tree,:root [data-style="clean"].dm-atr:not(.dm-bare) .dm-atr-tree{margin-inline:0}
-:root[data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-h,:root [data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-h,:root [data-style="clean"].dm-atr:not(.dm-bare) .dm-atr-h{padding:8px 8px 12px}
-:root[data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-b,:root [data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-b,:root [data-style="clean"].dm-atr:not(.dm-bare) .dm-atr-b{border-radius:calc(var(--dm-r-card) - 8px)}
-/* the rows take Clean's one hover, gliding from row to row, and the picked agent its stronger fill with no edge (owner, 21 Nov) */
-:root[data-style="clean"] .dm-atr-b,:root [data-style="clean"] .dm-atr-b,:root [data-style="clean"].dm-atr-b{transition:background-color var(--dm-t-fast) var(--dm-ease)}
-@media (hover:hover) and (pointer:fine){:root[data-style="clean"] :is(.dm-atr-b,.dm-atr-tg,.dm-atr-cm-crumb button):hover,:root [data-style="clean"] :is(.dm-atr-b,.dm-atr-tg,.dm-atr-cm-crumb button):hover,:root [data-style="clean"]:is(.dm-atr-b,.dm-atr-tg,.dm-atr-cm-crumb button):hover{background:var(--dm-row)}}
-@media (hover:hover) and (pointer:fine){:root[data-style="clean"] .dm-atr-cm-b:not(.dm-own):hover .dm-bg,:root [data-style="clean"] .dm-atr-cm-b:not(.dm-own):hover .dm-bg,:root [data-style="clean"].dm-atr-cm-b:not(.dm-own):hover .dm-bg{background-image:linear-gradient(var(--dm-row),var(--dm-row))}}
-:root[data-style="clean"] .dm-atr-n[aria-selected="true"]>.dm-atr-b,:root [data-style="clean"] .dm-atr-n[aria-selected="true"]>.dm-atr-b,:root [data-style="clean"].dm-atr-n[aria-selected="true"]>.dm-atr-b{background:var(--dm-row-on)}
-:root[data-style="clean"] .dm-atr-n[aria-selected="true"]:not(:focus-visible)>.dm-atr-b,:root [data-style="clean"] .dm-atr-n[aria-selected="true"]:not(:focus-visible)>.dm-atr-b,:root [data-style="clean"].dm-atr-n[aria-selected="true"]:not(:focus-visible)>.dm-atr-b{box-shadow:none}
-:root[data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-ask,:root [data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-ask,:root [data-style="clean"].dm-atr:not(.dm-bare) .dm-atr-ask{padding-bottom:5px}
-:root[data-style="clean"] .dm-atr-ln .dm-r,:root [data-style="clean"] .dm-atr-ln .dm-r,:root [data-style="clean"].dm-atr-ln .dm-r{stroke:var(--dm-line)}
-:root[data-style="clean"] .dm-atr-ln .dm-bad,:root [data-style="clean"] .dm-atr-ln .dm-bad,:root [data-style="clean"].dm-atr-ln .dm-bad{stroke:color-mix(in srgb,var(--dm-bad-mark) 55%,var(--dm-surface))}
-:root[data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-f,:root [data-style="clean"] .dm-atr:not(.dm-bare) .dm-atr-f,:root [data-style="clean"].dm-atr:not(.dm-bare) .dm-atr-f{margin:7px -8px 0;padding:calc(var(--dm-strip-y) + 5px) 16px;line-height:18px;background:var(--dm-strip);border-top-color:var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
+:root[data-style="studio"] .dm-atr:not(.dm-bare),:root [data-style="studio"] .dm-atr:not(.dm-bare),:root [data-style="studio"].dm-atr:not(.dm-bare){padding:8px 8px 0}
+:root[data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-ct-mix,:root [data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-ct-mix,:root [data-style="studio"].dm-atr:not(.dm-bare) .dm-atr-ct-mix{margin-inline:8px}
+:root[data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-tree,:root [data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-tree,:root [data-style="studio"].dm-atr:not(.dm-bare) .dm-atr-tree{margin-inline:0}
+:root[data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-h,:root [data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-h,:root [data-style="studio"].dm-atr:not(.dm-bare) .dm-atr-h{padding:8px 8px 12px}
+:root[data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-b,:root [data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-b,:root [data-style="studio"].dm-atr:not(.dm-bare) .dm-atr-b{border-radius:calc(var(--dm-r-card) - 8px)}
+/* the rows take Studio's one hover, gliding from row to row, and the picked agent its stronger fill with no edge (owner, 21 Nov) */
+:root[data-style="studio"] .dm-atr-b,:root [data-style="studio"] .dm-atr-b,:root [data-style="studio"].dm-atr-b{transition:background-color var(--dm-t-fast) var(--dm-ease)}
+@media (hover:hover) and (pointer:fine){:root[data-style="studio"] :is(.dm-atr-b,.dm-atr-tg,.dm-atr-cm-crumb button):hover,:root [data-style="studio"] :is(.dm-atr-b,.dm-atr-tg,.dm-atr-cm-crumb button):hover,:root [data-style="studio"]:is(.dm-atr-b,.dm-atr-tg,.dm-atr-cm-crumb button):hover{background:var(--dm-row)}}
+@media (hover:hover) and (pointer:fine){:root[data-style="studio"] .dm-atr-cm-b:not(.dm-own):hover .dm-bg,:root [data-style="studio"] .dm-atr-cm-b:not(.dm-own):hover .dm-bg,:root [data-style="studio"].dm-atr-cm-b:not(.dm-own):hover .dm-bg{background-image:linear-gradient(var(--dm-row),var(--dm-row))}}
+:root[data-style="studio"] .dm-atr-n[aria-selected="true"]>.dm-atr-b,:root [data-style="studio"] .dm-atr-n[aria-selected="true"]>.dm-atr-b,:root [data-style="studio"].dm-atr-n[aria-selected="true"]>.dm-atr-b{background:var(--dm-row-on)}
+:root[data-style="studio"] .dm-atr-n[aria-selected="true"]:not(:focus-visible)>.dm-atr-b,:root [data-style="studio"] .dm-atr-n[aria-selected="true"]:not(:focus-visible)>.dm-atr-b,:root [data-style="studio"].dm-atr-n[aria-selected="true"]:not(:focus-visible)>.dm-atr-b{box-shadow:none}
+:root[data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-ask,:root [data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-ask,:root [data-style="studio"].dm-atr:not(.dm-bare) .dm-atr-ask{padding-bottom:5px}
+:root[data-style="studio"] .dm-atr-ln .dm-r,:root [data-style="studio"] .dm-atr-ln .dm-r,:root [data-style="studio"].dm-atr-ln .dm-r{stroke:var(--dm-line)}
+:root[data-style="studio"] .dm-atr-ln .dm-bad,:root [data-style="studio"] .dm-atr-ln .dm-bad,:root [data-style="studio"].dm-atr-ln .dm-bad{stroke:color-mix(in srgb,var(--dm-bad-mark) 55%,var(--dm-surface))}
+:root[data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-f,:root [data-style="studio"] .dm-atr:not(.dm-bare) .dm-atr-f,:root [data-style="studio"].dm-atr:not(.dm-bare) .dm-atr-f{margin:7px -8px 0;padding:calc(var(--dm-strip-y) + 5px) 16px;line-height:18px;background:var(--dm-strip);border-top-color:var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
 /* Cost tree and Cost map have no foot strip, so the card keeps 16px under its last row too: Cost tree's rows bring 5px of
    their own, and Cost map's content sits 16px in from every edge, its key's marks in line with the title */
-:root[data-style="clean"] .dm-atr-ct:not(.dm-bare),:root [data-style="clean"] .dm-atr-ct:not(.dm-bare),:root [data-style="clean"].dm-atr-ct:not(.dm-bare){padding-bottom:7px}
-:root[data-style="clean"] .dm-atr-cm:not(.dm-bare),:root [data-style="clean"] .dm-atr-cm:not(.dm-bare),:root [data-style="clean"].dm-atr-cm:not(.dm-bare){padding:16px 16px 12px}
-:root[data-style="clean"] .dm-atr-cm:not(.dm-bare) .dm-atr-h,:root [data-style="clean"] .dm-atr-cm:not(.dm-bare) .dm-atr-h,:root [data-style="clean"].dm-atr-cm:not(.dm-bare) .dm-atr-h{padding:0}
+:root[data-style="studio"] .dm-atr-ct:not(.dm-bare),:root [data-style="studio"] .dm-atr-ct:not(.dm-bare),:root [data-style="studio"].dm-atr-ct:not(.dm-bare){padding-bottom:7px}
+:root[data-style="studio"] .dm-atr-cm:not(.dm-bare),:root [data-style="studio"] .dm-atr-cm:not(.dm-bare),:root [data-style="studio"].dm-atr-cm:not(.dm-bare){padding:16px 16px 12px}
+:root[data-style="studio"] .dm-atr-cm:not(.dm-bare) .dm-atr-h,:root [data-style="studio"] .dm-atr-cm:not(.dm-bare) .dm-atr-h,:root [data-style="studio"].dm-atr-cm:not(.dm-bare) .dm-atr-h{padding:0}

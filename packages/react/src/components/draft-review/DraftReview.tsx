@@ -6,7 +6,7 @@ import { Icon } from '../../lib/icons';
 import { Avatar, Fold, Spin, Swap, useGrow } from '../../lib/motion';
 import { usePopover } from '../../lib/popover';
 import '../../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../../lib/glide';
 import './draft-review.css';
 

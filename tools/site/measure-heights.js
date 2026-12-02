@@ -15,9 +15,9 @@ const BANDS = [['a', 1440], ['b', 1181], ['c', 961], ['d', 880], ['e', 834], ['f
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 // COMPS=agent-tree,toast measures just those components and keeps every other one from card-heights.json as it is
 const COMPS = process.env.COMPS ? process.env.COMPS.split(',') : null;
-// STYLES=clean measures just that style: the other styles' numbers for the components measured stay as they were, and the
+// STYLES=studio measures just that style: the other styles' numbers for the components measured stay as they were, and the
 // stage keeps the tallest of all of them
-const STYLES = process.env.STYLES ? process.env.STYLES.split(',') : ['bp', 'soft', 'clean'];
+const STYLES = process.env.STYLES ? process.env.STYLES.split(',') : ['bp', 'soft', 'studio'];
 const PLAY = 24000, EVERY = 200;
 
 const TYPES = { '.html':'text/html', '.js':'text/javascript', '.json':'application/json', '.css':'text/css', '.svg':'image/svg+xml', '.png':'image/png', '.woff2':'font/woff2' };
@@ -38,17 +38,17 @@ const serve = page => page.route('**/*', route => {
   const browser = await chromium.launch(process.env.PW_EXEC ? { executablePath: process.env.PW_EXEC } : {});
   const spill = [];
   // the stage keeps the tallest of the three styles; the component's own height is kept per style, so each sits centred
-  const out = {}, outHost = {}, outBp = {}, outClean = {};
+  const out = {}, outHost = {}, outBp = {}, outStudio = {};
   if (ONLY){
     const old = JSON.parse(fs.readFileSync(path.join(__dirname, 'card-heights.json'), 'utf8'));
     BANDS.forEach(([b], i) => { if (ONLY.includes(b)) return; const j = old.bands.findIndex(([ob, ow]) => ob === b && ow === BANDS[i][1]); if (j < 0) throw new Error(`band ${b} isn't in card-heights.json: measure it too`);
-      for (const [all, key] of [[out, 'heights'], [outHost, 'components'], [outBp, 'componentsBp'], [outClean, 'componentsClean']]) for (const id in old[key] || {}) (all[id] || (all[id] = {}))[b] = old[key][id][j]; });
+      for (const [all, key] of [[out, 'heights'], [outHost, 'components'], [outBp, 'componentsBp'], [outStudio, 'componentsStudio']]) for (const id in old[key] || {}) (all[id] || (all[id] = {}))[b] = old[key][id][j]; });
   }
   if (COMPS){
     const old = JSON.parse(fs.readFileSync(path.join(__dirname, 'card-heights.json'), 'utf8'));
     if (old.bands.map(x => x.join()).join() !== BANDS.map(x => x.join()).join()) throw new Error('card-heights.json has other bands: measure everything');
-    for (const [all, key] of [[out, 'heights'], [outHost, 'components'], [outBp, 'componentsBp'], [outClean, 'componentsClean']]) for (const id in old[key] || {}){
-      if (COMPS.includes(id) && (!process.env.STYLES || !(key === 'heights' || (key === 'components' && !STYLES.includes('soft')) || (key === 'componentsBp' && !STYLES.includes('bp')) || (key === 'componentsClean' && !STYLES.includes('clean'))))) continue;
+    for (const [all, key] of [[out, 'heights'], [outHost, 'components'], [outBp, 'componentsBp'], [outStudio, 'componentsStudio']]) for (const id in old[key] || {}){
+      if (COMPS.includes(id) && (!process.env.STYLES || !(key === 'heights' || (key === 'components' && !STYLES.includes('soft')) || (key === 'componentsBp' && !STYLES.includes('bp')) || (key === 'componentsStudio' && !STYLES.includes('studio'))))) continue;
       all[id] = Object.fromEntries(BANDS.map(([b], j) => [b, old[key][id][j]]));
     }
   }
@@ -119,13 +119,13 @@ const serve = page => page.route('**/*', route => {
     }, { PLAY, EVERY, COMPS });
     for (const [id, [h, hh, up, side]] of Object.entries(got)){
       if (up > 1 || side > 1) spill.push(`${id} at ${width}px in ${style}: ${up > 1 ? up + 'px above its top ' : ''}${side > 1 ? side + 'px past a side of its stage' : ''}`);
-      const o = out[id] || (out[id] = {}), host = style === 'bp' ? outBp : style === 'clean' ? outClean : outHost, oh = host[id] || (host[id] = {}); o[band] = Math.max(o[band] || 0, h); oh[band] = Math.max(oh[band] || 0, hh); }
+      const o = out[id] || (out[id] = {}), host = style === 'bp' ? outBp : style === 'studio' ? outStudio : outHost, oh = host[id] || (host[id] = {}); o[band] = Math.max(o[band] || 0, h); oh[band] = Math.max(oh[band] || 0, hh); }
     console.log(`${band} ${width}px ${style}: ${Object.keys(got).length} cards`);
     await page.close();
   }
   await browser.close();
   const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map(id => [id, BANDS.map(([b]) => o[id][b])]));
-  fs.writeFileSync(path.join(__dirname, 'card-heights.json'), JSON.stringify({ bands: BANDS, heights: sorted(out), components: sorted(outHost), componentsBp: sorted(outBp), componentsClean: sorted(outClean) }, null, 1) + '\n');
+  fs.writeFileSync(path.join(__dirname, 'card-heights.json'), JSON.stringify({ bands: BANDS, heights: sorted(out), components: sorted(outHost), componentsBp: sorted(outBp), componentsStudio: sorted(outStudio) }, null, 1) + '\n');
   console.log('wrote card-heights.json');
   if (spill.length) console.log('Reaching outside the component (check these fit their stage):\n  ' + spill.join('\n  '));
 })().catch(e => { console.error(e); process.exit(1); });

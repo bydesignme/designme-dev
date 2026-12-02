@@ -75,8 +75,8 @@
 
   /* The landing page (owner, 26 Nov): the same smiley button, bottom right at every width (24px in, 16px on phones), shown from
      load with a short fade and rise. It opens a small popover above it, in the motion pieces' .mx-pop manner
-     (it grows out of the button from a short blur and goes back into it quicker; no blur in Blueprint and Clean): who made the
-     library, Book a call (the landing page's own, square in Blueprint, a pill in Clean, a squircle rectangle in Soft) and the
+     (it grows out of the button from a short blur and goes back into it quicker; no blur in Blueprint and Studio): who made the
+     library, Book a call (the landing page's own, square in Blueprint, a pill in Studio, a squircle rectangle in Soft) and the
      email. The button opens and closes it; Escape, a click outside or the button put it away, and focus goes back to the
      button. The landing page has no sidebar shell, so the colours are the page's (--pg-*), and the motion the core's (--dm-*) */
   function landing(){
@@ -112,7 +112,7 @@
       + 'transition:opacity var(--dm-t-out,.16s) var(--dm-ease-io,ease),transform var(--dm-t-out,.16s) var(--dm-ease-io,ease),filter var(--dm-t-out,.16s) var(--dm-ease-io,ease),visibility 0s var(--dm-t-out,.16s)}'
       + '.dmf-lp.open .dmf-p{opacity:1;visibility:visible;transform:none;filter:none;'
       + 'transition:opacity calc(var(--dm-t-in,.36s) * .6) var(--dm-ease,ease),transform var(--dm-t-in,.36s) var(--dm-ease-pop,ease),filter calc(var(--dm-t-in,.36s) * .7) var(--dm-ease,ease),visibility 0s}'
-      + ':root[data-style="clean"] .dmf-p{border-radius:var(--dm-r-card,22px)}'
+      + ':root[data-style="studio"] .dmf-p{border-radius:var(--dm-r-card,22px)}'
       + '@supports (corner-shape:squircle){:root[data-style="soft"] .dmf-p{corner-shape:squircle;border-radius:var(--dm-r-card,24px)}}'
       // the dialog itself never shows a ring, so a screenshot shortcut's modifier keys after a click don't light it up; the
       // controls inside keep the quiet keyboard ring
@@ -131,7 +131,7 @@
       + '.dmf-p .dmf-book{height:36px;padding:0 16px;font-size:14px;text-decoration:none;gap:8px;border-radius:10px}'
       + '.dmf-p .dmf-book svg{width:14px;height:14px}'
       + '@supports (corner-shape:squircle){.dmf-p .dmf-book{corner-shape:squircle;border-radius:16px}}'
-      + ':root[data-style="clean"] .dmf-p .dmf-book{corner-shape:round;border-radius:var(--dm-r-pill,999px)}'
+      + ':root[data-style="studio"] .dmf-p .dmf-book{corner-shape:round;border-radius:var(--dm-r-pill,999px)}'
       + ':root[data-style="bp"] .dmf-p .dmf-book,:root:not([data-style]) .dmf-p .dmf-book{corner-shape:round;border-radius:0}'
       + '.dmf-p .dmf-book:focus-visible,.dmf-p .dmf-mail a:focus-visible{outline:2px solid var(--pg-line2);outline-offset:2px}'
       + '.dmf-p .dmf-mail{font-size:13px;line-height:20px;color:var(--pg-dim)}'

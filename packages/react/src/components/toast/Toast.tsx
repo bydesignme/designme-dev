@@ -40,7 +40,7 @@ export interface ToastData {
   glyph?: ReactNode;
   /** The job's steps. A chevron in the head opens them inside the toast */
   steps?: ToastStep[];
-  /** The footer's buttons, under a hairline (a strip in Clean), at the right. One or two: a secondary, then a primary */
+  /** The footer's buttons, under a hairline (a strip in Studio), at the right. One or two: a secondary, then a primary */
   actions?: ToastAction[];
   /** While `working`, shows Stop in the head in place of Close */
   onStop?: () => void;
@@ -112,7 +112,7 @@ export function DeckGlyph({ phase, slides = 12, made = 0, active, flagged, class
 /* ---------- motion: the style's own, read from its tokens ---------- */
 const REVEAL: Record<string, { part: Keyframe; ms: number; step: number; ease: string }> = {
   soft: { part: { opacity: 0, filter: 'blur(6px)', transform: 'translateY(8px)' }, ms: 760, step: 65, ease: 'cubic-bezier(.16,1,.3,1)' },
-  clean: { part: { opacity: 0, transform: 'translateY(6px)' }, ms: 560, step: 50, ease: 'cubic-bezier(.23,1,.32,1)' },
+  studio: { part: { opacity: 0, transform: 'translateY(6px)' }, ms: 560, step: 50, ease: 'cubic-bezier(.23,1,.32,1)' },
   bp: { part: { opacity: 0, transform: 'translateY(4px)' }, ms: 320, step: 45, ease: 'cubic-bezier(.65,0,.25,1)' }
 };
 const motionOf = (el: Element) => {

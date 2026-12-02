@@ -9,7 +9,7 @@ DM.def('date-picker', (r, c) => {
   // today is the real today: the calendar opens on its month and the quick picks and typed dates count from it
   const now = new Date(), TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate()); let view = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), sel = null;
   const g = $('.dpk-g', r), m = $('.dpk-m', r), val = $('.dpk-val', r), f = $('.dpk-f', r); let cursor = null;
-  // Clean's one hover: a neutral circle that glides from day to day (hoverGlide)
+  // Studio's one hover: a neutral circle that glides from day to day (hoverGlide)
   c.offs.push(hoverGlide($('.dpk-vp', r), '.dpk-d', { keep:'.s' }));
   val.classList.add('ph');
   const same = (a, b) => a && b && a.toDateString() === b.toDateString();
@@ -82,7 +82,7 @@ DM.def('segmented-control', (r, c) => {
   const uid = Math.random().toString(36).slice(2, 7);
   const seg = $('.sgc-seg', r), knob = $('.sgc-k', r), tabs = $$('[role="tab"]', seg), panel = $('.sgc-p', r), title = $('.sgc-r', r), root = $('.sgc', r) || r;
   root.dataset.v = 'cal';
-  // Clean's one hover: a highlight that glides from row to row in the list (a day's hover is its own circle)
+  // Studio's one hover: a highlight that glides from row to row in the list (a day's hover is its own circle)
   c.offs.push(hoverGlide(panel, '.sgc-lr'));
   let inner = $('.sgc-in', r);
   tabs.forEach(t => { t.id = `sgc-${t.dataset.v}-${uid}`; t.setAttribute('aria-controls', 'sgc-p-' + uid); });
@@ -187,7 +187,7 @@ DM.def('event-calendar', (r, c) => {
     const pr = panel.getBoundingClientRect(), er = el.getBoundingClientRect(), w = 248;
     let x = er.right - pr.left + 8; if (x + w > pr.width - 16) x = er.left - pr.left - w - 8; x = Math.max(16, x);
     let y = er.top - pr.top; y = Math.max(16, Math.min(y, pr.height - pop.offsetHeight - 24));
-    // (it scales and fades from the event's side, where Clean's popovers start)
+    // (it scales and fades from the event's side, where Studio's popovers start)
     pop.style.left = x + 'px'; pop.style.top = y + 'px'; pop.style.setProperty('--origin', (x > er.left - pr.left ? 'left' : 'right') + ' top');
     pop.classList.remove('open'); void pop.offsetWidth; pop.classList.add('open'); hideTip();
     $('.ecx-px', pop).onclick = closePop;

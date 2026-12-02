@@ -2,7 +2,7 @@
 
 > The agent's plan, notes, sources and edits, after it thinks.
 
-Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/reasoning-trail
+Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/reasoning-trail
 
 ## Install
 
@@ -35,11 +35,11 @@ Reasoning trail is a foldable record of how an agent worked through a task: its 
 ### What it does
 
 - It shows one of four views, picked with `view`: plan, notes, sources or edits. While `running` is true, a notes, sources or edits view with nothing in it yet says so ("No notes yet"); once it is done, a view with nothing in it falls back to the first one that has content.
-- Plan steps are done (a check and their `detail`), now (a pulse and "Working") or next (a grey dot and "Next"). In Clean they sit on a hairline rail that fills down as each step finishes: a green disc whose tick draws in, a turning ring for the step in hand and an outlined circle for the next.
+- Plan steps are done (a check and their `detail`), now (a pulse and "Working") or next (a grey dot and "Next"). In Studio they sit on a hairline rail that fills down as each step finishes: a green disc whose tick draws in, a turning ring for the step in hand and an outlined circle for the next.
 - Notes are plain lines, sources are file and link chips with tooltips, and edits list each file with its removed and added lines. Pass them as the agent makes them, so each view shows only what it has made so far. A source marked `reading` shimmers, as the header does, until you pass it without.
 - While `running` is true, the header shimmers and counts seconds, unless you pass `seconds`. `title` replaces the default header text.
 - Clicking the header, or pressing Enter or Space on it, folds the trail open or shut, controlled with `open` and `onOpenChange` or left to the component. Switching views grows or shrinks the open trail to its new height and plays the entrance again. A note, source or edit added to the view on screen comes in by itself, the trail grows to take it, and a row it lands above glides down to make room.
-- It sits flat in a chat thread by default, and `bare={false}` gives it a card of its own. In Clean it always has its card, which grows and shrinks with what it shows, and once `running` is false a foot strip sums the trail up: the plan steps done and how many sources and edits it has.
+- It sits flat in a chat thread by default, and `bare={false}` gives it a card of its own. In Studio it always has its card, which grows and shrinks with what it shows, and once `running` is false a foot strip sums the trail up: the plan steps done and how many sources and edits it has.
 
 ### Accessibility
 
@@ -108,9 +108,9 @@ const content = (r: Run): Pick<ReasoningTrailProps, 'notes' | 'sources' | 'edits
 export default function ReasoningTrailDemo() {
   const [run, setRun] = useState(START);
   const [view, setView] = useState<ReasoningTrailView>('plan');
-  // Clean's trail is a card that grows with each view instead (owner, 18 Nov: no room kept for a later state)
-  const box = useRef<HTMLDivElement>(null), [clean, setClean] = useState(false);
-  useIsoLayoutEffect(() => { setClean((box.current?.closest('[data-style]') as HTMLElement | null)?.dataset.style === 'clean'); }, []);
+  // Studio's trail is a card that grows with each view instead (owner, 18 Nov: no room kept for a later state)
+  const box = useRef<HTMLDivElement>(null), [studio, setStudio] = useState(false);
+  useIsoLayoutEffect(() => { setStudio((box.current?.closest('[data-style]') as HTMLElement | null)?.dataset.style === 'studio'); }, []);
   // the agent's own work: it carries on after the visitor takes over, and while the pointer rests on it
   useScript(async ({ wait }) => { for (const [ms, r] of BEATS) { await wait(ms); setRun(r); } });
   const running = run.done < PLAN.length;
@@ -120,7 +120,7 @@ export default function ReasoningTrailDemo() {
       {/* the preview keeps the room of its tallest view, finished, so the switcher under it stays put: a hidden copy of each
           view sits in the same grid cell, and the trail you see is centred in it */}
       <div ref={box} style={{ display: 'grid', width: '100%' }}>
-        {!clean && VIEWS.map(v => (
+        {!studio && VIEWS.map(v => (
           <div key={v} aria-hidden="true" inert style={{ gridArea: '1 / 1', visibility: 'hidden', pointerEvents: 'none' }}>
             <ReasoningTrail plan={plan} view={v} seconds={0} {...content(END)} />
           </div>
@@ -151,7 +151,7 @@ export default function ReasoningTrailDemo() {
 | `open` (optional) | `boolean` | Whether the trail is open. Leave it out to let the header toggle it |
 | `defaultOpen` (optional) | `boolean` |  |
 | `onOpenChange` (optional) | `(open: boolean) => void` |  |
-| `bare` (optional) | `boolean` | Sits flat in a chat thread (the default, as on designme.dev). Set false to give it a card of its own. In the Clean style it always has its card |
+| `bare` (optional) | `boolean` | Sits flat in a chat thread (the default, as on designme.dev). Set false to give it a card of its own. In the Studio style it always has its card |
 | `className` (optional) | `string` |  |
 
 ## Usage in Astro
@@ -169,7 +169,7 @@ It plays its demo; change `reasoning-trail.js` to show your own data. `data-styl
 
 **Does the trail come with Plan, Notes, Sources and Edits tabs?**
 
-No. The component shows whichever view you pass in `view`, and you supply the switcher. The designme.dev demo puts a segmented control under it. In Soft and Blueprint it keeps the room of the tallest view, so the control stays put as you switch; in Clean the card grows or shrinks to each view.
+No. The component shows whichever view you pass in `view`, and you supply the switcher. The designme.dev demo puts a segmented control under it. In Soft and Blueprint it keeps the room of the tallest view, so the control stays put as you switch; in Studio the card grows or shrinks to each view.
 
 **How do I show progress through the plan?**
 
@@ -232,7 +232,7 @@ export interface ReasoningTrailProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Sits flat in a chat thread (the default, as on designme.dev). Set false to give it a card of its own. In the Clean
+  /** Sits flat in a chat thread (the default, as on designme.dev). Set false to give it a card of its own. In the Studio
    *  style it always has its card */
   bare?: boolean;
   className?: string;
@@ -272,18 +272,18 @@ export function ReasoningTrail({ running = false, seconds, title, plan, notes, s
     e.preventDefault(); if (!e.repeat) setOpen(!isOpen);
   };
 
-  // Clean: the trail is a card that grows with what it holds (as grow() on designme.dev): its height follows its content,
+  // Studio: the trail is a card that grows with what it holds (as grow() on designme.dev): its height follows its content,
   // eased, as steps change, views switch and it folds. Soft and Blueprint keep their own sizing
-  const rootRef = useRef<HTMLDivElement>(null), growRef = useRef<HTMLDivElement>(null), [clean, setClean] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null), growRef = useRef<HTMLDivElement>(null), [studio, setStudio] = useState(false);
   useIsoLayoutEffect(() => {
     const el = rootRef.current, w = growRef.current;
-    if (!el || !w || (el.closest('[data-style]') as HTMLElement | null)?.dataset.style !== 'clean') return;
-    setClean(true);
+    if (!el || !w || (el.closest('[data-style]') as HTMLElement | null)?.dataset.style !== 'studio') return;
+    setStudio(true);
     el.classList.add('dm-growing'); const stop = growFit(el, w);
     return () => { stop(); el.classList.remove('dm-growing'); };
   }, []);
 
-  // in Clean, a step that has just finished draws its tick and the rail down into the next, which starts to turn: each
+  // in Studio, a step that has just finished draws its tick and the rail down into the next, which starts to turn: each
   // plays once, when the plan moves on
   const states = plan?.map(p => p.state) ?? [], key = states.join(), prev = useRef<string[] | null>(null);
   const [fresh, setFresh] = useState<{ done: number[]; now: number[] }>({ done: [], now: [] });
@@ -291,7 +291,7 @@ export function ReasoningTrail({ running = false, seconds, title, plan, notes, s
     const was = prev.current; prev.current = states; if (!was) return;
     setFresh({ done: states.flatMap((s, i) => s === 'done' && was[i] && was[i] !== 'done' ? [i] : []), now: states.flatMap((s, i) => s === 'now' && was[i] === 'next' ? [i] : []) });
   }, [key]);
-  // the foot strip that closes a finished trail in Clean: how much of the plan is done, and what the agent read and changed
+  // the foot strip that closes a finished trail in Studio: how much of the plan is done, and what the agent read and changed
   const doneN = states.filter(s => s === 'done').length, allDone = !!plan?.length && doneN === plan.length;
   const footL = plan?.length ? (allDone ? `All ${count(plan.length, 'step')} done` : `${doneN} of ${count(plan.length, 'step')} done`) : '';
   const footR = [sources?.length ? count(sources.length, 'source') : '', edits?.length ? count(edits.length, 'edit') : ''].filter(Boolean).join(' · ');
@@ -313,7 +313,7 @@ export function ReasoningTrail({ running = false, seconds, title, plan, notes, s
     a0?.cancel();
     const to = el.offsetHeight;
     seen.current = { sig, h: to };
-    if (!was || !isOpen || reduce || clean || !from || Math.abs(from - to) < 1 || !el.animate) return;
+    if (!was || !isOpen || reduce || studio || !from || Math.abs(from - to) < 1 || !el.animate) return;
     const cs = getComputedStyle(el), ms = parseFloat(cs.getPropertyValue('--dm-t')) * 1000 || 450;
     el.style.overflow = 'hidden';
     const a = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: ms, easing: cs.getPropertyValue('--dm-ease').trim() || 'ease' });

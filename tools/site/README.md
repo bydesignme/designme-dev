@@ -93,7 +93,7 @@ Then check the site locally before pushing:
 ```sh
 cd ../.. && python3 -m http.server 8790
 # open http://localhost:8790/library.html (the library) and http://localhost:8790/ (the landing page) in Blueprint, Soft
-# and Clean, light and dark, at desktop and phone widths
+# and Studio, light and dark, at desktop and phone widths
 ```
 
 Pushing `staging` deploys https://staging.designme-dev.pages.dev; `main` deploys https://designme.dev.

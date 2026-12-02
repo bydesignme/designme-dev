@@ -110,7 +110,7 @@ export function HealthScore({ account, label = 'Account health', period = '30 da
   const who = account.name ?? '';
   const [busy, setBusy] = useState<string | null>(null);
   const btn = useRef<HTMLButtonElement>(null), chip = useRef<HTMLSpanElement>(null), had = useRef(false);
-  // Clean's one hover: a highlight that glides from factor to factor
+  // Studio's one hover: a highlight that glides from factor to factor
   const factorsRef = useRef<HTMLDivElement>(null);
   useHoverGlide(factorsRef, '.dm-hsc-t');
   const [width, setWidth] = useState<number | undefined>();

@@ -121,12 +121,12 @@
   const peopleOf = i => Array.from({ length:2 + i % 2 }, (_, k) => ({ n:FN[(i * 3 + k * 7) % FN.length] + ' ' + LN_[(i * 5 + k * 3) % LN_.length], r:ROLE[(i + k * 3) % ROLE.length] }));
   const ini = n => n.split(' ').map(w => w[0]).join('');
   // a customer's people: their initials (the team has photos), on a vivid fill picked by their name so it never changes, one of
-  // the avatar colours that carry white letters (blue, violet, pink); Clean keeps them monochrome (elevation pass, 19 Nov)
+  // the avatar colours that carry white letters (blue, violet, pink); Studio keeps them monochrome (elevation pass, 19 Nov)
   const AVN = ['b', 'l', 'k'];
   const avn = (n, cls = '') => { const h = AVN[[...n].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 3];
     return `<span class="av crm-avn${cls ? ' ' + cls : ''}" style="--crm-avc:var(--dm-av-${h});--crm-avi:var(--dm-av-${h}-ink)" aria-hidden="true">${ini(n)}</span>`; };
   // an account's tile: its initial on its own vivid colour, the same wherever the account shows (the table, the panel, the board,
-  // the inbox, menus and Jump to); seven of the avatar pairs with their own letter colour, red left for errors. Clean keeps them
+  // the inbox, menus and Jump to); seven of the avatar pairs with their own letter colour, red left for errors. Studio keeps them
   // monochrome (elevation pass, 19 Nov)
   const ACS = ['b', 'l', 'm', 'p', 'y', 'k', 't'];
   const acs = c => { const h = ACS[(c.i * 3) % 7]; return `--crm-ac:var(--dm-av-${h});--crm-ai:var(--dm-av-${h}-ink)`; };

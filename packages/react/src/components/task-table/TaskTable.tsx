@@ -70,7 +70,7 @@ const ACTIONS: { key: TaskAction; label: string; icon: 'pause' | 'refresh' | 'x'
 ];
 const ago = (m: number) => (m ? m + 'm ago' : 'Just now');
 
-/** A small sketch of the table's rows for the empty note: a soft card in Soft, Clean's white card in Clean; Blueprint keeps
+/** A small sketch of the table's rows for the empty note: a soft card in Soft, Studio's white card in Studio; Blueprint keeps
  *  its mark */
 const ART = <span className="dm-ttx-em-art" aria-hidden="true">{[0, 1, 2].map(i => <span key={i} className="dm-r"><i className="dm-t" /><i className="dm-l" /></span>)}</span>;
 

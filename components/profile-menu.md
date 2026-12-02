@@ -2,7 +2,7 @@
 
 > The account menu behind an avatar: switch workspace, theme, shortcuts and sign out.
 
-App basics / Collaboration. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/profile-menu
+App basics / Collaboration. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/profile-menu
 
 ## Install
 
@@ -35,7 +35,7 @@ Profile menu is the account menu that opens from an avatar in an app's top bar. 
 ### What it does
 
 - The menu opens under the avatar, lined up with its right edge, and starts with the person's name and email. It opens over the room the component keeps for it under the bar, so the bar never moves as it opens and closes, and the menu is never cut off.
-- The workspaces are a group of radio items, each with its tile, a name and a quiet `detail` like "Free, 3 members". The tile is the workspace's initial on its `tint`, one of the avatars' fills with its own ink (white on blue, violet, red and pink); in Clean every tile is grey. The current one is checked; picking another closes the menu and the bar crossfades to its name.
+- The workspaces are a group of radio items, each with its tile, a name and a quiet `detail` like "Free, 3 members". The tile is the workspace's initial on its `tint`, one of the avatars' fills with its own ink (white on blue, violet, red and pink); in Studio every tile is grey. The current one is checked; picking another closes the menu and the bar crossfades to its name.
 - The Theme row shows its label and a small three-way choice in the row, three icons on the segmented control's grey track: a monitor for System, a sun for Light and the moon for Dark, each named by a tooltip, with the knob sliding to the pick. System follows the device. The menu stays open after a pick, so the change shows where it was made. It reports the pick through `onThemeChange`; applying the theme is up to you.
 - Keyboard shortcuts shows its key, ?, and opens a short list under the bar. Pressing ? anywhere in the component opens and closes the same list. By default it lists the keys the menu itself answers to.
 - Sign out swaps the avatar for a Sign in button, which swaps it back. `note` says what just changed, like "Switched to Acme Labs", to screen readers only: the bar and the menu already show it, so there is no line of text under the bar.
@@ -167,11 +167,11 @@ import { Icon, type IconName } from '../lib/icons';
 import { avatarInk, Fold, Swap, Tip } from '../lib/motion';
 import { usePopover } from '../lib/popover';
 import '../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../lib/glide';
 import './profile-menu.css';
 
-/** The colour of a workspace's tile: the avatars' fills (white letters on blue, violet, red and pink). Clean draws every tile grey */
+/** The colour of a workspace's tile: the avatars' fills (white letters on blue, violet, red and pink). Studio draws every tile grey */
 export type ProfileMenuTint = 'pb' | 'pl' | 'pm' | 'pp' | 'pr' | 'py' | 'pk' | 'pt';
 
 /** The theme the menu's Theme row offers: follow the device, or always light or dark */

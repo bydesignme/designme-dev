@@ -2,7 +2,7 @@
 // The landing page at / (owner, 19 Nov): what designme.dev is, shown with the components themselves. The library it leads to is
 // at /library (tools/site builds it as library.html). A full-width page with the site's header and footer and no sidebar.
 // Sections, in order (owner, 19 Nov, after AlignUI, BoardUI and AffectUI: "I told you what to change from the references"):
-//   hero      centred: the title, one short line, Browse the library and Read the docs
+//   hero      on the content's left edge (owner, 2 Dec): the title, one short line, Browse the library and Read the docs
 //   bento     right under it, on the page itself: twelve of the most distinctive components playing live, each its own card
 //             in one of three stacks (two from 1100px, one below). Each card keeps the room its component takes at its tallest
 //             (tools/site/bento-heights.json), and the component grows and shrinks in the middle of it, so no card moves the
@@ -11,7 +11,7 @@
 //   screens   the two templates, whole apps made of the components, live in one frame on the site's grey, with a switch
 //   wall      every component, as rows of pictures that drift in turn left and right across the site's grey, fading out at
 //             both sides, each linking to its page, with Browse the library and GitHub
-//   styles    one stage with the same live component in Blueprint, Soft and Clean side by side, cut into slices by two
+//   styles    one stage with the same live component in Blueprint, Soft and Studio side by side, cut into slices by two
 //             handles to drag; under it one switch, the styles and the stage's light or dark, and the picked one's line and
 //             its <html>; left alone on screen it shows each style in turn
 //   install   the CLI in HTML, React or Astro and the shadcn CLI, then an editor of what it writes: each file, its first
@@ -37,10 +37,6 @@ const comp = reg => { const c = COMPONENTS.find(x => x.reg === reg); if (!c) thr
 const total = COMPONENTS.length;
 const nOf = g => SECTIONS.filter(s => s.grp === g).reduce((n, s) => n + s.cards.length, 0);
 const nAgent = nOf('agent'), nBasics = nOf('basics');
-// the release the hero's label names: the newest entry of the changelog (tools/site/make-patches.py writes the library's LOG),
-// so the label stays true as releases are added. A trailing .0 is left off (v1.2.0 reads v1.2)
-const RELEASE = (() => { const m = fs.readFileSync(path.join(ROOT, 'tools/site/make-patches.py'), 'utf8').match(/const LOG = \[[\s\S]*?\{ v:'(v\d+\.\d+(?:\.\d+)?)'/);
-  if (!m) throw new Error('landing: no release found in the changelog (make-patches.py LOG)'); return m[1].replace(/\.0$/, ''); })();
 
 // each stage is as tall as its component gets in the style on screen (measure-heights.js measures each style: components is
 // Soft), with its padding above and below, so the component sits in the middle and nothing below the stage moves while it
@@ -49,7 +45,7 @@ const RELEASE = (() => { const m = fs.readFileSync(path.join(ROOT, 'tools/site/m
 // 1099px, the most the library measured where its cards were at least as wide (band a, then c to i: b is the library's tight
 // two-up band). On a phone the stages are as wide as the library's, so each band is its own
 const MEASURED = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/site/card-heights.json'), 'utf8'));
-const KEYS = { soft:'components', bp:'componentsBp', clean:'componentsClean' }, PAD = 48;
+const KEYS = { soft:'components', bp:'componentsBp', studio:'componentsStudio' }, PAD = 48;
 const ROOMY = BANDS.map(([b, w], i) => ({ b, w, i })).filter(x => x.w > 640 && x.b !== 'b'), PHONE = BANDS.map(([b, w], i) => ({ b, w, i })).filter(x => x.w <= 640);
 const heights = (c, style) => {
   const r = (MEASURED[KEYS[style]] || {})[c.v2], soft = MEASURED.components[c.v2];
@@ -64,7 +60,7 @@ const SW = c => /class="[^"]*(?<![\w-])dm(?![\w-])/.test(c.html.html) ? 40 : 0;
 const stageVars = (c, pad = PAD, same = false) => Object.keys(KEYS).flatMap(st => { const r = same ? BANDS.map((x, i) => Math.max(...Object.keys(KEYS).map(k => heights(c, k)[i]))) : heights(c, st), add = 2 * pad + SW(c) + 4;
   return [`--lh-${st}:${Math.max(...ROOMY.map(x => r[x.i])) + add}px`, ...PHONE.map(x => `--lh-${st}-${x.b}:${r[x.i] + add}px`)]; }).join(';');
 // Blueprint draws when <html> has no data-style; each phone band applies from its own width up to the next one's
-const pick = sfx => `.lp-demo{--lh:var(--lh-bp${sfx})}:root[data-style="soft"] .lp-demo{--lh:var(--lh-soft${sfx})}:root[data-style="clean"] .lp-demo{--lh:var(--lh-clean${sfx})}`;
+const pick = sfx => `.lp-demo{--lh:var(--lh-bp${sfx})}:root[data-style="soft"] .lp-demo{--lh:var(--lh-soft${sfx})}:root[data-style="studio"] .lp-demo{--lh:var(--lh-studio${sfx})}`;
 const bandCss = [pick(''), ...PHONE.map((x, k) => `@media (max-width:${(k ? PHONE[k - 1].w : 641) - 1}px){${pick('-' + x.b)}}`), '.lp-demo{min-height:var(--lh)}'].join('\n');
 // the bento's cards: each keeps the room its component takes at its tallest while it plays, at the card's own width in the
 // style on screen (tools/site/measure-bento.js samples them on this page, each band at its narrowest width), with 4px to
@@ -74,7 +70,7 @@ const BENTO_H = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/site/bento-hei
 const bentoVars = c => Object.keys(KEYS).flatMap(st => { const r = (BENTO_H[st] || {})[c.reg];
   if (!r || r.length !== BENTO_H.bands.length) throw new Error(`landing: no bento height for ${c.reg} in ${st}: run tools/site/measure-bento.js`);
   return BENTO_H.bands.map(([b], i) => `--bh-${st}-${b}:${r[i] + 4}px`); }).join(';');
-const pickB = b => `.lp-bc{--bh:var(--bh-bp-${b})}:root[data-style="soft"] .lp-bc{--bh:var(--bh-soft-${b})}:root[data-style="clean"] .lp-bc{--bh:var(--bh-clean-${b})}`;
+const pickB = b => `.lp-bc{--bh:var(--bh-bp-${b})}:root[data-style="soft"] .lp-bc{--bh:var(--bh-soft-${b})}:root[data-style="studio"] .lp-bc{--bh:var(--bh-studio-${b})}`;
 const bentoCss = BENTO_H.bands.map(([b], i) => i ? `@media (max-width:${BENTO_H.bands[i - 1][1] - 1}px){${pickB(b)}}` : pickB(b)).join('\n');
 
 // the bento: the library's most distinctive components, each its own card on the page (owner, 19 Nov: "the component is the
@@ -93,7 +89,7 @@ const bentoCss = BENTO_H.bands.map(([b], i) => i ? `@media (max-width:${BENTO_H.
 // picker and Terminal stream change height by 110 to 340px as they play and are left out. Run cost sits in the first, wider
 // stack, where its Raise cap button has room. Sampled for 60 seconds at 1440 with every card in view, the three stacks' feet
 // were within about 45px of each other half of the time and 80px nine times in ten in Soft and Blueprint (their average
-// bottoms within 25px), and about 70px and 113px in Clean, whose taller Knowledge sources and Scheduled runs lift the third stack.
+// bottoms within 25px), and about 70px and 113px in Studio, whose taller Knowledge sources and Scheduled runs lift the third stack.
 // Knowledge sources, Plan review, Inline text diff, Agent lanes and Scheduled runs each still move by 35 to 90px as they play,
 // so no choice of these twelve keeps the feet within 24px all the time. Since 26 Nov each card keeps the room its component
 // takes at its tallest, with the component centred in it, and the stacks end level, so these moves stay inside their cards
@@ -142,7 +138,7 @@ const HERO = comp('permission-gate');
 const STYLES = [
   ['bp', 'Blueprint', 'Square corners, hairline edges and a lime accent, like a technical sheet.', '<html>'],
   ['soft', 'Soft', 'Rounded, plush surfaces with a blue accent.', '<html data-style="soft">'],
-  ['clean', 'Clean', 'Black, white and grey, with fully round controls. Data keeps its colours.', '<html data-style="clean">'],
+  ['studio', 'Studio', 'Black, white and grey, with fully round controls. Data keeps its colours.', '<html data-style="studio">'],
 ];
 
 // what `npx designme add <name>` writes, read from the registry the CLI reads (packages/designme/bin/designme.js): the
@@ -216,7 +212,7 @@ const FAQ = [
   ['Do I need Tailwind or shadcn/ui?', 'No. The components bring their own CSS. If your project uses shadcn/ui or Tailwind v4, the theme bridge (--theme-bridge) gives them your theme, and the shadcn CLI can add any of them.'],
   ['Will their CSS clash with mine?', 'No. Every CSS variable starts with --dm-, and in React every class and animation name starts with dm- too, so nothing meets your own names.'],
   ['Are they accessible?', 'They come with ARIA roles and labels, live regions for what the agent is doing, keyboard support in most components, tap areas on touch screens, and reduced motion.'],
-  ['What are Blueprint, Soft and Clean?', 'Three styles for the same components: Blueprint is technical and square with a lime accent, Soft is rounded with a blue accent, and Clean is black, white and grey with fully round controls. Each has a light and a dark theme. In your project, data-style on <html> picks one.'],
+  ['What are Blueprint, Soft and Studio?', 'Three styles for the same components: Blueprint is technical and square with a lime accent, Soft is rounded with a blue accent, and Studio is black, white and grey with fully round controls. Each has a light and a dark theme. In your project, data-style on <html> picks one.'],
   ['Can AI coding tools use it?', 'Yes. Every component and docs page has a Markdown copy at its address plus .md, and llms.txt lists every component with its install command. The Using with AI page in the docs has prompts to start from.'],
   ['Is there a Figma file?', 'It is in progress on the roadmap. Leave your email in the library and you will get it when it lands.'],
   ['Who made it?', 'DesignMe, a design and development studio working with startups and enterprises. If you want help building your product, book a call.'],
@@ -284,13 +280,13 @@ const jsonld = [
       html:has(.lp){scroll-behavior:auto}
       /* one rhythm for the whole page: sections 160px apart (120px on a tablet, 96px on a phone), everything else on the 4px
          scale; one family of corners (r1 for fields and rows, r2 for tiles, windows and frames, r3 for backdrops): Soft's
-         plush and squircled, Clean's a little rounder and never squircled, and Blueprint keeps the site's rounded page
-         around its square components, as on a component page; one easing, Clean's */
-      /* one radius for every panel and card (owner, 26 Nov: "all these have different corner radius on clean"): the big stages
+         plush and squircled, Studio's a little rounder and never squircled, and Blueprint keeps the site's rounded page
+         around its square components, as on a component page; one easing, Studio's */
+      /* one radius for every panel and card (owner, 26 Nov: "all these have different corner radius on studio"): the big stages
          (--lp-r3) take the components' own card radius (--dm-r-card), as do the windows (--lp-r2), so a demo card inside a stage
          and the stage share one corner */
       .lp{--lp-sec:160px;--lp-ease:cubic-bezier(.23,1,.32,1);--lp-r1:10px;--lp-r2:16px;--lp-r3:var(--lp-r2);--lp-hair:color-mix(in srgb,var(--pg-line2) 50%,transparent)}
-      :root[data-style="clean"] .lp{--lp-r1:var(--dm-r-in);--lp-r2:var(--dm-r-card)}
+      :root[data-style="studio"] .lp{--lp-r1:var(--dm-r-in);--lp-r2:var(--dm-r-card)}
       @supports (corner-shape:squircle){
         :root[data-style="soft"] .lp{--lp-r1:16px;--lp-r2:var(--dm-r-card)}
         :root[data-style="soft"] :is(.lp-bg,.lp-win,.lp-show,.lp-show .dvf-dev:not(.mobile),.lp-wt,.lp-wp,.lp-wt img,.lp-wl,.lp-line){corner-shape:squircle}
@@ -299,11 +295,11 @@ const jsonld = [
       .lp code{font:500 12.5px/1.4 var(--pg-mono);font-variant-ligatures:none;background:var(--pg-chip);padding:1px 5px;border-radius:5px;color:var(--pg-fg)}
       .lp-ar{display:block;width:14px;height:14px;flex:none}
 
-      /* ---- hero: centred, the words and the two buttons ---- */
-      .lp-hero{padding-top:120px;text-align:center}
+      /* ---- hero: on the content's left edge at every width (owner, 2 Dec), the words and the two buttons ---- */
+      .lp-hero{padding-top:120px;text-align:left}
       /* the page's title: the page-title exception to the type rule (.pg-h1) */
-      .pg-h1.lp-h1{max-width:920px;margin:0 auto;font-size:clamp(36px,4.4vw,64px);line-height:1.04;font-weight:500;letter-spacing:-.04em;text-wrap:balance}
-      .lp-lead{margin:24px auto 0;max-width:640px;font-size:14px;line-height:1.65;color:var(--pg-dim);text-wrap:balance}
+      .pg-h1.lp-h1{max-width:920px;margin:0;font-size:clamp(36px,4.4vw,64px);line-height:1.04;font-weight:500;letter-spacing:-.04em;text-wrap:balance}
+      .lp-lead{margin:24px 0 0;max-width:640px;font-size:14px;line-height:1.65;color:var(--pg-dim);text-wrap:balance}
       /* the lead in two lines, the first the longer (owner, 26 Nov); where one no longer fits (phones), each balances over two */
       .lp-lead .lp-ln{display:block;text-wrap:balance}
       /* on phones the lead is two lines too (owner, 2 Dec: "we only do two lines at a time"): a shorter wording that fits two */
@@ -311,39 +307,11 @@ const jsonld = [
       @media (max-width:640px){.lp-lead{max-width:none}.lp-lead-d{display:none}.lp-lead-m{display:inline}}
       .lp-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
       /* the hero's tiles (owner, 26 Nov): a field of small square tiles behind the bento's components only, which flick on in
-         the accent's palest tints as a ripple travels through them (Clean: greys), faded out at its top and foot. One canvas, drawn per frame at the display's rate with time-based motion, only while on screen and the tab is
+         the accent's palest tints as a ripple travels through them (Studio: greys), faded out at its top and foot. One canvas, drawn per frame at the display's rate with time-based motion, only while on screen and the tab is
          shown; a still frame with reduced motion. Flat: no glow, no blur. .lp is isolated so the canvas sits under all of it */
       .lp{position:relative;isolation:isolate}
       .lp-tiles{position:absolute;left:0;top:0;z-index:-1;width:100%;height:0;pointer-events:none;display:block}
-      /* the release label over the title (owner, 26 Nov): a pill to the changelog, the version in a chip, in the accent's tints
-         (Blueprint's lime, square; Clean monochrome), with a glowing light that travels round its edge (.lp-spark, sparks on a canvas
-         outline, so it keeps one speed all the way round). The light runs only while the label is on screen, never with
-         reduced motion, and is a line in the label's own colour: no glow, no shadow */
-      .lp-rel{--rel-bg:color-mix(in srgb,var(--dm-accent) 8%,var(--pg-bg));--rel-bg-h:color-mix(in srgb,var(--dm-accent) 12%,var(--pg-bg));--rel-line:color-mix(in srgb,var(--dm-accent) 22%,transparent);--rel-chip:color-mix(in srgb,var(--dm-accent) 15%,var(--pg-bg));--rel-fg:var(--dm-accent-fg);--rel-chip-fg:var(--dm-accent-fg);--rel-beam:var(--dm-accent-mark);
-        position:relative;display:inline-flex;align-items:center;gap:8px;max-width:100%;height:32px;margin:0 0 24px;padding:0 12px 0 4px;box-sizing:border-box;border-radius:999px;background:var(--rel-bg);box-shadow:inset 0 0 0 1px var(--rel-line);color:var(--rel-fg);font-size:13px;font-weight:500;line-height:1;letter-spacing:-.006em;text-decoration:none;white-space:nowrap;vertical-align:top;transition:background-color .22s var(--lp-ease)}
-      .lp-rel:hover{background:var(--rel-bg-h)}
-      .lp-rel:focus-visible{outline:2px solid var(--pg-line2);outline-offset:2px}
-      .lp-rel-v{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:inherit;background:var(--rel-chip);color:var(--rel-chip-fg)}
-      /* Soft's version chip: white with a half-strength hairline in light, a step lighter in dark (owner, 26 Nov) */
-      :root[data-style="soft"] .lp-rel-v{background:var(--pg-bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rel-line) 50%,var(--pg-line2))}
-      :root[data-style="soft"][data-theme="dark"] .lp-rel-v{background:color-mix(in srgb,var(--dm-accent) 26%,var(--pg-bg));box-shadow:none}
-      @media (prefers-color-scheme:dark){:root[data-style="soft"]:not([data-theme="light"]) .lp-rel-v{background:color-mix(in srgb,var(--dm-accent) 26%,var(--pg-bg));box-shadow:none}}
-      .lp-rel-t{overflow:hidden;text-overflow:ellipsis}
-      .lp-rel .lp-ar{margin-left:-2px;transition:transform .22s var(--lp-ease)}
-      .lp-rel:hover .lp-ar{transform:translateX(2px)}
-      /* the light (owner, 26 Nov: "lighter, not darker ... more like a particle effect, almost as if it's glowing"): a bright head
-         with a soft neutral bloom and a short trail of fine sparks that twinkle and fade, a few drifting a hair off the edge,
-         drawn on a canvas a little larger than the label. White-based in every style (a pale tint of the accent at most) */
-      .lp-spark{position:absolute;left:-16px;top:-16px;width:calc(100% + 32px);height:calc(100% + 32px);pointer-events:none}
-      /* Blueprint: square, on its lime; the version on the solid accent */
-      :root[data-style="bp"] .lp-rel,:root:not([data-style]) .lp-rel{--rel-bg:color-mix(in srgb,var(--dm-accent) 16%,var(--pg-bg));--rel-bg-h:color-mix(in srgb,var(--dm-accent) 26%,var(--pg-bg));--rel-line:color-mix(in srgb,var(--dm-accent-mark) 30%,transparent);--rel-chip:var(--dm-accent);--rel-chip-fg:var(--dm-on-accent);border-radius:0}
-      /* Clean: monochrome, a step off the page (darker in light, lighter in dark) */
-      :root[data-style="clean"] .lp-rel{--rel-bg:var(--pg-bg);--rel-bg-h:var(--pg-soft);--rel-line:var(--pg-line2);--rel-chip:var(--pg-chip);--rel-fg:var(--pg-fg);--rel-chip-fg:var(--pg-fg);--rel-beam:#a3a3a3;--rel-beam-o:1}
-      /* Clean dark: the mirror, a step lighter than the page, with a light-grey light */
-      :root[data-style="clean"][data-theme="dark"] .lp-rel{--rel-bg:color-mix(in srgb,var(--pg-fg) 5%,var(--pg-bg));--rel-bg-h:color-mix(in srgb,var(--pg-fg) 8%,var(--pg-bg));--rel-line:color-mix(in srgb,var(--pg-fg) 10%,transparent);--rel-chip:color-mix(in srgb,var(--pg-fg) 10%,var(--pg-bg));--rel-beam:#d4d4d4}
-      @media (prefers-color-scheme:dark){:root[data-style="clean"]:not([data-theme="light"]) .lp-rel{--rel-bg:color-mix(in srgb,var(--pg-fg) 5%,var(--pg-bg));--rel-bg-h:color-mix(in srgb,var(--pg-fg) 8%,var(--pg-bg));--rel-line:color-mix(in srgb,var(--pg-fg) 10%,transparent);--rel-chip:color-mix(in srgb,var(--pg-fg) 10%,var(--pg-bg));--rel-beam:#d4d4d4}}
-      @media (prefers-reduced-motion:reduce){.lp-spark{display:none}.lp-rel,.lp-rel .lp-ar{transition:none}}
-      .lp-hero .lp-cta{justify-content:center}
+      .lp-hero .lp-cta{justify-content:flex-start}
       /* buttons: the components' own (.pill, .pill.primary on the accent, .pill.line), a step taller on the page */
       .lp .lp-btn{height:40px;padding:0 18px;font-size:14px;text-decoration:none;gap:8px}
       .lp .lp-btn svg{width:14px;height:14px}
@@ -422,26 +390,26 @@ const jsonld = [
          the frame's width, 800px tall, scaled down below 1280px wide; on a phone, the app's phone layout in a phone's frame */
       .lp-show{--dvf-line:var(--pg-line2);--dvf-bg:var(--pg-bg);width:100%;aspect-ratio:16/10;max-height:800px;border-radius:var(--lp-r2);background:var(--pg-bg);box-shadow:var(--dm-shadow-pop)}
       .lp-show .dvf-dev:not(.mobile){border-radius:var(--lp-r2)}
-      /* Clean: the frame is concentric round the app's panel, its corner the panel's plus the 8px between them, at the frame's
+      /* Studio: the frame is concentric round the app's panel, its corner the panel's plus the 8px between them, at the frame's
          scale (owner, 27 Nov: "it should be rounder (the outer)") */
-      :root[data-style="clean"] .lp-show{--lp-fr:calc((var(--dm-r-card) + var(--dm-s-2)) * var(--dvf-k,1));border-radius:var(--lp-fr)}
-      :root[data-style="clean"] .lp-show .dvf-dev:not(.mobile){border-radius:calc((var(--dm-r-card) + var(--dm-s-2)) * var(--dvf-k,1))}
+      :root[data-style="studio"] .lp-show{--lp-fr:calc((var(--dm-r-card) + var(--dm-s-2)) * var(--dvf-k,1));border-radius:var(--lp-fr)}
+      :root[data-style="studio"] .lp-show .dvf-dev:not(.mobile){border-radius:calc((var(--dm-r-card) + var(--dm-s-2)) * var(--dvf-k,1))}
       .lp-show-ph{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--pg-dim);font-size:13px}
 
       /* ---- the site's grey behind the templates and the styles demo, as a component's stage has it ---- */
       .lp-bg{position:relative;padding:56px;border-radius:var(--lp-r3);background:var(--pg-soft)}
-      :root[data-style="clean"] .lp-bg{background:var(--dm-stage)}
+      :root[data-style="studio"] .lp-bg{background:var(--dm-stage)}
 
       /* ---- a window: a title bar, then what is in it ---- */
       .lp-win{position:relative;display:flex;flex-direction:column;max-width:1216px;margin:0 auto;border-radius:var(--lp-r2);background:var(--pg-bg);box-shadow:var(--dm-shadow-pop);overflow:hidden}
       .lp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:8px 8px 8px 16px;box-shadow:inset 0 -1px 0 var(--lp-hair);font-size:13px;line-height:20px;color:var(--pg-muted)}
-      :root[data-style="clean"] .lp-bar{background:var(--dm-strip)}
+      :root[data-style="studio"] .lp-bar{background:var(--dm-strip)}
       .lp-bar-l{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0}
       .lp-bar a{color:var(--pg-dim);font-weight:500;text-decoration:none;white-space:nowrap;transition:color 220ms var(--lp-ease)}
       .lp-bar a:hover{color:var(--pg-fg)}
       .lp-bar a:focus-visible{outline:2px solid var(--pg-focus);outline-offset:2px;border-radius:4px}
       .lp-panes{display:grid;grid-template-columns:minmax(0,1fr);background:var(--pg-soft)}
-      :root[data-style="clean"] .lp-panes{background:var(--dm-stage)}
+      :root[data-style="studio"] .lp-panes{background:var(--dm-stage)}
       .lp-pane{display:flex;flex-direction:column;min-width:0}
 
       /* ---- the wall (owner, 27 Nov: "go with the full-width slider for the wall"): every component as a large card (its
@@ -473,7 +441,7 @@ const jsonld = [
       @media (hover:hover) and (pointer:fine){.lp-wt:hover{background:var(--pg-soft);transform:translateY(-2px);box-shadow:var(--dm-shadow-pop)}}
       .lp-wt:focus-visible{outline:2px solid var(--pg-focus);outline-offset:-2px}
       .lp-wp{position:relative;display:block;overflow:hidden;border-radius:max(0px,calc(var(--lp-r2) - 6px));background:var(--pg-soft)}
-      :root:not([data-style="soft"],[data-style="clean"]) :is(.lp-wt,.lp-wp,.lp-wp img,.lp-wl){border-radius:0}
+      :root:not([data-style="soft"],[data-style="studio"]) :is(.lp-wt,.lp-wp,.lp-wp img,.lp-wl){border-radius:0}
       .lp-wt img,.lp-wl{display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:inherit}
       /* the card's component, live, over its picture: the installed HTML, CSS and JS on the shared core, in a frame of its own
          laid out at the size the picture frames it and scaled down to the picture's box. It shows once it has started, and
@@ -497,7 +465,7 @@ const jsonld = [
       @media (prefers-reduced-motion:reduce){.lp-wl{display:none}}
 
       /* ---- styles (owner, 26 Nov: picked from the lab's 1b, with 2a's switch): one stage with the same live component in
-         Blueprint, Soft and Clean laid over each other, each in a frame of its own (a style is set on <html>), cut by two
+         Blueprint, Soft and Studio laid over each other, each in a frame of its own (a style is set on <html>), cut by two
          handles into three slices at --x1 and --x2 from the stage's left edge. The names above follow their slices. Under the
          stage, one switch: the styles, a hairline, then the stage's theme; a style picked glides the handles so it fills the
          stage, and picking it again (or a drag) brings back all three. Left alone on screen, it shows each style in turn ---- */
@@ -510,15 +478,15 @@ const jsonld = [
       .cx-l span{position:absolute;top:0;font-size:13px;line-height:20px;font-weight:500;color:var(--pg-fg);white-space:nowrap;transform:translateX(-50%);transition:opacity 220ms var(--lp-ease)}
       .cx-l [data-s="bp"]{left:calc((var(--cl) + min(var(--x1),var(--cr))) / 2)}
       .cx-l [data-s="soft"]{left:calc((max(var(--x1),var(--cl)) + min(var(--x2),var(--cr))) / 2)}
-      .cx-l [data-s="clean"]{left:calc((max(var(--x2),var(--cl)) + var(--cr)) / 2)}
+      .cx-l [data-s="studio"]{left:calc((max(var(--x2),var(--cl)) + var(--cr)) / 2)}
       .cx-l span.off{opacity:0}
       /* the stage: the page's one backdrop corner for a stage of this size (--lp-r2), a hairline round it */
       .cx-st{position:relative;height:var(--sh,var(--sh-d));border-radius:var(--lp-r2);overflow:hidden;background:var(--pg-soft);transition:height 340ms var(--lp-ease);touch-action:pan-y}
-      :root[data-style="clean"] .cx-st{background:var(--dm-stage)}
+      :root[data-style="studio"] .cx-st{background:var(--dm-stage)}
       .cx-st::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--lp-hair);pointer-events:none}
       .cx-st iframe{position:absolute;inset:0;width:100%;height:100%;border:0;color-scheme:normal}
       .cx-st [data-s="soft"]{clip-path:inset(0 0 0 var(--x1))}
-      .cx-st [data-s="clean"]{clip-path:inset(0 0 0 var(--x2))}
+      .cx-st [data-s="studio"]{clip-path:inset(0 0 0 var(--x2))}
       /* a handle: a line the stage's height (a mark, 3:1 on the stage) and a round grip at its foot, under the component, in
          the stage's own theme. A strip wider than the line takes the pointer */
       .cx{--cx-line:rgba(0,0,0,.14);--cx-grip:#fff;--cx-gfg:#1a1a1a;--cx-gedge:rgba(0,0,0,.14)}
@@ -620,7 +588,7 @@ const jsonld = [
       .lp-cpn{margin:0;padding:16px;max-width:52ch;font-size:13px;line-height:20px;color:var(--pg-dim)}
       .lp-pv{grid-area:pv;display:flex;flex-direction:column;min-width:0;background:var(--pg-soft);box-shadow:inset 0 1px 0 var(--lp-hair)}
       @media (min-width:1100px){.lp-pv{box-shadow:inset 1px 0 0 var(--lp-hair)}}
-      :root[data-style="clean"] .lp-pv{background:var(--dm-stage)}
+      :root[data-style="studio"] .lp-pv{background:var(--dm-stage)}
       .lp-pvh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 8px 8px 16px;box-shadow:inset 0 -1px 0 var(--lp-hair);font-size:12px;line-height:20px;color:var(--pg-muted)}
       @media (max-width:640px){.lp-ed-b{grid-template-columns:minmax(0,1fr);grid-template-areas:"tree" "code" "pv"}.lp-tree{box-shadow:inset 0 -1px 0 var(--lp-hair)}.lp-code{height:400px}}
       .lp-agent{margin-top:160px}
@@ -652,7 +620,7 @@ const jsonld = [
       .lp-ag .lp-h p{margin:0}
       .lp-ag-top-r{display:flex;flex-direction:column;align-items:flex-start}
       .lp-ag-flow{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:32px 0 0;padding:40px;border-radius:var(--lp-r3);background:var(--pg-soft)}
-      :root[data-style="clean"] .lp-ag-flow{background:var(--dm-stage)}
+      :root[data-style="studio"] .lp-ag-flow{background:var(--dm-stage)}
       .lp-ag-step{display:flex;flex-direction:column;gap:16px;min-width:0}
       /* each step's number and name, joined to the next by a quiet line */
       .lp-ag-sh{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;line-height:24px;font-weight:500;color:var(--pg-fg)}
@@ -663,12 +631,12 @@ const jsonld = [
       @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lp-ag-num{box-shadow:none}}
       .lp-ag-win{flex:1;display:flex;flex-direction:column;min-height:332px;border-radius:var(--lp-r2);background:var(--pg-bg);box-shadow:var(--dm-shadow);overflow:hidden}
       .lp-ag-wb{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;min-height:44px;padding:8px 8px 8px 16px;box-shadow:inset 0 -1px 0 var(--lp-hair);font-size:13px;line-height:20px;color:var(--pg-muted)}
-      :root[data-style="clean"] :is(.lp-ag-wb,.lp-ag-fh){background:var(--dm-strip)}
+      :root[data-style="studio"] :is(.lp-ag-wb,.lp-ag-fh){background:var(--dm-strip)}
       .lp-ag-wbody{flex:1;display:flex;flex-direction:column;padding:16px;min-width:0}
       /* 1: the prompt as the visitor's message, on the right as in any chat */
       .lp-ag-chat{justify-content:flex-start;align-items:flex-end}
       .lp-ag-bub{margin:0;max-width:100%;padding:12px 16px;border-radius:var(--lp-r2) var(--lp-r2) 6px var(--lp-r2);background:var(--pg-soft);box-shadow:inset 0 0 0 1px var(--lp-hair);font-size:14px;line-height:22px;color:var(--pg-fg)}
-      :root[data-style="clean"] .lp-ag-bub{background:var(--dm-stage)}
+      :root[data-style="studio"] .lp-ag-bub{background:var(--dm-stage)}
       .lp .lp-ag-bub code{font-size:12.5px;background:var(--pg-bg);box-shadow:inset 0 0 0 1px var(--lp-hair);overflow-wrap:anywhere}
       .lp-ag-cmd{display:block;margin:4px 0}
       /* 2: two files, each under its own head, which opens it */
@@ -736,12 +704,12 @@ const jsonld = [
          and the address beside it ---- */
       .lp .lp-book{border-radius:10px}
       @supports (corner-shape:squircle){.lp .lp-book{corner-shape:squircle;border-radius:16px}}
-      /* Clean: buttons are pills, so Book a call is Clean's ink pill like the hero's buttons (owner, 21 Nov: "thats not clean
+      /* Studio: buttons are pills, so Book a call is Studio's ink pill like the hero's buttons (owner, 21 Nov: "thats not studio
          button style") */
-      :root[data-style="clean"] .lp .lp-book{corner-shape:round;border-radius:var(--dm-r-pill,var(--r-pill,999px))}
+      :root[data-style="studio"] .lp .lp-book{corner-shape:round;border-radius:var(--dm-r-pill,var(--r-pill,999px))}
       /* Blueprint: every landing button is sharp, like every Blueprint button (owner, 26 Nov) */
       :root[data-style="bp"] .lp .lp-btn,:root:not([data-style]) .lp .lp-btn{corner-shape:round;border-radius:0}
-      /* Soft: the landing's buttons are squircles, as Soft's buttons are in the components (owner, 27 Nov: "these are clean,
+      /* Soft: the landing's buttons are squircles, as Soft's buttons are in the components (owner, 27 Nov: "these are studio,
          soft were like this") */
       @supports (corner-shape:squircle){:root[data-style="soft"] .lp :is(.lp-btn,.pill){corner-shape:squircle}}
       .lp-mail{display:inline-flex;align-items:center;height:40px;font-size:14px;color:var(--pg-dim)}
@@ -768,10 +736,10 @@ const jsonld = [
       .ct-band .lp-sh h2{color:var(--ct-fg)}
       .ct-band p{color:var(--ct-dim)}
       :root[data-lp-h="small"] .ct-band .lp-sh{display:flex;padding-top:0;border-top:0}
-      /* Book a call: on the dark band, Soft's and Clean's primary is white in light mode (the accent in dark mode, as anywhere
+      /* Book a call: on the dark band, Soft's and Studio's primary is white in light mode (the accent in dark mode, as anywhere
          else); Blueprint keeps its lime accent with --on-accent words in both modes, and its sharp corners */
-      :root[data-theme="light"]:is([data-style="soft"],[data-style="clean"]) .ct-band{--dm-accent:#fff;--dm-accent-2:#e5e5e5;--dm-on-accent:#0b0b0b;--dm-btn-1:#fff;--dm-btn-2:#ececec;--dm-on-btn:#0b0b0b;--dm-btn-depth:none}
-      @media (prefers-color-scheme:light){:root:not([data-theme="dark"]):is([data-style="soft"],[data-style="clean"]) .ct-band{--dm-accent:#fff;--dm-accent-2:#e5e5e5;--dm-on-accent:#0b0b0b;--dm-btn-1:#fff;--dm-btn-2:#ececec;--dm-on-btn:#0b0b0b;--dm-btn-depth:none}}
+      :root[data-theme="light"]:is([data-style="soft"],[data-style="studio"]) .ct-band{--dm-accent:#fff;--dm-accent-2:#e5e5e5;--dm-on-accent:#0b0b0b;--dm-btn-1:#fff;--dm-btn-2:#ececec;--dm-on-btn:#0b0b0b;--dm-btn-depth:none}
+      @media (prefers-color-scheme:light){:root:not([data-theme="dark"]):is([data-style="soft"],[data-style="studio"]) .ct-band{--dm-accent:#fff;--dm-accent-2:#e5e5e5;--dm-on-accent:#0b0b0b;--dm-btn-1:#fff;--dm-btn-2:#ececec;--dm-on-btn:#0b0b0b;--dm-btn-depth:none}}
       .ct-band .lp-mail{color:var(--ct-dim)}
       .ct-band .lp-mail a{color:var(--ct-fg);text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.4);transition:text-decoration-color 220ms var(--lp-ease)}
       .ct-band .lp-mail a:hover{text-decoration-color:currentColor}
@@ -815,7 +783,7 @@ const jsonld = [
       @media (prefers-reduced-motion:reduce){.ct-band .ct-wm path{fill-opacity:1;stroke:none;transition:none}}
 
       /* ---- questions: the heading on the left, kept in view while the list scrolls past, and the list on the right; an
-         answer opens smoothly, with Clean's easing (instantly with reduced motion) ---- */
+         answer opens smoothly, with Studio's easing (instantly with reduced motion) ---- */
       .lp-qa{display:grid;grid-template-columns:minmax(0,1fr);gap:40px}
       .lp-faq{min-width:0;interpolate-size:allow-keywords}
       .lp-faq details{border-bottom:1px solid var(--lp-hair)}
@@ -861,7 +829,6 @@ const jsonld = [
         /* the phone hero (owner, 2 Dec): left-aligned, its own two-line title, near the top so the first live component shows
            under it in the first screen, and the two buttons full width, one under the other */
         .lp-hero{text-align:left;padding-top:48px}
-        .lp-hero .lp-rel{margin-left:0;margin-right:auto}
         .pg-h1.lp-h1{margin:0;max-width:none;text-wrap:pretty}
         .lp-lead{margin-left:0;margin-right:0;text-wrap:pretty}
         .lp-hero .lp-cta{flex-direction:column;align-items:stretch;justify-content:flex-start}
@@ -898,7 +865,6 @@ const jsonld = [
   <div class="lp">
     <canvas class="lp-tiles" aria-hidden="true"></canvas>
     <section class="lp-in lp-hero" aria-labelledby="content">
-      <a class="lp-rel" href="/library#/changelog"><span class="lp-rel-v">{RELEASE}</span><span class="lp-rel-t">is live: {total} components, three styles</span><Fragment set:html={arrow} /><canvas class="lp-spark" aria-hidden="true"></canvas></a>
       <h1 class="pg-h1 lp-h1" id="content" tabindex="-1"><span class="lp-h1-d"><span class="lp-ln">UI components for the</span> <span class="lp-ln">AI agents in your product</span></span><span class="lp-h1-m">UI components for <span style="white-space:nowrap">AI-native products</span></span></h1>
       <p class="lp-lead"><span class="lp-lead-d"><span class="lp-ln">Free, MIT-licensed components and templates for AI agent products:</span> <span class="lp-ln">{total} components in HTML, React and Astro, in three styles.</span></span><span class="lp-lead-m">{total} free, MIT-licensed components for AI agent products, in HTML, React and Astro.</span></p>
       <div class="lp-cta">
@@ -918,7 +884,7 @@ const jsonld = [
         var T = 32, G = 2, W = 0, H = 0, dpr = 1, cols = 0, rows = 0, wgt = null, vary = null, colour = '#000', maxA = .1, seen = true, raf = 0;
         var waves = [], next = 0, SPEED = 640, RISE = .09, FALL = .8, EVERY = 3.4, TOP = 72, FOOT = 900;
         var pick = function(){ var cs = getComputedStyle(root), st = root.dataset.style || 'bp', dark = (cs.getPropertyValue('color-scheme') || '').indexOf('dark') >= 0;
-          if (st === 'clean'){ colour = dark ? '#ffffff' : '#000000'; maxA = dark ? .1 : .065; }
+          if (st === 'studio'){ colour = dark ? '#ffffff' : '#000000'; maxA = dark ? .1 : .065; }
           else if (st === 'soft'){ colour = cs.getPropertyValue('--dm-accent').trim() || '#116ff8'; maxA = dark ? .24 : .14; }
           else { colour = cs.getPropertyValue('--dm-accent').trim() || '#d4f84a'; maxA = dark ? .15 : .45; } };
         var size = function(){
@@ -964,72 +930,6 @@ const jsonld = [
         window.__lpTiles = { draw: draw };
       };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lpTiles); else lpTiles();
-      // the release label's light: a head running round the label's edge at one speed (its corners follow the label's: square
-      // in Blueprint, round elsewhere), one lap in 5s, leaving fine sparks that twinkle and fade. Light themes draw white over
-      // the label's tint (Clean light: pale grey to white over its hairline); dark themes add light. Only while on screen
-      (function(){
-        var rel = document.querySelector('.lp-rel'), cv = rel && rel.querySelector('.lp-spark'); if (!cv) return;
-        var cx = cv.getContext('2d'), root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion:reduce)');
-        var P = 16, w = 0, h = 0, r = 0, L = 0, dpr = 1, on = false, raf = 0, last = 0, parts = [], spawn = 0, dark = false, light = true, edge = '0,0,0', tint = '255,255,255', core = '255,255,255', LAP = 5;
-        var fit = function(){ w = rel.offsetWidth; h = rel.offsetHeight; r = Math.max(0, Math.min(parseFloat(getComputedStyle(rel).borderTopLeftRadius) || 0, h / 2) - .5);
-          dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = (w + 2 * P) * dpr; cv.height = (h + 2 * P) * dpr;
-          var sw = w - 1 - 2 * r, sh = h - 1 - 2 * r; L = 2 * sw + 2 * sh + 2 * Math.PI * r;
-          var cs = getComputedStyle(root), st = root.dataset.style || 'bp'; dark = (cs.getPropertyValue('color-scheme') || '').indexOf('dark') >= 0;
-          var hex = function(c){ c = c.trim(); var m = c.match(/^#([0-9a-f]{6})$/i); if (!m) return [255, 255, 255]; return [0, 2, 4].map(function(k){ return parseInt(m[1].substr(k, 2), 16); }); };
-          var mix = function(a, f){ return a.map(function(v){ return Math.round(255 + (v - 255) * f); }).join(','); };
-          var acc = hex(cs.getPropertyValue('--dm-accent'));
-          var mk = hex(cs.getPropertyValue('--dm-accent-mark')); light = !dark;
-          // the light leans into each style's own colour (owner, 26 Nov): Soft a pale blue-white, Blueprint a pale lime, Clean neutral
-          if (st === 'clean'){ tint = dark ? '255,255,255' : '200,200,200'; core = '255,255,255'; edge = dark ? '255,255,255' : '110,110,110'; }
-          else if (st === 'soft'){ tint = mix(acc, dark ? .6 : .25); core = mix(acc, dark ? .3 : .06); edge = mk.join(','); }
-          else { tint = mix(acc, dark ? .9 : .5); core = mix(acc, dark ? .6 : .2); edge = mk.join(','); } };
-        // the point at distance s along the edge (from the top's left end, clockwise), with its outward normal
-        var at = function(s){ s = ((s % L) + L) % L; var x0 = .5, y0 = .5, sw = w - 1 - 2 * r, sh = h - 1 - 2 * r, q = Math.PI * r / 2;
-          if (s < sw) return [x0 + r + s, y0, 0, -1]; s -= sw;
-          if (s < q){ var a = -Math.PI / 2 + s / Math.max(r, 1e-6); return [x0 + r + sw + r * Math.cos(a), y0 + r + r * Math.sin(a), Math.cos(a), Math.sin(a)]; } s -= q;
-          if (s < sh) return [x0 + 2 * r + sw, y0 + r + s, 1, 0]; s -= sh;
-          if (s < q){ a = s / Math.max(r, 1e-6); return [x0 + r + sw + r * Math.cos(a), y0 + r + sh + r * Math.sin(a), Math.cos(a), Math.sin(a)]; } s -= q;
-          if (s < sw) return [x0 + r + sw - s, y0 + 2 * r + sh, 0, 1]; s -= sw;
-          if (s < q){ a = Math.PI / 2 + s / Math.max(r, 1e-6); return [x0 + r + r * Math.cos(a), y0 + r + sh + r * Math.sin(a), Math.cos(a), Math.sin(a)]; } s -= q;
-          if (s < sh) return [x0, y0 + r + sh - s, -1, 0]; s -= sh;
-          a = Math.PI + s / Math.max(r, 1e-6); return [x0 + r + r * Math.cos(a), y0 + r + r * Math.sin(a), Math.cos(a), Math.sin(a)]; };
-        var frame = function(now){
-          raf = 0; var dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now; var t = now / 1000, head = (t / LAP) * L;
-          // sparks: about 90 a second, born at the head with a little scatter, living 0.35–0.9s
-          spawn += dt * 90; while (spawn >= 1){ spawn--; var b = at(head - Math.random() * 6), off = (Math.random() - .5) * 1.4 + (Math.random() < .15 ? Math.random() * 2.2 : 0) - (dark ? 0 : 1.2), dv = (Math.random() - (dark ? .2 : .6)) * 3;
-            parts.push({ x: b[0] + b[2] * off, y: b[1] + b[3] * off, vx: b[2] * dv, vy: b[3] * dv, life: .35 + Math.random() * .55, age: 0, s: .5 + Math.random() * 1.1, ph: Math.random() * 6.28 }); }
-          cx.setTransform(dpr, 0, 0, dpr, P * dpr, P * dpr); cx.clearRect(-P, -P, w + 2 * P, h + 2 * P);
-          cx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
-          // the trail along the edge: a fading run of light
-          for (var k = 0; k < 28; k++){ var p = at(head - k * 1.6), f = 1 - k / 28, n0 = dark ? 0 : -.6; p[0] += p[2] * n0; p[1] += p[3] * n0; cx.fillStyle = 'rgba(' + (k < 6 ? core : tint) + ',' + (f * f * (dark ? .5 : .85)).toFixed(3) + ')'; cx.beginPath(); cx.arc(p[0], p[1], .9 + f * .5, 0, 6.283); cx.fill(); }
-          for (var i = parts.length - 1; i >= 0; i--){ var q = parts[i]; q.age += dt; if (q.age >= q.life){ parts.splice(i, 1); continue; }
-            q.x += q.vx * dt; q.y += q.vy * dt; var u = 1 - q.age / q.life, tw = .65 + .35 * Math.sin(q.ph + t * 22);
-            cx.fillStyle = 'rgba(' + (u > .7 ? core : tint) + ',' + (u * tw * (dark ? .8 : .95)).toFixed(3) + ')'; cx.beginPath(); cx.arc(q.x, q.y, q.s * (.5 + .5 * u), 0, 6.283); cx.fill(); }
-          // the head. Dark: a wide, even bloom with no edge to it. Light: no disc at all; the border lights up under the head
-          // (a stronger run of the border's own colour that fades behind it) and a white light shows inside the label only
-          var hp = at(head), g;
-          if (dark){ g = cx.createRadialGradient(hp[0], hp[1], 0, hp[0], hp[1], 14);
-            [[0, .42], [.15, .34], [.3, .22], [.45, .13], [.6, .07], [.75, .03], [1, 0]].forEach(function(z){ g.addColorStop(z[0], 'rgba(' + (z[0] < .3 ? core : tint) + ',' + z[1] + ')'); });
-            cx.fillStyle = g; cx.beginPath(); cx.arc(hp[0], hp[1], 14, 0, 6.283); cx.fill(); }
-          else {
-            cx.lineCap = 'round';
-            for (var e = 0; e < 36; e++){ var e0 = at(head - e * 1.6), e1 = at(head - (e + 1) * 1.6), fe = 1 - e / 36; cx.strokeStyle = 'rgba(' + edge + ',' + (fe * fe * .32).toFixed(3) + ')'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(e0[0], e0[1]); cx.lineTo(e1[0], e1[1]); cx.stroke(); }
-            cx.save(); cx.beginPath(); if (cx.roundRect) cx.roundRect(1, 1, w - 2, h - 2, Math.max(0, r - .5)); else cx.rect(1, 1, w - 2, h - 2); cx.clip();
-            g = cx.createRadialGradient(hp[0], hp[1], 0, hp[0], hp[1], 12);
-            [[0, .95], [.2, .75], [.45, .38], [.7, .12], [1, 0]].forEach(function(z){ g.addColorStop(z[0], 'rgba(' + core + ',' + z[1] + ')'); });
-            cx.fillStyle = g; cx.beginPath(); cx.arc(hp[0], hp[1], 12, 0, 6.283); cx.fill(); cx.restore(); }
-          cx.globalCompositeOperation = 'source-over';
-          if (on && !reduce.matches && !document.hidden) raf = requestAnimationFrame(frame); else { last = 0; }
-        };
-        var go = function(){ if (!raf && on && !reduce.matches) raf = requestAnimationFrame(frame); };
-        fit();
-        if (window.ResizeObserver) new ResizeObserver(fit).observe(rel);
-        new MutationObserver(fit).observe(root, { attributes:true, attributeFilter:['data-style', 'data-theme'] });
-        document.addEventListener('visibilitychange', go);
-        if (window.IntersectionObserver) new IntersectionObserver(function(es){ on = es[es.length - 1].isIntersecting; if (on) go(); else parts = []; }).observe(rel);
-        else { on = true; go(); }
-        window.__lpSpark = { frame: function(n){ on = false; if (raf) cancelAnimationFrame(raf); raf = 0; last = n - 16; frame(n); } };
-      })();
       </script>
     </section>
 
@@ -1098,7 +998,7 @@ const jsonld = [
         var root = document.documentElement, mq = matchMedia('(prefers-color-scheme: dark)'), imgs = [].slice.call(document.querySelectorAll('.lp-wt img')), near = false;
         var set = function(){ if (!near) return;
           var s = root.getAttribute('data-style'), t = root.getAttribute('data-theme') || (mq.matches ? 'dark' : 'light');
-          var dir = '/components/wall/' + (s === 'soft' || s === 'clean' ? s : 'bp') + '-' + (t === 'dark' ? 'dark' : 'light') + '/';
+          var dir = '/components/wall/' + (s === 'soft' || s === 'studio' ? s : 'bp') + '-' + (t === 'dark' ? 'dark' : 'light') + '/';
           imgs.forEach(function(i){ var u = dir + i.closest('.lp-wt').getAttribute('data-reg') + '.webp'; if (i.getAttribute('src') !== u) i.setAttribute('src', u); });
         };
         var rows = document.querySelector('.lp-rows');
@@ -1111,7 +1011,7 @@ const jsonld = [
       <script is:inline>
       // the rows' motion: each drifts slowly, one left and one right (a set of its cards every --dur seconds, as before), and
       // holds still under the pointer or while a card in it has the focus. Previous and next move both rows by a card, on
-      // Clean's ease over 600ms, and the drift carries on from there. A row holds its cards twice over, so its place wraps
+      // Studio's ease over 600ms, and the drift carries on from there. A row holds its cards twice over, so its place wraps
       // round a set's width without a jump. With reduced motion the rows stand still and the buttons step at once
       (function(){
         var wall = document.querySelector('.lp-rows'); if (!wall) return;
@@ -1177,7 +1077,7 @@ const jsonld = [
         var reduce = matchMedia('(prefers-reduced-motion: reduce)'); if (reduce.matches && !window.DM_WALL_MEASURE) return;
         var W = JSON.parse(data.textContent), root = document.documentElement, mq = matchMedia('(prefers-color-scheme: dark)'), MEASURE = !!window.DM_WALL_MEASURE;
         var cards = [].slice.call(rows.querySelectorAll('.lp-wt'));
-        var styleOf = function(){ var s = root.getAttribute('data-style'); return s === 'soft' || s === 'clean' ? s : 'bp'; };
+        var styleOf = function(){ var s = root.getAttribute('data-style'); return s === 'soft' || s === 'studio' ? s : 'bp'; };
         var themeOf = function(){ var t = root.getAttribute('data-theme'); return t === 'dark' || t === 'light' ? t : mq.matches ? 'dark' : 'light'; };
         var got = {};
         var files = function(reg){ return got[reg] || (got[reg] = fetch('/r/' + reg + '.json').then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
@@ -1186,7 +1086,7 @@ const jsonld = [
         })); };
         // the component's stage, as on its own page and in its picture (tools/pages/wall.mjs): the site's grey, the component in
         // the middle; a demo's own switch (its variants, under the component) stays out of the picture, as there, and so do the demo's pointer and tooltips, which read as specks at a card's size
-        var STAGE = 'html,body{margin:0;height:100%;overflow:hidden}html{background:#fafafa}html[data-theme="dark"]{background:#1c1c1c;color-scheme:dark}html[data-style="clean"]{background:var(--dm-stage)}'
+        var STAGE = 'html,body{margin:0;height:100%;overflow:hidden}html{background:#fafafa}html[data-theme="dark"]{background:#1c1c1c;color-scheme:dark}html[data-style="studio"]{background:var(--dm-stage)}'
           + 'body{font:14px/1.6 Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}'
           + '.stage-inner{height:100%;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center}.stage-inner>.card{min-width:0;display:grid;place-items:center}'
           + '.stage-in>.dm>.demo{position:absolute!important;visibility:hidden!important}'
@@ -1283,9 +1183,9 @@ const jsonld = [
       </div>
       <div class="cx" data-t="light" data-reg={STYLE_DEMO.reg} style={CX_VARS}>
         <div class="cx-l" aria-hidden="true">{STYLES.map(([v, n]) => <span data-s={v}>{n}</span>)}</div>
-        <div class="cx-st" role="group" aria-label={`${STYLE_DEMO.title} in Blueprint, Soft and Clean, live`}>
+        <div class="cx-st" role="group" aria-label={`${STYLE_DEMO.title} in Blueprint, Soft and Studio, live`}>
           {STYLES.map(([v, n]) => <iframe data-s={v} title={`${STYLE_DEMO.title} in ${n}, live`}></iframe>)}
-          {[['1', 'Blueprint and Soft'], ['2', 'Soft and Clean']].map(([h, between]) => <div class="cx-h" data-h={h} role="slider" tabindex="0" aria-label={`Edge between ${between}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={h === '1' ? '33' : '67'}><span class="cx-g"><Fragment set:html={gripIcon} /></span></div>)}
+          {[['1', 'Blueprint and Soft'], ['2', 'Soft and Studio']].map(([h, between]) => <div class="cx-h" data-h={h} role="slider" tabindex="0" aria-label={`Edge between ${between}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={h === '1' ? '33' : '67'}><span class="cx-g"><Fragment set:html={gripIcon} /></span></div>)}
         </div>
         <div class="cx-ctl">
           <div class="cx-sw" role="group" aria-label="Style and theme of the comparison">
@@ -1294,7 +1194,7 @@ const jsonld = [
             <div class="pg-seg cx-seg icons" role="radiogroup" aria-label="Theme"><button type="button" role="radio" aria-checked="true" data-t="light" aria-label="Light"><Fragment set:html={sunIcon} /></button><button type="button" role="radio" aria-checked="false" tabindex="-1" data-t="dark" aria-label="Dark"><Fragment set:html={moonIcon} /></button></div>
           </div>
           <div class="cx-lines">
-            <p class="cx-line" data-for="all">Blueprint needs no attribute. Soft and Clean are <code>data-style</code> on <code>&lt;html&gt;</code>, and dark mode is <code>data-theme="dark"</code>.</p>
+            <p class="cx-line" data-for="all">Blueprint needs no attribute. Soft and Studio are <code>data-style</code> on <code>&lt;html&gt;</code>, and dark mode is <code>data-theme="dark"</code>.</p>
             {STYLES.map(([v, , d, code]) => <p class="cx-line" data-for={v} hidden>{d} <code>{code}</code></p>)}
           </div>
         </div>
@@ -1598,7 +1498,7 @@ const jsonld = [
       document.addEventListener('pg-style', function(){ document.querySelectorAll('.lp-demo > .card[data-c]').forEach(function(card){ if (card._c && !card._c.mine) DM.mount(card); }); });
     })();
     (function(){
-      // three styles, light and dark: the same component in Blueprint, Soft and Clean, each in a frame of its own (a style is
+      // three styles, light and dark: the same component in Blueprint, Soft and Studio, each in a frame of its own (a style is
       // set on <html>), written by this script from the registry's files (/r/<name>.json) on the shared core, as an install
       // has it. The frames lie over each other on one stage; two handles cut it into three slices (--x1, --x2, in px from the
       // stage's left edge). A click or key in one frame is played in the other two, so the slices always show one moment
@@ -1613,13 +1513,13 @@ const jsonld = [
       var pick = null, f = null, card = null, nx = [0, 0], offT = 0;
       var W = function(){ return st.clientWidth; };
       var thirds = function(){ var w = W(), c = card || { x:w * .25, w:w * .5 }; return [(c.x + c.w / 3) / w, (c.x + 2 * c.w / 3) / w]; };
-      var pos = function(){ return f || (pick === 'bp' ? [1, 1] : pick === 'soft' ? [0, 1] : pick === 'clean' ? [0, 0] : thirds()); };
+      var pos = function(){ return f || (pick === 'bp' ? [1, 1] : pick === 'soft' ? [0, 1] : pick === 'studio' ? [0, 0] : thirds()); };
       var place = function(dur){
         var w = W(), p = pos(), c = card || { x:w * .25, w:w * .5 }, cl = c.x, cr = c.x + c.w, x1 = p[0] * w + nx[0], x2 = p[1] * w + nx[1];
         var glide = dur > 0 && !RM.matches; cx.classList.toggle('glide', glide); if (glide) cx.style.setProperty('--cx-d', dur + 'ms');
         cx.style.setProperty('--x1', x1 + 'px'); cx.style.setProperty('--x2', x2 + 'px'); cx.style.setProperty('--cl', cl + 'px'); cx.style.setProperty('--cr', cr + 'px');
         // a name shows while its slice of the component is wide enough for it (where the slice will be, as it glides there)
-        var room = { bp:Math.min(x1, cr) - cl, soft:Math.min(x2, cr) - Math.max(x1, cl), clean:cr - Math.max(x2, cl) };
+        var room = { bp:Math.min(x1, cr) - cl, soft:Math.min(x2, cr) - Math.max(x1, cl), studio:cr - Math.max(x2, cl) };
         Object.keys(labels).forEach(function(k){ labels[k].classList.toggle('off', room[k] < labels[k].offsetWidth + 16); });
         // with one style filling the stage the handles wait at its edge, out of sight, once they have swept there
         clearTimeout(offT); var single = !!pick && !f, off = function(){ hs.forEach(function(h){ h.classList.toggle('off', single); h.tabIndex = single ? -1 : 0; }); };
@@ -1661,7 +1561,7 @@ const jsonld = [
       // left alone on screen for 5s, it shows each style in turn, one every 5s: the next one sweeps across the stage like a
       // curtain as the switch's thumb glides to it, then all three again. Any pointer, touch or key in the section stops it,
       // and 5s without one starts it again; off screen it waits. With reduced motion it stays on all three
-      var seen = false, ready = false, nudged = false, timer = 0, ORDER = [null, 'bp', 'soft', 'clean'];
+      var seen = false, ready = false, nudged = false, timer = 0, ORDER = [null, 'bp', 'soft', 'studio'];
       var still = matchMedia('(max-width:640px)');
       var schedule = function(){ clearTimeout(timer); if (!RM.matches && !still.matches && seen && ready) timer = setTimeout(step, 5000); };
       var step = function(){ if (!seen) return; setPick(ORDER[(ORDER.indexOf(pick) + 1) % ORDER.length], 900); timer = setTimeout(step, 5000); };
@@ -1722,9 +1622,9 @@ const jsonld = [
           st.insertAdjacentHTML('beforeend', '<p class="lp-miss" style="position:absolute;inset:0;display:grid;place-items:center">This demo didn’t load.</p>'); });
       }, { rootMargin:'100% 0px' });
       near.observe(st);
-      // on phones there are no handles and no split: Clean fills the stage, and the switch under it picks another style
-      // (owner, 2 Dec: "do not add 3 sliders on mobile, just use clean on default")
-      setPick(cxPhone.matches ? 'clean' : null, 0);
+      // on phones there are no handles and no split: Studio fills the stage, and the switch under it picks another style
+      // (owner, 2 Dec: "do not add 3 sliders on mobile, just use studio on default")
+      setPick(cxPhone.matches ? 'studio' : null, 0);
     })();
     (function(){
       // the templates' views: the first loads once its frame comes within a screen of the view (so it never holds up the page),

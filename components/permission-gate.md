@@ -2,7 +2,7 @@
 
 > The agent asks before it touches something new.
 
-Agent components / Review and approve. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/permission-gate
+Agent components / Review and approve. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/permission-gate
 
 ## Install
 
@@ -43,7 +43,7 @@ Permission gate is the card an agent shows when it wants to do something it has 
 - While the agent works under the permission, `working` shows a spinner on the allowed row instead of the green check. The row stays neutral in both states.
 - `followUp` marks a second ask in the middle of a run, for one more scope: a single scope shows as a row led by a tile, with a plain Allow as there is nothing to tick (the icon tile stays neutral; the scope's risk tag carries the warning), and `declineLabel` can say what declining means, like "Skip this frame". A scope's `riskDetail` is what its risk tag shows on hover.
 - After Not now, the card shows `declinedTitle` and `declinedDetail` with an Undo button that brings the scopes back.
-- In Clean, the answer folds into one line in the foot strip: the scopes allowed, by name (how many on a narrow screen), or `declinedSummary` after Not now, "Nothing allowed" by default. The card eases to each new height, and the count on Allow rolls as boxes are ticked.
+- In Studio, the answer folds into one line in the foot strip: the scopes allowed, by name (how many on a narrow screen), or `declinedSummary` after Not now, "Nothing allowed" by default. The card eases to each new height, and the count on Allow rolls as boxes are ticked.
 
 ### Accessibility
 
@@ -162,7 +162,7 @@ export default function PermissionGateDemo() {
 | `declineLabel` (optional) | `string` | The decline button. Defaults to "Not now"; a follow-up ask might say "Skip this frame" |
 | `declinedTitle` (optional) | `ReactNode` | Shown after Not now |
 | `declinedDetail` (optional) | `ReactNode` |  |
-| `declinedSummary` (optional) | `string` | Clean only: the line in the foot strip after Not now. Defaults to "Nothing allowed" |
+| `declinedSummary` (optional) | `string` | Studio only: the line in the foot strip after Not now. Defaults to "Nothing allowed" |
 | `bare` (optional) | `boolean` | Draws its own container (the default, as on designme.dev). Set true to sit it flat in a chat thread |
 | `className` (optional) | `string` |  |
 
@@ -208,7 +208,7 @@ import { Icon } from '../lib/icons';
 import { enter, growFit, Spin, Swap, SwapIcon, Tip } from '../lib/motion';
 import { usePopover } from '../lib/popover';
 import '../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../lib/glide';
 import './permission-gate.css';
 
@@ -271,7 +271,7 @@ export interface PermissionGateProps {
   /** Shown after Not now */
   declinedTitle?: ReactNode;
   declinedDetail?: ReactNode;
-  /** Clean only: the line in the foot strip after Not now. Defaults to "Nothing allowed" */
+  /** Studio only: the line in the foot strip after Not now. Defaults to "Nothing allowed" */
   declinedSummary?: string;
   /** Draws its own container (the default, as on designme.dev). Set true to sit it flat in a chat thread */
   bare?: boolean;
@@ -285,7 +285,7 @@ const durLabel = (d: string) => /^always$/i.test(d) ? d : 'For ' + d.toLowerCase
 const durSpan = (d: string) => /^always$/i.test(d) ? 'always' : 'for ' + d.toLowerCase();
 const word = (n: number) => n > 1 ? 'scopes' : 'scope';
 
-/** Clean's Allow: the number sits in a window of its own and a new count rolls in, up as a box is ticked, down as one clears */
+/** Studio's Allow: the number sits in a window of its own and a new count rolls in, up as a box is ticked, down as one clears */
 function Count({ n }: { n: number }) {
   const reduce = useReducedMotion();
   const [items, setItems] = useState([{ n, cls: '', key: 0 }]);
@@ -316,15 +316,15 @@ export function PermissionGate({
   // the scopes play their entrance when they come back, not when the card first appears
   const [back, setBack] = useState(0);
   const [granted, setGranted] = useState(0);
-  // the names of the scopes allowed, for Clean's summary line in the foot strip
+  // the names of the scopes allowed, for Studio's summary line in the foot strip
   const [names, setNames] = useState<string[]>([]);
   // the gate never keeps a height, in any style (owner, 17 and 18 Nov): it grows and shrinks with what it holds, eased, as
   // grow() does on the site
   const root = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null);
-  const [clean, setClean] = useState(false);
-  useIsoLayoutEffect(() => { setClean(root.current?.closest('[data-style]')?.getAttribute('data-style') === 'clean'); }, []);
+  const [studio, setStudio] = useState(false);
+  useIsoLayoutEffect(() => { setStudio(root.current?.closest('[data-style]')?.getAttribute('data-style') === 'studio'); }, []);
   useIsoLayoutEffect(() => { const el = root.current, w = inner.current; if (el && w) return growFit(el, w); }, []);
-  // Clean: the scopes fade up and out before the card eases to the result row's height
+  // Studio: the scopes fade up and out before the card eases to the result row's height
   const [fading, setFading] = useState(false);
   // asking again for one scope: nothing to tick, so the scope is a row led by a tile like the question's, and the button
   // just says Allow (every style)
@@ -343,20 +343,20 @@ export function PermissionGate({
     if (!n || waiting) return;
     setWaiting(true); setGranted(n); const picked = scopes.filter(s => keys.includes(s.key)).map(s => s.label); setNames(was => followUp ? [...was, ...picked] : picked);
     try { await onAllow?.(keys, dur); } finally { setWaiting(false); }
-    if (clean) { setFading(true); await new Promise(r => setTimeout(r, 180)); setFading(false); }
+    if (studio) { setFading(true); await new Promise(r => setTimeout(r, 180)); setFading(false); }
     setState('allowed');
   };
   const decline = () => { setState('declined'); onDecline?.(); };
   const undo = () => { setState('asking'); setBack(b => b + 1); onUndo?.(); };
   const again = (i: number, ms = i * 50) => (back ? { className: 'dm-enter', style: enter(ms).style, key: back } : { className: undefined, style: undefined, key: 0 });
-  // (in Clean the foot strip fades in once the card has grown to hold it, so no button shows cut off by the card's edge)
-  const foot = again(1, clean ? 400 : 50);
+  // (in Studio the foot strip fades in once the card has grown to hold it, so no button shows cut off by the card's edge)
+  const foot = again(1, studio ? 400 : 50);
 
   const allowLabel = n ? `Allow ${n} ${word(n)}` : 'Pick a scope';
 
   return (
     <div data-dm="" ref={root} className={cx('dm-pgx', !bare && 'dm-panel', 'dm-growing dm-mx-grow dm-mx-ic', followUp && state === 'asking' && 'dm-esc', className)}>
-      {/* grow()'s wrapper in Clean; elsewhere it takes no box of its own */}
+      {/* grow()'s wrapper in Studio; elsewhere it takes no box of its own */}
       <div ref={inner} className="dm-grow dm-dm-grow">
       <div className="dm-pgx-h">
         <span className="dm-pgx-ic">{icon ?? <Icon name="shield" />}</span>
@@ -382,7 +382,7 @@ export function PermissionGate({
             <span className="dm-sp" />
             <button type="button" className="dm-pill dm-ghost dm-sm dm-pgx-no dm-mx-press" onClick={decline}>{declineLabel}</button>
             <button type="button" className="dm-pill dm-primary dm-sm dm-pgx-ok" disabled={!n} onClick={allow}>
-              {waiting ? <Spin /> : single ? <Swap>Allow</Swap> : clean && n
+              {waiting ? <Spin /> : single ? <Swap>Allow</Swap> : studio && n
                 ? <span className="dm-pgx-l">Allow <Count n={n} /> <Swap className="dm-pgx-w">{word(n)}</Swap></span>
                 : <Swap className="dm-mx-w">{allowLabel}</Swap>}
             </button>
@@ -398,7 +398,7 @@ export function PermissionGate({
       </div>
       {state === 'allowed' && (
         <div className={cx('dm-pgx-done', working ? 'dm-run' : 'dm-ok', leaving ? 'dm-leave' : 'dm-enter')}>
-          <span className="dm-g"><SwapIcon id={working ? 'spin' : 'done'}>{working ? <Spin /> : <Icon name={clean ? 'check' : 'ok'} />}</SwapIcon></span>
+          <span className="dm-g"><SwapIcon id={working ? 'spin' : 'done'}>{working ? <Spin /> : <Icon name={studio ? 'check' : 'ok'} />}</SwapIcon></span>
           <span className="dm-t">
             <b className="dm-pgx-a"><Swap>{allowedTitle ?? `Allowed ${granted || n} ${(granted || n) > 1 ? 'scopes' : 'scope'} ${durSpan(dur)}`}</Swap></b>
             {allowedDetail !== undefined && <Swap>{allowedDetail}</Swap>}

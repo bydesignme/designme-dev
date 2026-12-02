@@ -2,7 +2,7 @@
 
 > Project files, with the ones the agent touched marked.
 
-Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/file-explorer
+Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/file-explorer
 
 ## Install
 
@@ -207,7 +207,7 @@ export function FileExplorer({
   // while there is more of the tree below, its last row fades at the edge instead of being cut off (a row's entrance lifts it
   // a few pixels, so less than half a row more doesn't count)
   const treeRef = useRef<HTMLDivElement>(null), [more, setMore] = useState(false);
-  // Clean's one hover: a highlight that glides from row to row; the picked file keeps its own fill
+  // Studio's one hover: a highlight that glides from row to row; the picked file keeps its own fill
   useHoverGlide(treeRef, '.dm-fxp-n', { keep: '.dm-sel' });
   useEffect(() => {
     const t = treeRef.current; if (!t) return;

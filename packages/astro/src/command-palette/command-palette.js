@@ -13,7 +13,7 @@ function cplMark(s, v){
 }
 DM.def('command-palette', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{search}', I('search'));
-  // Clean's one hover: a highlight that glides from row to row (hoverGlide)
+  // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.cpl-list', r), '.cpl-i'));
   // [group, icon, label, keys, hint]; each group's tiles take its hue
   const C = [

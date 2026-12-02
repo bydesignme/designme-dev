@@ -2,7 +2,7 @@
 
 > Four headline numbers with sparklines and a period switch.
 
-App basics / Charts and tables. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/stat-cards
+App basics / Charts and tables. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/stat-cards
 
 ## Install
 
@@ -23,7 +23,7 @@ npx shadcn@latest add https://designme.dev/r/shadcn/astro/stat-cards.json  # Ast
 
 ## About
 
-A row of headline numbers, each on its own card (in Clean, a cell of one panel) with an icon, its change against the period before and a sparkline. A head holds a `title`, like Workspace, on the left and a period switch, such as 7 days, 30 days and Quarter, on the right; the switch rolls every number and line to the new values at once. It works as the top row of an agent dashboard, for numbers like runs, hours saved and spend.
+A row of headline numbers, each on its own card (in Studio, a cell of one panel) with an icon, its change against the period before and a sparkline. A head holds a `title`, like Workspace, on the left and a period switch, such as 7 days, 30 days and Quarter, on the right; the switch rolls every number and line to the new values at once. It works as the top row of an agent dashboard, for numbers like runs, hours saved and spend.
 
 ### When to use it
 
@@ -34,7 +34,7 @@ A row of headline numbers, each on its own card (in Clean, a cell of one panel) 
 ### What it does
 
 - Each card shows an icon, a label, a large number that rolls to its value, and its change against the period before as a percentage.
-- A sparkline per card draws in from the left, in the card's `color`, or the chart palette in order: the accent, then violet, green and orange. In Clean the four are cells of one panel, split by hairlines, with the title and period switch in an off-white head strip; each sparkline is a thin line in the same colours (the accent is white in Clean's dark mode), and the area under it fades from the line's colour to nothing.
+- A sparkline per card draws in from the left, in the card's `color`, or the chart palette in order: the accent, then violet, green and orange. In Studio the four are cells of one panel, split by hairlines, with the title and period switch in an off-white head strip; each sparkline is a thin line in the same colours (the accent is white in Studio's dark mode), and the area under it fades from the line's colour to nothing.
 - Each stat has one entry in `values` per entry in `periods`, and switching the period updates every card together.
 - Pointing at the change shows the period's `compare` text, like "vs previous 30 days". The cards aren't buttons, so pointing at a card itself changes nothing.
 - `prefix` and `suffix` wrap the number, like "$" or "h".
@@ -218,7 +218,7 @@ function Card({ stat, index, period, compare, drawn, range }: { stat: StatCardsS
         {compare && <span className="dm-scx-sr">{compare}</span>}
       </div>
       <div className="dm-scx-sp">
-        {/* the line and, under it, the area down to the axis, which Clean fills with the line's colour fading to nothing */}
+        {/* the line and, under it, the area down to the axis, which Studio fills with the line's colour fading to nothing */}
         <svg ref={spark} viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true" style={{ color: stat.color ?? `var(--dm-c${index % 6 + 1})` }}>
           <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity=".22" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></linearGradient></defs>
           <path className="dm-ar" style={{ fill: `url(#${gid})` }} d={(drawn ? d : FLAT) + ' L100 30 L0 30 Z'} />

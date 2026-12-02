@@ -2,7 +2,7 @@
 
 > Hover a citation to see the exact passage it came from.
 
-Agent components / Sources and output. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/citation-hover-card
+Agent components / Sources and output. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/citation-hover-card
 
 ## Install
 
@@ -35,7 +35,7 @@ Citation hover card renders an agent's answer with numbered citations in the tex
 ### What it does
 
 - Write `text` with markers like `[1]`. Each marker becomes a numbered button, and a blank line starts a new paragraph.
-- Each source has a `mark` on its own `color` (white letters, or an avatar colour's own ink; Clean draws every mark in its neutral grey), a `site`, a `title`, a `quote` and an optional `meta` line. Wrap the key words of the quote in `<mark>` to highlight them in the accent's tint.
+- Each source has a `mark` on its own `color` (white letters, or an avatar colour's own ink; Studio draws every mark in its neutral grey), a `site`, a `title`, a `quote` and an optional `meta` line. Wrap the key words of the quote in `<mark>` to highlight them in the accent's tint.
 - The card waits a moment on hover, opens under its citation when it fits in the window and above it when it doesn't, stays open while the pointer moves into it, and closes shortly after the pointer leaves. It grows out of its citation and shrinks back into it; moving to another citation while it is open, it glides there and eases to the new source's height.
 - On touch, a tap opens the card and a tap anywhere else closes it. Resizing the window also closes it.
 - The card's link opens `href` in a new tab and calls `onOpenSource` with the source and its index. `openLabel` sets the link text.

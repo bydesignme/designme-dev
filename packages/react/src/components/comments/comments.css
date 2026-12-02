@@ -25,7 +25,7 @@
    way, a 1.5px left border at the same x, and each piece overlaps the next, so they meet with no seam */
 :is(.dm-cmx-th,.dm-cmx-th>.dm-grow)>.dm-cmx-c:first-child{position:relative}
 :is(.dm-cmx-th,.dm-cmx-th>.dm-grow)>.dm-cmx-c:first-child:has(+ .dm-cmx-rp)::before{content:'';position:absolute;width:0;border-left:1.5px solid var(--dm-cmx-ln);pointer-events:none;left:calc(var(--dm-s-3) - .75px);top:calc(24px + var(--dm-s-1));bottom:calc(-1 * var(--dm-s-4))}
-/* each reply: a branch leaves the line and turns into its avatar's centre (rounded in Soft and Clean, square in Blueprint);
+/* each reply: a branch leaves the line and turns into its avatar's centre (rounded in Soft and Studio, square in Blueprint);
    under every reply but the last the line carries straight on past the branch, and as a reply arrives the line draws itself
    down to it */
 .dm-cmx-rp>.dm-cmx-c{position:relative}
@@ -33,7 +33,7 @@
 .dm-cmx-rp>.dm-cmx-c::before{content:'';position:absolute;left:var(--dm-cmx-x);top:calc(-1 * var(--dm-s-4));width:calc(var(--dm-s-6) + 1.75px);height:calc(var(--dm-s-4) + 12.75px);box-sizing:border-box;border-left:1.5px solid var(--dm-cmx-ln);border-bottom:1.5px solid var(--dm-cmx-ln);border-bottom-left-radius:10px;corner-shape:round;pointer-events:none}
 .dm-cmx-rp>.dm-cmx-c:not(:last-child)::after{content:'';position:absolute;left:var(--dm-cmx-x);top:0;bottom:calc(-1 * var(--dm-s-4));width:0;border-left:1.5px solid var(--dm-cmx-ln);pointer-events:none;transform-origin:top;animation:dm-cmxrl var(--dm-t) var(--dm-ease) both}
 @keyframes dm-cmxrl{from{transform:scaleY(0)}}
-:root:not([data-style="soft"],[data-style="clean"]) .dm-cmx-rp>.dm-cmx-c:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="clean"],[data-style="clean"] *))::before{border-bottom-left-radius:0}
+:root:not([data-style="soft"],[data-style="studio"]) .dm-cmx-rp>.dm-cmx-c:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *))::before{border-bottom-left-radius:0}
 .dm-cmx-c{display:flex;gap:var(--dm-s-3);min-width:0}
 .dm-cmx-c .dm-av{width:24px;height:24px;font-size:10px}
 .dm-cmx-c .dm-b{flex:1;display:flex;flex-direction:column;min-width:0}
@@ -78,8 +78,8 @@
 @media (hover:hover) and (pointer:fine){.dm-cmx-go:hover{background:var(--dm-accent-2)}}
 .dm-cmx-go[disabled]{opacity:1;cursor:not-allowed;background:var(--dm-dis-hatch),var(--dm-dis-fill);color:var(--dm-dis);box-shadow:var(--dm-soft-ring);transform:none}
 @media (hover:hover) and (pointer:fine){.dm-cmx-go[disabled]:hover{opacity:1;cursor:not-allowed;background:var(--dm-dis-hatch),var(--dm-dis-fill);color:var(--dm-dis);box-shadow:var(--dm-soft-ring);transform:none}}
-/* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Clean's ink Send alone presses */
-.dm-cmx :is(.dm-ib,.dm-pill,.dm-cmx-go,.dm-cmx-rc):active,:root[data-style="clean"] .dm-cmx .dm-ib:active,:root [data-style="clean"] .dm-cmx .dm-ib:active,:root [data-style="clean"].dm-cmx .dm-ib:active{transform:none}
+/* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Studio's ink Send alone presses */
+.dm-cmx :is(.dm-ib,.dm-pill,.dm-cmx-go,.dm-cmx-rc):active,:root[data-style="studio"] .dm-cmx .dm-ib:active,:root [data-style="studio"] .dm-cmx .dm-ib:active,:root [data-style="studio"].dm-cmx .dm-ib:active{transform:none}
 /* the mention list opens upward from the field, over the thread */
 .dm-cmx-men{bottom:46px;left:0;min-width:210px;--dm-origin:bottom left}
 /* resolved: the thread stays as it is, in full colour (owner, 20 Nov: nothing fades to say it is past), the pin turns green,
@@ -90,20 +90,20 @@
 /* the agent's change applied: a neutral line with the green tick (owner, 18 Nov: a finished state has no green words or fill) */
 .dm-cmx-rv{font-size:12.5px;line-height:28px;color:var(--dm-fg2);display:flex;align-items:center;gap:6px}
 .dm-cmx-rv svg{color:var(--dm-ok-mark)}
-:root:not([data-style="soft"],[data-style="clean"]) .dm-cmx-c .dm-m:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="clean"],[data-style="clean"] *)){box-shadow:inset 0 -1px 0 var(--dm-accent-mark)}
-/* Clean: the head is a strip, its controls on the content's 16px column, and the reply field sits in a foot strip that folds
-   away with it once the thread is resolved (owner, 21 Nov). Send is the field's own Send (see the Clean section): 5px from
+:root:not([data-style="soft"],[data-style="studio"]) .dm-cmx-c .dm-m:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){box-shadow:inset 0 -1px 0 var(--dm-accent-mark)}
+/* Studio: the head is a strip, its controls on the content's 16px column, and the reply field sits in a foot strip that folds
+   away with it once the thread is resolved (owner, 21 Nov). Send is the field's own Send (see the Studio section): 5px from
    the field's edges, its corners the field's less those 5px. The agent's words fade in without a blur */
-:root[data-style="clean"] .dm-cmx-h,:root [data-style="clean"] .dm-cmx-h,:root [data-style="clean"].dm-cmx-h{margin:calc(-1 * var(--dm-s-4)) calc(-1 * var(--dm-s-4)) 0;padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-bottom:1px solid var(--dm-line);border-radius:var(--dm-r-card) var(--dm-r-card) 0 0}
-:root[data-style="clean"] .dm-cmx-res,:root [data-style="clean"] .dm-cmx-res,:root [data-style="clean"].dm-cmx-res{margin:0}
-:root[data-style="clean"] .dm-cmx-in,:root [data-style="clean"] .dm-cmx-in,:root [data-style="clean"].dm-cmx-in{margin:0 calc(-1 * var(--dm-s-4)) calc(-1 * var(--dm-s-4));padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
-:root[data-style="clean"] .dm-cmx.dm-done .dm-cmx-in,:root [data-style="clean"] .dm-cmx.dm-done .dm-cmx-in,:root [data-style="clean"].dm-cmx.dm-done .dm-cmx-in{margin:calc(-1 * var(--dm-s-4)) calc(-1 * var(--dm-s-4)) 0;padding-block:0;border-top-width:0}
-/* Agree, once agreed, sits on Clean's selected fill in its round shape, as a rated thumb does (owner, 23 Nov) */
-:root[data-style="clean"] .dm-cmx-tools .dm-ib[aria-pressed="true"],:root [data-style="clean"] .dm-cmx-tools .dm-ib[aria-pressed="true"],:root [data-style="clean"].dm-cmx-tools .dm-ib[aria-pressed="true"]{background:var(--dm-row-on)}
-:root[data-style="clean"] .dm-cmx-men,:root [data-style="clean"] .dm-cmx-men,:root [data-style="clean"].dm-cmx-men{bottom:54px;left:var(--dm-s-4)}
-:root[data-style="clean"] .dm-cmx-go,:root [data-style="clean"] .dm-cmx-go,:root [data-style="clean"].dm-cmx-go{border-radius:calc(var(--dm-r-field) - 5px)}
-:root[data-style="clean"] .dm-cmx-c.dm-ag .dm-tx .dm-w,:root [data-style="clean"] .dm-cmx-c.dm-ag .dm-tx .dm-w,:root [data-style="clean"].dm-cmx-c.dm-ag .dm-tx .dm-w{animation:dm-cmwc var(--dm-t-slow) var(--dm-ease) both}
+:root[data-style="studio"] .dm-cmx-h,:root [data-style="studio"] .dm-cmx-h,:root [data-style="studio"].dm-cmx-h{margin:calc(-1 * var(--dm-s-4)) calc(-1 * var(--dm-s-4)) 0;padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-bottom:1px solid var(--dm-line);border-radius:var(--dm-r-card) var(--dm-r-card) 0 0}
+:root[data-style="studio"] .dm-cmx-res,:root [data-style="studio"] .dm-cmx-res,:root [data-style="studio"].dm-cmx-res{margin:0}
+:root[data-style="studio"] .dm-cmx-in,:root [data-style="studio"] .dm-cmx-in,:root [data-style="studio"].dm-cmx-in{margin:0 calc(-1 * var(--dm-s-4)) calc(-1 * var(--dm-s-4));padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
+:root[data-style="studio"] .dm-cmx.dm-done .dm-cmx-in,:root [data-style="studio"] .dm-cmx.dm-done .dm-cmx-in,:root [data-style="studio"].dm-cmx.dm-done .dm-cmx-in{margin:calc(-1 * var(--dm-s-4)) calc(-1 * var(--dm-s-4)) 0;padding-block:0;border-top-width:0}
+/* Agree, once agreed, sits on Studio's selected fill in its round shape, as a rated thumb does (owner, 23 Nov) */
+:root[data-style="studio"] .dm-cmx-tools .dm-ib[aria-pressed="true"],:root [data-style="studio"] .dm-cmx-tools .dm-ib[aria-pressed="true"],:root [data-style="studio"].dm-cmx-tools .dm-ib[aria-pressed="true"]{background:var(--dm-row-on)}
+:root[data-style="studio"] .dm-cmx-men,:root [data-style="studio"] .dm-cmx-men,:root [data-style="studio"].dm-cmx-men{bottom:54px;left:var(--dm-s-4)}
+:root[data-style="studio"] .dm-cmx-go,:root [data-style="studio"] .dm-cmx-go,:root [data-style="studio"].dm-cmx-go{border-radius:calc(var(--dm-r-field) - 5px)}
+:root[data-style="studio"] .dm-cmx-c.dm-ag .dm-tx .dm-w,:root [data-style="studio"] .dm-cmx-c.dm-ag .dm-tx .dm-w,:root [data-style="studio"].dm-cmx-c.dm-ag .dm-tx .dm-w{animation:dm-cmwc var(--dm-t-slow) var(--dm-ease) both}
 /* the reaction chip keeps its quiet edge and takes the one hover as a fill (owner, 21 Nov) */
-:root[data-style="clean"] .dm-cmx-rc,:root [data-style="clean"] .dm-cmx-rc,:root [data-style="clean"].dm-cmx-rc{transition:background-color var(--dm-t-fast) var(--dm-ease),box-shadow var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease)}
-@media (hover:hover) and (pointer:fine){:root[data-style="clean"] .dm-cmx-rc:not([aria-pressed="true"]):hover,:root [data-style="clean"] .dm-cmx-rc:not([aria-pressed="true"]):hover,:root [data-style="clean"].dm-cmx-rc:not([aria-pressed="true"]):hover{background:var(--dm-surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-line) 50%,transparent),inset 0 0 0 99px var(--dm-row)}}
+:root[data-style="studio"] .dm-cmx-rc,:root [data-style="studio"] .dm-cmx-rc,:root [data-style="studio"].dm-cmx-rc{transition:background-color var(--dm-t-fast) var(--dm-ease),box-shadow var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease)}
+@media (hover:hover) and (pointer:fine){:root[data-style="studio"] .dm-cmx-rc:not([aria-pressed="true"]):hover,:root [data-style="studio"] .dm-cmx-rc:not([aria-pressed="true"]):hover,:root [data-style="studio"].dm-cmx-rc:not([aria-pressed="true"]):hover{background:var(--dm-surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-line) 50%,transparent),inset 0 0 0 99px var(--dm-row)}}
 @keyframes dm-cmwc{from{opacity:0}to{opacity:1}}

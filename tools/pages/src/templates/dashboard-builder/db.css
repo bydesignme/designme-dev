@@ -1,5 +1,5 @@
 /* Dashboard builder template: the layout around the components, the palette, the grid, and the parts the library doesn't
-   have yet. Every colour, radius and space is a component token (--dm-*), so the screen follows Blueprint, Soft and Clean,
+   have yet. Every colour, radius and space is a component token (--dm-*), so the screen follows Blueprint, Soft and Studio,
    light and dark. The library's parts are their own classes: Agent harness (the sidebar), Profile menu (the store's tile), Stat
    cards, Line chart, Bar chart, Donut chart, Funnel, Activity heatmap, Top pages, Account table and Notifications (the
    widgets), and Toast.
@@ -9,7 +9,7 @@
      dbb-tb                a widget's toolbar in edit mode: move, remove and its width
      dbb-lift              the widget in hand while it is dragged, and where it will land (.is-ph)
      dbb-note              a note on the dashboard
-   Blueprint is the page with no data-style, so its overrides are :root:not([data-style="soft"],[data-style="clean"]). Hover
+   Blueprint is the page with no data-style, so its overrides are :root:not([data-style="soft"],[data-style="studio"]). Hover
    styles are only for a mouse (hover:hover and pointer:fine). Motion uses the library's tokens (--dm-t, --dm-t-fast, --dm-ease);
    reduced motion turns it off. */
 
@@ -71,8 +71,8 @@ html:has(.dbb){scrollbar-gutter:auto}
 .dbb-sl{font-size:13px;font-weight:500;color:var(--dm-fg2)}
 .dbb-vis{display:inline-flex;align-items:center;gap:6px;font-size:12px}
 .dbb-vis .i{color:var(--dm-muted)}
-/* uppercase section labels, as in a printed report: Clean and Blueprint */
-:root[data-style="clean"] .dbb-sl,:root:not([data-style="soft"],[data-style="clean"]) .dbb-sl{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--dm-muted)}
+/* uppercase section labels, as in a printed report: Studio and Blueprint */
+:root[data-style="studio"] .dbb-sl,:root:not([data-style="soft"],[data-style="studio"]) .dbb-sl{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--dm-muted)}
 
 /* ---------- the grid: three columns, rows of one height ---------- */
 .dbb-grid{position:relative;display:grid;grid-template-columns:repeat(var(--dbb-cols,3),minmax(0,1fr));grid-auto-rows:var(--dbb-row);gap:var(--dbb-gap)}
@@ -154,12 +154,12 @@ html:has(.dbb){scrollbar-gutter:auto}
 .dbb .dbb-tb2 table{height:100%}
 .dbb .dbb-tb2 .nm{font-weight:400}
 .dbb .dbb-tb2 .nm .av{width:22px;height:22px;font-size:9px}
-/* Clean: the head strip runs to the card's edges, its corners the card's own, and the rows keep the 16px column (owner, 26 Nov:
+/* Studio: the head strip runs to the card's edges, its corners the card's own, and the rows keep the 16px column (owner, 26 Nov:
    one radius system; the strip inset 4px drew a corner that did not follow the card's) */
-:root[data-style="clean"] .dbb .atb.panel.dbb-tb2{padding:0}
-/* Clean: the head strips of the table and of Activity are one height, their controls 16px from the strip's edges */
-:root[data-style="clean"] .dbb .dbb-tb2 .atb-h{min-height:56px;padding-block:var(--dm-strip-y,16px)}
-:root[data-style="clean"] .dbb .dbb-act .ntx-h{min-height:56px;padding-block:0}
+:root[data-style="studio"] .dbb .atb.panel.dbb-tb2{padding:0}
+/* Studio: the head strips of the table and of Activity are one height, their controls 16px from the strip's edges */
+:root[data-style="studio"] .dbb .dbb-tb2 .atb-h{min-height:56px;padding-block:var(--dm-strip-y,16px)}
+:root[data-style="studio"] .dbb .dbb-act .ntx-h{min-height:56px;padding-block:0}
 @container (max-width:419px){.dbb .dbb-tb2 .atb-fl{display:none}.dbb .dbb-tb2 table{min-width:0}.dbb .dbb-tb2 :is(th,td){padding-inline:var(--dm-s-2)}.dbb .dbb-tb2 .nm .av{display:none}}
 /* Notifications: the activity, grouped by day; its rows aren't buttons here */
 .dbb .dbb-act{min-height:0}
@@ -169,7 +169,7 @@ html:has(.dbb){scrollbar-gutter:auto}
 .dbb .dbb-act .ntx-n .t{color:var(--dm-fg2)}
 .dbb-ag{padding:var(--dm-s-2) var(--dm-s-2) 2px;font-size:12px;color:var(--dm-muted)}
 .dbb-ag:first-child{padding-top:var(--dm-s-1)}
-:root[data-style="clean"] .dbb-ag,:root:not([data-style="soft"],[data-style="clean"]) .dbb-ag{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+:root[data-style="studio"] .dbb-ag,:root:not([data-style="soft"],[data-style="studio"]) .dbb-ag{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 /* the note */
 .dbb-note{padding:var(--dm-s-4);gap:var(--dm-s-3)}
 .dbb-md{font-size:13px;line-height:1.55;color:var(--dm-fg2);display:flex;flex-direction:column;gap:var(--dm-s-2)}
@@ -202,9 +202,9 @@ html:has(.dbb){scrollbar-gutter:auto}
 /* keyboard focus: the edge one step stronger, as a field's (Country select's trigger), not a ring */
 .dbb-sel:focus-visible{outline:0;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-field-line-strong) 50%,transparent)}
 @supports (corner-shape:squircle){.dbb-sel{border-radius:var(--dm-r-field-sq)}}
-:root[data-style="clean"] .dbb-sel{background:var(--dm-btn2-1);box-shadow:var(--dm-btn2-depth)}
-@media (hover:hover) and (pointer:fine){:root[data-style="clean"] .dbb-sel:hover{box-shadow:var(--dm-btn2-hover)}}
-:root[data-style="clean"] :is(.dbb-sel[aria-expanded="true"],.dbb-sel:focus-visible){box-shadow:var(--dm-btn2-press)}
+:root[data-style="studio"] .dbb-sel{background:var(--dm-btn2-1);box-shadow:var(--dm-btn2-depth)}
+@media (hover:hover) and (pointer:fine){:root[data-style="studio"] .dbb-sel:hover{box-shadow:var(--dm-btn2-hover)}}
+:root[data-style="studio"] :is(.dbb-sel[aria-expanded="true"],.dbb-sel:focus-visible){box-shadow:var(--dm-btn2-press)}
 .dbb-hint{font-size:13px;line-height:1.5;margin-bottom:var(--dm-s-4)}
 .dbb-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--dm-s-4) var(--dm-s-3)}
 .dbb-tiles>div{min-width:0}
@@ -241,9 +241,9 @@ html:has(.dbb){scrollbar-gutter:auto}
 .dbb-cv>.dbb-sh{min-height:36px;margin:var(--dm-s-2) 0 var(--dm-s-4)}
 .dbb-cell{border-radius:var(--dm-r-card);background:color-mix(in srgb,var(--dm-fg) 3%,transparent);pointer-events:none}
 @supports (corner-shape:squircle){:root[data-style="soft"] .dbb-cell{corner-shape:squircle}}
-:root[data-style="clean"] .dbb-cell{background:color-mix(in srgb,var(--dm-fg) 3.5%,transparent)}
+:root[data-style="studio"] .dbb-cell{background:color-mix(in srgb,var(--dm-fg) 3.5%,transparent)}
 /* Blueprint: drafting paper, the cells drawn as dashed hairlines */
-:root:not([data-style="soft"],[data-style="clean"]) .dbb-cell{border-radius:calc(12px * var(--dm-rk-l,var(--dm-rk)));background:none;outline:1px dashed color-mix(in srgb,var(--dm-line-strong) 30%,transparent);outline-offset:-1px}
+:root:not([data-style="soft"],[data-style="studio"]) .dbb-cell{border-radius:calc(12px * var(--dm-rk-l,var(--dm-rk)));background:none;outline:1px dashed color-mix(in srgb,var(--dm-line-strong) 30%,transparent);outline-offset:-1px}
 /* a widget in edit mode: held anywhere to move it; what is inside rests */
 .dbb-ed .dbb-w{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .dbb-ed .dbb-w>.dbb-p{transition:box-shadow var(--dm-t-fast) var(--dm-ease),transform var(--dm-t) var(--dm-ease)}
@@ -258,7 +258,7 @@ html:has(.dbb){scrollbar-gutter:auto}
 /* where the widget in hand will land */
 .dbb-w.is-ph>*{visibility:hidden}
 .dbb-w.is-ph{border-radius:var(--dm-r-card);background:color-mix(in srgb,var(--dm-fg) 6%,var(--dm-stage));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--dm-line-strong) 45%,transparent);cursor:grabbing}
-:root:not([data-style="soft"],[data-style="clean"]) .dbb-w.is-ph{box-shadow:none;outline:1.5px dashed color-mix(in srgb,var(--dm-line-strong) 70%,transparent);outline-offset:-1.5px}
+:root:not([data-style="soft"],[data-style="studio"]) .dbb-w.is-ph{box-shadow:none;outline:1.5px dashed color-mix(in srgb,var(--dm-line-strong) 70%,transparent);outline-offset:-1.5px}
 @supports (corner-shape:squircle){:root[data-style="soft"] .dbb-w.is-ph{corner-shape:squircle}}
 /* the widget in hand, over everything, following the pointer */
 .dbb-lift{position:absolute;left:0;top:0;z-index:90;pointer-events:none;container-type:inline-size;transition:box-shadow var(--dm-t) var(--dm-ease),scale var(--dm-t) var(--dm-ease)}
@@ -281,14 +281,14 @@ html:has(.dbb){scrollbar-gutter:auto}
 .dbb-tb .dbb-del{color:var(--dm-bad)}
 @media (hover:hover) and (pointer:fine){.dbb-tb .dbb-mv:hover{background:var(--dm-row);color:var(--dm-fg)}.dbb-tb .dbb-del:hover{background:var(--dm-bad-bg)}}
 .dbb-tbd{flex:none;width:1px;height:20px;margin:0 2px;background:color-mix(in srgb,var(--dm-line) 50%,transparent)}
-.dbb-sz.seg2,:root[data-style="clean"] .dbb-tb .dbb-sz.seg2{background:none;box-shadow:none;padding:0}
+.dbb-sz.seg2,:root[data-style="studio"] .dbb-tb .dbb-sz.seg2{background:none;box-shadow:none;padding:0}
 .dbb-sz.seg2 button{height:32px;width:36px;padding:0;display:grid;place-items:center}
 .dbb-g{display:block;height:6px;border-radius:3px;background:currentColor;opacity:.55}
 .dbb-sz button[aria-pressed="true"] .dbb-g{opacity:1}
 .dbb-g.g1{width:8px}.dbb-g.g2{width:15px}.dbb-g.g3{width:22px}
 /* one column: there is no width to choose */
 .dbb[data-cols="1"] .dbb-sz,.dbb[data-cols="1"] .dbb-tbd{display:none}
-/* an empty dashboard: Clean's empty state, over the cells */
+/* an empty dashboard: Studio's empty state, over the cells */
 .dbb-empty{position:absolute;left:50%;top:72px;width:min(360px,calc(100% - 2 * var(--dbb-pad)));translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:var(--dm-s-6) var(--dm-s-5);border-radius:calc(16px * var(--dm-rk-l,var(--dm-rk)));background:var(--dm-stage);text-align:center;pointer-events:none;animation:dbbin var(--dm-t-slow) var(--dm-ease) backwards}
 .dbb-empty b{font-size:13px;font-weight:500;color:var(--dm-fg)}
 .dbb-empty>span:not(.cle-art){max-width:290px;font-size:13px;line-height:1.5;color:var(--dm-muted)}
@@ -312,14 +312,14 @@ html:has(.dbb){scrollbar-gutter:auto}
 .dbb-toasts{position:absolute;right:var(--dm-s-4);bottom:var(--dm-s-4);z-index:96;display:flex;flex-direction:column;align-items:flex-end;gap:var(--dm-s-2);width:min(380px,calc(100% - 32px));pointer-events:none}
 .dbb-toasts .tst-t{pointer-events:auto}
 
-/* ---------- Soft and Clean: the content is a rounded panel raised on the frame; Blueprint stays flush and square ---------- */
+/* ---------- Soft and Studio: the content is a rounded panel raised on the frame; Blueprint stays flush and square ---------- */
 @media (min-width:761px){
-  :root:is([data-style="soft"],[data-style="clean"]) .dbb[data-c]{background:var(--dm-stage)}
-  :root:is([data-style="soft"],[data-style="clean"]) .dbb-side.ahx-side{border-right-color:transparent;padding-top:calc(var(--dm-s-2) + 6px)}
-  :root:is([data-style="soft"],[data-style="clean"]) :is(.dbb-main,.dbb-ed){margin:var(--dm-s-2) var(--dm-s-2) var(--dm-s-2) 0;border-radius:var(--dm-r-card);background:var(--dm-surface);box-shadow:var(--dm-shadow)}
-  :root:is([data-style="soft"],[data-style="clean"]) .dbb-ed{margin:var(--dm-s-2);overflow:hidden}
-  :root:is([data-style="soft"],[data-style="clean"])[data-theme="dark"] :is(.dbb-main,.dbb-ed){box-shadow:var(--dm-shadow),0 0 0 1px color-mix(in srgb,var(--dm-fg) 10%,transparent)}
-  @media (prefers-color-scheme:dark){:root:is([data-style="soft"],[data-style="clean"]):not([data-theme="light"]) :is(.dbb-main,.dbb-ed){box-shadow:var(--dm-shadow),0 0 0 1px color-mix(in srgb,var(--dm-fg) 10%,transparent)}}
+  :root:is([data-style="soft"],[data-style="studio"]) .dbb[data-c]{background:var(--dm-stage)}
+  :root:is([data-style="soft"],[data-style="studio"]) .dbb-side.ahx-side{border-right-color:transparent;padding-top:calc(var(--dm-s-2) + 6px)}
+  :root:is([data-style="soft"],[data-style="studio"]) :is(.dbb-main,.dbb-ed){margin:var(--dm-s-2) var(--dm-s-2) var(--dm-s-2) 0;border-radius:var(--dm-r-card);background:var(--dm-surface);box-shadow:var(--dm-shadow)}
+  :root:is([data-style="soft"],[data-style="studio"]) .dbb-ed{margin:var(--dm-s-2);overflow:hidden}
+  :root:is([data-style="soft"],[data-style="studio"])[data-theme="dark"] :is(.dbb-main,.dbb-ed){box-shadow:var(--dm-shadow),0 0 0 1px color-mix(in srgb,var(--dm-fg) 10%,transparent)}
+  @media (prefers-color-scheme:dark){:root:is([data-style="soft"],[data-style="studio"]):not([data-theme="light"]) :is(.dbb-main,.dbb-ed){box-shadow:var(--dm-shadow),0 0 0 1px color-mix(in srgb,var(--dm-fg) 10%,transparent)}}
   @supports (corner-shape:squircle){:root[data-style="soft"] :is(.dbb-main,.dbb-ed){corner-shape:squircle}}
 }
 
@@ -373,7 +373,7 @@ html:has(.dbb){scrollbar-gutter:auto}
 /* ?nav=0: the dashboard alone, with no sidebar (the landing page's showcase) */
 .dbb[data-nav="0"] .dbb-view{grid-template-columns:minmax(0,1fr)}
 .dbb[data-nav="0"] .dbb-side.ahx-side{display:none}
-@media (min-width:761px){:root:is([data-style="soft"],[data-style="clean"]) .dbb[data-nav="0"] .dbb-main{margin-left:var(--dm-s-2)}}
+@media (min-width:761px){:root:is([data-style="soft"],[data-style="studio"]) .dbb[data-nav="0"] .dbb-main{margin-left:var(--dm-s-2)}}
 /* the toolbar sits centred on the widget's bottom edge, half over the card and half below it (owner, 27 Nov), rising 4px into
    place as it shows; its widget comes to the front so the bar sits over the gap and the widget under it */
 .dbb-tb{left:50%;right:auto;top:auto;bottom:0;transform:translate(-50%,calc(50% + 4px))}

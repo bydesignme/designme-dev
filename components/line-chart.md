@@ -2,7 +2,7 @@
 
 > Today so far and projected, against yesterday, with a range switch, a project picker, toggles and a readout.
 
-App basics / Charts and tables. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/line-chart
+App basics / Charts and tables. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/line-chart
 
 ## Install
 
@@ -40,7 +40,7 @@ A line chart that shows one metric over a period against the period before, such
 - The legend under the plot names the main line, the projection and the comparison, and turns each on and off (one always stays on); `visible` and `onVisibleChange` let you control it.
 - `sources` adds a picker beside the title (a mark and a name, opening a menu), and `ranges` adds a Day, Week and Month style switch; `data` can be a function of the picked source and range.
 - The lines draw in from the left when the chart appears and again after each pick. `grid`, `format`, `formatAxis` and `projectedLabel` control the gridlines, how values read and what the projection is called.
-- In Clean the title, picker and switch sit on an off-white head strip and the legend's toggles on a foot strip, as flat pills (a stronger fill while a line is shown); the readout is Clean's popover. In Clean dark the accent is white, so the main line, its projection and "Now" are white.
+- In Studio the title, picker and switch sit on an off-white head strip and the legend's toggles on a foot strip, as flat pills (a stronger fill while a line is shown); the readout is Studio's popover. In Studio dark the accent is white, so the main line, its projection and "Now" are white.
 
 ### Accessibility
 

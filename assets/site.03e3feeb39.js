@@ -99,7 +99,7 @@
   const SHELL = '.top,.side,.intro,.comp-head,.comp-foot,.code-btns,.cd,.toast,.dv-bar,.dv-code,.dv-more,.exp-btn';
   function iconSVG(name, el){
     if (el && el.closest(SHELL) && PH_SHELL[name]) return '<svg class="sh" viewBox="0 0 256 256">' + PH_SHELL[name] + '</svg>';
-    if (/^(soft|clean)$/.test(document.documentElement.getAttribute('data-style') || '') && PH[name]) return '<svg class="ph" viewBox="0 0 256 256">' + PH[name] + '</svg>';
+    if (/^(soft|studio)$/.test(document.documentElement.getAttribute('data-style') || '') && PH[name]) return '<svg class="ph" viewBox="0 0 256 256">' + PH[name] + '</svg>';
     return '<svg viewBox="0 0 24 24">' + ICONS[name] + '</svg>';
   }
   function hydrate(root){
@@ -677,7 +677,7 @@
     const touch = matchMedia('(hover: none), (max-width: 640px)');
     const NAME = { anim:n => 'Animate ' + n, view:n => 'View the code of ' + n, copy:n => 'Copy the code of ' + n };
     function placeCodeBtns(){
-      const soft = /^(soft|clean)$/.test(root.getAttribute('data-style') || '');
+      const soft = /^(soft|studio)$/.test(root.getAttribute('data-style') || '');
       $$('.comp').forEach(c => {
         const btns = c.querySelector('.code-btns'); if (!btns) return;
         if (!btns._home){
@@ -708,7 +708,7 @@
     const playIcon = v => {
       if (reduce) return;
       const b = seg.querySelector(`button[data-v="${v}"] .ss-ic`); if (!b) return;
-      if (v === 'soft' || v === 'clean') b.animate([{ transform:'translateY(0) scale(1)' }, { transform:'translateY(-3px) scale(1.14)', offset:.45 }, { transform:'translateY(.5px) scale(.97)', offset:.75 }, { transform:'translateY(0) scale(1)' }], { duration:620, easing:'cubic-bezier(.34,1.3,.64,1)' });
+      if (v === 'soft' || v === 'studio') b.animate([{ transform:'translateY(0) scale(1)' }, { transform:'translateY(-3px) scale(1.14)', offset:.45 }, { transform:'translateY(.5px) scale(.97)', offset:.75 }, { transform:'translateY(0) scale(1)' }], { duration:620, easing:'cubic-bezier(.34,1.3,.64,1)' });
       else b.animate([{ transform:'rotate(0deg)' }, { transform:'rotate(-22deg)', offset:.4 }, { transform:'rotate(6deg)', offset:.75 }, { transform:'rotate(0deg)' }], { duration:560, easing:'cubic-bezier(.34,1.3,.64,1)' });
       const ind = seg.querySelector('.seg-ind'); if (ind) ind.animate([{ scale:'1 1' }, { scale:'1.06 .94', offset:.45 }, { scale:'1 1' }], { duration:520, easing:'cubic-bezier(.34,1.3,.64,1)' });
     };
@@ -720,7 +720,7 @@
       playIcon(v);
       const swap = () => {
         root.classList.add('theming');
-        if (v === 'soft' || v === 'mine') root.setAttribute('data-style', 'soft'); else if (v === 'clean') root.setAttribute('data-style', 'clean'); else root.removeAttribute('data-style');
+        if (v === 'soft' || v === 'mine') root.setAttribute('data-style', 'soft'); else if (v === 'studio') root.setAttribute('data-style', 'studio'); else root.removeAttribute('data-style');
         if (window.dmTheme) window.dmTheme.apply(v === 'mine');
         try { localStorage.setItem('dmui-style', v); } catch(e) {}
         placeCodeBtns(); hydrate(document.body);
@@ -1041,7 +1041,7 @@
     function play(comp){
       if (comp && comp.dataset.v2 && window.V2){ window.V2.replay(comp); return; }
       const stage = comp.querySelector('.stage-inner'); if (!stage) return;
-      const bp = !/^(soft|clean)$/.test(document.documentElement.getAttribute('data-style') || ''), M = MODES[bp ? 'blueprint' : 'soft'];
+      const bp = !/^(soft|studio)$/.test(document.documentElement.getAttribute('data-style') || ''), M = MODES[bp ? 'blueprint' : 'soft'];
       const roots = [...stage.children].filter(usable);
       if (reduce){ roots.forEach(r => r.animate([{ opacity:0 }, { opacity:1 }], { duration:220 })); return; }
       roots.forEach(r => r.animate(M.root, { duration:M.rootD, easing:bp ? 'cubic-bezier(.2,0,0,1)' : EASE }));
@@ -1394,7 +1394,7 @@
     const LOG = [
       { v:'v1.2.0', d:'26 November 2026', t:'The launch', items:[
         ['new','designme.dev launches with 37 components, each in HTML, React and Astro. Add them with npx designme add, or with the shadcn CLI'],
-        ['new','Clean, a third style beside Blueprint and Soft: black, white and grey, with an ink primary button. All three come in light and dark'],
+        ['new','Studio, a third style beside Blueprint and Soft: black, white and grey, with an ink primary button. All three come in light and dark'],
         ['new','Four templates, whole apps made of the components: Sales CRM, Workflow editor, Dashboard builder and the new Whiteboard, in the sidebar under Templates'],
         ['improved','Toast holds a background job from start to finish: its glyph shows the work, its words and buttons change in place, its steps open inside it, and Close counts down',['Toast']],
         ['improved','designme.dev opens on a landing page, and the library moves to designme.dev/library'],
@@ -1426,7 +1426,7 @@
         ['new','Desktop, Tablet and Mobile previews on the pages of the full-screen components',['Agent harness','Automation canvas','Canvas toolbar','Event calendar','Kanban board','Rich text editor']],
         ['improved','Agents at work keep playing while your mouse rests on them, like Status pill, Thinking and Agent lanes'] ] },
       { v:'v0.14', d:'30 October 2026', t:'Design switches', items:[
-        ['new','A design switch on ten cards to try other designs of the same component. Classic stays the default and is what the CLI installs',['Agent tree','Eval results','Agent settings','Attachment tray','Agent lanes']],
+        ['new','A design switch on ten cards to try other designs of the same component. The first, Default, is what the CLI installs',['Agent tree','Eval results','Agent settings','Attachment tray','Agent lanes']],
         ['improved','No coloured glows: pulsing rings pulse in a neutral grey, and running bars and steps lose their coloured halos'],
         ['improved','Fields look the same everywhere: white with a quiet grey edge, a step stronger on focus',['Automation canvas','Set limit','Event calendar','Kanban board']] ] },
       { v:'v0.13', d:'29 October 2026', t:'Calmer fields and livelier demos', items:[
@@ -2122,7 +2122,7 @@
     if (styleRow){ const row = document.createElement('div'); row.className = 'm-set mi-in'; row.innerHTML = `<span class="m-lbl">Accent</span><span class="m-acc acc-row" role="radiogroup" aria-label="Accent colour">${swatches()}</span>`; styleRow.after(row); }
     const pop = $('#acc-pop'), btn = $('#acc-btn');
     // the swatch the style hides, as its Default is the same colour
-    const twin = b => { const st = document.documentElement.getAttribute('data-style'); return st === 'clean' ? false : b.dataset.v === (st === 'soft' ? '#116ff8' : '#d4f84a'); };
+    const twin = b => { const st = document.documentElement.getAttribute('data-style'); return st === 'studio' ? false : b.dataset.v === (st === 'soft' ? '#116ff8' : '#d4f84a'); };
     document.addEventListener('keydown', e => {
       const b = e.target.closest && e.target.closest('.acc-row .acc-sw[data-v]'); if (!b) return;
       const sws = $$('.acc-sw[data-v]', b.parentElement).filter(x => !twin(x)), i = sws.indexOf(b);
@@ -2130,7 +2130,7 @@
       const n = d ? sws[(i + d + sws.length) % sws.length] : e.key === 'Home' ? sws[0] : e.key === 'End' ? sws[sws.length - 1] : null;
       if (!n) return; e.preventDefault(); commit(n.dataset.v, n); n.focus();
     });
-    const label = v => v === 'default' ? (document.documentElement.getAttribute('data-style') === 'clean' ? 'Ink, the Clean default' : document.documentElement.getAttribute('data-style') === 'soft' ? 'Blue, the Soft default' : 'Lime, the Blueprint default') : v.toUpperCase();
+    const label = v => v === 'default' ? (document.documentElement.getAttribute('data-style') === 'studio' ? 'Ink, the Studio default' : document.documentElement.getAttribute('data-style') === 'soft' ? 'Blue, the Soft default' : 'Lime, the Blueprint default') : v.toUpperCase();
     function mark(){
       $$('.acc-sw[data-v]').forEach(b => { const on = b.dataset.v === cur; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
       $$('.acc-row').forEach(row => { const all = $$('.acc-sw[data-v]', row), sws = all.filter(b => !twin(b)), on = sws.find(b => b.dataset.v === cur) || sws[0]; all.forEach(b => { b.tabIndex = b === on ? 0 : -1; }); });

@@ -2,7 +2,7 @@
 import { $, $$, DM, I, REDUCE, centre, enter, grow, hoverGlide, placePop, popRoom, reflow } from '../core/core.js';
 DM.def('search-input', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{search}', I('search','xs')).replace('{x}', I('x','xs'));
-  // Clean's one hover: a highlight that glides from row to row (hoverGlide)
+  // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.six-pop', r), '.six-it'));
   const root = $('.six', r), box = $('.six-box', r), inp = $('.six-in input', r), pop = $('.six-pop', r), res = $('.six-res', r), chips = $('.six-chips', r), xB = $('.six-x', r), k = $('.six-k', r);
   const isOpen = () => pop.classList.contains('open');

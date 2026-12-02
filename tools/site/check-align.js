@@ -7,17 +7,17 @@
 //   menus    a menu or popover cut off by the stage or page around the component when its button opens it
 //   ring     a focus ring drawn after a mouse click followed by a modifier key (a screenshot shortcut)
 //   centring the component off centre in its stage by more than 3px at a settled moment
-//   strips   in Clean, a head or foot strip's controls more than 1px off 16px from the strip's top and bottom
+//   strips   in Studio, a head or foot strip's controls more than 1px off 16px from the strip's top and bottom
 //   insets   the card's content more than 2.5px further from one edge than another, in every style (head and foot strips
 //            and edges they cover are left out)
 //   baseline words side by side on one line (a title and its muted time or count, a label and its value, a name and its role)
 //            whose baselines differ by more than 0.5px, whatever their sizes
 // usage (from the repo root, after a build, with a server on PORT, default 8790):
-//   IDS=permission-gate,model-picker node tools/site/check-align.js     STYLES=clean,soft,blueprint THEMES=light,dark W=1440 SECS=16
+//   IDS=permission-gate,model-picker node tools/site/check-align.js     STYLES=studio,soft,blueprint THEMES=light,dark W=1440 SECS=16
 // Nothing reaches the owner until it reports no issues for every style and theme.
 const { chromium } = require(process.env.PW || 'playwright');
 const ids = (process.env.IDS || '').split(',').filter(Boolean), port = process.env.PORT || 8790, W = +(process.env.W || 1440);
-const styles = (process.env.STYLES || 'clean,soft,blueprint').split(','), themes = (process.env.THEMES || 'light,dark').split(','), SECS = +(process.env.SECS || 16);
+const styles = (process.env.STYLES || 'studio,soft,blueprint').split(','), themes = (process.env.THEMES || 'light,dark').split(','), SECS = +(process.env.SECS || 16);
 if (!ids.length) { console.error('IDS=<card ids> required'); process.exit(2); }
 
 // runs in the page: every check on one card, at one moment
@@ -146,10 +146,10 @@ function sample(id){
   const cbg = getComputedStyle(card).backgroundColor;
   const strips = [...card.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(), cs = getComputedStyle(e); return vis(e) && b.width > C.width - 4 && b.height > 20 && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== cbg && (Math.abs(Math.min(b.bottom, C.bottom) - C.bottom) < 3 || Math.abs(b.top - C.top) < 3); });
   const band = () => -1;
-  // strip controls (owner, 23 Nov, replacing the 8px of 18 Nov): in Clean, a head or foot strip's controls sit 16px from the
+  // strip controls (owner, 23 Nov, replacing the 8px of 18 Nov): in Studio, a head or foot strip's controls sit 16px from the
   // strip's outer edge (the card's) and 16px from its hairline, as they sit 16px from the card's sides; measured by each control's
   // box (a select's hover box too: it lines up by its words only at the sides). Strips holding words alone aren't measured here
-  if (document.documentElement.dataset.style === 'clean') strips.filter(s => !strips.some(t => t !== s && s.contains(t))).forEach(s => {
+  if (document.documentElement.dataset.style === 'studio') strips.filter(s => !strips.some(t => t !== s && s.contains(t))).forEach(s => {
     const sb = s.getBoundingClientRect(), cs = getComputedStyle(s), top = sb.top + parseFloat(cs.borderTopWidth), bot = Math.min(sb.bottom, C.bottom) - parseFloat(cs.borderBottomWidth);
     // (a control inside a drawn track or field, like a segment of a switch or a field's Send, is measured by that track or field)
     const drawnIn = e => { for (let q = e.parentElement; q && q !== s; q = q.parentElement){ const cs = getComputedStyle(q); if ((cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== getComputedStyle(s).backgroundColor) || parseFloat(cs.borderTopWidth) > 0 || /inset/.test(cs.boxShadow)) return q.getBoundingClientRect(); } return null; };
@@ -206,7 +206,7 @@ function sample(id){
     //  - a bare control with words (a ghost button, a disclosure, no fill at rest) by its words, as the columns check measures
     //    it: its hover box reaches out round them by design (Stop's word on the content's edge)
     //  - a bare icon button, and a hover ring kept ready at rest (a transparent shadow), by its hover box or by its glyph,
-    //    whichever sits on the content's edge: the library has both (Clean's icon buttons with their box on the edge, a
+    //    whichever sits on the content's edge: the library has both (Studio's icon buttons with their box on the edge, a
     //    corner Close with its glyph on it), so the card is held to the closer reading
     //  - words by their line box (their line height, as CSS padding sets them), not the font's own box
     //  - left-set words that wrap by the column they are set in (their block's content edge); left-set words that don't wrap

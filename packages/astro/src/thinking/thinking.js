@@ -14,14 +14,14 @@ DM.def('thinking', (r, c) => {
   head.onclick = () => setOpen(tk.dataset.open !== '1');
   // the trace grows with its steps in every style (grow(), started once its entrance has settled, so it measures the card
   // at its real size), and its header says what the work came to as the last step finishes, never after it (owner, 18 Nov).
-  // Clean draws its finished mark as a tick on a green disc
-  const ds = r.closest('[data-style]'), clean = !!ds && ds.dataset.style === 'clean';
+  // Studio draws its finished mark as a tick on a green disc
+  const ds = r.closest('[data-style]'), studio = !!ds && ds.dataset.style === 'studio';
   Promise.resolve().then(() => Promise.all(tk.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && tk.isConnected) c.offs.push(grow(tk)); });
   // (the template's chevron names the sprite's icon directly, which the homepage renames, so it is drawn through I())
   $('.tk-chev', r).outerHTML = I('chev-d', 'xs tk-chev');
   // the header becomes what the work came to
-  // (the dots and the finished mark crossfade, iconSwap(); Clean draws its tick on its disc as before)
-  const finish = () => { live = false; head.classList.add('tk-fin'); if (clean){ mark.innerHTML = I('check','xs'); enter(mark.firstElementChild); } else iconSwap(mark, () => { mark.innerHTML = I('ok'); }); title.classList.remove('shim'); swap(title, '3 cards to fix, 2 changes planned'); };
+  // (the dots and the finished mark crossfade, iconSwap(); Studio draws its tick on its disc as before)
+  const finish = () => { live = false; head.classList.add('tk-fin'); if (studio){ mark.innerHTML = I('check','xs'); enter(mark.firstElementChild); } else iconSwap(mark, () => { mark.innerHTML = I('ok'); }); title.classList.remove('shim'); swap(title, '3 cards to fix, 2 changes planned'); };
   // the line under a step opens and then crossfades; what the step found writes itself in a word at a time, and a tip on it
   // holds the detail
   const words = t => t.split(' ').map((w, i, a) => `<span class="w" style="animation-delay:${i * 45}ms">${w}${i < a.length - 1 ? ' ' : ''}</span>`).join('');
@@ -30,8 +30,8 @@ DM.def('thinking', (r, c) => {
     clearTimeout(sp._tone); const set = () => sp.classList.toggle('warn', warn);
     if (found){ set(); sp._sw = null; sp.classList.remove('out'); sp.innerHTML = tip ? `<span data-tip="${tip}">${words(text)}</span>` : words(text); }
     else { const lag = !REDUCE && !!sp.textContent.trim() && sp.textContent !== text; swap(sp, text); if (lag) sp._tone = setTimeout(set, 170); else set(); } };
-  // (a step's mark crossfades on its tile, which keeps its fill: iconSwap(); Clean draws its disc and tick as before)
-  const glyph = (li, g) => { const mk = $('.mk', li), put = () => { mk.innerHTML = g; }; if (clean){ put(); enter(mk.firstElementChild); } else iconSwap(mk, put, { inner:true }); };
+  // (a step's mark crossfades on its tile, which keeps its fill: iconSwap(); Studio draws its disc and tick as before)
+  const glyph = (li, g) => { const mk = $('.mk', li), put = () => { mk.innerHTML = g; }; if (studio){ put(); enter(mk.firstElementChild); } else iconSwap(mk, put, { inner:true }); };
   let secs = 0, live = true; c.every(1000, () => { if (live){ secs++; time.textContent = secs + 's'; } });
   c.run(async () => {
     await c.wait(600);

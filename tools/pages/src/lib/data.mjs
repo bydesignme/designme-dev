@@ -67,7 +67,7 @@ export const HITS_JS = (() => {
 // how tall each card's stage gets while its demo plays, popovers included (tools/site/measure-heights.js), widest layout
 // first, the narrowest phone last: the demo keeps that height, as the homepage's cards do. BANDS names each one and the
 // screen width it was measured at
-// the designs a card's switch shows (Classic, first unless it says which), for the components that have them
+// the designs a card's switch shows (Default, first unless it says which), for the components that have them
 // (tools/site/build.js, designsOf)
 const DESIGNS = maybe('tools/pages/data/designs.json') || {};
 const MEASURED = read('tools/site/card-heights.json'), HEIGHTS = MEASURED.heights;
@@ -148,7 +148,7 @@ export const ACCENTS = (() => {
   };
   const SEL = {
     soft:{ light:':root', dark:':root[data-theme="dark"]' },
-    bp:{ light:':root:not([data-style="soft"],[data-style="clean"])', dark:':root:not([data-style="soft"],[data-style="clean"])[data-theme="dark"]' },
+    bp:{ light:':root:not([data-style="soft"],[data-style="studio"])', dark:':root:not([data-style="soft"],[data-style="studio"])[data-theme="dark"]' },
   };
   const out = {};
   for (const [style, themes] of Object.entries(SEL)) for (const [theme, sel] of Object.entries(themes)){

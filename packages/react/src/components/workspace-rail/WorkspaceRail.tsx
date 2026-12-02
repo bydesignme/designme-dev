@@ -69,7 +69,7 @@ export function WorkspaceRail({ items, value, defaultValue, onValueChange, expan
   const [active, setActive] = useControllable(value, defaultValue ?? items[0]?.key ?? '', onValueChange);
   const [wide, setWide] = useControllable(expanded, defaultExpanded, onExpandedChange);
   const refs = useRef(new Map<string, HTMLButtonElement>());
-  // Clean's one hover: a highlight that glides from item to item; the open one has its knob
+  // Studio's one hover: a highlight that glides from item to item; the open one has its knob
   const rail = useRef<HTMLElement>(null);
   useHoverGlide(rail, '.dm-wrx-i,.dm-wrx-run', { keep: '.dm-on' });
   // the marker slides to the open item; it is placed after the first paint, so it slides in from the top as on the site

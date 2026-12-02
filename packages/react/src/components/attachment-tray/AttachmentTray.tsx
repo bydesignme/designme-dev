@@ -26,9 +26,9 @@ export interface AttachmentTrayProps {
   onFiles?: (files: File[]) => void;
   /** Adds a remove button to each file. Called once the file has animated out */
   onRemove?: (id: string) => void;
-  /** The drop zone's heading (in Clean, the empty state's title) */
+  /** The drop zone's heading (in Studio, the empty state's title) */
   title?: ReactNode;
-  /** A link after "or" in the drop zone, like "add sample files". In Clean it is a button under the empty state, its label
+  /** A link after "or" in the drop zone, like "add sample files". In Studio it is a button under the empty state, its label
    *  starting with a capital ("Add sample files") */
   action?: { label: string; onClick: () => void };
   /** Passed to the file input, like "image/*,.pdf" */
@@ -51,7 +51,7 @@ const kind = (name: string): [string, string, string] => {
 const bytes = (b: number) => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
 const RING = 50.3;
 
-function Item({ file, delay, onRemove, clean }: { file: Attachment; delay: number; onRemove?: (id: string) => void; clean?: boolean }) {
+function Item({ file, delay, onRemove, studio }: { file: Attachment; delay: number; onRemove?: (id: string) => void; studio?: boolean }) {
   const [leaving, setLeaving] = useState(false);
   const t = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(t.current), []);
@@ -60,7 +60,7 @@ function Item({ file, delay, onRemove, clean }: { file: Attachment; delay: numbe
   return (
     <div className={cx('dm-atx-it', up && 'dm-up', leaving ? 'dm-leave' : 'dm-enter')}
       style={{ '--dm-c': fg, '--dm-cb': bg, '--dm-p': `${(p * 100).toFixed(1)}%`, ...(leaving ? {} : { animationDelay: delay + 'ms' }) } as CSSProperties}>
-      {/* Clean: one neutral circle for every file type (the type's hue is Soft's and Blueprint's) */}
+      {/* Studio: one neutral circle for every file type (the type's hue is Soft's and Blueprint's) */}
       <span className="dm-atx-ti">{label}</span>
       <span className="dm-atx-n"><span className="dm-atx-nm">{file.name}</span>
         {/* the percentage counts in place; the line crossfades when the file moves on to being read and to what was found */}
@@ -69,8 +69,8 @@ function Item({ file, delay, onRemove, clean }: { file: Attachment; delay: numbe
       </span>
       {up
         ? file.reading ? <span className="dm-atx-rd"><span className="dm-spin" aria-hidden="true" /></span>
-          // Clean: a green disc lands and its tick draws itself
-          : <span className="dm-atx-ok">{clean ? <span className="dm-atx-okc"><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength={1} d="M4.6 8.3l2.3 2.3 4.5-4.8" /></svg></span> : <Icon name="ok" />}</span>
+          // Studio: a green disc lands and its tick draws itself
+          : <span className="dm-atx-ok">{studio ? <span className="dm-atx-okc"><svg viewBox="0 0 16 16" aria-hidden="true"><path pathLength={1} d="M4.6 8.3l2.3 2.3 4.5-4.8" /></svg></span> : <Icon name="ok" />}</span>
         : <svg className="dm-atx-ring" viewBox="0 0 22 22" role="progressbar" aria-label={`Uploading ${file.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)}>
             <circle cx="11" cy="11" r="8" fill="none" stroke="var(--dm-line)" strokeWidth="2" />
             <circle cx="11" cy="11" r="8" fill="none" stroke={fg} strokeWidth="2" strokeLinecap="round" strokeDasharray={RING} transform="rotate(-90 11 11)" style={{ strokeDashoffset: RING * (1 - p) }} />
@@ -81,8 +81,8 @@ function Item({ file, delay, onRemove, clean }: { file: Attachment; delay: numbe
             onClick={() => { setLeaving(true); t.current = setTimeout(() => onRemove(file.id), 320); }}><Icon name="x" size="xs" /></button>
         </Tip>
       )}
-      {/* Clean: the divider under the text, which is the upload's rail; its ink fill follows the progress */}
-      {clean && <span className="dm-atx-ln" aria-hidden="true"><i /></span>}
+      {/* Studio: the divider under the text, which is the upload's rail; its ink fill follows the progress */}
+      {studio && <span className="dm-atx-ln" aria-hidden="true"><i /></span>}
     </div>
   );
 }
@@ -124,23 +124,23 @@ export function AttachmentTray({ files, onFiles, onRemove, title = 'Drop files h
     setSeen({ ids, delay });
   }
   const hold = (e: DragEvent) => { e.preventDefault(); setOver(true); };
-  // in Clean the card holds the rows and buttons, so moving between them is not leaving it
-  const leave = (e: DragEvent) => { if (clean && e.currentTarget.contains(e.relatedTarget as Node | null)) return; setOver(false); };
+  // in Studio the card holds the rows and buttons, so moving between them is not leaving it
+  const leave = (e: DragEvent) => { if (studio && e.currentTarget.contains(e.relatedTarget as Node | null)) return; setOver(false); };
   const dropped = (e: DragEvent) => { e.preventDefault(); setOver(false); if (e.dataTransfer.files.length) onFiles?.(Array.from(e.dataTransfer.files)); };
   // (the file inputs carry an empty title, so the browser's own "No file chosen" tip never shows over them)
   const picked = (e: ChangeEvent<HTMLInputElement>) => { if (e.target.files?.length) onFiles?.(Array.from(e.target.files)); e.target.value = ''; };
   const read = files.filter(f => f.progress >= 100 && !f.reading).length;
   const line = summary ?? (read ? `The agent can read ${read} ${read > 1 ? 'files' : 'file'} now` : '');
-  // Clean (data-style="clean" on the page or around the tray) is a card that grows with its files and is the drop target
-  // as a whole. Empty, it shows Clean's empty state (a sketch of a file list, the title, a browse link and the action as a
+  // Studio (data-style="studio" on the page or around the tray) is a card that grows with its files and is the drop target
+  // as a whole. Empty, it shows Studio's empty state (a sketch of a file list, the title, a browse link and the action as a
   // button); with files, a foot strip holds the count, which rolls, and Add files. Soft and Blueprint are as they were
   const root = useRef<HTMLDivElement>(null), inner = useRef<HTMLDivElement>(null);
-  const [clean, setClean] = useState(false);
-  useIsoLayoutEffect(() => { setClean(root.current?.closest('[data-style]')?.getAttribute('data-style') === 'clean'); }, []);
-  useIsoLayoutEffect(() => { const el = root.current, w = inner.current; if (clean && el && w) return growFit(el, w); }, [clean]);
+  const [studio, setStudio] = useState(false);
+  useIsoLayoutEffect(() => { setStudio(root.current?.closest('[data-style]')?.getAttribute('data-style') === 'studio'); }, []);
+  useIsoLayoutEffect(() => { const el = root.current, w = inner.current; if (studio && el && w) return growFit(el, w); }, [studio]);
 
-  const list = <div className="dm-atx-list">{files.map(f => <Item key={f.id} file={f} delay={seen.delay[f.id] ?? 0} onRemove={onRemove} clean={clean} />)}</div>;
-  const body = !clean ? (<>
+  const list = <div className="dm-atx-list">{files.map(f => <Item key={f.id} file={f} delay={seen.delay[f.id] ?? 0} onRemove={onRemove} studio={studio} />)}</div>;
+  const body = !studio ? (<>
       <label className={cx('dm-atx-drop', (over || dragging) && 'dm-over')} onDragEnter={hold} onDragOver={hold} onDragLeave={leave} onDrop={dropped}>
         <input type="file" multiple accept={accept} className="dm-atx-file" aria-label="Choose files" title="" onChange={picked} />
         <Ants />
@@ -170,9 +170,9 @@ export function AttachmentTray({ files, onFiles, onRemove, title = 'Drop files h
   </>);
 
   return (
-    <div data-dm="" ref={root} className={cx('dm-atx dm-mx-grow', clean && 'dm-growing', clean && (over || dragging) && 'dm-over', className)}
-      {...(clean ? { onDragEnter: hold, onDragOver: hold, onDragLeave: leave, onDrop: dropped } : {})}>
-      {clean ? <div className="dm-grow" ref={inner}>{body}</div> : body}
+    <div data-dm="" ref={root} className={cx('dm-atx dm-mx-grow', studio && 'dm-growing', studio && (over || dragging) && 'dm-over', className)}
+      {...(studio ? { onDragEnter: hold, onDragOver: hold, onDragLeave: leave, onDrop: dropped } : {})}>
+      {studio ? <div className="dm-grow" ref={inner}>{body}</div> : body}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 > One agent run as a waterfall of spans, with latency and tokens.
 
-Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/trace-view
+Agent components / Agent status. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/trace-view
 
 ## Install
 
@@ -35,11 +35,11 @@ Trace view lays one agent run out as an observability waterfall: every span, whe
 ### What it does
 
 - `spans` is the run as a tree. The run itself is the head, named by `title`, so its steps are the top-level spans: each span has a `name`, a `kind` of `agent`, `llm`, `tool` or `retrieval`, a `start` and a `duration` in seconds, its `tokens`, and `children`. An agent span without its own `tokens` adds up every span under it.
-- Each kind has its own mark and colour, and its name in a tooltip on the mark. In Clean the marks are one neutral grey, and the colour stays on the bars and the key. The head has the run's own mark in a tile, the column every span's mark is centred in. A key under the title counts the LLM calls, tool calls and retrievals that have started. Guides join each span to the one that started it.
+- Each kind has its own mark and colour, and its name in a tooltip on the mark. In Studio the marks are one neutral grey, and the colour stays on the bars and the key. The head has the run's own mark in a tile, the column every span's mark is centred in. A key under the title counts the LLM calls, tool calls and retrievals that have started. Guides join each span to the one that started it.
 - Each row shows its bar on the time axis, its tokens and its latency; the header shows the run's total tokens and its total time. An agent span is drawn as a bracket over the time its spans take.
-- `time` streams a run in: spans that start later stay hidden, a span without a `duration` grows up to it with a bright leading edge (in Clean, a flat bar), and a playhead marks `time` down every track. Leave it out once the run is over and the playhead fades.
+- `time` streams a run in: spans that start later stay hidden, a span without a `duration` grows up to it with a bright leading edge (in Studio, a flat bar), and a playhead marks `time` down every track. Leave it out once the run is over and the playhead fades.
 - A tool call that takes longer than `slowAfter` seconds (2 by default) turns amber and hatched and gets a slow tag, with the budget in its tooltip.
-- Pressing a span opens its details at the card's foot, under the waterfall: a bar showing where it sat in the run, its kind, start, latency, tokens, input and output. The open span's row takes a grey fill and the other bars stay as they are (in Clean the details are an off-white strip). Pressing it again, the close button or Escape shuts them.
+- Pressing a span opens its details at the card's foot, under the waterfall: a bar showing where it sat in the run, its kind, start, latency, tokens, input and output. The open span's row takes a grey fill and the other bars stay as they are (in Studio the details are an off-white strip). Pressing it again, the close button or Escape shuts them.
 - On a narrow card the names keep their room: the tokens column, the slow tag and the guides give way, the amber bar and time still mark a slow span, and every span's tokens stay in its details.
 
 ### Accessibility
@@ -230,7 +230,7 @@ type Row = { s: TraceSpan; lv: number; up?: Row };
 export function TraceView({ title, spans, time, axis, slowAfter = 2, status, selected, defaultSelected = null, onSelectedChange, className }: TraceViewProps) {
   const [open, setOpen] = useControllable(selected, defaultSelected, onSelectedChange);
   const rows = useRef<HTMLDivElement>(null);
-  // Clean's one hover glides from span to span; an open span keeps its stronger fill
+  // Studio's one hover glides from span to span; an open span keeps its stronger fill
   useHoverGlide(rows, '.dm-trv-r', { keep: '[aria-expanded="true"]' });
   // the card keeps no room for spans still to come (owner, 18 Nov): it grows and shrinks with what it holds, eased, as each
   // span starts and the details open and shut (as grow() on the site)

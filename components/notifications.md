@@ -2,7 +2,7 @@
 
 > An inbox where agent updates and mentions arrive live.
 
-App basics / Collaboration. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/notifications
+App basics / Collaboration. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/notifications
 
 ## Install
 
@@ -234,7 +234,7 @@ export function Notifications({ items, defaultItems = [], onItemsChange, onOpen,
   const uid = useId();
   // the card keeps no room for items to come: it eases taller as one arrives or a filter shows more, and shorter as it shows fewer
   const [root, inner] = useGrow();
-  // Clean's one hover: a highlight that glides from item to item
+  // Studio's one hover: a highlight that glides from item to item
   useHoverGlide(root, '.dm-ntx-n');
 
   return (

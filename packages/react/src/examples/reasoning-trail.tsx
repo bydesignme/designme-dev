@@ -50,9 +50,9 @@ const content = (r: Run): Pick<ReasoningTrailProps, 'notes' | 'sources' | 'edits
 export default function ReasoningTrailDemo() {
   const [run, setRun] = useState(START);
   const [view, setView] = useState<ReasoningTrailView>('plan');
-  // Clean's trail is a card that grows with each view instead (owner, 18 Nov: no room kept for a later state)
-  const box = useRef<HTMLDivElement>(null), [clean, setClean] = useState(false);
-  useIsoLayoutEffect(() => { setClean((box.current?.closest('[data-style]') as HTMLElement | null)?.dataset.style === 'clean'); }, []);
+  // Studio's trail is a card that grows with each view instead (owner, 18 Nov: no room kept for a later state)
+  const box = useRef<HTMLDivElement>(null), [studio, setStudio] = useState(false);
+  useIsoLayoutEffect(() => { setStudio((box.current?.closest('[data-style]') as HTMLElement | null)?.dataset.style === 'studio'); }, []);
   // the agent's own work: it carries on after the visitor takes over, and while the pointer rests on it
   useScript(async ({ wait }) => { for (const [ms, r] of BEATS) { await wait(ms); setRun(r); } });
   const running = run.done < PLAN.length;
@@ -62,7 +62,7 @@ export default function ReasoningTrailDemo() {
       {/* the preview keeps the room of its tallest view, finished, so the switcher under it stays put: a hidden copy of each
           view sits in the same grid cell, and the trail you see is centred in it */}
       <div ref={box} style={{ display: 'grid', width: '100%' }}>
-        {!clean && VIEWS.map(v => (
+        {!studio && VIEWS.map(v => (
           <div key={v} aria-hidden="true" inert style={{ gridArea: '1 / 1', visibility: 'hidden', pointerEvents: 'none' }}>
             <ReasoningTrail plan={plan} view={v} seconds={0} {...content(END)} />
           </div>

@@ -2,7 +2,7 @@
 
 > The tools the agent can reach, and how much it may do with each.
 
-Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/tool-connections
+Agent components / Workspace. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/tool-connections
 
 ## Install
 
@@ -34,7 +34,7 @@ A list of the tools and services an agent is connected to, each with a three-way
 
 ### What it does
 
-- Each row shows a service logo (`brand`) on a white tile, or an `icon` on a vivid tile of its `color`, with a name and a detail line. In Clean the tiles are one neutral grey, and logos keep their own colours.
+- Each row shows a service logo (`brand`) on a white tile, or an `icon` on a vivid tile of its `color`, with a name and a detail line. In Studio the tiles are one neutral grey, and logos keep their own colours.
 - A tool's state is a small dot after its name: green while it is connected, red once it has failed, and a turning ring while it is tested. A tool set to Off has no dot, and its tile and name dim.
 - An Off, Ask or Allow switch per tool, defaulting to Ask; a tool set to Off is not counted as connected.
 - "Connect a tool" opens a menu of `available` tools not yet in the list; a picked tool joins with "Just connected" and Ask, and `onConnect` is called. The menu opens under the button, or above it when there is no room below. It grows out of the button, its rows settling in one after another, and one highlight glides from row to row.
@@ -186,7 +186,7 @@ import { Icon, type IconName } from '../lib/icons';
 import { avatarInk, enter, mxT, Spin, Swap, Tip, useGrow } from '../lib/motion';
 import { usePopover } from '../lib/popover';
 import '../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../lib/glide';
 import './tool-connections.css';
 

@@ -53,7 +53,7 @@ function mxMove(list: (Element | null | undefined)[], o: MxOptions, out: boolean
     el._mx = [a]; return a.finished.then(() => {}, () => {});
   }));
 }
-/** Content just drawn arrives: it fades and rises a few px out of a short blur (none in Blueprint and Clean), one piece after
+/** Content just drawn arrives: it fades and rises a few px out of a short blur (none in Blueprint and Studio), one piece after
     another. With reduced motion it only fades */
 export const mxIn = (els: (Element | null | undefined)[], o: MxOptions = {}) => mxMove(els, o, false);
 /** Content about to go leaves the same way, quicker, and stays gone until it is replaced or brought back with mxIn */

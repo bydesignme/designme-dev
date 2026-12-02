@@ -93,7 +93,7 @@ export function DatePicker({
 
   // arrow keys move the focus a day or a week, across months too
   const grid = useRef<HTMLDivElement>(null);
-  // Clean's one hover: a neutral circle that glides from day to day
+  // Studio's one hover: a neutral circle that glides from day to day
   const vp = useRef<HTMLDivElement>(null);
   useHoverGlide(vp, '.dm-dpk-d', { keep: '.dm-s' });
   const [focus, setFocus] = useState<string | null>(null);

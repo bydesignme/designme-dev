@@ -6,7 +6,7 @@ import { Icon, type IconName } from '../../lib/icons';
 import { avatarInk, freshText, reflowPace, Swap, Tip, useGrow, useMounted, useReflow } from '../../lib/motion';
 import { usePopover } from '../../lib/popover';
 import '../../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import { useHoverGlide } from '../../lib/glide';
 import './filter-menu.css';
 
@@ -102,7 +102,7 @@ export function FilterMenu({
   useReflow(root, '.dm-flm-list .dm-grow > [data-key]');
   // the list grows and shrinks with what matches, eased, and keeps no room for rows to come
   const [listBox, listIn] = useGrow();
-  // Clean's one hover glides from row to row
+  // Studio's one hover glides from row to row
   useHoverGlide(listBox, '.dm-flm-r');
   const mounted = useMounted();
 

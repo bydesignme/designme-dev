@@ -36,7 +36,7 @@ last test run). The apps never trap the page's scrolling (`passWheel`):
 a mouse wheel over the frame scrolls the page until the reader clicks inside, and the app has it from then until the pointer
 leaves the frame; a swipe up or down over it always scrolls the page, and a tap reaches the app; a wall of every component on the grey, rows of pictures
 that drift in turn left and right and fade out at both sides, each linking to its page; Light or Dark and Blueprint, Soft
-or Clean as two switches beside a demo (a pick restyles the whole page, the templates and the wall's pictures included);
+or Studio as two switches beside a demo (a pick restyles the whole page, the templates and the wall's pictures included);
 how to install, with the files `npx designme add` writes in an editor (each file's name, length and first lines, read from
 the registry, beside the component they make, live); questions, the heading kept in view beside the list; and DesignMe's
 Book a call. Its section headings are large and centred (the landing page's exception to the 14px type rule;

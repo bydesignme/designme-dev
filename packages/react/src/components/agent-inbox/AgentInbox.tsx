@@ -52,7 +52,7 @@ export function AgentInbox({ runs, onApprove, onRetry, title = 'Inbox', classNam
   const list = useRef<HTMLDivElement>(null);
   // the inbox grows and shrinks with its rows, eased (as grow() on the site)
   const [root, inner] = useGrow();
-  // Clean's one hover: a highlight that glides from run to run; a run on its way to another group keeps its own fill
+  // Studio's one hover: a highlight that glides from run to run; a run on its way to another group keeps its own fill
   useHoverGlide(root, '.dm-aib-i', { keep: '.dm-mv' });
   // what changes after the first render plays its entrance; what is there from the start just appears
   const ready = useRef(false);

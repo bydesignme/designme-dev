@@ -2,7 +2,7 @@
 
 > Everything the agent read, folded into one quiet pill.
 
-Agent components / Sources and output. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/source-stack
+Agent components / Sources and output. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/source-stack
 
 ## Install
 
@@ -36,7 +36,7 @@ Source stack sits under an agent's answer and folds every source it read into on
 
 - The pill shows the marks of the first four sources side by side and a count like "8 sources". Clicking it opens and closes the list.
 - Filter chips pick sources by `kind`. The defaults are All, Web, Files and Figma, and `filters` replaces them. Switching filters moves the list: the sources that stay glide to their new places, the ones that go fade where they were, new ones rise in, and the list eases to its new height.
-- Each row shows the source's `mark` on its own `color` (white letters, or an avatar colour's own ink; Clean draws every mark in its neutral grey), the `title`, the `host` and a small bar for `relevance` from 0 to 1, with the percentage in a tooltip.
+- Each row shows the source's `mark` on its own `color` (white letters, or an avatar colour's own ink; Studio draws every mark in its neutral grey), the `title`, the `host` and a small bar for `relevance` from 0 to 1, with the percentage in a tooltip.
 - Sources with `onOpen` get an open button on their row.
 - The answer itself can go in `children`, shown above the pill.
 - Both the open state and the filter can be controlled with `open`, `filter` and their change handlers.
@@ -156,7 +156,7 @@ export interface StackSource {
   /** One to three letters in the favicon square, like "B" or "CSV" */
   mark: string;
   /** The favicon's fill: a colour dark enough for white letters, like '#635bff', or an avatar colour like 'var(--dm-av-l)',
-      which brings its own ink. Clean draws every mark in its neutral grey */
+      which brings its own ink. Studio draws every mark in its neutral grey */
   color: string;
   /** Adds an open button that shows on hover */
   onOpen?: () => void;
@@ -196,7 +196,7 @@ export function SourceStack({ children, sources, filters = FILTERS, filter, defa
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (isOpen !== wasOpen) { setWasOpen(isOpen); if (isOpen) setOpened(n => n + 1); }
   const items = sources.filter(s => f === 'all' || s.kind === f);
-  // Clean's one hover glides from source to source (the list is drawn afresh as it opens or its filter changes)
+  // Studio's one hover glides from source to source (the list is drawn afresh as it opens or its filter changes)
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => hoverGlide(listRef.current, '.dm-ssx-s'), [opened]);
   // a filter moves the rows: the sources that stay glide to their new places, new ones rise in out of a short blur and the

@@ -5,7 +5,7 @@ DM.def('date-picker', (r, c) => {
   // today is the real today: the calendar opens on its month and the quick picks and typed dates count from it
   const now = new Date(), TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate()); let view = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), sel = null;
   const g = $('.dpk-g', r), m = $('.dpk-m', r), val = $('.dpk-val', r), f = $('.dpk-f', r); let cursor = null;
-  // Clean's one hover: a neutral circle that glides from day to day (hoverGlide)
+  // Studio's one hover: a neutral circle that glides from day to day (hoverGlide)
   c.offs.push(hoverGlide($('.dpk-vp', r), '.dpk-d', { keep:'.s' }));
   val.classList.add('ph');
   const same = (a, b) => a && b && a.toDateString() === b.toDateString();

@@ -22,7 +22,7 @@ function cplMark(s, v){
 }
 DM.def('command-palette', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{search}', I('search'));
-  // Clean's one hover: a highlight that glides from row to row (hoverGlide)
+  // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.cpl-list', r), '.cpl-i'));
   // [group, icon, label, keys, hint]; each group's tiles take its hue
   const C = [
@@ -96,7 +96,7 @@ DM.def('command-palette', (r, c) => {
 /* ---------- File explorer ---------- */
 DM.def('file-explorer', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{search}', I('search','xs')).replace('{filter}', I('filter','xs'));
-  // Clean's one hover: a highlight that glides from row to row (hoverGlide)
+  // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.fxp-tree', r), '.fxp-n', { keep:'.sel' }));
   const T = { n:'', k:[
     { n:'src', k:[
@@ -430,7 +430,7 @@ DM.def('memory-panel', (r, c) => {
   const draw = () => { list.innerHTML = ''; M.filter(m => f === 'all' || m.k === f).forEach(m => list.appendChild(item(m))); };
   function paint(){ draw(); stagger([...list.children], 40); }
   // a row that arrives opens its own height, so the panel grows smoothly instead of jumping
-  const growRow = el => { if (REDUCE) return; const cs = getComputedStyle(el), gap = parseFloat(getComputedStyle(list).rowGap) || 0, ease = getComputedStyle(r).getPropertyValue('--ease').trim() || 'ease', blur = getComputedStyle(r).getPropertyValue('--motion').trim() === 'clean' ? 0 : 4;
+  const growRow = el => { if (REDUCE) return; const cs = getComputedStyle(el), gap = parseFloat(getComputedStyle(list).rowGap) || 0, ease = getComputedStyle(r).getPropertyValue('--ease').trim() || 'ease', blur = getComputedStyle(r).getPropertyValue('--motion').trim() === 'studio' ? 0 : 4;
     el.animate([{ height:'0px', paddingTop:'0px', paddingBottom:'0px', marginBottom:-gap + 'px', opacity:0, filter:`blur(${blur}px)`, overflow:'hidden' }, { height:cs.height, paddingTop:cs.paddingTop, paddingBottom:cs.paddingBottom, marginBottom:'0px', opacity:1, filter:'blur(0px)', overflow:'hidden' }], { duration:560, easing:ease }); };
   // a filter moves the rows: the memories that stay glide to their new places, new ones rise in out of a short blur and the
   // ones that go fade where they were (reflow(), motion pieces), as the panel eases to its new height
@@ -547,7 +547,7 @@ DM.def('tool-connections', (r, c) => {
 /* ---------- Knowledge sources ---------- */
 DM.def('knowledge-sources', (r, c) => {
   r.innerHTML = r.innerHTML.replace(/\{plus\}/g, I('plus','xs')).replace('{refresh}', I('refresh','xs')).replace('{trash}', I('trash','xs')).replace('{book}', I('book','xs'));
-  // Clean's one hover: a highlight that glides from row to row (hoverGlide)
+  // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.ksx-list', r), '.ksx-s'));
   // a source's type gives it its icon, on a vivid tile of its colour: uploaded files, a website the agent crawls, or a
   // connected folder of docs

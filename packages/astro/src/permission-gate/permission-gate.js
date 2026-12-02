@@ -5,11 +5,11 @@ DM.def('permission-gate', (r, c) => {
   const root = $('.pgx', r), ok = $('.pgx-ok', r), no = $('.pgx-no', r), sc = $('.pgx-sc', r), title = $('.pgx-ht b', r), sub = $('.pgx-ht .muted', r);
   const first = { sc:sc.innerHTML, title:title.textContent, sub:sub.textContent, no:no.textContent };
   const boxes = () => $$('.pgx-o input', sc);
-  // the card fits what it holds at every moment, in every style (grow(), never a kept height: owner, 17 and 18 Nov). Clean
+  // the card fits what it holds at every moment, in every style (grow(), never a kept height: owner, 17 and 18 Nov). Studio
   // (owner, 18 Nov) has its own touches:
   // the count on Allow rolls, the answer gets a summary line in the foot strip, and the done mark is a tick that draws.
   // Soft and Blueprint keep theirs
-  const ds = r.closest('[data-style]'), clean = !!ds && ds.dataset.style === 'clean';
+  const ds = r.closest('[data-style]'), studio = !!ds && ds.dataset.style === 'studio';
   // grow() starts once the card's entrance (which scales it from .98) has ended, so it measures the card at its real size
   Promise.resolve().then(() => Promise.all(root.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && root.isConnected) c.offs.push(grow(root)); });
   // where a result row goes: in the card, or in grow()'s wrapper inside it
@@ -18,29 +18,29 @@ DM.def('permission-gate', (r, c) => {
   let dur = 'This task';
   const span = () => dur === 'Always' ? 'always' : 'for ' + dur.toLowerCase();
   const word = n => n > 1 ? 'scopes' : 'scope';
-  // Clean's Allow: its number in a window of its own, so a new count rolls in (up as a box is ticked, down as one clears)
+  // Studio's Allow: its number in a window of its own, so a new count rolls in (up as a box is ticked, down as one clears)
   const label = n => n ? `<span class="pgx-l">Allow <span class="pgx-cnt"><i>${n}</i></span> <span class="pgx-w">${word(n)}</span></span>` : 'Pick a scope';
   let shown = 0;
   const roll = (cnt, n, up) => { const old = cnt.lastElementChild, nu = document.createElement('i'); nu.textContent = n; nu.className = up ? 'iu' : 'id'; if (old){ old.className = up ? 'ou' : 'od'; setTimeout(() => old.remove(), REDUCE ? 0 : 300); } cnt.appendChild(nu); };
-  // Clean asks again for its one scope as a plain row (nothing to tick), and its button just says Allow
+  // Studio asks again for its one scope as a plain row (nothing to tick), and its button just says Allow
   const one = () => $('.pgx-o.one', sc);
   const count = () => { if (one()){ ok.disabled = false; shown = 0; return swap(ok, 'Allow'); }
     const n = boxes().filter(b => b.checked).length; ok.disabled = !n;
-    if (!clean) return swap(ok, n ? 'Allow ' + n + (n > 1 ? ' scopes' : ' scope') : 'Pick a scope');
+    if (!studio) return swap(ok, n ? 'Allow ' + n + (n > 1 ? ' scopes' : ' scope') : 'Pick a scope');
     const cnt = $('.pgx-cnt', ok);
     if (n && shown && cnt && !ok._sw){ if (n !== shown){ roll(cnt, n, n > shown); swap($('.pgx-w', ok), word(n)); } }
     else swap(ok, label(n), true);
     shown = n; };
-  if (clean){ shown = boxes().filter(b => b.checked).length; ok.innerHTML = label(shown); }
+  if (studio){ shown = boxes().filter(b => b.checked).length; ok.innerHTML = label(shown); }
   c.on(sc, 'change', count);
   $$('.pgx-pop .mi', r).forEach(m => m.addEventListener('click', () => { dur = m.dataset.v; $$('.pgx-pop .mi', r).forEach(x => x.setAttribute('aria-checked', x === m)); swap($('.pgx-dv', r), dur === 'Always' ? 'Always' : 'For ' + dur.toLowerCase()); }));
   const body = [sc, $('.pgx-f', r)];
   // the scopes give way to a shorter result row, and the card eases to its height (grow())
-  // (in Clean the foot strip fades in once the card has grown to hold it, so no button shows cut off by the card's edge as it grows)
-  const show = on => { body.forEach(e => e.hidden = !on); if (on){ if (clean){ enter(body[0]); enter(body[1], 400); } else stagger(body, 50); } };
-  // Clean's summary line in the foot strip: the scopes you allowed, by name, or how many on a narrow stage
+  // (in Studio the foot strip fades in once the card has grown to hold it, so no button shows cut off by the card's edge as it grows)
+  const show = on => { body.forEach(e => e.hidden = !on); if (on){ if (studio){ enter(body[0]); enter(body[1], 400); } else stagger(body, 50); } };
+  // Studio's summary line in the foot strip: the scopes you allowed, by name, or how many on a narrow stage
   let names = [];
-  const sum = (el, text, short = text) => { if (!clean) return; const s = el.appendChild(html(`<span class="pgx-sum"><span class="l"></span><span class="s"></span></span>`)); s.firstChild.textContent = text; s.lastChild.textContent = short; };
+  const sum = (el, text, short = text) => { if (!studio) return; const s = el.appendChild(html(`<span class="pgx-sum"><span class="l"></span><span class="s"></span></span>`)); s.firstChild.textContent = text; s.lastChild.textContent = short; };
   // the frames the agent edits once it may. Plan toggle is a library component, so editing it needs Publish library
   const F = ['Hero', 'Plan cards', 'Compare table', 'FAQ', 'Plan toggle', 'Checkout summary'], LIB = 4;
   let granted = 0, publish = false, skip = false, done = 0, run = 0, panel = null;
@@ -62,7 +62,7 @@ DM.def('permission-gate', (r, c) => {
         done++;
       }
       // (the spinner crossfades to the done mark: iconSwap(), motion pieces)
-      panel.classList.replace('run', 'ok'); const g = $('.g', panel); iconSwap(g, () => { g.innerHTML = clean ? I('check') : I('ok'); }, { inner:true });
+      panel.classList.replace('run', 'ok'); const g = $('.g', panel); iconSwap(g, () => { g.innerHTML = studio ? I('check') : I('ok'); }, { inner:true });
       swap(a, skip ? `Done. ${F.length - 1} frames edited` : `Done. ${F.length} frames edited`);
       swap(d, skip ? 'On a new page. Plan toggle skipped' : 'On a new page. Plan toggle published');
     });
@@ -73,7 +73,7 @@ DM.def('permission-gate', (r, c) => {
     root.classList.add('esc'); swap(title, 'Also allow Publish library?'); swap(sub, `${F[LIB]}, frame ${LIB + 1} of ${F.length}, is a library component`);
     c.later(300, () => {
       p.remove();
-      sc.innerHTML = clean
+      sc.innerHTML = studio
         ? `<div class="pgx-o one" data-k="publish"><span class="oi">${I('upload')}</span><span class="t">Publish library<span class="d">Updates Checkout, Marketing site, Email kit and Docs</span></span><span class="tag warn">Risky</span></div>`
         : `<label class="pgx-o" data-k="publish"><input type="checkbox" checked><span class="bx">${I('check','xs')}</span><span class="t">Publish library<span class="d">Updates Checkout, Marketing site, Email kit and Docs</span></span><span class="tag warn">Risky</span></label>`;
       no.textContent = 'Skip this frame'; count(); show(true);
@@ -89,13 +89,13 @@ DM.def('permission-gate', (r, c) => {
     granted += picked.length; if (picked.some(o => o.dataset.k === 'publish')) publish = true;
     names.push(...picked.map(o => $('.t', o).firstChild.textContent));
     { const w0 = ok.offsetWidth; ok.innerHTML = '<span class="spin"></span>'; if (!REDUCE) mxWidth(ok, w0); } await c.wait(500);
-    // Clean: the scopes fade up and out before the card eases to the result row's height
-    if (clean){ sc.classList.add('leave'); await c.wait(180); sc.classList.remove('leave'); }
+    // Studio: the scopes fade up and out before the card eases to the result row's height
+    if (studio){ sc.classList.add('leave'); await c.wait(180); sc.classList.remove('leave'); }
     show(false);
     if (root.classList.contains('esc')){ root.classList.remove('esc'); swap(title, first.title); swap(sub, first.sub); }
     // placed inside another component (Agent harness), it reports back without the run
     if (!c.card){ row(); swap($('.pgx-a', panel), `Allowed ${granted} ${granted > 1 ? 'scopes' : 'scope'} ${span()}`); swap($('.pgx-d', panel), 'Applying the pricing fixes now');
-      c.later(1400, () => { if (!panel) return; panel.classList.replace('run', 'ok'); const g = $('.g', panel); iconSwap(g, () => { g.innerHTML = clean ? I('check') : I('ok'); }, { inner:true }); swap($('.pgx-d', panel), 'Done. 6 frames edited on a new page'); }); return; }
+      c.later(1400, () => { if (!panel) return; panel.classList.replace('run', 'ok'); const g = $('.g', panel); iconSwap(g, () => { g.innerHTML = studio ? I('check') : I('ok'); }, { inner:true }); swap($('.pgx-d', panel), 'Done. 6 frames edited on a new page'); }); return; }
     work();
   });
   no.onclick = () => {
@@ -107,10 +107,10 @@ DM.def('permission-gate', (r, c) => {
   c.story(async s => {
     await s.beat(3);
     const pub = $('[data-k="publish"]', sc);
-    // Clean ticks the box the way a visitor would, without the browser's own input event, which reads as the visitor taking
+    // Studio ticks the box the way a visitor would, without the browser's own input event, which reads as the visitor taking
     // over and stopped the story after its first tick
     const tick = async el => {
-      if (!clean) return s.tap(el);
+      if (!studio) return s.tap(el);
       await s.point(el, false); const h = $('.hand', c.st); if (h){ h.classList.remove('down'); void h.offsetWidth; h.classList.add('down'); }
       await s.beat(.32); const i = $('input', el); i.checked = !i.checked; i.dispatchEvent(new Event('change', { bubbles:true }));
       c.later(340, () => h && h.classList.remove('down'));

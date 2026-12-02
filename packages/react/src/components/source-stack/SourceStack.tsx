@@ -19,7 +19,7 @@ export interface StackSource {
   /** One to three letters in the favicon square, like "B" or "CSV" */
   mark: string;
   /** The favicon's fill: a colour dark enough for white letters, like '#635bff', or an avatar colour like 'var(--dm-av-l)',
-      which brings its own ink. Clean draws every mark in its neutral grey */
+      which brings its own ink. Studio draws every mark in its neutral grey */
   color: string;
   /** Adds an open button that shows on hover */
   onOpen?: () => void;
@@ -59,7 +59,7 @@ export function SourceStack({ children, sources, filters = FILTERS, filter, defa
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (isOpen !== wasOpen) { setWasOpen(isOpen); if (isOpen) setOpened(n => n + 1); }
   const items = sources.filter(s => f === 'all' || s.kind === f);
-  // Clean's one hover glides from source to source (the list is drawn afresh as it opens or its filter changes)
+  // Studio's one hover glides from source to source (the list is drawn afresh as it opens or its filter changes)
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => hoverGlide(listRef.current, '.dm-ssx-s'), [opened]);
   // a filter moves the rows: the sources that stay glide to their new places, new ones rise in out of a short blur and the

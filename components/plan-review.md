@@ -2,7 +2,7 @@
 
 > Check the agent's plan, edit steps, then let it run.
 
-Agent components / Review and approve. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/plan-review
+Agent components / Review and approve. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/plan-review
 
 ## Install
 
@@ -34,7 +34,7 @@ Plan review shows the plan an agent proposes before it starts work, as a numbere
 
 ### What it does
 
-- Three phases: `review` lets people edit steps, `running` shows progress and a Stop button (the footer has no line of its own then), and `done` shows See changes. In Soft and Blueprint the footer sits under a hairline divider in every phase; in Clean it is the card's off-white foot strip.
+- Three phases: `review` lets people edit steps, `running` shows progress and a Stop button (the footer has no line of its own then), and `done` shows See changes. In Soft and Blueprint the footer sits under a hairline divider in every phase; in Studio it is the card's off-white foot strip.
 - In review, clicking a step makes its text editable. Enter saves it, and the step is marked as edited only if the words really changed.
 - Each step has a skip button. Skipped steps stay in the list, struck through, and lose their number until they are included again.
 - Add a step appends a new row and puts the cursor in it with the text selected.
@@ -240,7 +240,7 @@ let added = 0;
 
 /** A plan the agent proposes before it starts: edit a step, skip it, add one, then approve. */
 export function PlanReview({ title, steps, defaultSteps = [], onStepsChange, phase = 'review', status, note, meta, onApprove, onRequestChanges, onStop, onSeeChanges, bare = false, className }: PlanReviewProps) {
-  // Clean's one hover glides from step to step
+  // Studio's one hover glides from step to step
   const listRef = useRef<HTMLOListElement>(null);
   useHoverGlide(listRef, '.dm-plx-s');
   const [list, setList] = useControllable(steps, defaultSteps, onStepsChange);

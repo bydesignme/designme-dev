@@ -2,7 +2,7 @@
 
 > The next meeting from countdown to wrap-up, with the time already gone hatched out and a join that stays open.
 
-App basics / Dates. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/meeting-card
+App basics / Dates. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/meeting-card
 
 ## Install
 
@@ -41,7 +41,7 @@ Meeting card follows one meeting from countdown to wrap-up. A status chip counts
 - `people` shows as initials avatars side by side, never over each other, up to `max` and then "+N"; on a narrow card (a phone) the first two and a count of the rest, so the row stays inside the card. Each avatar names its person in a tooltip.
 - Join is the primary button with the Google Meet mark, and it stays available while the meeting runs, since people join late. It says it is opening for a moment, and is disabled once the meeting has ended. `onJoin` replaces opening the link in a new tab, and `provider` and `mark` change the service.
 - The copy button puts the link on the clipboard, turns into the green tick and says "Copied", and calls `onCopy`.
-- Ships in Clean too (`data-style="clean"`): the people and actions sit on an off-white foot strip, the copy button and Join 28px pills 16px in from its top, bottom and sides, on the content's columns; the track and the block have round corners in their own colours, the time chips are pills, and Join is the ink split button.
+- Ships in Studio too (`data-style="studio"`): the people and actions sit on an off-white foot strip, the copy button and Join 28px pills 16px in from its top, bottom and sides, on the content's columns; the track and the block have round corners in their own colours, the time chips are pills, and Join is the ink split button.
 
 ### Accessibility
 
@@ -168,7 +168,7 @@ import { Icon, type IconName } from '../lib/icons';
 import { usePopover } from '../lib/popover';
 import { avatarInk, Swap, Tip } from '../lib/motion';
 import '../designme.css';
-// its menus' rows glide in Clean
+// its menus' rows glide in Studio
 import '../lib/glide';
 import './meeting-card.css';
 

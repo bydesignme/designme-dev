@@ -42,7 +42,7 @@ export interface WebSearchProps {
   /** Whether the trail is open. Left to the component, it folds once `done` turns true */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Without the panel, for a chat stream (true). Clean keeps its card either way */
+  /** Without the panel, for a chat stream (true). Studio keeps its card either way */
   bare?: boolean;
   className?: string;
 }

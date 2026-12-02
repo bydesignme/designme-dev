@@ -1,7 +1,7 @@
 // Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync.
 import { $, $$, DM, I, REDUCE, enter, grow, hoverGlide, html, swap, tip } from '../core/core.js';
 DM.def('agent-inbox', (r, c) => {
-  // Clean's one hover: a highlight that glides from row to row (hoverGlide)
+  // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.aib', r), '.aib-i', { keep:'.mv' }));
   // the runs, grouped by what they need: one waits for approval, one failed and can be retried, two are running with their
   // clocks, two are done

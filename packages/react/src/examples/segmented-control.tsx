@@ -93,7 +93,7 @@ export default function SegmentedControlDemo() {
   const open = (k: string) => { setSel(k); setView('cal'); };
   // the panel is as tall as the view on show and eases to the next one's height
   const [panel, panelIn] = useGrow();
-  // Clean's one hover: a highlight that glides from row to row in the list
+  // Studio's one hover: a highlight that glides from row to row in the list
   useHoverGlide(panel, '.dm-sgc-lr');
 
   // the preview's story, calm: the calendar, the list, and back to the calendar

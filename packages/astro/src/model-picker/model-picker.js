@@ -12,12 +12,12 @@ DM.def('model-picker', (r, c) => {
   // thinking effort, and what it may spend
   const E = [['Off', 'Answers straight away'], ['Low', 'Up to 2k thinking tokens'], ['Medium', 'Up to 8k thinking tokens'], ['High', 'Up to 24k thinking tokens']];
   const list = $('.mpk-list', r), tr = $('.mpk-tr', r), fold = $('.mpk-fold', r), sgf = $('.mpk-sgf', r), sgt = $('.mpk-sgt', r), note = $('.mpk-note', r), thd = $('.mpk-thd', r), ev = $('.mpk-ev', r), items = $$('.mpk-pop .mi', r);
-  // in Clean the first row's numbers show under its meters, so they never sit over the column heads
-  const clean = r.closest('[data-style]')?.dataset.style === 'clean';
-  const meter = (v, tip, i) => `<span class="mpk-m" data-tip="${tip}"${clean && !i ? ' data-tip-at="below"' : ''}>${[1, 2, 3, 4, 5].map(k => `<i${k <= v ? ' class="on"' : ''}></i>`).join('')}</span>`;
+  // in Studio the first row's numbers show under its meters, so they never sit over the column heads
+  const studio = r.closest('[data-style]')?.dataset.style === 'studio';
+  const meter = (v, tip, i) => `<span class="mpk-m" data-tip="${tip}"${studio && !i ? ' data-tip-at="below"' : ''}>${[1, 2, 3, 4, 5].map(k => `<i${k <= v ? ' class="on"' : ''}></i>`).join('')}</span>`;
   list.innerHTML = M.map((x, i) => `<button class="mpk-o mx-press" role="radio" aria-checked="false" tabindex="-1" data-i="${i}"><span class="mpk-mk" style="--dm-mc:${x.c};--dm-mt:${x.t}">${x.m}</span><span class="t"><b>${x.n}<span class="ck">${I('check','xs')}</span></b><span class="d">${x.d}</span></span>${meter(x.s, x.tps + ' tokens a second', i)}${meter(x.q, 'Quality ' + x.q + ' of 5', i)}${meter(x.p, '$' + x.cost.toFixed(3) + ' a reply', i)}</button>`).join('');
   const rows = $$('.mpk-o', list);
-  // Clean's one hover glides from model to model; the picked one keeps its stronger fill
+  // Studio's one hover glides from model to model; the picked one keeps its stronger fill
   if (!r.closest('.ahx')) c.offs.push(hoverGlide(list, '.mpk-o'));
   // Opus is at capacity when the demo starts (busy is its wait in seconds), and free again once you've waited it out
   let cur = 1, eff = 2, busy = 20, waiting = false;
@@ -63,11 +63,11 @@ DM.def('model-picker', (r, c) => {
   // the trigger sits centred on its own, and glides up as the list folds open; it aims for the open list's own height,
   // not the one it is easing through, so the two move as one
   const mpk = $('.mpk', r), effp = $('.mpk-pop', r);
-  // Clean: the confirmation is the card's own foot strip, not a line under it
-  if (clean) $('.mpk-p', r).appendChild(note);
-  // Clean leaves the centring to its stage, which centres it at every moment as the list folds open and the confirmation
+  // Studio: the confirmation is the card's own foot strip, not a line under it
+  if (studio) $('.mpk-p', r).appendChild(note);
+  // Studio leaves the centring to its stage, which centres it at every moment as the list folds open and the confirmation
   // strip opens and shuts (centre() measured the homepage card before its stage was laid out and kept it 145px too high)
-  const centred = clean ? () => {} : centre(c, mpk, () => { const shut = fold.classList.contains('shut'), sgx = sgf.classList.contains('shut') ? 0 : sgf.firstElementChild.scrollHeight;
+  const centred = studio ? () => {} : centre(c, mpk, () => { const shut = fold.classList.contains('shut'), sgx = sgf.classList.contains('shut') ? 0 : sgf.firstElementChild.scrollHeight;
     let h = mpk.offsetHeight - fold.offsetHeight + (shut ? 0 : fold.firstElementChild.scrollHeight - sgf.offsetHeight + sgx);
     return effp.classList.contains('open') ? Math.max(h, effp.offsetTop + effp.offsetHeight) : h; }, [fold.firstElementChild, effp]);
   // (its rows settle one after another each time it opens: .mx-play)

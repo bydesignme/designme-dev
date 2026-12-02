@@ -4,7 +4,7 @@ DM.def('tooltip', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{undo}', I('undo')).replace('{chat}', I('edit')).replace('{spark}', I('spark')).replace('{users}', I('users')).replace('{a1}', AV('MK','var(--dm-av-l)','MK-g03')).replace('{a2}', AV('DA','var(--dm-av-b)'));
   const P = [['MK','var(--dm-av-l)','Maya Kim','Design lead','Editing Pricing, frame 2','MK-g03'],['DA','var(--dm-av-b)','Design agent','Working for Maya','Auditing contrast, 2 of 6 checks']];
   const card = $('.ttp-card', r), ci = $('.ttp-ci', r), root = $('.ttp', r); let t, on = null, raf = 0, at = '';
-  // Clean's one hover: a highlight that glides from button to button (hoverGlide)
+  // Studio's one hover: a highlight that glides from button to button (hoverGlide)
   c.offs.push(hoverGlide($('.ttp-bar', r), '.ib,.ttp-av'));
   /* the card sits centred on its avatar, or right-aligned to it (left-aligned on the left) where the stage's edge is near,
      under it when there is room in the stage and over it when there isn't */

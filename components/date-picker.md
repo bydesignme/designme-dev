@@ -2,7 +2,7 @@
 
 > A field that opens a calendar, with quick picks and natural language.
 
-App basics / Dates. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Clean) with light and dark mode. Live demo: https://designme.dev/components/date-picker
+App basics / Dates. Free and MIT licensed, as plain HTML, CSS and JavaScript or as a typed React component, in three styles (Soft, Blueprint and Studio) with light and dark mode. Live demo: https://designme.dev/components/date-picker
 
 ## Install
 
@@ -245,7 +245,7 @@ export function DatePicker({
 
   // arrow keys move the focus a day or a week, across months too
   const grid = useRef<HTMLDivElement>(null);
-  // Clean's one hover: a neutral circle that glides from day to day
+  // Studio's one hover: a neutral circle that glides from day to day
   const vp = useRef<HTMLDivElement>(null);
   useHoverGlide(vp, '.dm-dpk-d', { keep: '.dm-s' });
   const [focus, setFocus] = useState<string | null>(null);
