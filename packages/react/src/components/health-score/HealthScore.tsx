@@ -155,7 +155,7 @@ export function HealthScore({ account, label = 'Account health', period = '30 da
           <Fragment key={f.key}>
             <button type="button" className="dm-hsc-t" data-s={f.status} data-weak={f === weak ? '' : undefined} aria-expanded={f.key === opened} aria-controls={`${ids}-${j}`}
               aria-label={`${f.label}: ${f.summary}. ${WORD[f.status]}${f === weak ? ', the weakest factor' : ''}`} onClick={() => setOpened(f.key === opened ? null : f.key)}>
-              <span className="dm-hsc-k"><i className="dm-hsc-dot" /><span className="dm-hsc-n">{f.label}</span><span className="dm-hsc-wk" aria-hidden="true">Weakest</span></span>
+              <span className="dm-hsc-k"><i className="dm-hsc-dot" /><span className="dm-hsc-n">{f.label}</span><span className="dm-tag dm-hsc-wk" aria-hidden="true">Weakest</span></span>
               <span className="dm-hsc-v"><b className="dm-num"><Swap>{f.value}</Swap></b><Swap>{f.unit ?? ''}</Swap></span>
               <Icon name="chev-d" size="xs" className="dm-hsc-cv" />
             </button>

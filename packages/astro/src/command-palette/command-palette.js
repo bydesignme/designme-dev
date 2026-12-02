@@ -1,5 +1,16 @@
 // Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync.
 import { $, $$, DM, I, REDUCE, grow, hoverGlide, html, iconSwap, reflow, swap } from '../core/core.js';
+// marks what the query matched in a label: the query as one run where the label has it together (the first place it does),
+// else the letters it matched in order, each at the first place it comes after the one before (as the filter finds them)
+function cplMark(s, v){
+  if (!v) return s;
+  const lo = s.toLowerCase(), qv = v.toLowerCase(), at = lo.indexOf(qv), on = new Array(s.length).fill(false);
+  if (at >= 0) on.fill(true, at, at + qv.length);
+  else { let j = 0; for (const ch of qv){ j = lo.indexOf(ch, j); if (j < 0) return s; on[j++] = true; } }
+  let h = '', open = false;
+  for (let i = 0; i < s.length; i++){ if (on[i] !== open){ h += on[i] ? '<mark>' : '</mark>'; open = on[i]; } h += s[i]; }
+  return h + (open ? '</mark>' : '');
+}
 DM.def('command-palette', (r, c) => {
   r.innerHTML = r.innerHTML.replace('{search}', I('search'));
   // Clean's one hover: a highlight that glides from row to row (hoverGlide)
@@ -32,7 +43,7 @@ DM.def('command-palette', (r, c) => {
     // 26 Nov), and the box eases to its new height (grow(), below)
     const key = m.map(x => x[2]).join('|') + (v ? '|ask' : ''), fresh = key !== last && !!items.length; last = key;
     let h = '', g = '';
-    m.forEach(x => { if (x[0] !== g){ g = x[0]; h += `<div class="cpl-g" data-k="g:${g}">${g}</div>`; } const label = v ? x[2].replace(new RegExp(v.split('').map(esc).join('|'), 'gi'), s => `<mark>${s}</mark>`) : x[2], t = TONE[x[0]];
+    m.forEach(x => { if (x[0] !== g){ g = x[0]; h += `<div class="cpl-g" data-k="g:${g}">${g}</div>`; } const label = cplMark(x[2], v), t = TONE[x[0]];
       h += `<button class="cpl-i" role="option" data-t="${x[2]}" data-k="${x[2]}"><span class="ic" style="--dm-tc:var(--dm-${t});--dm-tb:var(--dm-${t}-bg)">${I(x[1],'xs')}</span><span class="t">${label}</span>${x[4] ? `<span class="cpl-h">${x[4]}</span>` : ''}${x[3] ? `<span class="k">${x[3].map(k => `<span class="kbd">${k}</span>`).join('')}</span>` : ''}</button>`; });
     if (v) h += `<div class="cpl-g" data-k="g:Ask">Ask</div><button class="cpl-i ask" data-t="${v.replace(/"/g,'&quot;')}" data-k="ask" data-ask="1"><span class="ic">${I('spark','xs')}</span><span class="t">Ask the agent <span class="q">“${v.replace(/</g,'&lt;')}”</span></span><span class="kbd ent">↵</span></button>`;
     // (the rows are drawn again round the highlight, which stays where it is so its glide carries on)
