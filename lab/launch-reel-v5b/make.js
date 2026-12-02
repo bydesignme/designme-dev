@@ -24,7 +24,7 @@
      pushed component stays inside the frame at its base zoom.
    - "Shot lengths flex": about 2.2 s each, but a shot plays on a few frames where an animation needs them to finish, and it
      never shows a component starting over or folding away its result: Context meter starts 8 frames earlier (under the
-     entrance) and ends as its compaction settles, before the panel folds back into its pill; Command palette ends as its
+     entrance) and ends while its compaction still eases, before the panel folds back into its pill; Command palette ends as its
      command has run, before the palette clears and opens again; Thinking, Live answer, Segmented control and Notifications
      play a few frames more for the row that is arriving to settle, Health score until its score has counted down, and Toast
      stack until its third toast has morphed into its next step (the frames are per shot, below).
@@ -55,7 +55,10 @@ const FINAL = [
   ['agent-tree', 'sl', 118, 114, 'down: the tree grows row by row', []],
   ['live-answer', 'sl', 215, 120, 'down: the answer streams line by line', [], 133],
   ['trace-view', 'sl', 88, 110, 'down and right: spans stack below, the playhead runs right', []],
-  ['context-meter', 'sl', 745, 100, 'right: Compact is pressed and the context bar\'s parts shrink back to 32%', [], 133],
+  // (owner, 2 Dec: "you can show context compacting before you change to another one": Compact pressed, the spinner, the bar's
+  // parts shrinking back and the count falling to 64.0k with "Freed 120.0k tokens" and Undo arriving; it cuts while the count
+  // still eases, story frame 866, rather than on its settled frames, and well before the panel folds into its pill)
+  ['context-meter', 'sl', 745, 100, 'right: Compact is pressed and the context bar\'s parts shrink back to 32%', [], 121],
   ['agent-run-timeline', 'sl', 70, 122, 'right: the playhead and the steps run left to right', []],
   ['segmented-control', 'sl', 147, 96, 'right: the knob slides and the month steps in', [[150,5],[181,10],[198,144],[366,1],[372,241],[632,1],[651,1],[659,129]], 138],
   ['health-score', 'sl', 183, 130, 'in place: the score ring sweeps round', [[275,3],[282,143]], 142],

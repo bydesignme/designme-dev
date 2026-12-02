@@ -24,6 +24,9 @@
    shot, already playing, zooms in from 1.06 to 1 while it unblurs and fades in, the page colour crossing from light to dark
    on the same soft ease-in-out; then more live components in Soft dark, shot as in v4, ending on the last one's motion
    with a hard cut. ?pair=k films shot k-1 and shot k (the transition between them) together.
+   v6c (owner, 2 Dec): no transition into dark ("why no normal change, instant? don't use blur there"): the switcher cuts hard,
+   0.22 s after the page turns dark, to the first dark shot, which opens with the usual entrance; Context meter runs on through
+   its compacting; Attachment tray shows its whole load; Event calendar shows more of its story (each at its shot, below).
    Run: node lab/launch-reel-v6/make.js   (writes index.html beside this script; edit this, not that). Lab only; nothing ships. */
 const fs = require('fs'), path = require('path');
 const REPO = path.resolve(__dirname, '../..');
@@ -57,7 +60,10 @@ const FINAL = [
   ['agent-tree', 'sl', f(2), f(237), 104, 'down: the tree grows row by row', []],
   ['live-answer', 'sl', f(92), f(247), 104, 'down: the answer streams line by line, follow-ups land at the foot', []],
   ['trace-view', 'sl', f(302), f(215), 120, 'down and right: spans stack below, the playhead runs right', cutsF([[496,1],[502,59]])],
-  ['context-meter', 'sl', f(352), f(195), 104, 'right: the context bar\'s parts grow left to right to 92%, then compacting starts', cutsF([[387,36],[459,36],[537,78],[649,104]])],
+  // v6c (owner, 2 Dec: "you can show context compacting before you change to another one"): the shot runs on through the
+  // compacting, Compact pressed, the spinner, the bar's parts shrinking back and the count falling to 64.0k with "Freed 120.0k
+  // tokens" and Undo arriving, and cuts while the count still eases (story frame 866), before the panel folds into its pill
+  ['context-meter', 'sl', f(352), f(260), 104, 'right: the context bar\'s parts grow left to right to 92%, then Compact shrinks them back to 32%', cutsF([[387,36],[459,36],[537,78],[649,104]])],
   ['agent-run-timeline', 'sl', f(180), f(306), 120, 'right: the playhead and the steps run left to right to Done', []],
   ['segmented-control', 'sl', f(3), f(91), 104, 'right: the knob slides back right and the month steps in', cutsF([[31,124],[184,7],[198,144]])],
   // (2 Dec, after the rows moved onto their columns: a last flicker before the first pause is gone, so that pause loses two
@@ -69,7 +75,9 @@ const FINAL = [
   // v6b (owner, 2 Dec: "The one with the mode switch should definitely stay longer, to show the switch of the component"): the
   // click on the moon is the component's own real click, so the page turns dark with the knob, and the shot stays on the dark
   // menu, the arrow resting where it clicked, for 1.45 s after the knob lands (3.2 s in all), before the transition
-  ['profile-menu', 'sl', f(6), f(192), 104, 'down, then right: the arrow opens the menu down from the avatar, picks the moon, the knob slides right to Dark and the page and the menu turn dark', [],
+  // v6c (owner, 2 Dec: "you don't have to stay like a second on the dropdown when it changes colour"): the shot cuts 0.22 s
+  // after the page turns dark, as the knob lands on Dark (frame 97), with no hold on the dark menu
+  ['profile-menu', 'sl', f(6), f(97), 104, 'down, then right: the arrow opens the menu down from the avatar, picks the moon, the knob slides right to Dark and the page and the menu turn dark', [],
     { own:true, home:{ to:'.pfm-tr', dx:-170, dy:120 },
       acts:[{ t:0, d:.55, to:'.pfm-tr', fx:.3, press:.6 }, { t:.72, d:.62, to:'.pfm-tho[data-v="dark"]', fx:.58, fy:.66, press:1.4, sets:'theme' }] }],
   // v6: Soft dark, the first one entering through the transition
@@ -79,9 +87,20 @@ const FINAL = [
   // v6b (owner, 2 Dec: "For the uploader component use the second variant with the 3 visuals uploading in a 3-column grid"):
   // Attachment tray's second design, Composer (DESIGNS, below), from its 14 s Soft dark survey: the shot opens as the three
   // files' uploads count up and cuts as the last one is read and ticks
-  ['attachment-tray', 'sd', f(205), f(203), 104, 'in place: three files just landed side by side in the tray, their pictures unveil as they go up, are read and tick', cutsF([[392,6]]), { enter:'trans' }],
+  // v6c (owner, 2 Dec: "show the full upload component when you select it, and then you load it, show it load in full"; "why no
+  // normal change, instant? don't use blur there"): the shot opens on the whole composer as the files are dragged over it, just
+  // before they drop, with the usual entrance and a hard cut from the switcher (no transition); it plays every step of the
+  // load, the tray growing, each thumbnail counting to 100%, Reading, and each tick, and cuts as Pricing.fig's tick, the last,
+  // still eases. Only the still stretches are cut (to 3 to 6 frames)
+  ['attachment-tray', 'sd', f(160), f(247), 104, 'in place: the files drop into the composer, the tray grows, each upload counts to 100%, is read and ticks', cutsF([[392,6]])],
   ['run-drawer', 'sd', f(312), f(171), 120, 'down and right: steps join the list one under another, their bars grow right', []],
-  ['event-calendar', 'sd', f(8), f(144), 120, 'down: the week fills in, then the free-time scan sweeps down the days and a slot is offered', cutsF([[39,32]])],
+  // v6c (owner, 2 Dec: "show more of the calendar effects too, it's too short"): from the week filling in, the scan of 4
+  // calendars sweeping down the days and the slot offered, then the person (unseen, as the stories' own pointer is) asks for
+  // another, the next best slot takes over, and books it: the event settles in and the button says the invites went out
+  // (the presses at 2.55 s and 3.15 s of the shot, each as the last change settles; the 170 ms wait before the button's words
+  // change after Book is cut to its last frames, story frame 229)
+  ['event-calendar', 'sd', f(2), f(214), 120, 'down: the week fills in, the free-time scan sweeps down the days, a slot is offered, the next one is asked for and booked', cutsF([[39,32],[229,3]]),
+    { acts:[{ press:2.55, to:'.ecx-e.sug:not(.alt) .ecx-sg .n' }, { press:3.15, to:'.ecx-e.sug .ecx-sg .y' }] }],
   ['terminal-stream', 'sd', f(125), f(236), 120, 'down: the build\'s output streams in line by line', []],
   ['web-search', 'sd', f(362), f(234), 104, 'down: searches and the pages read stream in under each other', []],
   ['knowledge-sources', 'sd', f(372), f(166), 104, 'down, then right: a website joins the sources, a scanned PDF fails with its fix, bars fill right', []],
@@ -277,7 +296,7 @@ const page = `<!doctype html>
 <title>Launch reel v6 · Designme.dev lab</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <!-- 2 Dec: launch reel v6, 1920x1200, ${T.toFixed(2)} s: v4's twelve light shots, then the switcher (Profile menu: the arrow picks
-     Dark), a blur, fade and zoom transition into Soft dark, and more live components in Soft dark, each with its pauses cut
+     Dark), a hard cut into Soft dark, and more live components in Soft dark, each with its pauses cut
      short and a hard cut while it still moves. Lab only; nothing ships from here. Written by make.js beside this page: edit
      that, not this -->
 <style>
