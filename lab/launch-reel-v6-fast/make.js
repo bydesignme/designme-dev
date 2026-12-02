@@ -107,7 +107,11 @@ const FINAL = [
   // before they drop, with the usual entrance and a hard cut from the switcher (no transition); it plays every step of the
   // load, the tray growing, each thumbnail counting to 100%, Reading, and each tick, and cuts as Pricing.fig's tick, the last,
   // still eases. Only the still stretches are cut (to 3 to 6 frames)
-  ['attachment-tray', 'sd', f(160), f(247), 104, 'in place: the files drop into the composer, the tray grows, each upload counts to 100%, is read and ticks', cutsF([[392,6]])],
+  // v6 fast (owner, 2 Dec: "make the uploading a bit longer too, you can't see the first frame"): filmed at 1.25x (speed), and
+  // from 52 story frames sooner, so the composer with the files dragged over it ("Drop to attach") is on screen about 0.5 s of
+  // the film after the 0.25 s entrance before they drop; the load plays through to the same last tick (story frame 413). A
+  // still stretch of the drag-over's bobbing icon is cut by 3 frames (story frame 161)
+  ['attachment-tray', 'sd', f(108), f(295), 104, 'in place: the files drop into the composer, the tray grows, each upload counts to 100%, is read and ticks', cutsF([[161,3],[392,6]]), { speed:1.25 }],
   ['run-drawer', 'sd', f(312), f(171), 120, 'down and right: steps join the list one under another, their bars grow right', []],
   // v6c (owner, 2 Dec: "show more of the calendar effects too, it's too short"): from the week filling in, the scan of 4
   // calendars sweeping down the days and the slot offered, then the person (unseen, as the stories' own pointer is) asks for
@@ -143,6 +147,13 @@ const SPEED = 1.5, FPS = 60, ENT = .25 * SPEED, BLUR = 0, SCALE0 = .96, W = 1920
 // plain dark frames after it. The film applies it to the filmed frames with the sub-pixel camera (the capture's outro.py);
 // the page shows the same when it plays in a browser
 const OUT_T = .6 * SPEED, OUT_Z = .94, OUT_BLUR = 12, OUT_TAIL = 3;
+/* v6 fast, the loop ending (owner, 2 Dec: "loop it to the first component"; ?loop, the film launch-reel-v6-fast-loop.mp4): the
+   same outro, but the page colour crosses from the dark page to the light shots' page colour on the same ease, with no dark
+   frames after it, so the reel's last frame is the light page and Notifications' entrance follows it when the video repeats
+   (the loop film starts on the entrance's second frame, its first being that plain light page). Run cost is cut sooner
+   (LOOP_L frames here, 152 in the film) so the outro starts while its count still climbs and ends as it turns to the warning
+   colour at its cap, rather than over the paused card */
+const LOOP_L = 228;
 /* v6: the transition into dark (TR s on a soft ease-in-out, cubic-bezier(.45,0,.55,1)): the outgoing frame's component zooms
    out to Z_OUT and blurs to TBLUR video px as it fades; the incoming one zooms in from Z_IN and unblurs as it fades in; the
    page colour between them crosses on the same curve. Neutral only: no colour of ours, no glow */
@@ -345,7 +356,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
   const FONTS = ${J(FONTS)}, FRAME_CSS = ${J(FRAME_CSS)}, ADOPT = ${J(ADOPT)}, LAYER = ${J(LAYER)}, SEED = ${J(SEED)}, PTR = ${J(PTR)};
   // (SPEED: the capture films this page at 1.5x, stepping its clock SPEED / FPS s per output frame)
   const SPEED = ${SPEED}, FPS = ${FPS}, ENT = ${ENT}, BLUR = ${BLUR}, SCALE0 = ${SCALE0}, W = ${W}, H = ${H};
-  const DARK_BG = ${J(DARK_BG)}, OUT_T = ${OUT_T}, OUT_Z = ${OUT_Z}, OUT_BLUR = ${OUT_BLUR}, OUT_TAIL = ${OUT_TAIL};
+  const DARK_BG = ${J(DARK_BG)}, OUT_T = ${OUT_T}, OUT_Z = ${OUT_Z}, OUT_BLUR = ${OUT_BLUR}, OUT_TAIL = ${OUT_TAIL}, LOOP_L = ${LOOP_L};
+  const LOOP = new URLSearchParams(location.search).has('loop');
+  if (LOOP) SHOTS_ALL[SHOTS_ALL.length - 1].L = LOOP_L / FPS;
   const TR = ${TR}, TBLUR = ${TBLUR}, Z_OUT = ${Z_OUT}, Z_IN = ${Z_IN};
   const q = new URLSearchParams(location.search), MANUAL = q.has('manual'), ONE = q.has('shot') ? +q.get('shot') : null, PAIR = q.has('pair') ? +q.get('pair') : null;
   // one shot alone (?shot=k): its own clock, frame 0 its first frame; a transition (?pair=k): shot k-1 from its first frame,
@@ -423,6 +436,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
       // the outro (in the film it is applied afterwards, frame by frame, with the sub-pixel camera)
       const e = EASE_IN(Math.min(1, (t - (T - OUT_T)) / OUT_T));
       look(R, 1 - e, OUT_BLUR * e * s.vw / W, 1 + (OUT_Z - 1) * e);
+      // (the loop ending: the page colour crosses to the first shot's on the same ease)
+      if (LOOP){ const bg = mix(R.bg, F[0].bg, e); fit.style.background = bg; document.body.style.background = bg; }
     } else look(R, 1, 0, 1);
     SHOTS.forEach((x, i) => { if (x.acts && (i === k || i === tr) && F[i].mounted && !F[i].gone) F[i].f.contentWindow.RUN.person(t - x.a); });
     return k;
