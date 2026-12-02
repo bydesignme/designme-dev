@@ -7553,8 +7553,16 @@ const fitHits = window.dmFitHits || (() => {
   /* ---------- the profile menu: Profile menu, its theme switch drives the site's ---------- */
   const isDark = () => (document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
   const th = $('#crm-p-me .pfm-th', app);
-  onOpen('.crm-me', () => th.setAttribute('aria-checked', isDark()));
-  th.onclick = () => { const b = document.querySelector(`[data-theme-set="${isDark() ? 'light' : 'dark'}"]`); if (b) b.click(); th.setAttribute('aria-checked', isDark()); };
+  // the switch shows the theme on screen: its row and the drawn switch both carry it (the switch draws itself from its own
+  // aria-checked), and it follows the theme when it changes anywhere else (the header, the system, the landing page's frame)
+  // (owner, 2 Dec: in dark it showed off, so turning it on went light)
+  const thSync = () => { const on = String(isDark()); th.setAttribute('aria-checked', on); const k = $('.toggle', th); if (k) k.setAttribute('aria-checked', on); };
+  thSync(); onOpen('.crm-me', thSync);
+  new MutationObserver(thSync).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+  const thMq = matchMedia('(prefers-color-scheme: dark)'); if (thMq.addEventListener) thMq.addEventListener('change', thSync);
+  th.onclick = () => { const want = isDark() ? 'light' : 'dark', b = document.querySelector(`[data-theme-set="${want}"]`);
+    if (b) b.click(); else document.documentElement.setAttribute('data-theme', want);
+    thSync(); };
   $('#crm-p-me [data-act="help"]', app).addEventListener('click', help);
   $('#crm-p-me [data-act="signout"]', app).addEventListener('click', () => toast('info', 'Still signed in', 'This is a template, so there is no account to leave'));
 
