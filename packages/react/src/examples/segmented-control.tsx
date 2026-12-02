@@ -43,8 +43,8 @@ function Calendar({ month, sel, pick }: { month: Date; sel: string; pick: (k: st
       </div>
       <div className="dm-sgc-sel" aria-live="polite">
         <Swap className="dm-num">{short(sel)}</Swap>
-        <i className={cx(e?.[3] && 'dm-x')} />
         {e ? <span className="dm-t">{e[1]} <span>· {e[2]}</span></span> : <span className="dm-t dm-none">Nothing planned</span>}
+        {e?.[3] && <i className="dm-x" />}
       </div>
     </div>
   );
@@ -58,7 +58,7 @@ function List({ month, open }: { month: Date; open: (k: string) => void }) {
       {L.map(e => (
         <button key={e[0]} type="button" className="dm-sgc-lr" onClick={() => open(e[0])}>
           <span className="dm-num">{short(e[0])}</span>
-          <span className="dm-t"><i className={cx(e[3] && 'dm-x')} /><span>{e[1]}</span></span>
+          <span className="dm-t"><span>{e[1]}</span>{e[3] && <i className="dm-x" />}</span>
           <span className="dm-num dm-tm">{e[2]}</span>
         </button>
       ))}

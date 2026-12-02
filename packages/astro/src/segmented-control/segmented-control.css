@@ -8,9 +8,11 @@
 /* in the list, the last row's hover room makes up the foot, so its words still end 16px from the card's bottom */
 .sgc.panel[data-v="list"]{padding-bottom:calc(var(--dm-s-4) - 7px)}
 .sgc-h{display:flex;align-items:center;justify-content:space-between;gap:var(--dm-s-3)}
-/* the first chevron's box starts on the content's left edge, its hover circle round it */
+/* the first chevron's glyph sits on the content's left edge, its 28px hover circle reaching out round it (the 12px glyph is
+   centred in the box, so the box starts 8px further out) */
 .sgc-mt{display:flex;align-items:center;gap:2px;min-width:0}
 .sgc-mt .ib{width:28px;height:28px;color:var(--dm-fg2)}
+.sgc-mt .sgc-pv{margin-left:calc((12px - 28px) / 2)}
 .sgc-mt b{font-size:14px;font-weight:500;padding:0 var(--dm-s-1);white-space:nowrap}
 .sgc-seg{position:relative;display:inline-flex;padding:3px;border-radius:var(--dm-r-pill);background:var(--dm-chip);flex:none}
 .sgc-k{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:var(--dm-r-pill);background:var(--dm-raised);box-shadow:var(--dm-seg-k-shadow,var(--dm-shadow));transition:left .42s var(--dm-ease),width .42s var(--dm-ease)}
@@ -36,7 +38,10 @@
 /* the calendar: a calm month. A grey dot only on a day with something on, the launch day's dot the one accent mark; today a
    quiet grey ring; the picked day a small accent circle. Under a hairline, the picked day's line: its date, its event and time */
 .sgc-cal{display:flex;flex-direction:column;gap:14px}
-.sgc-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px var(--dm-s-1);font-size:12px;text-align:center}
+/* the days' circles are centred in their columns, and the grid reaches out into the padding just far enough that Monday's
+   circle starts and Sunday's ends on the content's edges, under the head's chevron and switch, at every width: with 7 columns
+   of 26px circles and 6 gaps of 4px, each side reaches out by (circles + gaps - width) / 12 */
+.sgc-mo{display:grid;grid-template-columns:repeat(7,1fr);gap:2px var(--dm-s-1);margin-inline:calc((7 * 26px + 6 * var(--dm-s-1) - 100%) / 12);font-size:12px;text-align:center}
 .sgc-mo .w{font-size:11px;color:var(--dm-muted);padding-bottom:2px}
 .sgc-mo .d{position:relative;height:32px;display:grid;place-items:center;color:var(--dm-fg2)}
 .sgc-mo .d b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-weight:400;transition:background-color var(--dm-t-fast) var(--dm-ease),color var(--dm-t-fast) var(--dm-ease),box-shadow var(--dm-t-fast) var(--dm-ease)}
@@ -48,20 +53,24 @@
 .sgc-mo .d.now b{color:var(--dm-fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-line-strong) 50%,transparent)}
 .sgc-mo .d.on b{background:var(--dm-accent);color:var(--dm-on-accent);font-weight:500;box-shadow:none}
 .sgc-mo .d.on::after{opacity:0}
+/* the date, then the event 12px after it; the launch's accent dot follows the line's words, so no line keeps room for a dot
+   it doesn't have */
 .sgc-sel{display:flex;align-items:center;gap:var(--dm-s-3);padding-top:var(--dm-s-3);border-top:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent);font-size:13px;line-height:18px}
-.sgc-sel .num{width:44px;flex:none;color:var(--dm-muted)}
+.sgc-sel .num{flex:none;color:var(--dm-muted)}
 .sgc-sel i,.sgc-lr i{width:6px;height:6px;border-radius:50%;flex:none}
 .sgc-sel i.x,.sgc-lr i.x{background:var(--dm-accent-mark,var(--dm-accent))}
-.sgc-sel .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgc-sel i{margin-left:calc(var(--dm-s-2) - var(--dm-s-3))}
+.sgc-sel .t{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sgc-sel .t span,.sgc-sel .t.none{color:var(--dm-muted)}
 /* the list: the month's events as rows, a muted date, the event and its time on the right; no lines between them, a quiet
-   hover fill that reaches 8px out round the words, and the launch keeps its one accent dot */
-.sgc-ls{display:flex;flex-direction:column}
-.sgc-lr{display:flex;align-items:center;gap:var(--dm-s-3);width:calc(100% + 16px);height:32px;margin:0 -8px;padding:0 8px;border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;text-align:left;color:var(--dm-fg);transition:background-color var(--dm-t-fast) var(--dm-ease)}
+   hover fill that reaches 8px out round the words, and the launch keeps its one accent dot, after its title. The rows share
+   one grid (subgrid), so the date column is as wide as the widest date and every title starts 12px after it */
+.sgc-ls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--dm-s-3);margin:0 -8px}
+.sgc-lr{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;height:32px;padding:0 8px;border-radius:var(--dm-r-sm);font-size:13px;line-height:18px;text-align:left;color:var(--dm-fg);transition:background-color var(--dm-t-fast) var(--dm-ease)}
 @media (hover:hover) and (pointer:fine){.sgc-lr:hover{background:var(--dm-row)}}
 .sgc-lr:focus-visible{outline:0;box-shadow:0 0 0 2px var(--dm-focus)}
-.sgc-lr>.num:first-child{width:44px;flex:none;color:var(--dm-muted)}
-.sgc-lr .t{flex:1;min-width:0;display:flex;align-items:center;gap:var(--dm-s-2);white-space:nowrap}
+.sgc-lr>.num:first-child{color:var(--dm-muted)}
+.sgc-lr .t{min-width:0;display:flex;align-items:center;gap:var(--dm-s-2);white-space:nowrap}
 .sgc-lr .t span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .sgc-lr .tm{flex:none;color:var(--dm-muted)}
 .sgc-none{padding:var(--dm-s-3) 0 calc(var(--dm-s-3) - 7px);font-size:13px;color:var(--dm-muted)}

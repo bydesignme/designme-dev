@@ -52,11 +52,15 @@ const matches = (label: string, q: string) => {
   for (const ch of q.toLowerCase()) { at = l.indexOf(ch, at); if (at < 0) return false; at++; }
   return true;
 };
-// every letter the query contains is marked, as on designme.dev
+// what the query matched is marked, as on designme.dev: the query as one run where the label has it together (the first place it
+// does), else the letters it matched in order, each at the first place it comes after the one before (as `matches` finds them)
 const marked = (label: string, q: string) => {
   if (!q) return label;
-  const set = new Set(q.toLowerCase()), out: { t: string; m: boolean }[] = [];
-  for (const ch of label) { const m = set.has(ch.toLowerCase()), last = out[out.length - 1]; if (last && !last.m && !m) last.t += ch; else out.push({ t: ch, m }); }
+  const l = label.toLowerCase(), lq = q.toLowerCase(), at = l.indexOf(lq), on: boolean[] = Array(label.length).fill(false);
+  if (at >= 0) on.fill(true, at, at + lq.length);
+  else { let j = 0; for (const ch of lq) { j = l.indexOf(ch, j); if (j < 0) return label; on[j++] = true; } }
+  const out: { t: string; m: boolean }[] = [];
+  for (let i = 0; i < label.length; i++) { const last = out[out.length - 1]; if (last && last.m === on[i]) last.t += label[i]; else out.push({ t: label[i], m: on[i] }); }
   return out.map((p, i) => p.m ? <mark key={i}>{p.t}</mark> : <Fragment key={i}>{p.t}</Fragment>);
 };
 
