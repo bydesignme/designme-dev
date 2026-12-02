@@ -14,15 +14,15 @@ Every component plays as a demo in the [library](https://designme.dev/library), 
 
 ### Soft
 
-Quiet, rounded surfaces with a blue accent. designme.dev opens in Soft in light mode.
+Quiet, rounded surfaces with a blue accent.
 
 ### Blueprint
 
-The same components drawn as a technical sheet, with square corners, hairline edges and a lime accent. designme.dev opens in Blueprint in dark mode.
+The same components drawn as a technical sheet, with square corners, hairline edges and a lime accent.
 
 ### Clean
 
-Black, white and grey, with an ink primary button and fully round controls. Data, selection and status keep their colours.
+Black, white and grey, with an ink primary button and fully round controls. Data, selection and status keep their colours. designme.dev opens in Clean.
 
 Each style has a light and a dark theme. Switch them in the header of any page here. In your own project, two attributes on `<html>` pick them. See [Theming](https://designme.dev/docs/theming.md).
 

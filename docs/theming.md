@@ -30,7 +30,7 @@ Black, white and grey with an ink primary button, hairline outlines and fully ro
 <html data-style="clean">
 ```
 
-Until you pick a style in the header, designme.dev follows your theme: light opens in Soft and dark in Blueprint. It remembers the style you pick.
+Until you pick a style in the header, designme.dev opens in Clean, light or dark to match your system. It remembers the style and theme you pick.
 
 To link to a style on designme.dev, add it to the address: `?style=blueprint`, `?style=soft` or `?style=clean`, with `&theme=light` or `&theme=dark` if you like. The address follows the header's switches, so copying it shares what you see.
 

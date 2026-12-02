@@ -96,9 +96,9 @@ const BODY = {
       ['Three styles, light and dark', [
         ['styles', 'decision-prompt'],
         ['items', [
-          ['Soft', [['p', 'Quiet, rounded surfaces with a blue accent. designme.dev opens in Soft in light mode.']]],
-          ['Blueprint', [['p', 'The same components drawn as a technical sheet, with square corners, hairline edges and a lime accent. designme.dev opens in Blueprint in dark mode.']]],
-          ['Clean', [['p', 'Black, white and grey, with an ink primary button and fully round controls. Data, selection and status keep their colours.']]],
+          ['Soft', [['p', 'Quiet, rounded surfaces with a blue accent.']]],
+          ['Blueprint', [['p', 'The same components drawn as a technical sheet, with square corners, hairline edges and a lime accent.']]],
+          ['Clean', [['p', 'Black, white and grey, with an ink primary button and fully round controls. Data, selection and status keep their colours. designme.dev opens in Clean.']]],
         ]],
         ['p', `Each style has a light and a dark theme. Switch them in the header of any page here. In your own project, two attributes on \`<html>\` pick them. See ${D('theming')}.`],
       ]],
@@ -291,7 +291,7 @@ const BODY = {
           ['Soft', [['p', 'Add `data-style="soft"` to `<html>`, or to any element around the components to make just those Soft. Tooltips sit on the page, so they keep the page\'s style.'], ['code', 'html', '<html data-style="soft">']]],
           ['Clean', [['p', 'Black, white and grey with an ink primary button, hairline outlines and fully round controls. In light mode the accent stays blue for data, selection and links; in dark mode it turns white. Add `data-style="clean"` to `<html>`, or to any element around the components to make just those Clean.'], ['code', 'html', '<html data-style="clean">']]],
         ]],
-        ['p', 'Until you pick a style in the header, designme.dev follows your theme: light opens in Soft and dark in Blueprint. It remembers the style you pick.'],
+        ['p', 'Until you pick a style in the header, designme.dev opens in Clean, light or dark to match your system. It remembers the style and theme you pick.'],
         ['p', 'To link to a style on designme.dev, add it to the address: `?style=blueprint`, `?style=soft` or `?style=clean`, with `&theme=light` or `&theme=dark` if you like. The address follows the header\'s switches, so copying it shares what you see.'],
       ]],
       ['Light and dark', [
