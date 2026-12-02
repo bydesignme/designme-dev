@@ -1558,15 +1558,19 @@ const jsonld = [
       var phone = matchMedia('(max-width:640px)');
       // on phones only the hero's components play (owner, 2 Dec: "just animate the hero; the rest, keep it static"): any other
       // demo is mounted and stopped at once, as a visitor's click stops it, so it stays as drawn and still answers a tap
+      // and of the hero's three, only the first plays (owner, 2 Dec: "just animate the first component, then that's it")
+      var firstOf = function(card){ var bt = card.closest('.lp-bt'); return !!bt && bt.hasAttribute('data-phone') && bt.style.getPropertyValue('--po').trim() === '0'; };
       var mountIn = function(card){ DM.mount(card);
-        if (phone.matches && !card.closest('.lp-bento') && card._c) card._c.mine = true;
+        if (phone.matches && !firstOf(card) && card._c) card._c.mine = true;
         if (phone.matches && card.getAnimations) card.getAnimations({ subtree:true }).forEach(function(a){ var t = a.effect && a.effect.getTiming && a.effect.getTiming(); if (t && t.fill === 'backwards') a.cancel(); }); };
       var start = new IntersectionObserver(function(es){ es.forEach(function(en){ if (!en.isIntersecting) return; start.unobserve(en.target); mountIn(en.target); }); }, { threshold:.25 });
       var near = new IntersectionObserver(function(es){ es.forEach(function(en){
         if (!en.isIntersecting) return; var box = en.target; near.unobserve(box);
         files(box.dataset.reg).then(function(html){
           box.innerHTML = html; var card = box.firstElementChild;
-          if (card && DM.defs[card.dataset.c]) start.observe(card);
+          // on phones the hero's first component plays at once, without waiting to be a quarter in view (owner, 2 Dec: "make
+          // the first component appear without scrolling"), so a short screen never shows it waiting
+          if (card && DM.defs[card.dataset.c]){ if (phone.matches && firstOf(card)) mountIn(card); else start.observe(card); }
         }).catch(function(){
           box.innerHTML = '<p class="lp-miss">This demo didn’t load. <a href="' + box.dataset.url + '">See it on its page</a>.</p>';
         });
