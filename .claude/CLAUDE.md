@@ -268,6 +268,12 @@ every session and every agent.
     the action (a menu, a selection), and real objects moving where the product moves them (files into a folder).
   - Captures are deterministic: a virtual clock, rendered at 2x, the camera applied afterwards at sub-pixel precision
     (the launch video's `film.py`), so every move is a true 60 fps.
+- Montage reels (owner, 2 Dec; launch reel v4 and v6 are the approved look): one component per shot on a plain page colour,
+  a still camera, a short blur, fade and scale entrance, then a hard cut while the component is still moving. No wordmark,
+  no title or end cards, no swipes, wipes or camera travels. Pauses inside a demo are cut in the lab (never its animations
+  sped up), so nothing is still for more than about 0.1 s. A shot never shows a component starting over or folding away its
+  result. Shot lengths are a guide, not a rule: if an animation needs a few more frames to finish, let it play (owner: "doesn't
+  have to be strict 2.2s"). Dark mode's page colour in reels is #1a1a1a, not #111111.
 
 ## Spacing and radius
 - Soft is plush (owner, 3 Nov): every corner radius in a component is scaled by `--rk` (1.25, and 1.7 where the browser
