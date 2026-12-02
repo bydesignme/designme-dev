@@ -51,14 +51,18 @@ const FINAL = [
   // v4's light shots, unchanged
   ['notifications', 'sl', f(3), f(110), 110, 'down: new items arrive at the top and push the list down', cutsF([[45,86],[168,119]])],
   ['agent-lanes', 'sl', f(139), f(188), 120, 'right, then down: the Researcher\'s bars fill, it finishes and the hand-off opens down to the Designer', []],
-  ['thinking', 'sl', f(392), f(261), 104, 'down: steps tick off one under another, fold into the summary and open again', cutsF([[609,123],[762,66]])],
+  // (owner, 2 Dec, trimmed by hand from the 69.65 s cut: the shot ends as the header settles with all five steps ticked, before
+  // they fold into the summary and open again, so it never shows the component starting over; its two later cuts fell after that)
+  ['thinking', 'sl', f(392), f(210), 104, 'down: steps tick off one under another and the header settles on the summary', []],
   ['agent-tree', 'sl', f(2), f(237), 104, 'down: the tree grows row by row', []],
   ['live-answer', 'sl', f(92), f(247), 104, 'down: the answer streams line by line, follow-ups land at the foot', []],
   ['trace-view', 'sl', f(302), f(215), 120, 'down and right: spans stack below, the playhead runs right', cutsF([[496,1],[502,59]])],
   ['context-meter', 'sl', f(352), f(195), 104, 'right: the context bar\'s parts grow left to right to 92%, then compacting starts', cutsF([[387,36],[459,36],[537,78],[649,104]])],
   ['agent-run-timeline', 'sl', f(180), f(306), 120, 'right: the playhead and the steps run left to right to Done', []],
   ['segmented-control', 'sl', f(3), f(91), 104, 'right: the knob slides back right and the month steps in', cutsF([[31,124],[184,7],[198,144]])],
-  ['health-score', 'sl', f(3), f(197), 118, 'in place: the score ring sweeps round, the tab knob slides right', cutsF([[60,125],[284,141]])],
+  // (2 Dec, after the rows moved onto their columns: a last flicker before the first pause is gone, so that pause loses two
+  // more frames to keep 6 still frames)
+  ['health-score', 'sl', f(3), f(195), 118, 'in place: the score ring sweeps round, the tab knob slides right', cutsF([[58,127],[284,141]])],
   ['command-palette', 'sl', f(101), f(274), 104, 'in place: the list narrows as it is typed into, runs, opens again and runs Invite', cutsF([[153,5],[162,20],[244,1],[249,53],[338,5],[415,21]])],
   ['toast-stack', 'sl', f(392), f(285), 104, 'in place: the toasts morph into their results and one is swiped away', []],
   // v6: the switcher (no story of its own: the lab's arrow opens the menu and picks Dark; see SWITCH)
