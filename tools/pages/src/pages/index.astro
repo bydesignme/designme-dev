@@ -847,15 +847,15 @@ const jsonld = [
         .pg-h1.lp-h1{font-size:36px}
         .lp-sh{margin-bottom:40px;gap:12px}
         .lp-sh h2{font-size:28px}
-        .lp .lp-bento-w{margin:48px 0 0;padding:0 16px}
+        .lp .lp-bento-w{margin:32px 0 0;padding:0 16px}
         .lp-bento,.lp-stack{gap:20px}
         .lp-bento{display:flex;flex-direction:column}
         .lp-stack{display:contents}
         .lp-bt{order:var(--po,0)}
         .lp-bt:not([data-phone]){display:none}
-        /* the phone hero (owner, 2 Dec, layout B of the mock): left-aligned, its own two-line title, everything centred in the
-           first screen under the header, and the two buttons full width, one under the other */
-        .lp-hero{text-align:left;min-height:calc(100svh - var(--pg-head,61px));display:flex;flex-direction:column;justify-content:center;padding-top:0;padding-bottom:40px;box-sizing:border-box}
+        /* the phone hero (owner, 2 Dec): left-aligned, its own two-line title, near the top so the first live component shows
+           under it in the first screen, and the two buttons full width, one under the other */
+        .lp-hero{text-align:left;padding-top:24px}
         .lp-hero .lp-rel{margin-left:0;margin-right:auto}
         .pg-h1.lp-h1{margin:0;max-width:none;text-wrap:pretty}
         .lp-lead{margin-left:0;margin-right:0;text-wrap:pretty}
@@ -1128,7 +1128,7 @@ const jsonld = [
         var tick = function(t){ raf = 0; var dt = last ? Math.min(t - last, 64) / 1000 : 0; last = t;
           rows.forEach(function(r){
             if (r.step){ var k = Math.min(1, (t - r.step.t0) / 600), e = EASE(k); r.x += (e - r.step.e) * r.step.d; r.step.e = e; if (k >= 1) r.step = null; }
-            if (!reduce.matches && !r.hov && !r.foc && !window.DM_WALL_STILL) r.x += r.dir * width(r) / r.dur * dt;
+            if (!reduce.matches && !r.hov && !r.foc && !window.DM_WALL_STILL && !matchMedia('(max-width:640px)').matches) r.x += r.dir * width(r) / r.dur * dt;
             put(r); });
           if (on) raf = requestAnimationFrame(tick); };
         var run = function(v){ on = v; last = 0; if (v && !raf) raf = requestAnimationFrame(tick); };
@@ -1236,7 +1236,7 @@ const jsonld = [
         } else {
           // the cards that play: of those on screen, the ones nearest its middle (a card already playing keeps its place until
           // another is clearly nearer, so they don't swap back and forth), looked at as the cards drift and the page scrolls
-          var MAX = function(){ return window.DM_WALL_MAX || (innerWidth > 640 ? 4 : 2); };
+          var MAX = function(){ return window.DM_WALL_MAX || (innerWidth > 640 ? 4 : 0); };
           var pick = function(){ var cx = innerWidth / 2, cy = innerHeight / 2;
             var on = cards.filter(function(a){ return a._vis; }).map(function(a){ var r = a.getBoundingClientRect(), d = a._hov ? -1e9 : Math.hypot(r.left + r.width / 2 - cx, (r.top + r.height / 2 - cy) * 1.5) - (a._on ? 80 : 0); return [d, a]; })
               .sort(function(x, y){ return x[0] - y[0]; }).slice(0, MAX()).map(function(x){ return x[1]; });
@@ -1556,7 +1556,10 @@ const jsonld = [
       // on phones a demo has no entrance (owner, 2 Dec: "remove entrance animations in mobile"): it is simply there and plays.
       // The entrance is the core's reveal, run at the end of a mount with backwards-filled animations; they are dropped here
       var phone = matchMedia('(max-width:640px)');
+      // on phones only the hero's components play (owner, 2 Dec: "just animate the hero; the rest, keep it static"): any other
+      // demo is mounted and stopped at once, as a visitor's click stops it, so it stays as drawn and still answers a tap
       var mountIn = function(card){ DM.mount(card);
+        if (phone.matches && !card.closest('.lp-bento') && card._c) card._c.mine = true;
         if (phone.matches && card.getAnimations) card.getAnimations({ subtree:true }).forEach(function(a){ var t = a.effect && a.effect.getTiming && a.effect.getTiming(); if (t && t.fill === 'backwards') a.cancel(); }); };
       var start = new IntersectionObserver(function(es){ es.forEach(function(en){ if (!en.isIntersecting) return; start.unobserve(en.target); mountIn(en.target); }); }, { threshold:.25 });
       var near = new IntersectionObserver(function(es){ es.forEach(function(en){
@@ -1641,12 +1644,13 @@ const jsonld = [
       // curtain as the switch's thumb glides to it, then all three again. Any pointer, touch or key in the section stops it,
       // and 5s without one starts it again; off screen it waits. With reduced motion it stays on all three
       var seen = false, ready = false, nudged = false, timer = 0, ORDER = [null, 'bp', 'soft', 'clean'];
-      var schedule = function(){ clearTimeout(timer); if (!RM.matches && seen && ready) timer = setTimeout(step, 5000); };
+      var still = matchMedia('(max-width:640px)');
+      var schedule = function(){ clearTimeout(timer); if (!RM.matches && !still.matches && seen && ready) timer = setTimeout(step, 5000); };
       var step = function(){ if (!seen) return; setPick(ORDER[(ORDER.indexOf(pick) + 1) % ORDER.length], 900); timer = setTimeout(step, 5000); };
       var touch = function(){ schedule(); };
       ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'focusin'].forEach(function(t){ cx.addEventListener(t, function(e){ if (e.isTrusted) touch(); }, { passive:true }); });
       // the first time it comes into view, the handles nudge out and back once, so they read as things to drag
-      var nudge = function(){ if (nudged || RM.matches || !ready || !seen) return; nudged = true;
+      var nudge = function(){ if (nudged || RM.matches || still.matches || !ready || !seen) return; nudged = true;
         var t0 = performance.now(), D = 1100, LAG = 120, g = function(t){ return t <= 0 || t >= 1 ? 0 : Math.sin(2.2 * Math.PI * t) * Math.exp(-3.5 * t) * (1 - t) / .45; };
         var frame = function(now){ var t = now - t0; nx = [-40 * g(t / D), 40 * g((t - LAG) / D)]; if (!f && !pick) place(0); if (t < D + LAG) requestAnimationFrame(frame); else { nx = [0, 0]; place(0); } };
         requestAnimationFrame(frame); };
@@ -1669,7 +1673,7 @@ const jsonld = [
         var at = function(p){ var el = main; for (var i = 0; i < p.length && el; i++) el = el.children[p[i]]; return el; };
         document.addEventListener('DOMContentLoaded', function(){
           main.innerHTML = document.getElementById('cx-html').textContent; var card = main.firstElementChild;
-          if (card && DM.defs[card.dataset.c]) DM.mount(card);
+          if (card && DM.defs[card.dataset.c]){ DM.mount(card); if (parent.matchMedia('(max-width:640px)').matches && card._c) card._c.mine = true; }
           var report = function(){ var box = main.querySelector('.stage-in > *') || main, b = box.getBoundingClientRect(), pad = parseFloat(getComputedStyle(document.body).paddingTop);
             P.size(id, Math.ceil(main.scrollHeight + 2 * pad), b.left, b.width); };
           new ResizeObserver(report).observe(main); report(); setTimeout(report, 1000);
@@ -1750,7 +1754,7 @@ const jsonld = [
         requestAnimationFrame(function(){ into(segs[i]); });
       };
       var begin = function(){ if (started) return; started = true; show(at);
-        setInterval(function(){ if (done || held || v.touching || !seen || document.hidden || box.matches(':hover')) return; show((at + 1) % T.length); }, 9000); };
+        setInterval(function(){ if (done || held || v.touching || !seen || document.hidden || box.matches(':hover') || matchMedia('(max-width:640px)').matches) return; show((at + 1) % T.length); }, 9000); };
       // a pick ends the turns: a click or tap, or the arrow keys on the switch (the site's own radio groups move with them and
       // pick with a click while the focus is still on the view before)
       segs.forEach(function(b){ b.addEventListener('click', function(e){ if (e.isTrusted || segs.indexOf(document.activeElement) >= 0) stop(); begin(); show(+b.dataset.tpl); }); });
