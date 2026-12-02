@@ -307,7 +307,7 @@ const jsonld = [
       /* the lead in two lines, the first the longer (owner, 26 Nov); where one no longer fits (phones), each balances over two */
       .lp-lead .lp-ln{display:block;text-wrap:balance}
       /* on phones the lead is two lines too (owner, 2 Dec: "we only do two lines at a time"): a shorter wording that fits two */
-      .lp-lead-m{display:none}
+      .lp-lead-m,.lp-h1-m{display:none}
       @media (max-width:640px){.lp-lead{max-width:none}.lp-lead-d{display:none}.lp-lead-m{display:inline}}
       .lp-cta{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
       /* the hero's tiles (owner, 26 Nov): a field of small square tiles behind the bento's components only, which flick on in
@@ -853,6 +853,16 @@ const jsonld = [
         .lp-stack{display:contents}
         .lp-bt{order:var(--po,0)}
         .lp-bt:not([data-phone]){display:none}
+        /* the phone hero (owner, 2 Dec, layout B of the mock): left-aligned, its own two-line title, everything centred in the
+           first screen under the header, and the two buttons full width, one under the other */
+        .lp-hero{text-align:left;min-height:calc(100svh - var(--pg-head,61px));display:flex;flex-direction:column;justify-content:center;padding-top:0;padding-bottom:40px;box-sizing:border-box}
+        .lp-hero .lp-rel{margin-left:0;margin-right:auto}
+        .pg-h1.lp-h1{margin:0;max-width:none;text-wrap:pretty}
+        .lp-lead{margin-left:0;margin-right:0;text-wrap:pretty}
+        .lp-hero .lp-cta{flex-direction:column;align-items:stretch;justify-content:flex-start}
+        .lp-hero .lp-cta>*{width:100%;flex:none;justify-content:center}
+        .lp-h1-d{display:none}
+        .lp-h1-m{display:inline}
         .lp-bg{margin:0 -16px;padding:16px;border-radius:0}
         .lp-bg.lp-stg{padding:0}
         .lp-ed-art{margin-top:32px}
@@ -876,7 +886,7 @@ const jsonld = [
     <canvas class="lp-tiles" aria-hidden="true"></canvas>
     <section class="lp-in lp-hero" aria-labelledby="content">
       <a class="lp-rel" href="/library#/changelog"><span class="lp-rel-v">{RELEASE}</span><span class="lp-rel-t">is live: {total} components, three styles</span><Fragment set:html={arrow} /><canvas class="lp-spark" aria-hidden="true"></canvas></a>
-      <h1 class="pg-h1 lp-h1" id="content" tabindex="-1"><span class="lp-ln">UI components for the</span> <span class="lp-ln">AI agents in your product</span></h1>
+      <h1 class="pg-h1 lp-h1" id="content" tabindex="-1"><span class="lp-h1-d"><span class="lp-ln">UI components for the</span> <span class="lp-ln">AI agents in your product</span></span><span class="lp-h1-m">UI components for <span style="white-space:nowrap">AI-native products</span></span></h1>
       <p class="lp-lead"><span class="lp-lead-d"><span class="lp-ln">Free, MIT-licensed components and templates for AI agent products:</span> <span class="lp-ln">{total} components in HTML, React and Astro, in three styles.</span></span><span class="lp-lead-m">{total} free, MIT-licensed components for AI agent products, in HTML, React and Astro.</span></p>
       <div class="lp-cta">
         <a class="pill primary lp-btn" href="/library">Browse the library<Fragment set:html={arrow} /></a>
