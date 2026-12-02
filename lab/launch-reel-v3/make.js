@@ -15,6 +15,7 @@
    The components are the real installs (r/core.json, r/<id>.json), each in its own frame at its normal size. A shot starts
    at story time S0 (the component is mounted S0 s before the shot, unseen) and lasts L s.
    ?shot=k shows shot k alone (the capture films each shot by itself); ?manual waits for SC.go().
+   v4 (same day): Soft light only, constant movement inside each shot and across the cuts (see FINAL and ADOPT).
    Run: node lab/launch-reel-v3/make.js   (writes index.html beside this script; edit this, not that). Lab only; nothing ships. */
 const fs = require('fs'), path = require('path');
 const REPO = path.resolve(__dirname, '../..');
@@ -29,33 +30,46 @@ const LOOKS = { sl:{ style:'soft', theme:'light', name:'Soft light' }, sd:{ styl
   cl:{ style:'clean', theme:'light', name:'Clean light' }, bd:{ style:'bp', theme:'dark', name:'Blueprint dark' } };
 
 /* ---------- the 12 shots, in order ----------
-   [id, look, S0, L, m, dir]: S0 the component's story time at the shot's first frame, L the shot's length (s, cut where its
-   own motion settles), m the shot's framing (the component's page is 8m x 5m CSS px, filmed at a device pixel ratio of
-   240/m, so a smaller m is a closer, larger shot), dir its main direction of motion (for the record). */
+   [id, look, S0, L, m, dir, cuts]: S0 the component's story time at the shot's first frame (s), L the shot's length (s),
+   m the shot's framing (the component's page is 8m x 5m CSS px, filmed at a device pixel ratio of 240/m, so a smaller m is a
+   closer, larger shot), dir its main direction of motion (for the record), cuts the pauses taken out of its story (below).
+   v4 (owner, 2 Dec: "lets not do dark mode here, just light mode"; "There should be constant movement"; "It has to have
+   constant movement going from one to another"): every shot in Soft light; each story's pauses cut down to 3 still frames,
+   so the next action starts as the last one settles; each shot opens with an action under way and cuts in the last part
+   of a motion. Written in 60 fps frames of the story (f), from the 20 s light survey of each story (frame-to-frame change of
+   the component's area: a still run of n frames from frame r loses n - 3 frames at frame r + 2). */
+const f = n => n / 60, cutsF = l => l.map(([a, g]) => [f(a) + .001, f(g)]);
 const FINAL = [
-  ['notifications', 'sl', 1.7, 218 / 60, 110, 'down: new items arrive at the top and push the list down'],
-  ['agent-lanes', 'sl', 4.5, 258 / 60, 120, 'down: the Researcher hands the brief down to the Designer'],
-  ['thinking', 'sl', 6.6, 207 / 60, 104, 'down: steps tick off one under another'],
-  ['agent-tree', 'sd', 0, 186 / 60, 104, 'down: the tree grows row by row'],
-  ['live-answer', 'sd', 1.8, 246 / 60, 104, 'down: the answer streams line by line, follow-ups land at the foot'],
-  ['trace-view', 'sl', 4.3, 234 / 60, 120, 'down and right: spans stack below, the playhead runs right'],
-  ['context-meter', 'sl', 6.8, 238 / 60, 104, 'right: the context bar\'s parts grow left to right to 92%'],
-  ['agent-run-timeline', 'sd', 4, 252 / 60, 120, 'right: the playhead and the steps run left to right to Done'],
-  ['segmented-control', 'sd', 2, 252 / 60, 104, 'right: the knob slides back right and the month steps in'],
-  ['health-score', 'sd', 3.3, 273 / 60, 118, 'in place: the score ring sweeps round, the tab knob slides right'],
-  ['command-palette', 'sl', 1.3, 266 / 60, 104, 'in place: the list narrows as it is typed into, runs, opens again'],
-  ['toast-stack', 'sl', 7, 272 / 60, 104, 'in place: the toasts morph into their results and one is swiped away'],
+  ['notifications', 'sl', f(3), f(96), 110, 'down: new items arrive at the top and push the list down', cutsF([[37,1],[42,89],[167,120]])],
+  ['agent-lanes', 'sl', f(199), f(128), 120, 'right, then down: the Researcher\'s last bar fills, it finishes and the hand-off opens down to the Designer', []],
+  ['thinking', 'sl', f(392), f(205), 104, 'down: steps tick off one under another', []],
+  ['agent-tree', 'sl', f(2), f(177), 104, 'down: the tree grows row by row', []],
+  ['live-answer', 'sl', f(152), f(187), 104, 'down: the answer streams line by line, follow-ups land at the foot', []],
+  ['trace-view', 'sl', f(362), f(155), 120, 'down and right: spans stack below, the playhead runs right', cutsF([[496,1],[502,59]])],
+  ['context-meter', 'sl', f(352), f(135), 104, 'right: the context bar\'s parts grow left to right to 92%', cutsF([[387,36],[459,36],[537,78]])],
+  ['agent-run-timeline', 'sl', f(240), f(246), 120, 'right: the playhead and the steps run left to right to Done', []],
+  ['segmented-control', 'sl', f(3), f(70), 104, 'right: the knob slides back right and the month steps in', cutsF([[28,127],[181,10],[195,147]])],
+  ['health-score', 'sl', f(3), f(175), 118, 'in place: the score ring sweeps round, the tab knob slides right', cutsF([[58,127],[275,3],[282,143]])],
+  ['command-palette', 'sl', f(101), f(210), 104, 'in place: the list narrows as it is typed into, runs, opens again', cutsF([[153,5],[162,20],[244,1],[249,53],[338,5]])],
+  ['toast-stack', 'sl', f(452), f(225), 104, 'in place: the toasts morph into their results and one is swiped away', []],
 ];
 // the survey (SURVEY=1): each candidate from its start for 16 s, one framing, to see where and when it moves
 const SURVEY_IDS = (process.env.SURVEY_IDS || '').split(',').filter(Boolean);
-const LIST = SURVEY_IDS.length ? SURVEY_IDS.map(id => [id, process.env.SURVEY_LOOK || 'sl', 0, +(process.env.SURVEY_L || 16), 140, '?']) : FINAL;
+const LIST = SURVEY_IDS.length ? SURVEY_IDS.map(id => [id, process.env.SURVEY_LOOK || 'sl', 0, +(process.env.SURVEY_L || 16), 140, '?', []]) : FINAL;
 LIST.forEach(([id]) => { if (!LIVE.includes(id)) throw new Error(id + ' is not live'); });
 if (!SURVEY_IDS.length && new Set(LIST.map(l => l[0])).size !== LIST.length) throw new Error('a component is in twice');
 
 const FPS = 60, ENT = .45, BLUR = 12, SCALE0 = .96, W = 1920, H = 1200;
+/* the story's waits, shortened (the re-timing): each cut [a, g] takes g s out of the story's own clock at story time a, so
+   every wait that spans a (a pause between two actions) ends g s sooner. Cuts sit only where nothing moves, so no animation
+   is sped up: animations run on the page's clock, and only the story's timers and its reading of the time are moved (see
+   ADOPT). realOf(cuts, x) is the real time (s since the mount) at which the story reaches its own time x */
+const realOf = (cuts, x) => { let d = 0; for (const [a, g] of cuts){ if (x >= a + g) d += g; else if (x > a) d += x - a; } return x - d; };
 let at = 0;
-const SHOTS = LIST.map(([id, look, S0, L, m, dir], k) => {
-  const s = { k, id, look, S0, L, m, dir, a:+at.toFixed(4), vw:8 * m, vh:5 * m, dsf:+(240 / m).toFixed(6), w:width(id) };
+const SHOTS = LIST.map(([id, look, S0, L, m, dir, cuts = []], k) => {
+  cuts = cuts.slice().sort((p, q) => p[0] - q[0]);
+  cuts.forEach(([a, g], i) => { if (!(g > 0) || (i && a < cuts[i - 1][0] + cuts[i - 1][1])) throw new Error(id + ': bad cuts'); });
+  const s = { k, id, look, S0, L, m, dir, cuts, R0:+realOf(cuts, S0).toFixed(4), a:+at.toFixed(4), vw:8 * m, vh:5 * m, dsf:+(240 / m).toFixed(6), w:width(id) };
   at += Math.round(L * FPS) / FPS; return s;
 });
 const T = +at.toFixed(4), N = Math.round(T * FPS);
@@ -65,15 +79,46 @@ const SEED = '(function(){var s=7;Math.random=function(){s=(s*16807)%2147483647;
 
 // in each frame: the page's clock (one clock drives every frame), and an IntersectionObserver that always reports the
 // component on screen
+// The story's own clock in each frame (the re-timing). The frame's timers run on a queue of their own, in story time; the
+// story's clock runs with the page's clock, except across a cut [a, g] (story ms since the mount): there it steps through
+// the timers that fall due inside the cut, each at its own story time, then jumps to the cut's end, all at once. A wait
+// that spans a cut ends that much sooner; CSS and Web Animations keep the page's clock, so no animation is sped up.
 const ADOPT = `(function(){ var P = window.parent; if (!P || P === window) return;
-  window.requestAnimationFrame = function(f){ return P.requestAnimationFrame(f); };
+  var Q = [], nid = 1, D = 0, cuts = [], ci = 0, skip = null, head = null, busy = false;
+  var rnow = function(){ return P.performance.now(); };
+  var now = function(){ return skip ? skip.s : rnow() + D; };
+  var put = function(t){ var i = Q.length; while (i > 0 && (Q[i - 1].due > t.due || (Q[i - 1].due === t.due && Q[i - 1].id > t.id))) i--; Q.splice(i, 0, t); };
+  var run = function(t){ Q.splice(Q.indexOf(t), 1); if (t.every != null){ t.due += t.every; put(t); }
+    try { t.fn.apply(null, t.args); } catch (e) { console.error(e); } };
+  var plan = function(){ if (busy) return; if (head !== null){ P.clearTimeout(head); head = null; }
+    var r = rnow(), at;
+    if (skip) at = r;
+    else { var s = Math.min(Q.length ? Q[0].due : Infinity, ci < cuts.length ? cuts[ci][0] : Infinity); if (s === Infinity) return; at = s - D; }
+    head = P.setTimeout(tick, Math.max(0, at - r)); };
+  // (a timer falling due inside a cut runs at its own story time, and the story's promises it resolves run before the next
+  // one does: the queue waits out the microtasks in between, so a chain of waits keeps its order and spacing in no time)
+  var tick = async function(){ head = null; busy = true;
+    try { for (var n = 0; n < 100000; n++){
+      if (!skip){
+        var s = rnow() + D, c0 = ci < cuts.length ? cuts[ci][0] : Infinity;
+        if (Q.length && Q[0].due <= s && Q[0].due <= c0){ run(Q[0]); continue; }
+        if (s >= c0){ skip = { s:c0, end:c0 + cuts[ci][1] }; ci++; continue; }
+        break;
+      }
+      if (!Q.length || Q[0].due > skip.end){ D = skip.end - rnow(); skip = null; continue; }
+      skip.s = Math.max(skip.s, Q[0].due);
+      while (Q.length && Q[0].due <= skip.s) run(Q[0]);
+      for (var h = 0; h < 64; h++) await null;
+    } } finally { busy = false; plan(); } };
+  window.__warpSet = function(list){ var m = now(); cuts = (list || []).map(function(c){ return [m + c[0], c[1]]; }); ci = 0; plan(); };
+  window.__warpOff = function(){ cuts = []; ci = 0; if (skip){ D = skip.s - rnow(); skip = null; } plan(); };
+  window.setTimeout = function(f, ms){ var t = { id:nid++, due:now() + Math.max(0, +ms || 0), fn:f, args:[].slice.call(arguments, 2) }; if (typeof f === 'function'){ put(t); plan(); } return t.id; };
+  window.setInterval = function(f, ms){ var e = Math.max(1, +ms || 0), t = { id:nid++, due:now() + e, every:e, fn:f, args:[].slice.call(arguments, 2) }; if (typeof f === 'function'){ put(t); plan(); } return t.id; };
+  window.clearTimeout = window.clearInterval = function(id){ for (var i = 0; i < Q.length; i++) if (Q[i].id === id){ Q.splice(i, 1); plan(); break; } };
+  window.requestAnimationFrame = function(f){ return P.requestAnimationFrame(function(){ f(now()); }); };
   window.cancelAnimationFrame = function(i){ return P.cancelAnimationFrame(i); };
-  window.setTimeout = function(f, ms){ var a = [].slice.call(arguments, 2); return P.setTimeout(function(){ f.apply(null, a); }, ms); };
-  window.setInterval = function(f, ms){ var a = [].slice.call(arguments, 2); return P.setInterval(function(){ f.apply(null, a); }, ms); };
-  window.clearTimeout = function(i){ return P.clearTimeout(i); };
-  window.clearInterval = function(i){ return P.clearInterval(i); };
-  performance.now = function(){ return P.performance.now(); };
-  Date.now = function(){ return P.Date.now(); };
+  performance.now = now;
+  Date.now = function(){ return P.Date.now() + now() - rnow(); };
   if (P.__vt) P.__vt.addDoc(document);
   window.IntersectionObserver = function(cb){ var self = this, on = true;
     this.observe = function(el){ setTimeout(function(){ if (on) cb([{ target:el, isIntersecting:true, intersectionRatio:1 }], self); }, 0); };
@@ -87,8 +132,9 @@ const LAYER = `(() => {
   let card = null;
   const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   window.RUN = {
-    mount(){ if (card && card._c) card._c.stop(); host.innerHTML = CF.html; card = host.firstElementChild; DM.mount(card, true); },
-    unmount(){ if (card && card._c) card._c.stop(); host.innerHTML = ''; card = null; },
+    mount(cuts){ if (card && card._c) card._c.stop(); if (window.__warpSet) __warpSet((cuts || []).map(c => [c[0] * 1000, c[1] * 1000]));
+      host.innerHTML = CF.html; card = host.firstElementChild; DM.mount(card, true); },
+    unmount(){ if (card && card._c) card._c.stop(); host.innerHTML = ''; card = null; if (window.__warpOff) __warpOff(); },
     state(){ if (!card) return null;
       const r = card.querySelector('.stage-in').getBoundingClientRect(); let x0 = r.left, y0 = r.top, x1 = r.right, y1 = r.bottom;
       document.querySelectorAll('.pop').forEach(p => { if (!p.getClientRects().length) return; const cs = getComputedStyle(p); if (cs.visibility === 'hidden' || +cs.opacity < .05) return;
@@ -119,10 +165,11 @@ const page = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Launch reel v3 · Designme.dev lab</title>
+<title>Launch reel v4 · Designme.dev lab</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<!-- 2 Dec: the launch reel as plain cuts, 1920x1200, ${T.toFixed(2)} s: ${SHOTS.length} live components, one shot each, a still
-     camera, a 0.45 s blur-in entrance, the component's own story, a hard cut. Lab only; nothing ships from here. Written by
+<!-- 2 Dec: the launch reel as plain cuts, 1920x1200, ${T.toFixed(2)} s: ${SHOTS.length} live components, one shot each, all in Soft
+     light, a still camera, a 0.45 s blur-in entrance, the component's own story with its pauses cut short, a hard cut while
+     it still moves. Lab only; nothing ships from here. Written by
      make.js beside this page: edit that, not this -->
 <style>
 ${FONTS}
@@ -148,7 +195,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
   // one shot alone (?shot=k): its own clock, frame 0 its first frame
   const SHOTS = ONE == null ? SHOTS_ALL : [Object.assign({}, SHOTS_ALL[ONE], { a:0 })];
   const T = SHOTS.reduce((s, x) => Math.max(s, x.a + Math.round(x.L * FPS) / FPS), 0), N = Math.round(T * FPS);
-  const PREROLL = Math.max(0, ...SHOTS.map(s => s.S0 - s.a));
+  const PREROLL = Math.max(0, ...SHOTS.map(s => s.R0 - s.a));
   const fit = document.getElementById('fit');
 
   /* the entrance: a soft ease-out (cubic-bezier(.22,1,.36,1)) */
@@ -179,7 +226,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
   function runs(t){
     SHOTS.forEach((s, i) => { const R = F[i];
       const end = s.a + Math.round(s.L * FPS) / FPS;
-      if (!R.mounted && t >= s.a - s.S0 - 1e-6){ R.mounted = true; R.f.contentWindow.RUN.mount(); }
+      if (!R.mounted && t >= s.a - s.R0 - 1e-6){ R.mounted = true; R.f.contentWindow.RUN.mount(s.cuts); }
       if (R.mounted && !R.gone && t >= end - 1e-6 && i < SHOTS.length - 1){ R.gone = true; R.f.contentWindow.RUN.unmount(); }
     });
   }
