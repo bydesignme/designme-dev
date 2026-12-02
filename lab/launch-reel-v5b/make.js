@@ -1,11 +1,11 @@
 /* "Launch reel v5b" (owner, 2 Dec): version B of launch reel v5, to compare with it. It is v5 (lab/launch-reel-v5, built from
-   the reference reel's measured motion, motion-spec.md section 2.11) in every way but one: every shot is exactly 2.2 s cut to
-   cut ("we could extend the cut to 2.2s"), so its 12 shots come to 26.4 s, and each component's own action has the time to
+   the reference reel's measured motion, motion-spec.md section 2.11) in every way but one: every shot is about 2.2 s cut to
+   cut ("we could extend the cut to 2.2s"; exactly 2.2 s, 26.4 s in all, in the first cut, flexed in the second, below), and each component's own action has the time to
    play, still cutting while it moves. So, as in v5:
    - 12 live components in Soft light, each on Soft light's plain page colour; no art, no wordmark, no end card, no words of
      ours; hard cuts, one frame, no blend;
-   - each shot's push: the component's page scales 1 to 1.1745 over 0.967 s on cubic-bezier(.34,0,0,1) about the frame's
-     horizontal centre and a point 3.2% of the component's height above its top, from the shot's first frame, back to 1 at
+   - each shot's push: the component's page scales 1 to 1.1745 over 0.967 s on cubic-bezier(.34,0,0,1) about the
+     component's own centre (second cut, below; v5's origin was 3.2% of its height above its top), from the shot's first frame, back to 1 at
      every cut (after 0.967 s the push has settled and the component's own story carries the motion);
    - the showcase entrance (entrance.js, v5's own file, copied unchanged): the component's parts in reading order, 88 ms
      apart, each sliding in from the right by 9.3% of its width over 853 ms on cubic-bezier(.26,.23,.04,1) and fading in
@@ -17,6 +17,17 @@
    are unchanged. S0 is v5's start where its 2.2 s fits the story; Notifications, Live answer and Segmented control start
    earlier, as their stories end or pause too soon after v5's start, and Context meter 11 frames earlier, so that it cuts
    as its panel starts to close rather than on the closed pill (from the 20 s light survey of each story, reel4/sv).
+   v5b, second cut (owner, 2 Dec):
+   - "The push must not move the component downwards": the push now scales about the component's own centre (the stage keeps
+     the component centred in its frame as it grows, so that is the frame's centre at every moment), so it grows evenly and
+     stays centred; the amount (1 to 1.1745) and the curve (0.967 s on cubic-bezier(.34,0,0,1)) are as before. Every shot's
+     pushed component stays inside the frame at its base zoom.
+   - "Shot lengths flex": about 2.2 s each, but a shot plays on a few frames where an animation needs them to finish, and it
+     never shows a component starting over or folding away its result: Context meter starts 8 frames earlier (under the
+     entrance) and ends as its compaction settles, before the panel folds back into its pill; Command palette ends as its
+     command has run, before the palette clears and opens again; Thinking, Live answer, Segmented control and Notifications
+     play a few frames more for the row that is arriving to settle, Health score until its score has counted down, and Toast
+     stack until its third toast has morphed into its next step (the frames are per shot, below).
    ?shot=k shows shot k alone (the capture films each shot by itself); ?manual waits for SC.go().
    Run: node lab/launch-reel-v5b/make.js   (writes index.html beside this script; edit this, not that). Lab only; nothing ships. */
 const fs = require('fs'), path = require('path');
@@ -34,23 +45,23 @@ const LOOKS = { sl:{ style:'soft', theme:'light', name:'Soft light' }, sd:{ styl
 /* ---------- the 12 shots, in order (v3's order) ----------
    [id, look, S0, m, dir, cuts]: S0 the component's story time at the shot's first frame (60 fps story frames), m the shot's
    framing (v5's: the component's page is 8m x 5m CSS px, filmed at a device pixel ratio of 240/m), dir its main direction of
-   motion, cuts the pauses taken out of its story, in story frames [a, g]: g frames out at frame a. Every shot is 2.2 s. */
+   motion, cuts the pauses taken out of its story, in story frames [a, g]: g frames out at frame a, and L the shot's length in
+   frames (about 2.2 s, 132 frames, flexed per shot as above). */
 const f = n => n / 60, cutsF = l => l.map(([a, g]) => [f(a) + .001, f(g)]);
-const LEN = f(132);
 const FINAL = [
-  ['notifications', 'sl', 2, 118, 'down: new items arrive at the top and push the list down', [[37,1],[63,68],[169,118]]],
+  ['notifications', 'sl', 2, 118, 'down: new items arrive at the top and push the list down', [[37,1],[63,68],[169,118]], 133],
   ['agent-lanes', 'sl', 260, 110, 'down: the Researcher hands the brief down to the Designer', [[336,1],[341,7],[369,16],[402,17],[423,39]]],
-  ['thinking', 'sl', 399, 82, 'down: steps tick off one under another', []],
+  ['thinking', 'sl', 399, 82, 'down: steps tick off one under another', [], 136],
   ['agent-tree', 'sl', 118, 114, 'down: the tree grows row by row', []],
-  ['live-answer', 'sl', 215, 120, 'down: the answer streams line by line', []],
+  ['live-answer', 'sl', 215, 120, 'down: the answer streams line by line', [], 133],
   ['trace-view', 'sl', 88, 110, 'down and right: spans stack below, the playhead runs right', []],
-  ['context-meter', 'sl', 753, 100, 'right: the context bar\'s parts grow left to right', [[879,90]]],
+  ['context-meter', 'sl', 745, 100, 'right: Compact is pressed and the context bar\'s parts shrink back to 32%', [], 133],
   ['agent-run-timeline', 'sl', 70, 122, 'right: the playhead and the steps run left to right', []],
-  ['segmented-control', 'sl', 147, 96, 'right: the knob slides and the month steps in', [[150,5],[181,10],[198,144],[366,1],[372,241],[632,1],[651,1],[659,129]]],
-  ['health-score', 'sl', 183, 130, 'in place: the score ring sweeps round', [[275,3],[282,143]]],
-  ['command-palette', 'sl', 99, 100, 'in place: the list narrows as it is typed into', [[153,5],[162,20],[244,1],[249,53]]],
-  ['toast-stack', 'sl', 426, 102, 'in place: the toasts morph into their results', []],
-].map(([id, look, S0, m, dir, cuts]) => [id, look, f(S0), LEN, m, dir, cutsF(cuts)]);
+  ['segmented-control', 'sl', 147, 96, 'right: the knob slides and the month steps in', [[150,5],[181,10],[198,144],[366,1],[372,241],[632,1],[651,1],[659,129]], 138],
+  ['health-score', 'sl', 183, 130, 'in place: the score ring sweeps round', [[275,3],[282,143]], 142],
+  ['command-palette', 'sl', 90, 100, 'in place: the list narrows as it is typed into and the command runs', [[153,5],[162,20]], 132],
+  ['toast-stack', 'sl', 426, 102, 'in place: the toasts morph into their results', [], 148],
+].map(([id, look, S0, m, dir, cuts, L = 132]) => [id, look, f(S0), f(L), m, dir, cutsF(cuts)]);
 // the survey (SURVEY=1): each candidate from its start for 16 s, one framing, to see where and when it moves
 const SURVEY_IDS = (process.env.SURVEY_IDS || '').split(',').filter(Boolean);
 const LIST = SURVEY_IDS.length ? SURVEY_IDS.map(id => [id, process.env.SURVEY_LOOK || 'sl', 0, +(process.env.SURVEY_L || 16), 140, '?', []]) : FINAL;
@@ -172,7 +183,7 @@ const page = `<!doctype html>
 <meta name="robots" content="noindex, nofollow">
 <title>Launch reel v5b · Designme.dev lab</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<!-- 2 Dec: launch reel v5b, 1920x1200, ${T.toFixed(2)} s: ${SHOTS.length} live components in Soft light, one 2.2 s shot each, cut to
+<!-- 2 Dec: launch reel v5b, 1920x1200, ${T.toFixed(2)} s: ${SHOTS.length} live components in Soft light, one shot of about 2.2 s each, cut to
      the reference reel's measured motion as v5 is: hard cuts, a push per shot, the component's parts resolving in, the
      component's own story underneath, its pauses cut short. Lab only; nothing ships from here. Written by make.js beside this page: edit
      that, not this -->
@@ -210,7 +221,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
     for (let i = 0; i < 40; i++){ m = (lo + hi) / 2; const x = 3 * (1 - m) * (1 - m) * m * x1 + 3 * (1 - m) * m * m * x2 + m * m * m; if (x < t) lo = m; else hi = m; }
     return 3 * (1 - m) * (1 - m) * m * y1 + 3 * (1 - m) * m * m * y2 + m * m * m;
   };
-  const PUSH_TO = 1.1745, PUSH_S = .967, PUSH = bez(.34, 0, 0, 1), ABOVE = .032;
+  const PUSH_TO = 1.1745, PUSH_S = .967, PUSH = bez(.34, 0, 0, 1);
 
   /* ---------- the frames: one per shot ---------- */
   const doc = s => { const L = LOOKS[s.look], c = COMPS[s.id];
@@ -236,14 +247,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0b}
     });
   }
   // the shot on screen, its push and its entrance (the only motion of ours). At the shot's first frame the entrance starts in
-  // the component's frame and the push's origin is set from the component's box: the frame's horizontal centre, 3.2% of the
-  // component's height above its top
+  // the component's frame and the push's origin is set: the component's own centre, which is the frame's centre (the stage
+  // centres the component as it grows), so the push grows it evenly and keeps it centred
   function show(t){
     const k = shotAt(Math.max(0, t)), s = SHOTS[k], R = F[k];
     if (k !== cur){ F.forEach((x, i) => { x.box.style.visibility = i === k ? 'visible' : 'hidden'; }); fit.style.background = R.bg; document.body.style.background = R.bg; cur = k; }
     if (t < s.a - 1e-6) return k;
     if (!R.entered){ R.entered = true; const st = R.f.contentWindow.RUN.state(); R.parts = R.f.contentWindow.RUN.enter();
-      R.ox = s.vw / 2; R.oy = st ? st.y - ABOVE * st.h : 0; R.f.style.transformOrigin = R.ox.toFixed(2) + 'px ' + R.oy.toFixed(2) + 'px'; }
+      R.ox = s.vw / 2; R.oy = s.vh / 2; R.f.style.transformOrigin = R.ox.toFixed(2) + 'px ' + R.oy.toFixed(2) + 'px'; }
     const sc = 1 + (PUSH_TO - 1) * PUSH((t - s.a) / PUSH_S);
     R.f.style.transform = 'scale(' + sc.toFixed(6) + ')';
     return k;
