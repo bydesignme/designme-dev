@@ -1149,7 +1149,7 @@ const jsonld = [
         } else {
           // the cards that play: of those on screen, the ones nearest its middle (a card already playing keeps its place until
           // another is clearly nearer, so they don't swap back and forth), looked at as the cards drift and the page scrolls
-          var MAX = function(){ return window.DM_WALL_MAX || (innerWidth > 640 ? 4 : 0); };
+          var MAX = function(){ return window.DM_WALL_MAX || 0; };
           var pick = function(){ var cx = innerWidth / 2, cy = innerHeight / 2;
             var on = cards.filter(function(a){ return a._vis; }).map(function(a){ var r = a.getBoundingClientRect(), d = a._hov ? -1e9 : Math.hypot(r.left + r.width / 2 - cx, (r.top + r.height / 2 - cy) * 1.5) - (a._on ? 80 : 0); return [d, a]; })
               .sort(function(x, y){ return x[0] - y[0]; }).slice(0, MAX()).map(function(x){ return x[1]; });
@@ -1473,8 +1473,14 @@ const jsonld = [
       // demo is mounted and stopped at once, as a visitor's click stops it, so it stays as drawn and still answers a tap
       // and of the hero's three, only the first plays (owner, 2 Dec: "just animate the first component, then that's it")
       var firstOf = function(card){ var bt = card.closest('.lp-bt'); return !!bt && bt.hasAttribute('data-phone') && bt.style.getPropertyValue('--po').trim() === '0'; };
+      // below the hero nothing starts again (owner, 2 Dec: "do not animate anything below hero, just have these appear on
+      // entrance and stay there, no reanimating"): a bento card comes in once, plays its story once and holds where it ends
+      // (the core's again() is skipped for it, so it never fades out and comes back); every other demo on the page is
+      // mounted and stopped at once, at every width
+      if (typeof DM !== 'undefined' && DM.again && !DM._lpOnce){ var again0 = DM.again; DM._lpOnce = true;
+        DM.again = function(card){ if (card && card.closest && card.closest('.lp')) return; return again0.apply(this, arguments); }; }
       var mountIn = function(card){ DM.mount(card);
-        if (phone.matches && !firstOf(card) && card._c) card._c.mine = true;
+        if (card._c && (!card.closest('.lp-bento') || (phone.matches && !firstOf(card)))) card._c.mine = true;
         if (phone.matches && card.getAnimations) card.getAnimations({ subtree:true }).forEach(function(a){ var t = a.effect && a.effect.getTiming && a.effect.getTiming(); if (t && t.fill === 'backwards') a.cancel(); }); };
       var start = new IntersectionObserver(function(es){ es.forEach(function(en){ if (!en.isIntersecting) return; start.unobserve(en.target); mountIn(en.target); }); }, { threshold:.25 });
       var near = new IntersectionObserver(function(es){ es.forEach(function(en){
@@ -1563,12 +1569,12 @@ const jsonld = [
       // and 5s without one starts it again; off screen it waits. With reduced motion it stays on all three
       var seen = false, ready = false, nudged = false, timer = 0, ORDER = [null, 'bp', 'soft', 'studio'];
       var still = matchMedia('(max-width:640px)');
-      var schedule = function(){ clearTimeout(timer); if (!RM.matches && !still.matches && seen && ready) timer = setTimeout(step, 5000); };
+      var schedule = function(){ clearTimeout(timer); if (false) timer = setTimeout(step, 5000); };
       var step = function(){ if (!seen) return; setPick(ORDER[(ORDER.indexOf(pick) + 1) % ORDER.length], 900); timer = setTimeout(step, 5000); };
       var touch = function(){ schedule(); };
       ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'focusin'].forEach(function(t){ cx.addEventListener(t, function(e){ if (e.isTrusted) touch(); }, { passive:true }); });
       // the first time it comes into view, the handles nudge out and back once, so they read as things to drag
-      var nudge = function(){ if (nudged || RM.matches || still.matches || !ready || !seen) return; nudged = true;
+      var nudge = function(){ if (true || nudged || RM.matches || still.matches || !ready || !seen) return; nudged = true;
         var t0 = performance.now(), D = 1100, LAG = 120, g = function(t){ return t <= 0 || t >= 1 ? 0 : Math.sin(2.2 * Math.PI * t) * Math.exp(-3.5 * t) * (1 - t) / .45; };
         var frame = function(now){ var t = now - t0; nx = [-40 * g(t / D), 40 * g((t - LAG) / D)]; if (!f && !pick) place(0); if (t < D + LAG) requestAnimationFrame(frame); else { nx = [0, 0]; place(0); } };
         requestAnimationFrame(frame); };
@@ -1591,7 +1597,7 @@ const jsonld = [
         var at = function(p){ var el = main; for (var i = 0; i < p.length && el; i++) el = el.children[p[i]]; return el; };
         document.addEventListener('DOMContentLoaded', function(){
           main.innerHTML = document.getElementById('cx-html').textContent; var card = main.firstElementChild;
-          if (card && DM.defs[card.dataset.c]){ DM.mount(card); if (parent.matchMedia('(max-width:640px)').matches && card._c) card._c.mine = true; }
+          if (card && DM.defs[card.dataset.c]){ DM.mount(card); if (card._c) card._c.mine = true; }
           var report = function(){ var box = main.querySelector('.stage-in > *') || main, b = box.getBoundingClientRect(), pad = parseFloat(getComputedStyle(document.body).paddingTop);
             P.size(id, Math.ceil(main.scrollHeight + 2 * pad), b.left, b.width); };
           new ResizeObserver(report).observe(main); report(); setTimeout(report, 1000);
@@ -1674,7 +1680,7 @@ const jsonld = [
         requestAnimationFrame(function(){ into(segs[i]); });
       };
       var begin = function(){ if (started) return; started = true; show(at);
-        setInterval(function(){ if (done || held || v.touching || !seen || document.hidden || box.matches(':hover') || matchMedia('(max-width:640px)').matches) return; show((at + 1) % T.length); }, 9000); };
+        setInterval(function(){ if (done || held || v.touching || !seen || document.hidden || box.matches(':hover') || true) return; show((at + 1) % T.length); }, 9000); };
       // a pick ends the turns: a click or tap, or the arrow keys on the switch (the site's own radio groups move with them and
       // pick with a click while the focus is still on the view before)
       segs.forEach(function(b){ b.addEventListener('click', function(e){ if (e.isTrusted || segs.indexOf(document.activeElement) >= 0) stop(); begin(); show(+b.dataset.tpl); }); });
