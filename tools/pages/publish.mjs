@@ -44,7 +44,7 @@ fs.writeFileSync(path.join(ROOT, '_redirects'), [
   ...site.sections.map(s => `/components/${s.slug} /library#${s.id} 301`),
   ...(site.emptySections || []).map(slug => `/components/${slug} /library 302`),
   '# the React preview page is retired: each component has its own page with its React usage and code',
-  '/packages/react/preview /library 301', '/packages/react/preview/* /library 301',
+  '/packages/react/preview /library 301',
   '# Variant carousel and Image carousel became one component, Carousel, with a switch between the two (owner, 4 Nov)',
   ...(LIVE.has('carousel') ? ['/components/variant-carousel /components/carousel 301', '/components/image-carousel /components/carousel 301',
     '/components/variant-carousel.md /components/carousel.md 301', '/components/image-carousel.md /components/carousel.md 301']
@@ -63,7 +63,10 @@ fs.writeFileSync(path.join(ROOT, '_redirects'), [
   ...Object.entries(RENAMED).flatMap(([o, n]) => LIVE.has(n) ? [`/components/${o} /components/${n} 301`, `/components/${o}.md /components/${n}.md 301`,
     ...['', 'react/', 'astro/', 'shadcn/', 'shadcn/astro/'].map(r => `/r/${r}${o}.json /r/${r}${n}.json 301`)] : [`/components/${o} /library 302`, `/components/${o}.md /library 302`]),
   '# the docs start at their introduction',
-  '/docs /docs/introduction 302', '/docs/ /docs/introduction 302', ''
+  '/docs /docs/introduction 302', '/docs/ /docs/introduction 302',
+  '# wildcard rules go last: Cloudflare counts every rule after the first wildcard against its 100 dynamic rules, and drops',
+  '# the rest (the old file stopped working 100 rules after this one)',
+  '/packages/react/preview/* /library 301', ''
 ].join('\n'));
 // hover styles only apply with a mouse (tools/site/hover-gate.js, run by astro.config.mjs and on the registry's CSS): check
 // no page keeps one a tap could leave stuck. The docs' live previews hold their styles in an escaped srcdoc
