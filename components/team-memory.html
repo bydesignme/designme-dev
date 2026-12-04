@@ -201,12 +201,17 @@
 .mmx-meta .k{color:var(--dm-k);font-weight:500}
 .mmx-meta .s{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mmx-meta .tag.nw{background:var(--dm-accent-bg);color:var(--dm-accent-fg,var(--dm-fg))}
-.mmx-m .acts{display:flex;opacity:0;transition:opacity .2s}
-.mmx-m:focus-within .acts{opacity:1}
-@media (hover:hover) and (pointer:fine){.mmx-m:hover .acts{opacity:1}}
-/* Forget's glyph ends on the content's edge, under the filter, its hover circle reaching out round it */
+/* Edit and Forget keep no room while hidden, so a memory's words run to the content's right edge and wrap only when they must
+   (owner, 4 Dec: "there's definitely space to have it all in one line"). On hover they appear over the row's end, on the row's
+   hover fill (laid over the card's surface, so the words under them are covered) with a short fade on their left, and nothing
+   reflows. Forget's glyph ends on the content's edge, under the filter, its hover circle reaching out round it */
+.mmx-m{position:relative}
+.mmx-m .acts{position:absolute;top:var(--dm-s-2);right:calc(var(--dm-s-2) - 6px);display:flex;padding-left:20px;background:linear-gradient(var(--dm-row),var(--dm-row)),var(--dm-surface);-webkit-mask-image:linear-gradient(to right,transparent,#000 20px);mask-image:linear-gradient(to right,transparent,#000 20px);opacity:0;pointer-events:none;transition:opacity .2s}
+.mmx-m:focus-within .acts{opacity:1;pointer-events:auto}
+@media (hover:hover) and (pointer:fine){.mmx-m:hover .acts{opacity:1;pointer-events:auto}}
+/* while a memory's words are being edited, its buttons step aside so they never cover what is typed */
+.mmx-m:has(.t[contenteditable="true"]) .acts{opacity:0;pointer-events:none}
 .mmx-m .ib{width:24px;height:24px}
-.mmx-m .acts{margin-right:-6px}
 .mmx-m.learn .acts{visibility:hidden}
 /* a memory an answer uses pulses once with a quiet grey fill, and its source lifts */
 .mmx-m.use{animation:mmxuse 1.4s var(--dm-ease)}
@@ -611,7 +616,7 @@ export function TeamMemory({
     &lt;/div&gt;
   );
 }
-</code></pre></details><details class="cp-file"><summary>team-memory.css<span class="l">React · 85 lines</span></summary><pre class="cp-pre" data-name="team-memory.css"><code>/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
+</code></pre></details><details class="cp-file"><summary>team-memory.css<span class="l">React · 90 lines</span></summary><pre class="cp-pre" data-name="team-memory.css"><code>/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
 /* ---------- Team memory ---------- */
 /* each memory shows where it came from, as that source&#39;s own mark (Slack, Figma, GitHub, Notion, Linear, Drive) or an icon
    (something said in chat, an edit), and its kind in the kind&#39;s colour (--dm-k). A memory the agent learns arrives with a spinner
@@ -651,12 +656,17 @@ export function TeamMemory({
 .dm-mmx-meta .dm-k{color:var(--dm-k);font-weight:500}
 .dm-mmx-meta .dm-s{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dm-mmx-meta .dm-tag.dm-nw{background:var(--dm-accent-bg);color:var(--dm-accent-fg,var(--dm-fg))}
-.dm-mmx-m .dm-acts{display:flex;opacity:0;transition:opacity .2s}
-.dm-mmx-m:focus-within .dm-acts{opacity:1}
-@media (hover:hover) and (pointer:fine){.dm-mmx-m:hover .dm-acts{opacity:1}}
-/* Forget&#39;s glyph ends on the content&#39;s edge, under the filter, its hover circle reaching out round it */
+/* Edit and Forget keep no room while hidden, so a memory&#39;s words run to the content&#39;s right edge and wrap only when they must
+   (owner, 4 Dec: &quot;there&#39;s definitely space to have it all in one line&quot;). On hover they appear over the row&#39;s end, on the row&#39;s
+   hover fill (laid over the card&#39;s surface, so the words under them are covered) with a short fade on their left, and nothing
+   reflows. Forget&#39;s glyph ends on the content&#39;s edge, under the filter, its hover circle reaching out round it */
+.dm-mmx-m{position:relative}
+.dm-mmx-m .dm-acts{position:absolute;top:var(--dm-s-2);right:calc(var(--dm-s-2) - 6px);display:flex;padding-left:20px;background:linear-gradient(var(--dm-row),var(--dm-row)),var(--dm-surface);-webkit-mask-image:linear-gradient(to right,transparent,#000 20px);mask-image:linear-gradient(to right,transparent,#000 20px);opacity:0;pointer-events:none;transition:opacity .2s}
+.dm-mmx-m:focus-within .dm-acts{opacity:1;pointer-events:auto}
+@media (hover:hover) and (pointer:fine){.dm-mmx-m:hover .dm-acts{opacity:1;pointer-events:auto}}
+/* while a memory&#39;s words are being edited, its buttons step aside so they never cover what is typed */
+.dm-mmx-m:has(.dm-t[contenteditable=&quot;true&quot;]) .dm-acts{opacity:0;pointer-events:none}
 .dm-mmx-m .dm-ib{width:24px;height:24px}
-.dm-mmx-m .dm-acts{margin-right:-6px}
 .dm-mmx-m.dm-learn .dm-acts{visibility:hidden}
 /* a memory an answer uses pulses once with a quiet grey fill, and its source lifts */
 .dm-mmx-m.dm-use{animation:dm-mmxuse 1.4s var(--dm-ease)}
@@ -733,7 +743,7 @@ const { class: className, ...rest } = Astro.props;
     &lt;/div&gt;
   &lt;/div&gt;
 &lt;/div&gt;
-</code></pre></details><details class="cp-file"><summary>team-memory.css<span class="l">HTML · 84 lines</span></summary><pre class="cp-pre" data-name="team-memory.css"><code>/* ---------- Team memory ---------- */
+</code></pre></details><details class="cp-file"><summary>team-memory.css<span class="l">HTML · 89 lines</span></summary><pre class="cp-pre" data-name="team-memory.css"><code>/* ---------- Team memory ---------- */
 /* each memory shows where it came from, as that source&#39;s own mark (Slack, Figma, GitHub, Notion, Linear, Drive) or an icon
    (something said in chat, an edit), and its kind in the kind&#39;s colour (--dm-k). A memory the agent learns arrives with a spinner
    on its mark and its words shimmering while it works the rule out, then a New tag (no tinted band, owner 18 Nov); the
@@ -772,12 +782,17 @@ const { class: className, ...rest } = Astro.props;
 .mmx-meta .k{color:var(--dm-k);font-weight:500}
 .mmx-meta .s{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mmx-meta .tag.nw{background:var(--dm-accent-bg);color:var(--dm-accent-fg,var(--dm-fg))}
-.mmx-m .acts{display:flex;opacity:0;transition:opacity .2s}
-.mmx-m:focus-within .acts{opacity:1}
-@media (hover:hover) and (pointer:fine){.mmx-m:hover .acts{opacity:1}}
-/* Forget&#39;s glyph ends on the content&#39;s edge, under the filter, its hover circle reaching out round it */
+/* Edit and Forget keep no room while hidden, so a memory&#39;s words run to the content&#39;s right edge and wrap only when they must
+   (owner, 4 Dec: &quot;there&#39;s definitely space to have it all in one line&quot;). On hover they appear over the row&#39;s end, on the row&#39;s
+   hover fill (laid over the card&#39;s surface, so the words under them are covered) with a short fade on their left, and nothing
+   reflows. Forget&#39;s glyph ends on the content&#39;s edge, under the filter, its hover circle reaching out round it */
+.mmx-m{position:relative}
+.mmx-m .acts{position:absolute;top:var(--dm-s-2);right:calc(var(--dm-s-2) - 6px);display:flex;padding-left:20px;background:linear-gradient(var(--dm-row),var(--dm-row)),var(--dm-surface);-webkit-mask-image:linear-gradient(to right,transparent,#000 20px);mask-image:linear-gradient(to right,transparent,#000 20px);opacity:0;pointer-events:none;transition:opacity .2s}
+.mmx-m:focus-within .acts{opacity:1;pointer-events:auto}
+@media (hover:hover) and (pointer:fine){.mmx-m:hover .acts{opacity:1;pointer-events:auto}}
+/* while a memory&#39;s words are being edited, its buttons step aside so they never cover what is typed */
+.mmx-m:has(.t[contenteditable=&quot;true&quot;]) .acts{opacity:0;pointer-events:none}
 .mmx-m .ib{width:24px;height:24px}
-.mmx-m .acts{margin-right:-6px}
 .mmx-m.learn .acts{visibility:hidden}
 /* a memory an answer uses pulses once with a quiet grey fill, and its source lifts */
 .mmx-m.use{animation:mmxuse 1.4s var(--dm-ease)}

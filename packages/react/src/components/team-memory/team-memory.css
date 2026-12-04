@@ -38,12 +38,17 @@
 .dm-mmx-meta .dm-k{color:var(--dm-k);font-weight:500}
 .dm-mmx-meta .dm-s{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dm-mmx-meta .dm-tag.dm-nw{background:var(--dm-accent-bg);color:var(--dm-accent-fg,var(--dm-fg))}
-.dm-mmx-m .dm-acts{display:flex;opacity:0;transition:opacity .2s}
-.dm-mmx-m:focus-within .dm-acts{opacity:1}
-@media (hover:hover) and (pointer:fine){.dm-mmx-m:hover .dm-acts{opacity:1}}
-/* Forget's glyph ends on the content's edge, under the filter, its hover circle reaching out round it */
+/* Edit and Forget keep no room while hidden, so a memory's words run to the content's right edge and wrap only when they must
+   (owner, 4 Dec: "there's definitely space to have it all in one line"). On hover they appear over the row's end, on the row's
+   hover fill (laid over the card's surface, so the words under them are covered) with a short fade on their left, and nothing
+   reflows. Forget's glyph ends on the content's edge, under the filter, its hover circle reaching out round it */
+.dm-mmx-m{position:relative}
+.dm-mmx-m .dm-acts{position:absolute;top:var(--dm-s-2);right:calc(var(--dm-s-2) - 6px);display:flex;padding-left:20px;background:linear-gradient(var(--dm-row),var(--dm-row)),var(--dm-surface);-webkit-mask-image:linear-gradient(to right,transparent,#000 20px);mask-image:linear-gradient(to right,transparent,#000 20px);opacity:0;pointer-events:none;transition:opacity .2s}
+.dm-mmx-m:focus-within .dm-acts{opacity:1;pointer-events:auto}
+@media (hover:hover) and (pointer:fine){.dm-mmx-m:hover .dm-acts{opacity:1;pointer-events:auto}}
+/* while a memory's words are being edited, its buttons step aside so they never cover what is typed */
+.dm-mmx-m:has(.dm-t[contenteditable="true"]) .dm-acts{opacity:0;pointer-events:none}
 .dm-mmx-m .dm-ib{width:24px;height:24px}
-.dm-mmx-m .dm-acts{margin-right:-6px}
 .dm-mmx-m.dm-learn .dm-acts{visibility:hidden}
 /* a memory an answer uses pulses once with a quiet grey fill, and its source lifts */
 .dm-mmx-m.dm-use{animation:dm-mmxuse 1.4s var(--dm-ease)}

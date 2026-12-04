@@ -6962,12 +6962,17 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 .mmx-meta .k{color:var(--k);font-weight:500}
 .mmx-meta .s{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mmx-meta .tag.nw{background:var(--accent-bg);color:var(--accent-fg,var(--fg))}
-.mmx-m .acts{display:flex;opacity:0;transition:opacity .2s}
-.mmx-m:focus-within .acts{opacity:1}
-.mmx-m:hover .acts{opacity:1}
-/* Forget's glyph ends on the content's edge, under the filter, its hover circle reaching out round it */
+/* Edit and Forget keep no room while hidden, so a memory's words run to the content's right edge and wrap only when they must
+   (owner, 4 Dec: "there's definitely space to have it all in one line"). On hover they appear over the row's end, on the row's
+   hover fill (laid over the card's surface, so the words under them are covered) with a short fade on their left, and nothing
+   reflows. Forget's glyph ends on the content's edge, under the filter, its hover circle reaching out round it */
+.mmx-m{position:relative}
+.mmx-m .acts{position:absolute;top:var(--s-2);right:calc(var(--s-2) - 6px);display:flex;padding-left:20px;background:linear-gradient(var(--row),var(--row)),var(--surface);-webkit-mask-image:linear-gradient(to right,transparent,#000 20px);mask-image:linear-gradient(to right,transparent,#000 20px);opacity:0;pointer-events:none;transition:opacity .2s}
+.mmx-m:focus-within .acts{opacity:1;pointer-events:auto}
+.mmx-m:hover .acts{opacity:1;pointer-events:auto}
+/* while a memory's words are being edited, its buttons step aside so they never cover what is typed */
+.mmx-m:has(.t[contenteditable="true"]) .acts{opacity:0;pointer-events:none}
 .mmx-m .ib{width:24px;height:24px}
-.mmx-m .acts{margin-right:-6px}
 .mmx-m.learn .acts{visibility:hidden}
 /* a memory an answer uses pulses once with a quiet grey fill, and its source lifts */
 .mmx-m.use{animation:mmxuse 1.4s var(--ease)}
