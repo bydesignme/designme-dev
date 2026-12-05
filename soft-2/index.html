@@ -1541,6 +1541,12 @@ th:last-child>.col-rz{display:none}
 /* where the open span sat in the run */
 .trv-pos{position:relative;height:6px;border-radius:var(--r-tiny,3px);background:var(--line)}
 .trv-pos i{position:absolute;top:0;bottom:0;min-width:3px;border-radius:var(--r-tiny,3px);background:var(--k);transition:width .25s linear}
+/* (the words in the input and output change on a span of their own, so their grey boxes stay put as the words crossfade) */
+/* picking another span while the details are open: the bar glides to the new span's place and length, and the mark's tile takes
+   its colour as its icon crossfades (motion pieces: a move, .mx-ic) */
+.trv-dt:not(.shut) .trv-pos i{transition:left var(--t) var(--ease),width var(--t) var(--ease),background-color var(--t) var(--ease)}
+.trv-dh>.trv-k{transition:background-color var(--t) var(--ease),color var(--t) var(--ease)}
+.trv-dc .sw{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .trv-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-2)}
 .trv-kv div{display:flex;flex-direction:column;min-width:0}
 .trv-kv span{font-size:12px;color:var(--muted)}
@@ -1771,8 +1777,8 @@ th:last-child>.col-rz{display:none}
 /* each toast in the stack is a Toast card (owner, 26 Nov: "Let's launch toast stack and toasts as launch components too"): the
    same head, steps and footer, Close with its countdown ring, swipe and Escape, in each style's own corners, dividers and
    shadow (Toast's section, which its installs carry too). The stack only places them. Collapsed, the cards behind the front one
-   take its height and peek out 8px above it, a step narrower each; under the pointer or the focus they fan out into a list, each
-   at its own height, 8px apart. The stack is as tall as what it shows (--tsk-h, set as cards come, go and change height), so it
+   take its height and peek out 8px above it, a step narrower each; under the pointer or the focus those three fan out into a
+   list, each at its own height, 8px apart. The stack is as tall as what it shows (--tsk-h, set as cards come, go and change height), so it
    stays centred in its stage as it grows and shrinks; the cards and the stack move together on the motion pieces' spring */
 .tsk-stack{--tsk-mv:calc(var(--t-in) * 1.4) var(--ease-spring);position:relative;width:100%;max-width:380px;height:var(--tsk-h,0px);transition:height var(--tsk-mv)}
 .tsk-stack>.tst-t{position:absolute;left:0;right:0;bottom:0;max-width:none;transform-origin:50% 0;transition:transform var(--tsk-mv),height var(--tsk-mv),opacity var(--t-fast) var(--ease),filter var(--t-fast) var(--ease)}
@@ -2437,13 +2443,30 @@ th:last-child>.col-rz{display:none}
 .art-ticks span.hid{opacity:0}
 .art-rows{position:relative}
 .art-row{height:32px}
+/* a step can be picked (promo pass, 5 Dec): the whole row is a button, with the quiet row hover reaching 8px out round it and
+   the same fill kept on the picked one (Studio: its stronger --row-on, under its one gliding hover). Its details open under
+   the timeline, above the totals: its mark on the steps' icon column, its words and figures on the names' column */
+.art{--row:color-mix(in srgb,var(--fg) 5%,transparent)}
+.art-row{width:calc(100% + 16px);margin:0 -8px;padding-inline:8px;border-radius:calc(10px * var(--rk-m,var(--rk)));text-align:left;transition:background-color var(--t-fast) var(--ease)}
+.art-row:hover,.art-row[aria-expanded="true"]{background:var(--row)}
+.art-row:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--focus)}
+.art-dc{display:flex;flex-direction:column;gap:var(--s-3);margin-top:var(--s-3);padding:var(--s-4) 0 var(--s-1);border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.art-dh{display:flex;align-items:center;gap:var(--s-2);min-width:0;font-size:13px}
+.art-dh b{min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-dh .tag{flex:none}
+.art-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-2);padding-left:30px}
+.art-kv div{display:flex;flex-direction:column;min-width:0}
+.art-kv span{font-size:12px;color:var(--muted)}
+.art-kv b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-dc .sw{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.art-dh>.art-ic{transition:background-color var(--t) var(--ease),color var(--t) var(--ease),box-shadow var(--t) var(--ease)}
 .art-lab{display:flex;align-items:center;gap:var(--s-2);min-width:0;padding-right:var(--s-3);font-size:12.5px;color:var(--fg2);white-space:nowrap;transition:color .3s}
 .art-lab .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .art-lab .tag{flex:none}
 .art-ic{--ring:0 0 0 0 transparent;width:22px;height:22px;border-radius:calc(7px * var(--rk-m,var(--rk)));display:grid;place-items:center;flex:none;background:var(--kb);color:var(--kt);box-shadow:var(--ring);transition:opacity .3s}
 .art-ic .brand{width:13px;height:13px}
 /* an app's own mark sits on a plain tile */
-.art-row[data-k="app"] .art-ic{--ring:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent);background:var(--surface);color:var(--fg)}
+:is(.art-row,.art-dc)[data-k="app"] .art-ic{--ring:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent);background:var(--surface);color:var(--fg)}
 /* a step that hasn't started waits quietly; the one at work breathes a ring of its hue round its icon */
 .art-row[data-s="wait"] .art-lab{color:var(--muted)}
 .art-row[data-s="wait"] .art-ic{opacity:.45}
@@ -2455,7 +2478,7 @@ th:last-child>.col-rz{display:none}
 @keyframes artpop{40%{transform:scale(1.14)}}
 /* the lanes: quarter lines at half strength, a bar for each step */
 .art-lane{position:relative;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--line) 50%,transparent) 1px,transparent 1px) 0 0/25% 100%;box-shadow:inset -1px 0 color-mix(in srgb,var(--line) 50%,transparent)}
-.art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--r-tiny,5px);background:linear-gradient(90deg,var(--k),color-mix(in oklab,var(--k) 82%,#fff));cursor:default;transition:filter .2s}
+.art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--r-tiny,5px);background:linear-gradient(90deg,var(--k),color-mix(in oklab,var(--k) 82%,#fff));transition:filter .2s}
 @media (hover:hover) and (pointer:fine){.art-bar:hover{filter:brightness(1.08) saturate(1.1)}}
 /* the bar at work carries a passing light and a bright leading edge */
 .art-row[data-s="run"] .art-bar{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.42) 46%,transparent 62%) 0 0/250% 100% no-repeat,var(--k);animation:artsheen 1.3s linear infinite}
@@ -2494,19 +2517,19 @@ th:last-child>.col-rz{display:none}
 /* a phone: each step's name sits on its own line above its bar, so it is read in full; the bars take the whole width */
 @media (max-width:480px){
   .art{--lab:0px}
-  .art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding:5px 0 3px}
+  .art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding-block:5px 3px}
   .art-row .art-lab{grid-column:1/-1;grid-row:1;padding-right:0}
   .art-row .art-lab .t{white-space:normal;overflow:visible}
   .art-row .art-lane{grid-column:2;grid-row:2;height:22px}
   .art-row .art-d{grid-column:3;grid-row:2}
   .art-bar{top:4px}
   .art-ic,.art-hi{width:20px;height:20px}
-  .art-key{padding-left:28px}
+  .art-key,.art-kv{padding-left:28px}
   .art-f>span>svg{padding:0 4px}
   .art-link{top:-35px;height:39px}
 }
 :root[data-style="bp"] .art-ic{--ring:inset 0 0 0 1px color-mix(in srgb,var(--k) 35%,transparent)}
-:root[data-style="bp"] .art-row[data-k="app"] .art-ic{--ring:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent)}
+:root[data-style="bp"] :is(.art-row,.art-dc)[data-k="app"] .art-ic{--ring:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent)}
 :root[data-style="bp"] .art-row[data-s="run"] .art-ic{animation:artbp 1s steps(1,end) infinite}
 @keyframes artbp{0%,55%{box-shadow:inset 0 0 0 1px var(--k)}56%,100%{box-shadow:var(--ring)}}
 :root[data-style="bp"] .art-row.bump .art-ic{animation:none}
@@ -2525,6 +2548,7 @@ th:last-child>.col-rz{display:none}
    every edge and 16px over the strip */
 :root[data-style="studio"] .art{padding:16px 16px 0}
 :root[data-style="studio"] .art-hi{box-shadow:inset 0 0 0 1px var(--hair)}
+:root[data-style="studio"] .art-row[aria-expanded="true"]{background:var(--row-on)}
 :root[data-style="studio"] .art-lab .tag.bad{background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad-mark) 45%,transparent)}
 :root[data-style="studio"] .art-bar,:root[data-style="studio"] .art-row[data-s="run"] .art-bar{top:11px;height:10px;border-radius:var(--r-tiny,3px);background:var(--k);animation:none}
 :root[data-style="studio"] .art-bar:hover{filter:none}
@@ -4605,6 +4629,23 @@ th:last-child>.col-rz{display:none}
 .plx-add{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--fg2);margin-inline:calc(-1 * var(--s-2));padding:6px var(--s-2);align-self:stretch;border-radius:calc(10px * var(--rk-m,var(--rk)))}
 .plx-add .i{margin-inline:10px}
 .plx-add:hover{color:var(--fg);background:var(--row)}
+/* While it runs, a step that hasn't started can still be skipped (or put back): its skip button shows on hover as before.
+   Once a step starts, and once the run is over, its button goes, all of them quiet together. See changes (promo pass, 5 Dec)
+   opens the frames the run changed between the steps and the foot, a plain list on the steps' columns under a hairline: a
+   frame's mark where the steps' numbers sit, its name where their words start, and the step that changed it on the right edge.
+   (The fold pulls back the column's gap while it is shut, so a shut one keeps no room; the foot comes 8px closer while it is
+   open, so the list has the same room over and under its words) */
+.plx-cf{margin-top:-10px}
+.plx-cw{margin-top:16px;padding-top:var(--s-2);border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.plx-cg{list-style:none;margin:0 calc(-1 * var(--s-2));padding:0;display:flex;flex-direction:column}
+.plx-cg li{display:flex;align-items:center;gap:10px;padding:4px var(--s-2);font-size:13px;line-height:20px}
+.plx-cg .n{width:20px;height:20px;margin:0 6px;border-radius:var(--r-tiny,5px);background:var(--chip);color:var(--fg2);display:grid;place-items:center;flex:none}
+.plx-cg .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plx-cg .s{flex:none;font-size:12px;color:var(--muted)}
+.plx-f{transition:margin-top var(--t) var(--ease)}
+.plx-cf:not(.shut)+.plx-f{margin-top:-2px}
+:root[data-style="studio"] .plx-cg li{gap:12px}
+:root[data-style="studio"] .plx-cg .n{box-shadow:inset 0 0 0 1px var(--hair)}
 /* the footer's buttons end on the content's right edge, also on a phone, where the note beside them is left out */
 .plx-f{display:flex;align-items:center;justify-content:flex-end;gap:6px}
 /* the footer sits under a hairline in Soft and Blueprint, in every state (owner, 21 Nov: "shouldn't there be a divider line
@@ -5915,6 +5956,25 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 .cpl-f>.cpl-st:last-child{flex:0 1 auto;margin-left:auto}
 .cpl-st .dot{color:var(--ok-mark);margin-right:6px;vertical-align:1px}
 .cpl-empty{padding:30px 10px;text-align:center;font-size:13px;color:var(--muted)}
+/* closed, the palette leaves a search field in its place with the ⌘K key (the Search input's field: its width, height, edge and
+   corners, the words in the interface's type); a click on it, or ⌘K (Ctrl K), opens the palette out of it again. A command
+   that runs closes the palette once the footer has said what ran, and Escape on an empty box closes it. Each is the core's
+   pop: the palette scales and fades out of a slight blur round its centre, where the field sits, and back into it quicker */
+.cpl-tg{display:flex;align-items:center;gap:var(--s-2);width:100%;max-width:var(--field-w);height:var(--field-h);margin:0 auto;padding:0 var(--s-3);border-radius:var(--r-field);background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line) 50%,transparent);color:var(--muted);font-size:13.5px;text-align:left;transition:box-shadow var(--t-fast) var(--ease)}
+@supports (corner-shape:squircle){.cpl-tg{corner-shape:squircle;border-radius:var(--r-field-sq)}}
+.cpl-tg:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line-strong) 50%,transparent)}
+.cpl-tg>svg,.cpl-tg>.kbd{flex:none}
+.cpl-tg>.t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpl-tg[hidden],.cpl.shut{display:none}
+.cpl.in{animation:cplin var(--t-in) var(--ease-pop) both}
+.cpl.out{animation:cplout var(--t-out) var(--ease-io) both;pointer-events:none}
+.cpl-tg.in{animation:cpltgin var(--t-in) var(--ease-pop) both}
+@keyframes cplin{from{opacity:0;transform:scale(.95);filter:blur(var(--blur-in))}}
+@keyframes cplout{to{opacity:0;transform:scale(.95);filter:blur(var(--blur-in))}}
+@keyframes cpltgin{from{opacity:0;transform:scale(.97)}}
+:root[data-style="studio"] .cpl.in{animation-duration:var(--t);animation-timing-function:var(--ease)}
+:root[data-style="studio"] .cpl.out{animation-duration:var(--t-fast);animation-timing-function:var(--ease)}
+@media (prefers-reduced-motion:reduce){.cpl.in,.cpl.out,.cpl-tg.in{animation:none}}
 :root[data-style="bp"] .cpl-i.hl .ic{transform:none}
 /* Studio (owner, 18 Nov): the tiles are one neutral grey with a hairline (the groups' hues carry no meaning here), and the row that
    hands the text to the agent has the ink tile of Studio's primary; the letters a search matches read in the text colour, a step
@@ -12064,7 +12124,7 @@ button.pvb-row:focus-visible{outline-offset:-2px}
    the grey is a step under the strip, so it shows as it does on the card. (A remove × inside a filled chip, a tinted banner
    or the ink save bar takes a little of its own colour instead, color-mix(currentColor 12%), as no grey shows on a fill) */
 /* the cards that set a stronger grey of their own for the stage take Studio's, so every hover in Studio is the same fill */
-:root[data-style="studio"] :is(.tst-t,.tsk-c,.lva,.plx,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar){--row:inherit}
+:root[data-style="studio"] :is(.tst-t,.tsk-c,.lva,.plx,.art,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar){--row:inherit}
 /* menus: rows with 10px corners, the hover and the picked row's fill easing in and out over 220ms */
 :root[data-style="studio"] .mi{border-radius:10px;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
 /* Studio's menus have the cards' corners, and their rows stay concentric with them (owner, 30 Nov) */
@@ -12493,9 +12553,10 @@ button.pvb-row:focus-visible{outline-offset:-2px}
     <div class="art-rows"></div>
     <div class="art-head" aria-hidden="true"><i></i><span class="art-now num">0.0s</span></div>
   </div>
+  <div class="fold shut art-dt" inert><div><div class="art-dc mx-rows" role="region" aria-label="Step details"></div></div></div>
   <div class="art-f muted num"></div>
 </div></template>
-  <div class="card-f"><span>Hover a bar for its time and cost</span><span class="sp"></span><button class="replay" aria-label="Replay Agent run timeline"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+  <div class="card-f"><span>Hover a bar for its time and cost, press a step for its details</span><span class="sp"></span><button class="replay" aria-label="Replay Agent run timeline"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 </div>
 <div class="sec-h" id="s-conversation"><h2>Conversation</h2><p>Asking, answering and replying, by text or by voice.</p></div>
@@ -13116,8 +13177,9 @@ button.pvb-row:focus-visible{outline-offset:-2px}
   <div class="cpl-in">{search}<input class="cpl-q" placeholder="Search or ask the agent" aria-label="Command" spellcheck="false"><span class="kbd" data-k="Escape">esc</span></div>
   <div class="cpl-list" role="listbox"></div>
   <div class="cpl-f muted mx-foot"><span class="cpl-st"></span><span><span class="kbd" data-k="ArrowUp">↑</span><span class="kbd" data-k="ArrowDown">↓</span> move</span><span><span class="kbd" data-k="Enter">↵</span> run</span></div>
-</div></template>
-  <div class="card-f"><span>Type to filter, arrows and Enter to run</span><span class="sp"></span><button class="replay" aria-label="Replay Command palette"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+</div>
+<button class="cpl-tg" type="button" hidden data-reveal="none" aria-haspopup="listbox" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K">{searchxs}<span class="t">Search or ask the agent</span><span class="kbd" data-k="k">⌘K</span></button></template>
+  <div class="card-f"><span>Type to filter, Enter to run, ⌘K to reopen</span><span class="sp"></span><button class="replay" aria-label="Replay Command palette"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 <article class="card" data-c="agent-settings" id="c-agent-settings">
   <div class="card-h"><div><h3>Agent settings</h3><p>How much the agent may do alone, with a save bar for changes.</p></div></div>
@@ -16580,24 +16642,38 @@ DM.def('trace-view', (r, c) => {
   }
   // a span's details: what went in, what came out, how long it took and what it used
   function open(x){
+    const was = sel;
     if (sel) sel.el.setAttribute('aria-expanded', 'false');
     sel = x; dt.classList.toggle('shut', !x); dt.inert = !x; rows.classList.toggle('sel', !!x);
     if (!x) return;
     x.el.setAttribute('aria-expanded', 'true');
     const [kind, icon, col] = K[x.k];
-    dc.innerHTML = `<div class="trv-dh"><span class="trv-k" style="--k:${col}">${I(icon,'xs')}</span><b>${x.n}</b>${x.slow ? '<span class="tag warn">slow</span>' : ''}<button class="ib trv-x mx-press" aria-label="Close details" data-tip="Close">${I('x')}</button></div>
+    // another span picked while the details are open: the same details change in place. Its mark crossfades (iconSwap), its
+    // words crossfade (swap), the slow tag comes or goes, and the bar glides to where the new span sat in the run
+    if (was && $('.trv-dh', dc)){
+      const mk = $('.trv-dh>.trv-k', dc), nm = $('.trv-dh b', dc), tg = $('.trv-dh .tag', dc), q = s => $(s, dc);
+      mk.style.setProperty('--k', col); iconSwap(mk, () => { mk.innerHTML = I(icon,'xs'); }, { inner:true });
+      swap(nm, x.n);
+      if (x.slow && !tg){ const t = html('<span class="tag warn">slow</span>'); nm.after(t); enter(t); } else if (!x.slow && tg) tg.remove();
+      q('.trv-pos').style.setProperty('--k', col); q('.trv-pos i').style.left = (x.s / SPAN * 100) + '%';
+      swap(q('.trv-kd'), kind); swap(q('.trv-st0'), sec(x.s)); swap(q('.trv-in'), x.in);
+      fill(true);
+      return;
+    }
+    dc.innerHTML = `<div class="trv-dh"><span class="trv-k mx-ic" style="--k:${col}">${I(icon,'xs')}</span><b>${x.n}</b>${x.slow ? '<span class="tag warn">slow</span>' : ''}<button class="ib trv-x mx-press" aria-label="Close details" data-tip="Close">${I('x')}</button></div>
       <div class="trv-pos" aria-hidden="true" style="--k:${col}"><i style="left:${x.s / SPAN * 100}%"></i></div>
-      <div class="trv-kv"><div><span>Kind</span><b>${kind}</b></div><div><span>Starts at</span><b class="num">${sec(x.s)}</b></div><div><span>Latency</span><b class="num trv-lt"></b></div><div><span>Tokens</span><b class="num trv-tn"></b></div></div>
-      <div class="trv-io"><span>Input</span><code>${x.in}</code><span>Output</span><code class="out"></code></div>`;
+      <div class="trv-kv"><div><span>Kind</span><b class="trv-kd">${kind}</b></div><div><span>Starts at</span><b class="num trv-st0">${sec(x.s)}</b></div><div><span>Latency</span><b class="num trv-lt"></b></div><div><span>Tokens</span><b class="num trv-tn"></b></div></div>
+      <div class="trv-io"><span>Input</span><code><span class="trv-in">${x.in}</span></code><span>Output</span><code><span class="trv-out"></span></code></div>`;
     // closing hands focus back to the span, if it was inside the details
     $('.trv-x', dc).onclick = () => { const el = sel.el, back = dc.contains(document.activeElement); open(null); if (back) el.focus({ preventScroll:true }); };
     // (its parts settle one after another as it opens: .mx-rows on the card, motion pieces)
     fill();
   }
-  function fill(){
-    const x = sel, done = T >= x.s + x.d;
-    $('.trv-lt', dc).textContent = sec(took(x)); $('.trv-tn', dc).textContent = Math.round(used(x)).toLocaleString('en-US'); $('.trv-pos i', dc).style.width = (took(x) / SPAN * 100) + '%';
-    const o = $('.out', dc), t = done ? x.out : 'Running…'; if (o.textContent !== t) o.textContent = t;
+  // (a, when another span is picked: its numbers crossfade; while the run streams they tick over at once)
+  function fill(a){
+    const x = sel, done = T >= x.s + x.d, put = (el, t) => { if (a) swap(el, t); else if (!el._sw && el.textContent !== t) el.textContent = t; };
+    put($('.trv-lt', dc), sec(took(x))); put($('.trv-tn', dc), Math.round(used(x)).toLocaleString('en-US')); $('.trv-pos i', dc).style.width = (took(x) / SPAN * 100) + '%';
+    put($('.trv-out', dc), done ? x.out : 'Running…');
   }
   // the arrow keys move between spans, and Escape shuts the details
   c.on(r, 'keydown', e => {
@@ -16904,8 +16980,8 @@ DM.def('toast-stack', (r, c) => {
   const stack = $('.tsk-stack', r), addB = $('.tsk-add', r), [polite, loud] = $$('.tst-sr', r);
   const wait = ms => new Promise(res => c.later(REDUCE ? Math.min(ms, 400) : ms, res));
   const motion = () => { const cs = getComputedStyle(r), s = v => parseFloat(cs.getPropertyValue(v)) * 1000 || 340; return { ease:cs.getPropertyValue('--ease').trim() || 'ease', t:s('--t'), fast:s('--t-fast'), tin:s('--t-in') }; };
-  // collapsed, the two cards behind the front one peek out 8px each; fanned out, the four in front show, 8px apart; six at most
-  const PEEK = 8, GAP = 8, FAN = 4, MAX = 6;
+  // collapsed, the two cards behind the front one peek out 8px each; fanned out, the same three show, 8px apart; six at most
+  const PEEK = 8, GAP = 8, FAN = 3, MAX = 6;
   const MARK = { success:I('ok'), error:I('alert'), warning:I('warn'), info:I('info'), stopped:I('pause'), working:'<span class="spin"></span>' };
   const STEP = { done:I('check'), now:'<span class="spin"></span>', bad:I('alert'), paused:I('pause'), wait:'<span class="tst-pend"></span>' };
   // announcements, through the stack's two live regions: news politely, a problem at once
@@ -16931,8 +17007,22 @@ DM.def('toast-stack', (r, c) => {
     // the countdowns hold while the stack is open for reading
     cards.forEach(k => { if (!k.cd) return; if (fan) k.cd.pause(); else if (k.cd.playState === 'paused') k.cd.play(); });
   };
-  c.on(stack, 'pointerenter', e => { if (e.pointerType === 'mouse'){ hover = true; layout(); } });
-  c.on(stack, 'pointerleave', e => { if (e.pointerType === 'mouse'){ hover = false; layout(); } });
+  // a card closing under the pointer shortens the list, so the stack slides out from under it: the stack stays open until the
+  // pointer leaves the room the list took before (linger), and doesn't snap shut while the others close the gap. On this page it
+  // also stays open while the pointer goes down to Send notification, so that button doesn't jump away as the list folds
+  let linger = null, chase = null;
+  const inside = (b, e) => !!b && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom;
+  const room = e => { if (inside(linger, e)) return true; const b = stack.getBoundingClientRect(); if (!addB.offsetParent) return false;
+    const a = addB.getBoundingClientRect(); return inside({ left:Math.min(b.left, a.left), right:Math.max(b.right, a.right), top:b.top, bottom:Math.max(b.bottom, a.bottom) }, e); };
+  const unchase = () => { if (chase){ document.removeEventListener('pointermove', chase); chase = null; } };
+  c.offs.push(unchase);
+  const fold = () => { unchase(); linger = null; if (hover){ hover = false; layout(); } };
+  c.on(stack, 'pointerenter', e => { if (e.pointerType === 'mouse'){ unchase(); linger = null; if (!hover){ hover = true; layout(); } } });
+  c.on(stack, 'pointerleave', e => { if (e.pointerType !== 'mouse') return;
+    if (!room(e)) return fold();
+    unchase(); chase = m => { if (inside(stack.getBoundingClientRect(), m)){ unchase(); linger = null; } else if (!room(m)) fold(); };
+    document.addEventListener('pointermove', chase); });
+  c.on(document.documentElement, 'pointerleave', () => { if (chase) fold(); });
   c.on(stack, 'focusin', e => { if (!focused && e.target.matches(':focus-visible')){ focused = true; layout(); } });
   c.on(stack, 'focusout', e => { if (focused && !stack.contains(e.relatedTarget)){ focused = false; layout(); } });
   // touch has no hover: a tap on the deck opens it, a tap anywhere else closes it
@@ -17028,11 +17118,15 @@ DM.def('toast-stack', (r, c) => {
   const dismiss = (k, how = 'close') => {
     if (k.gone) return; k.gone = true; countdown(k, 0); k.ro && k.ro.disconnect();
     const had = k.el.contains(document.activeElement);
+    if (hover && how !== 'drop') linger = stack.getBoundingClientRect();
     cards = cards.filter(x => x !== k); k.el.inert = true; k.el.classList.add('tsk-out');
     const end = () => k.el.remove();
     if (how === 'swipe') c.later(motion().t, end);
-    else { const from = getComputedStyle(k.el).transform, t0 = from === 'none' ? '' : from;
-      const a = k.el.animate(REDUCE ? [{ opacity:getComputedStyle(k.el).opacity }, { opacity:0 }] : [{ transform:t0 || 'none', opacity:getComputedStyle(k.el).opacity }, { transform:t0 + ' translateY(8px) scale(.98)', opacity:0 }], { duration:motion().tin, easing:motion().ease, fill:'forwards' });
+    else { const from = getComputedStyle(k.el).transform, t0 = from === 'none' ? '' : from, o = getComputedStyle(k.el).opacity;
+      // it goes under the cards closing the gap, and its words are gone before they reach it, so no two cards ever show through
+      // each other half-faded
+      k.el.style.zIndex = 0;
+      const a = k.el.animate(REDUCE ? [{ opacity:o }, { opacity:0 }] : [{ transform:t0 || 'none', opacity:o }, { opacity:0, offset:.5 }, { transform:t0 + ' translateY(8px) scale(.98)', opacity:0 }], { duration:motion().tin, easing:motion().ease, fill:'forwards' });
       a.finished.then(end, end); }
     layout();
     if (had && how !== 'drop'){ const next = cards[cards.length - 1]; c.later(0, () => ((next && !next.xB.hidden ? next.xB : next && next.stopB) || addB).focus({ preventScroll:true })); }
@@ -17613,7 +17707,7 @@ DM.def('agent-run-timeline', (r, c) => {
     { l:'Post to Slack', ic:'@slack', k:'app', s:11.1, d:.6, cost:.01 }
   ];
   const T = 12, END = Math.max(...S.map(s => s.s + s.d)), PACE = 1.6, TK = [0, 3, 6, 9, 12];
-  const art = $('.art', r), grid = $('.art-grid', r), rows = $('.art-rows', r), now = $('.art-now', r), head = $('.art-head', r), st = $('.art-s', r), foot = $('.art-f', r);
+  const art = $('.art', r), grid = $('.art-grid', r), rows = $('.art-rows', r), now = $('.art-now', r), head = $('.art-head', r), st = $('.art-s', r), foot = $('.art-f', r), dt = $('.art-dt', r), dc = $('.art-dc', r);
   $('.art-hi', r).innerHTML = I('bolt', 'xs');
   $('.art-ticks', r).innerHTML = TK.map(t => `<span style="left:${t / T * 100}%">${t}s</span>`).join('');
   const ticks = $$('.art-ticks span', r);
@@ -17623,14 +17717,64 @@ DM.def('agent-run-timeline', (r, c) => {
   S.forEach((s, i) => {
     const k = K[s.k], prev = S[i - 1];
     const link = s.retry && prev ? `<span class="art-link" aria-hidden="true" style="left:${pct(prev.s + prev.d)};width:${pct(s.s - prev.s - prev.d)}"></span>` : '';
-    s.el = html(`<div class="art-row" data-k="${s.k}" data-s="wait" style="--k:${k[1]};--kt:var(--${k[2]});--kb:var(--${k[2]}-bg)"><span class="art-lab"><span class="art-ic" aria-hidden="true">${s.ic[0] === '@' ? BRAND[s.ic.slice(1)] : I(s.ic, 'xs')}</span><span class="t">${s.l}</span></span><span class="art-lane">${link}<span class="art-bar" style="left:${pct(s.s)}" data-tip="${s.l}: ${s.d.toFixed(1)}s, $${s.cost.toFixed(2)}${s.fail ? ', 2 tests failed' : ''}"><i></i></span></span><span class="art-d num"></span></div>`);
+    s.el = html(`<button type="button" class="art-row" aria-expanded="false" data-k="${s.k}" data-s="wait" style="--k:${k[1]};--kt:var(--${k[2]});--kb:var(--${k[2]}-bg)"><span class="art-lab"><span class="art-ic" aria-hidden="true">${s.ic[0] === '@' ? BRAND[s.ic.slice(1)] : I(s.ic, 'xs')}</span><span class="t">${s.l}</span></span><span class="art-lane">${link}<span class="art-bar" style="left:${pct(s.s)}" data-tip="${s.l}: ${s.d.toFixed(1)}s, $${s.cost.toFixed(2)}${s.fail ? ', 2 tests failed' : ''}"><i></i></span></span><span class="art-d num"></span></button>`);
     s.bar = $('.art-bar', s.el); s.dur = $('.art-d', s.el); s.st = 'wait';
+    s.el.onclick = () => pick(s === sel ? null : s);
     rows.appendChild(s.el);
+  });
+  // Studio's one hover glides from step to step; the picked step keeps its stronger fill
+  c.offs.push(hoverGlide(rows, '.art-row', { keep:'[aria-expanded="true"]' }));
+  // the card keeps no room for the details: it grows as they open and shrinks as they shut (grow(), centred in its stage), once
+  // its entrance has ended
+  Promise.resolve().then(() => Promise.all(art.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && art.isConnected) c.offs.push(grow(art)); });
+  /* a picked step's details, under the timeline: its mark, name and failed tag, then its kind, start, how long it has run and
+     what it has cost so far. Picking another while they are open changes them in place (the mark and the words crossfade);
+     pressing the step again or Escape shuts them */
+  let sel = null, tNow = 0;
+  const KN = { model:'Model', tool:'Tool', app:'App' };
+  const ran = s => Math.max(0, Math.min(s.d, tNow - s.s));
+  const figs = s => tNow < s.s ? ['Not started', '–'] : [ran(s).toFixed(1) + 's', '$' + (s.cost * ran(s) / s.d).toFixed(2)];
+  const mark = s => s.ic[0] === '@' ? BRAND[s.ic.slice(1)] : I(s.ic, 'xs');
+  const hue = (el, s) => { const k = K[s.k]; el.dataset.k = s.k; el.style.cssText = `--k:${k[1]};--kt:var(--${k[2]});--kb:var(--${k[2]}-bg)`; };
+  const failTag = s => s.fail && tNow >= s.s + s.d ? s.fail : '';
+  function pick(s){
+    const was = sel;
+    if (sel) sel.el.setAttribute('aria-expanded', 'false');
+    sel = s; dt.classList.toggle('shut', !s); dt.inert = !s;
+    if (!s) return;
+    s.el.setAttribute('aria-expanded', 'true');
+    const [du, co] = figs(s);
+    if (was && $('.art-dh', dc)){
+      const ic = $('.art-dh>.art-ic', dc);
+      hue(dc, s); iconSwap(ic, () => { ic.innerHTML = mark(s); }, { inner:true });
+      swap($('.art-dh b', dc), s.l); swap($('.art-kk', dc), KN[s.k]); swap($('.art-ks', dc), s.s.toFixed(1) + 's'); swap($('.art-kd', dc), du); swap($('.art-kc', dc), co);
+      const tg = $('.art-dh .tag', dc), f = failTag(s);
+      if (tg && tg.textContent !== f) tg.remove();
+      if (f && !$('.art-dh .tag', dc)){ const t = html(`<span class="tag bad">${f}</span>`); $('.art-dh', dc).appendChild(t); enter(t); }
+      return;
+    }
+    hue(dc, s);
+    dc.innerHTML = `<div class="art-dh"><span class="art-ic mx-ic" aria-hidden="true">${mark(s)}</span><b>${s.l}</b>${failTag(s) ? `<span class="tag bad">${failTag(s)}</span>` : ''}</div>
+      <div class="art-kv num"><div><span>Kind</span><b class="art-kk">${KN[s.k]}</b></div><div><span>Starts at</span><b class="art-ks">${s.s.toFixed(1)}s</b></div><div><span>Duration</span><b class="art-kd">${du}</b></div><div><span>Cost</span><b class="art-kc">${co}</b></div></div>`;
+    dc.classList.remove('mx-play'); void dc.offsetWidth; dc.classList.add('mx-play');
+  }
+  // while the run plays, the picked step's figures keep up with it
+  const follow = () => { if (!sel) return; const [du, co] = figs(sel), d = $('.art-kd', dc), k = $('.art-kc', dc);
+    if (d && !d._sw && d.textContent !== du) d.textContent = du; if (k && !k._sw && k.textContent !== co) k.textContent = co;
+    const f = failTag(sel); if (f && !$('.art-dh .tag', dc)){ const t = html(`<span class="tag bad">${f}</span>`); $('.art-dh', dc).appendChild(t); enter(t); } };
+  // the arrow keys, Home and End move between steps, and Escape shuts the details and puts the focus back on the step
+  c.on(r, 'keydown', e => {
+    if (e.key === 'Escape' && sel){ const el = sel.el, back = r.contains(document.activeElement); pick(null); if (back) el.focus({ preventScroll:true }); return; }
+    const all = S.map(x => x.el), i = all.indexOf(document.activeElement); if (i < 0) return;
+    const go = e.key === 'ArrowDown' ? all[i + 1] : e.key === 'ArrowUp' ? all[i - 1] : e.key === 'Home' ? all[0] : e.key === 'End' ? all[all.length - 1] : undefined;
+    if (go === undefined && !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault(); if (go) go.focus({ preventScroll:true });
   });
   stagger($$('.art-row', r), 40);
   let line = '', ft = '';
   // the run as it stands t seconds in: bars, states, times, the key, the footer and the line under the title
   function draw(t){
+    tNow = t;
     grid.style.setProperty('--p', (t / T).toFixed(4));
     let cost = 0, n = 0, re = 0; const per = { model:0, tool:0, app:0 }, live = [];
     S.forEach(s => {
@@ -17658,6 +17802,7 @@ DM.def('agent-run-timeline', (r, c) => {
     // the time on the playhead covers the axis labels it passes
     const b = now.getBoundingClientRect();
     ticks.forEach(el => { const x = el.getBoundingClientRect(); el.classList.toggle('hid', x.right > b.left - 4 && x.left < b.right + 4); });
+    follow();
   }
   draw(0);
   c.run(async () => {
@@ -20208,14 +20353,19 @@ DM.def('plan-review', (r, c) => {
   if (!r.closest('.ahx')) c.offs.push(hoverGlide(list, '.plx-s'));
   const row = (t, i) => `<li class="plx-s"><span class="n">${i + 1}</span><span class="b"><span class="t" contenteditable="true" spellcheck="false" role="textbox" aria-label="Step ${i + 1}">${t[0]}</span><span class="d"><span></span></span></span><button class="ib plx-x mx-press" aria-label="Skip step" data-tip="Skip step">${I('x','xs')}</button></li>`;
   list.innerHTML = S.map(row).join(''); stagger($$('.plx-s', list), 60, 100);
-  const count = () => { const on = $$('.plx-s:not(.off)', list); on.forEach((s, i) => $('.n', s).textContent = i + 1); $$('.plx-s.off .n', list).forEach(n => n.textContent = '–'); swap(st, 'About ' + Math.max(1, Math.round(on.length * .8)) + ' min'); };
+  // the steps are numbered in order, skipped ones left out; while the plan runs, a step that has started keeps its spinner or tick
+  let running = false;
+  const count = () => { const on = $$('.plx-s:not(.off)', list); on.forEach((s, i) => { if (!s.matches('.run,.retry,.done')) $('.n', s).textContent = i + 1; }); $$('.plx-s.off .n', list).forEach(n => n.textContent = '–');
+    const left = on.filter(s => !s.classList.contains('done')).length; swap(st, 'About ' + Math.max(1, Math.round(left * .8)) + (running ? ' min left' : ' min')); };
   function bind(s, done){
     const t = $('.t', s), orig = t.textContent; s._done = done || 'Done';
     t.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); t.blur(); } };
     t.onblur = () => { const ed = t.textContent.trim() !== orig; s.classList.toggle('edited', ed); if (ed) s._done = 'Done as you wrote it'; };
-    $('.plx-x', s).onclick = () => { const off = s.classList.toggle('off'); $('.plx-x', s).dataset.tip = off ? 'Include step' : 'Skip step'; $('.plx-x', s).setAttribute('aria-label', off ? 'Include step' : 'Skip step'); const xb = $('.plx-x', s); iconSwap(xb, () => { xb.innerHTML = I(off ? 'undo' : 'x', 'xs'); }, { inner:true }); count(); };
+    $('.plx-x', s).onclick = () => { if ($('.plx-x', s).disabled) return; const off = s.classList.toggle('off'); $('.plx-x', s).dataset.tip = off ? 'Include step' : 'Skip step'; $('.plx-x', s).setAttribute('aria-label', off ? 'Include step' : 'Skip step'); const xb = $('.plx-x', s); iconSwap(xb, () => { xb.innerHTML = I(off ? 'undo' : 'x', 'xs'); }, { inner:true }); if (tipFor === xb) showTip(xb); count(); };
   }
-  $$('.plx-s', list).forEach((s, i) => bind(s, S[i][1]));
+  $$('.plx-s', list).forEach((s, i) => { bind(s, S[i][1]); s._i = i; });
+  // the frames each step changes, for See changes: the plan cards (one frame per plan) and the FAQ
+  const FRAMES = { 2:['Starter card', 'Pro card', 'Team card'], 3:['FAQ'] };
   // the panel grows with the plan (owner, 17 Nov): no room kept for the final state, the height eases open as done lines
   // and notes arrive, and the panel stays centred in its stage as it grows
   const root = $('.plx', r);
@@ -20230,17 +20380,21 @@ DM.def('plan-review', (r, c) => {
   const agent = ctl(); c.offs.push(() => agent.stop());
   go.onclick = () => c.run(async () => {
     $$('.t', list).forEach(t => { t.contentEditable = 'false'; t.removeAttribute('role'); }); $('.plx-add', r).hidden = true;
-    // the approved plan is fixed: the skip buttons keep their space but can't be used
-    $$('.plx-x', list).forEach(b => { b.disabled = true; b.style.visibility = 'hidden'; });
+    // the approved plan is fixed, but a step the agent hasn't reached can still be skipped or put back; a step's skip button
+    // goes (keeping its space) once the agent reaches it, and every one goes once the run is over
+    const lock = s => { const b = $('.plx-x', s); if (b.contains(document.activeElement)) b.blur(); if (tipFor === b) hideTip(true); b.disabled = true; b.style.visibility = 'hidden'; };
+    running = true;
     // the status line says it is running and how long is left; the foot keeps only Stop (no line repeating the head)
     f.innerHTML = `<span class="muted plx-n"></span><button class="pill ghost sm plx-stop mx-press">${I('stop','xs')}Stop</button>`; stagger([...f.children], 50);
     let stop = false; $('.plx-stop', f).onclick = () => stop = true;
     $('.plx-mk', r).classList.add('on');
     const t0 = performance.now(), tick = agent.every(250, () => tm.textContent = clock(performance.now() - t0)); tm.textContent = '0:00'; enter(tm);
-    const on = $$('.plx-s:not(.off)', list), n = s => $('.n', s), txt = s => $('.t', s);
+    const all = $$('.plx-s', list), n = s => $('.n', s), txt = s => $('.t', s), ran = [];
     try {
-      for (let i = 0; i < on.length && !stop; i++){
-        const s = on[i]; s.classList.add('run'); txt(s).classList.add('shim'); n(s).innerHTML = '<span class="spin"></span>'; st.classList.add('shim'); swap(st, 'About ' + Math.max(1, Math.round((on.length - i) * .8)) + ' min left'); await agent.wait(900);
+      for (const s of all){
+        if (stop) break; if (s.classList.contains('off')){ lock(s); continue; }
+        lock(s); ran.push(s);
+        s.classList.add('run'); txt(s).classList.add('shim'); n(s).innerHTML = '<span class="spin"></span>'; st.classList.add('shim'); count(); await agent.wait(900);
         // the second step hits a rate limit: the agent waits it out, counting down, and tries again
         if (s === $$('.plx-s', list)[1] && !stop){
           s.classList.replace('run', 'retry'); txt(s).classList.remove('shim'); iconSwap(n(s), () => { n(s).innerHTML = I('clock','xs'); }, { inner:true });
@@ -20252,12 +20406,25 @@ DM.def('plan-review', (r, c) => {
         s.classList.remove('run'); txt(s).classList.remove('shim'); $('.d>span', s).classList.remove('shim'); s.classList.add('done'); iconSwap(n(s), () => { n(s).innerHTML = I('check','xs'); }, { inner:true }); note(s, s._done);
       }
     } finally { clearInterval(tick); }
-    $('.plx-mk', r).classList.remove('on');
-    $$('.plx-s.run', list).forEach(s => { s.classList.remove('run', 'retry'); txt(s).classList.remove('shim'); $('.d>span', s).classList.remove('shim'); n(s).textContent = '–'; note(s, 'Not started'); });
+    $('.plx-mk', r).classList.remove('on'); running = false; all.forEach(lock);
+    $$('.plx-s.run,.plx-s.retry', list).forEach(s => { s.classList.remove('run', 'retry'); txt(s).classList.remove('shim'); $('.d>span', s).classList.remove('shim'); n(s).textContent = '–'; note(s, 'Not started'); });
+    // what the run changed: the frames of every step it finished, each with the step that changed it
+    // (a step is named by its row in the list, which a finished plan shows as ticks, skipped rows included)
+    const changed = ran.filter(s => s.classList.contains('done')).flatMap(s => (FRAMES[s._i] || []).map(fr => [fr, s._i + 1]));
     // a finished plan has no elapsed clock (owner, 18 Nov): the status line says how long it took
     // See changes is the white outlined secondary (owner, 23 Nov); inside Agent harness (Phase II) it keeps its grey one for now
     tm.textContent = ''; st.classList.remove('shim');
-    swap(st, stop ? 'Stopped, progress kept' : 'Done in ' + clock(performance.now() - t0) + '. 4 frames updated'); f.innerHTML = `<span class="muted plx-n"></span><button class="pill ${r.closest('.ahx') ? 'soft' : 'line mx-press'} sm">${I('eye','xs')}See changes</button>`; enter(f.lastElementChild);
+    const nf = changed.length, frames = nf ? nf + (nf === 1 ? ' frame' : ' frames') + ' updated' : 'No frames changed';
+    swap(st, stop ? 'Stopped, progress kept' + (nf ? '. ' + frames : '') : 'Done in ' + clock(performance.now() - t0) + '. ' + frames);
+    f.innerHTML = '<span class="muted plx-n"></span>';
+    if (!nf) return;
+    // See changes opens the frames the run changed under the steps, and Hide changes shuts them
+    const cf = html(`<div class="fold shut plx-cf" inert><div><div class="plx-cw"><ul class="plx-cg mx-rows" aria-label="Changed frames">${changed.map(([fr, no]) => `<li><span class="n" aria-hidden="true">${I('hash','xs')}</span><span class="t">${fr}</span><span class="s">Step ${no}</span></li>`).join('')}</ul></div></div></div>`);
+    f.before(cf);
+    const cb = html(`<button class="pill ${r.closest('.ahx') ? 'soft' : 'line mx-press'} sm plx-see" aria-expanded="false">${I('eye','xs')}<span class="mx-w">See changes</span></button>`);
+    f.appendChild(cb); enter(cb);
+    cb.onclick = () => { const open = cf.classList.contains('shut'); cf.classList.toggle('shut', !open); cf.inert = !open; cb.setAttribute('aria-expanded', open);
+      $('.plx-cg', cf).classList.toggle('mx-play', open); swap($('.mx-w', cb), open ? 'Hide changes' : 'See changes'); };
   });
   // the preview's story: rewrite a step, approve, and watch the agent work through a rate limit to the end
   c.story(async s => {
@@ -21296,7 +21463,9 @@ DM.def('terminal-stream', (r, c) => {
     const more = html(`<button class="tmx-more mx-press" aria-expanded="false" hidden>${I('chev-d','xs')}<span></span><i class="sp"></i></button>`), hid = html('<div class="fold shut"><code class="tmx-o"></code></div>'), tail = html('<code class="tmx-o"></code>');
     const inner = hid.firstElementChild; hid.inert = true; el.append(more, hid, tail);
     const label = () => { const n = inner.children.length + $$('.gone', tail).length, open = !hid.classList.contains('shut'); $('span', more).textContent = open ? 'Show fewer lines' : `Show ${n} more line${n > 1 ? 's' : ''}`; more.setAttribute('aria-expanded', open); };
-    more.onclick = () => { hid.inert = hid.classList.toggle('shut'); label(); };
+    // (opening or closing the fold is the reader reading: the log stops following new lines, and the button stays where it was
+    // under the pointer while the lines open or close below it; scrolling back to the end follows again)
+    more.onclick = () => keep(more, () => { hid.inert = hid.classList.toggle('shut'); label(); });
     // (the lines that fold away above the last four close as the new one opens, in the same time and curve, and then move
     // into the folded part; with the fold open, or no easing to an auto height, they move at once, which keeps the height)
     const hidden = () => inner.children.length + $$('.gone', tail).length;
@@ -21325,16 +21494,33 @@ DM.def('terminal-stream', (r, c) => {
     foot.className = 'tmx-f' + (how === 'stopped' ? ' stop' : how === 'failed' ? ' bad' : ''); $('.g', foot).innerHTML = I(how === 'passed' ? 'ok' : how === 'failed' ? 'alert' : 'stop');
     ff.classList.remove('shut');
   }
-  // new output keeps the log on its newest line, unless the person has scrolled up to read; then it stays where they are
-  let pinned = true, till = 0;
-  const stick = () => { if (pinned) body.scrollTop = body.scrollHeight; };
+  // new output keeps the log on its newest line, unless the person has scrolled up to read; then it stays where they are. While a
+  // mouse rests on the log it stays where it is too, so a button in it never slides away from the pointer about to press it, and
+  // it catches up with the newest line once the pointer leaves
+  let pinned = true, till = 0, rest = false;
+  const stick = () => { if (pinned && !rest) body.scrollTop = body.scrollHeight; };
   // (a line that opens its height grows the log frame by frame, so once it scrolls the log stays on it as it opens)
   const OPENS = !REDUCE && CSS.supports('interpolate-size', 'allow-keywords');
   const follow = () => { const go = !till; till = performance.now() + 240; if (go) requestAnimationFrame(function f(t){ stick(); if (t < till && !c.dead) requestAnimationFrame(f); else till = 0; }); };
-  c.on(body, 'scroll', () => { pinned = body.scrollTop + body.clientHeight >= body.scrollHeight - 24; });
+  let held = 0;
+  c.on(body, 'scroll', () => { if (!held) pinned = body.scrollTop + body.clientHeight >= body.scrollHeight - 24; });
+  c.on(body, 'pointerenter', e => { if (e.pointerType === 'mouse') rest = true; });
+  // and while a mouse rests anywhere on the terminal it keeps its size, so nothing under the pointer moves as it grows (the run
+  // goes on, its new lines in the log); it grows to fit, eased, once the pointer leaves
+  const cap = on => { const w = $(':scope>.dm-grow', root); if (w) w.style.maxHeight = on ? w.offsetHeight + 'px' : ''; };
+  c.on(root, 'pointerenter', e => { if (e.pointerType === 'mouse') cap(true); });
+  c.on(root, 'pointerleave', () => cap(false));
+  c.on(body, 'pointerleave', () => { if (!rest) return; rest = false; if (!pinned || held) return;
+    const id = ++held; body.scrollTo({ top:body.scrollHeight, behavior:REDUCE ? 'auto' : 'smooth' }); c.later(450, () => { if (held === id){ held = 0; stick(); } }); });
+  function keep(el, change){
+    const y = el.getBoundingClientRect().top, id = ++held, end = performance.now() + mxT(root, '--t', 300) + 120; pinned = false; change();
+    requestAnimationFrame(function f(t){ if (c.dead || held !== id) return; body.scrollTop += el.getBoundingClientRect().top - y;
+      if (t < end) requestAnimationFrame(f); else { held = 0; pinned = body.scrollTop + body.clientHeight >= body.scrollHeight - 24; } });
+  }
   const mo = new MutationObserver(stick); mo.observe(body, { childList:true, subtree:true }); c.offs.push(() => mo.disconnect());
   const ro = new ResizeObserver(stick); ro.observe(body); c.offs.push(() => ro.disconnect());
-  stop.onclick = () => { halt = true; };
+  // (a finished run can't be stopped: Stop goes as the run ends, and a press that lands as it ends does nothing)
+  stop.onclick = () => { if (!over) halt = true; };
   cp.onclick = () => copied(cp, log.join('\n'));
   root.classList.add('live'); sv.classList.add('shim'); if (OPENS) root.dataset.growFollow = '';
   c.run(async () => {
@@ -21495,7 +21681,7 @@ function cplMark(s, v){
   return h + (open ? '</mark>' : '');
 }
 DM.def('command-palette', (r, c) => {
-  r.innerHTML = r.innerHTML.replace('{search}', I('search'));
+  r.innerHTML = r.innerHTML.replace('{search}', I('search')).replace('{searchxs}', I('search','xs'));
   // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.cpl-list', r), '.cpl-i'));
   // [group, icon, label, keys, hint]; each group's tiles take its hue
@@ -21543,28 +21729,79 @@ DM.def('command-palette', (r, c) => {
   // a command that runs turns its tile into a spinner for a beat, then the footer says what ran
   // (nothing in it scales when pressed, owner 18 Nov)
   // (its glyph and the spinner crossfade, iconSwap(), and the footer's ↵ dips with it)
-  function run(b){
+  // and then the palette closes into its field (below); from the keyboard, the focus goes to the field
+  function run(b, byKey){
     const ic = $('.ic', b), was = ic.innerHTML; key('Enter'); iconSwap(ic, () => { ic.innerHTML = '<span class="spin"></span>'; }, { inner:true });
-    setTimeout(() => { if (ic.isConnected) iconSwap(ic, () => { ic.innerHTML = was; }, { inner:true }); swap(st, `<span class="dot"></span>${b.dataset.ask ? 'Sent to the agent' : 'Ran: ' + b.dataset.t}`, true); }, REDUCE ? 0 : 650);
+    clearTimeout(shutT);
+    setTimeout(() => { if (ic.isConnected) iconSwap(ic, () => { ic.innerHTML = was; }, { inner:true }); swap(st, `<span class="dot"></span>${b.dataset.ask ? 'Sent to the agent' : 'Ran: ' + b.dataset.t}`, true);
+      if (tg && !c.dead) shutT = setTimeout(() => close(byKey), REDUCE ? 0 : 900); }, REDUCE ? 0 : 650);
   }
   // the key hints answer the keys: the one pressed (↑, ↓, ↵ or esc) dips for a moment, as a key cap does (owner's trial, 26 Nov)
   function key(k){ const el = $(`.kbd[data-k="${k}"]`, r); if (!el) return; el.classList.add('kp'); clearTimeout(el._kp); el._kp = setTimeout(() => el.classList.remove('kp'), 140); }
   q.oninput = paint;
-  q.onkeydown = e => { if (/^(ArrowDown|ArrowUp|Escape)$/.test(e.key)) key(e.key); if (e.key === 'ArrowDown'){ move(1); e.preventDefault(); } else if (e.key === 'ArrowUp'){ move(-1); e.preventDefault(); } else if (e.key === 'Enter' && items[hi]) run(items[hi]); else if (e.key === 'Escape'){ q.value = ''; paint(); } };
+  // Escape clears the box first, and closes the palette once the box is empty
+  q.onkeydown = e => { if (/^(ArrowDown|ArrowUp|Escape)$/.test(e.key)) key(e.key); if (e.key === 'ArrowDown'){ move(1); e.preventDefault(); } else if (e.key === 'ArrowUp'){ move(-1); e.preventDefault(); } else if (e.key === 'Enter' && items[hi]) run(items[hi], true); else if (e.key === 'Escape'){ if (q.value || !tg){ q.value = ''; paint(); } else close(true); } };
   paint();
   // no room is kept for a longer list (owner, 18 Nov): the box is as tall as what it shows and eases to its new height as a
   // search narrows or widens it (grow(), centred in its stage), once its entrance (which scales it) has ended
   const pal = r.classList.contains('cpl') ? r : $('.cpl', r);
-  if (pal && r === c.st) Promise.resolve().then(() => Promise.all(pal.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && pal.isConnected) c.offs.push(grow(pal)); });
+  let growing = false;
+  const growOn = () => { if (!growing || pal._grow || c.dead || !pal.isConnected) return; const w = $(':scope>.dm-grow', pal);
+    if (!w) return c.offs.push(grow(pal));
+    // (opened again, it fits its content from the first frame, as the scale it pops in with has its height already)
+    pal.classList.add('growing'); const stop = growFit(pal, w); pal._grow = () => { stop(); pal._grow = null; pal.classList.remove('growing'); }; c.offs.push(pal._grow); };
+  if (pal && r === c.st) Promise.resolve().then(() => Promise.all(pal.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { growing = true; if (!shut) growOn(); });
+  /* closed, it leaves a field in its place (.cpl-tg) with the ⌘K key: a click on the field, or ⌘K (Ctrl K) while the pointer or
+     the focus is on the component, opens the palette out of it again, its box empty and the full list showing. A command that
+     runs closes it once the footer has said what ran, and Escape on an empty box closes it. The stage keeps it centred, the
+     palette or the field. Placed inside something else, with no field beside it, it stays open */
+  const tg = pal && pal.parentElement && $(':scope>.cpl-tg', pal.parentElement);
+  let shut = false, shutT = 0, ends = null;
+  if (tg) c.on(pal, 'animationend', e => ends && ends(e));
+  function close(focus){
+    if (!tg || shut) return; shut = true; clearTimeout(shutT);
+    const done = () => {
+      if (!shut || c.dead) return;
+      pal.classList.remove('out', 'in'); if (pal._grow) pal._grow(); pal.classList.add('shut');
+      tg.hidden = false; tg.classList.remove('in'); void tg.offsetWidth; tg.classList.add('in'); tg.setAttribute('aria-expanded', 'false');
+      if (focus) tg.focus({ preventScroll:true });
+    };
+    pal.classList.remove('in'); void pal.offsetWidth;
+    if (REDUCE) return done();
+    pal.classList.add('out'); ends = e => { if (e.target === pal && /cplout$/.test(e.animationName)){ ends = null; done(); } };
+  }
+  function open(focus){
+    if (!tg || !shut) return; shut = false; ends = null; clearTimeout(shutT);
+    tg.hidden = true; tg.classList.remove('in'); tg.setAttribute('aria-expanded', 'true');
+    pal.classList.remove('shut', 'out'); growOn();
+    // the box opens empty with the full list, its highlight on the first row at once
+    q.value = ''; items = []; list.scrollTop = 0; hl.style.transition = 'none'; paint(); void hl.offsetWidth; hl.style.transition = '';
+    if (!REDUCE){ void pal.offsetWidth; pal.classList.add('in'); }
+    if (focus) q.focus({ preventScroll:true });
+  }
+  if (tg){
+    tg.onclick = e => open(e.isTrusted);
+    const area = c.st.closest('.stage') || c.st.parentElement || c.st;
+    c.on(document, 'keydown', e => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k' || c.dead || !c.st.isConnected) return;
+      if (!area.matches(':hover') && !c.st.contains(document.activeElement)) return;
+      e.preventDefault(); if (e.isTrusted) c.mine = true;
+      key('k'); if (shut) open(true); else close(true);
+    });
+  }
   // the preview's story: someone types "tok" and runs the token export, then looks for "invi" and runs the invite; clicking,
   // focusing or typing in it takes over, and what it had typed goes
+  // (it closes into its field after each, and opens again: by ⌘K the first time, by a click on the field the second)
   c.story(async s => {
     await s.beat(3);
     await s.type(q, 'tok', { n:.36, each:paint });
-    await s.beat(2); run(items[hi]); await s.beat(4);
-    await s.type(q, '', { n:.36, each:paint, clear:true }); await s.beat(1);
+    await s.beat(2); run(items[hi]);
+    if (tg){ await s.until(() => shut); await s.beat(2); key('k'); open(); await s.beat(2); }
+    else { await s.beat(4); await s.type(q, '', { n:.36, each:paint, clear:true }); await s.beat(1); }
     await s.type(q, 'invi', { n:.36, each:paint });
-    await s.beat(2); run(items[hi]); await s.beat(4);
+    await s.beat(2); run(items[hi]);
+    if (tg){ await s.until(() => shut); await s.beat(3); await s.tap(tg); s.away(); await s.beat(3); }
+    else await s.beat(4);
   });
 });
 /* ---------- Agent settings ---------- */

@@ -11,7 +11,8 @@
     "Lists commands under their `group` heading, each with an icon on a tile in its `tone` (blue, purple, green, orange, red, yellow, pink or teal, grey when left out; Studio draws every tile grey), an optional quiet `hint` after the label, and optional `keys` shown as keyboard chips.",
     "A grey highlight glides to the row the arrows or the pointer are on, and the keyboard chips on it turn white. The footer's key hints dip as you press ↑, ↓, Enter and Escape.",
     "Adds an \"Ask the agent\" row at the end whenever the box has text, with the text in quotes and Enter shown while it is highlighted, which calls `onAsk` with that text.",
-    "Runs the highlighted command on click or Enter and calls `onRun` with it. The command's tile spins for a beat, then the footer says what ran on its left, beside the keys, or shows your own `status` text.",
+    "Runs the highlighted command on click or Enter and calls `onRun` with it. The command's tile spins for a beat, then the footer says what ran on its left, beside the keys, or shows your own `status` text, and the palette closes (`closeOnRun`, on by default).",
+    "Closed, it leaves a search field in its place, with the placeholder and the ⌘K key: a click on it, or ⌘K (Ctrl K) anywhere on the page (`hotkey`, on by default; the HTML version listens while the pointer or the focus is on it), opens the palette out of it again, its box empty and the full list showing. ⌘K closes it again. It opens with a small pop out of a short blur and closes back into the field quicker. Leave `open` out and it opens and closes on its own, starting open (`defaultOpen`); pass `open` and `onOpenChange` to hold that yourself.",
     "The list is as tall as the rows it shows, up to about six, and scrolls beyond that, its last row fading at the edge. The palette eases to its new height as a search narrows or widens it, its footer staying on its bottom edge as it goes.",
     "Works controlled through `query` and `onQueryChange`, or holds its own text with `defaultQuery`."
   ],
@@ -19,7 +20,8 @@
     "The list has role=\"listbox\" and each row has role=\"option\" with aria-selected on the highlighted one.",
     "The input is a `combobox` that points at the highlighted row with `aria-activedescendant`, so the focus stays in the box and the rows are not tab stops.",
     "Arrow Up and Arrow Down move the highlight and wrap around, and Enter runs the highlighted row.",
-    "Escape clears the box first, and calls `onClose` only when the box is already empty.",
+    "Escape clears the box first, and on an empty box closes the palette and calls `onClose`. Closed by a key, the focus goes to the field it leaves; opened by a key or from the field with the keyboard, the focus goes into the box.",
+    "The field is a button that says it opens the list (`aria-haspopup`, `aria-expanded`) and names its shortcut with `aria-keyshortcuts`.",
     "The input carries aria-label=\"Command\".",
     "With reduced motion the highlight and the rows don't glide or rise, and a command's tile doesn't spin before the footer updates."
   ],
@@ -34,7 +36,7 @@
     },
     {
       "q": "How do I close the palette with Escape?",
-      "a": "Pass `onClose`. The first Escape clears any text, and the next Escape, on an empty box, calls `onClose` so you can hide the palette."
+      "a": "It closes on its own: the first Escape clears any text, and the next Escape, on an empty box, closes it into its field and calls `onClose`. Running a command closes it too, unless you set `closeOnRun` to false."
     },
     {
       "q": "Can I focus the input when the palette opens?",

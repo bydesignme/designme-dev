@@ -9,8 +9,8 @@
   "features": [
     "Pass `toasts` oldest first. Each is Toast's `ToastData`: a `status`, a `title`, a `description`, and optionally a `glyph`, `steps`, one or two `actions`, `onStop` and a `duration`. The last one sits in front.",
     "Keep a toast's `id` and change it, and its card changes in place: its words crossfade (a counter ticks over at once), its status mark crossfades, its footer opens and closes, and the card eases to its new height. The demo turns \"2 tests failed\" into \"Fixing 2 tests…\" and then \"42 tests passed\" this way.",
-    "Collapsed, the two cards behind the front one take its height and peek out 8px above it, a step narrower each, with their words hidden. Fanned out, the four in front show at their own heights, 8px apart. The stack is as tall as what it shows, and the cards and the stack ease together, so nothing jumps when a card comes, goes or changes height.",
-    "It fans out under a mouse, while the keyboard's focus is in it, and on a tap on touch screens (a tap anywhere else folds it). Set `expanded` to fan it yourself.",
+    "Collapsed, the two cards behind the front one take its height and peek out 8px above it, a step narrower each, with their words hidden. Fanned out, those three show at their own heights, 8px apart. The stack is as tall as what it shows, and the cards and the stack ease together, so nothing jumps when a card comes, goes or changes height.",
+    "It fans out under a mouse, while the keyboard's focus is in it, and on a tap on touch screens (a tap anywhere else folds it). Closing a card while it is fanned out keeps it open until the pointer leaves the room the list took, so it never folds under the pointer as the others close the gap. Set `expanded` to fan it yourself.",
     "Each card has Close with a countdown ring when it has a `duration`, and Stop in its place while it is `working` with an `onStop`. Every countdown holds while the stack is fanned out, and while the pointer or the focus is on its card.",
     "Swipe a card sideways to dismiss it, or press Escape while the focus is in it. `onDismiss` tells you how it was closed: `close`, `timeout`, `swipe` or `escape`. A new card rises in at the front, and a closed one fades 8px down as the others close the gap.",
     "`max` caps how many toasts stay mounted (6 by default). Older ones drop off the back.",
@@ -19,7 +19,7 @@
   "a11y": [
     "The stack is a region named \"Notifications\" with two live regions: a card's `announce` (or its title) is read each time it changes, politely, and an `error` is read at once (assertive).",
     "Close, Stop and the steps' chevron are real buttons with labels (\"Close\", \"Stop the job\", \"Show the steps\" or \"Hide the steps\"), and the chevron sets `aria-expanded`. Glyphs and status marks are hidden from screen readers; the words carry the news.",
-    "Cards that can't be seen (behind the front one in the deck, or past the fourth when fanned out) and a card on its way out are `inert`, so Tab only reaches cards on show.",
+    "Cards that can't be seen (behind the front one in the deck, or past the third when fanned out) and a card on its way out are `inert`, so Tab only reaches cards on show.",
     "Escape closes the card the focus is in and moves the focus to the next card's Close.",
     "The countdowns pause while the stack is open for reading, so there is time to reach a card's buttons.",
     "With reduced motion turned on, cards change place and size at once, with no rise, blur or swipe-off glide."
