@@ -37,7 +37,7 @@ Delegation tree shows one agent run as a tree that grows while it works: a heade
 - `root` is the orchestrator. Each node has an `id`, a `name`, a `task` (what it is on now, shown after its name), a `status` of `queued`, `running`, `waiting`, `done` or `failed`, and `children`.
 - An agent's avatar is a solid tile in its `color` (one of the avatar colours, like `var(--dm-av-l)`, with its own ink) and its `icon`; the root's tile is ink. A step shows the `app` it works in (Figma, Slack and the other shared logos) or its `icon` on a plain tile. The lines never take these colours.
 - In Studio's dark mode the colour of a run in progress (its spinner, the waiting ring, the root's disc and the lines and band that follow the run) is white, as every Studio loader is; elsewhere it is the accent.
-- Each row starts with a small mark: a ring while queued, a spinner while running, a ring with a dot in the accent while waiting, and a filled disc with a tick or a cross once done or failed. The root's mark is the accent disc where the run starts. A new tick or cross draws itself.
+- Each row starts with a small mark: a ring while queued, a spinner while running, a ring with a dot in the accent while waiting, and a filled disc with a tick or a cross once done or failed. The root's mark is the accent disc where the run starts, and turns to a tick or a cross once the whole run is done or failed. A new tick or cross draws itself.
 - A parent's line runs down from its mark and each child branches off it. Soft rounds each corner and Blueprint cuts it at 45 degrees. A line is the accent tint once its step has started, grey while it is queued, and red only for a failed step. Lines are drawn on every animation frame from where the marks are, so they meet each mark's edge and follow rows as they move.
 - A node added to `root` after the first render opens its space, its parent's line draws down to it and its branch out to its mark, and then its row rises in. New rows arrive one at a time.
 - One band per agent eases along its route from the root down to the step that agent is running, once that whole route is drawn, fading in as it leaves and out as it arrives.
@@ -124,8 +124,10 @@ export default function DelegationTreeDemo() {
     await wait(1700); set('des3', { status: 'done', task: 'Used accent.500' });
     await wait(300); set('des', { status: 'done', task: 'Cards and tokens done' }); set('cop', { status: 'running', task: 'Writing 3 blurbs' });
     await wait(1200); set('cop', { task: '3 blurbs written' }); join('cop1');
+    // the orchestrator says what the run waits on, as the head does, and goes back to work once the post is approved
+    set('root', { status: 'waiting', task: 'Waiting for you' });
     await new Promise<void>(res => { approved.current = res; });
-    set('cop1', { status: 'done', task: 'Posted to #pricing' });
+    set('cop1', { status: 'done', task: 'Posted to #pricing' }); set('root', { status: 'running', task: '1 agent at work' });
     await wait(350); set('cop', { status: 'done', task: '3 blurbs posted' });
     await wait(300); set('root', { status: 'done', task: 'Run finished' });
   });
@@ -186,7 +188,7 @@ It plays its demo; change `delegation-tree.js` to show your own data. `data-styl
 
 **Does it keep track of costs?**
 
-No. Give each node the `cost` and `tokens` it spent on its own and the tree adds up the branches. Update them as your run reports them and the totals follow.
+No. Give each node the `cost` and `tokens` it spent on its own and the tree adds up the branches. Update them as your run reports them and the totals follow. With the default format each cost is rounded to the cent before it is added, so a branch, the header and the line under the tree always agree with the rows they sum.
 
 **How do I show agents joining the run?**
 
@@ -283,7 +285,9 @@ const S_OF: Record<AgentNodeStatus, string> = { queued: 'queued', running: 'run'
 const WORD: Record<AgentNodeStatus, string> = { queued: 'queued', running: 'running', waiting: 'needs you', done: 'done', failed: 'failed' };
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const toks = (v: number) => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(Math.round(v));
-const sum = (n: AgentNode): number => (n.cost ?? 0) + (n.children ?? []).reduce((a, k) => a + sum(k), 0);
+// a total adds each node's own cost after `r` rounds it, so with the default dollars-and-cents format a branch, the header and
+// the footer's split always agree with the rows they sum
+const sumBy = (n: AgentNode, r: (v: number) => number): number => r(n.cost ?? 0) + (n.children ?? []).reduce((a, k) => a + sumBy(k, r), 0);
 const sumTok = (n: AgentNode): number => (n.tokens ?? 0) + (n.children ?? []).reduce((a, k) => a + sumTok(k), 0);
 const walk = (n: AgentNode, lv: number, parent: AgentNode | undefined, out: Flat[]) => { out.push({ n, lv, parent }); n.children?.forEach(k => walk(k, lv + 1, n, out)); return out; };
 const kinds = (k: number, lv: number) => `${k} ${lv ? (k === 1 ? 'step' : 'steps') : (k === 1 ? 'agent' : 'agents')}`;
@@ -451,7 +455,9 @@ export function DelegationTree({ root, title, status, seconds, collapsed, defaul
   const finished = root.status === 'done';
   const counted = useSeconds(seconds === undefined && !finished);
   const secs = seconds ?? counted;
-  const money = formatCost ?? ((v: number) => '$' + v.toFixed(2));
+  const ct = formatCost ? (v: number) => v : (v: number) => Math.round(v * 100) / 100;
+  const money = formatCost ?? ((v: number) => '$' + ct(v).toFixed(2));
+  const sum = (n: AgentNode) => sumBy(n, ct);
 
   const all = walk(root, 0, undefined, []);
   const byId = (id?: string | null) => all.find(x => x.n.id === id);
@@ -531,10 +537,10 @@ export function DelegationTree({ root, title, status, seconds, collapsed, defaul
   const line = status ?? (finished ? 'Done' : waiting ? 'Needs you' : failed && !running ? `${failed} failed` : running ? `${running} running` : all.some(x => x.lv && x.n.status === 'done') ? 'Wrapping up' : 'Starting');
   const runState = finished ? 'done' : waiting ? 'wait' : failed && !running ? 'fail' : 'run';
   const picked = byId(sel) ?? all[0], pk = picked.n.children?.length ?? 0;
-  const split = pk ? ` · its own ${money(picked.n.cost ?? 0)} · ${kinds(pk, picked.lv)} ${money(sum(picked.n) - (picked.n.cost ?? 0))}` : ` · ${money(picked.n.cost ?? 0)}`;
+  const split = pk ? ` · its own ${money(picked.n.cost ?? 0)} · ${kinds(pk, picked.lv)} ${money(sum(picked.n) - ct(picked.n.cost ?? 0))}` : ` · ${money(picked.n.cost ?? 0)}`;
 
   const node = (n: AgentNode, lv: number): ReactNode => {
-    const k = n.children?.length ?? 0, v = k ? sum(n) : (n.cost ?? 0), s = S_OF[n.status], m = lv ? s : s === 'fail' ? 'fail' : 'src', t = own(n);
+    const k = n.children?.length ?? 0, v = k ? sum(n) : (n.cost ?? 0), s = S_OF[n.status], m = lv ? s : s === 'fail' || s === 'done' ? s : 'src', t = own(n);
     const who = n.app ? <span className="dm-atr-av dm-app" aria-hidden="true"><Brand name={n.app} /></span>
       : <span className={cx('dm-atr-av', !n.color && lv > 0 && 'dm-app')} aria-hidden="true" style={n.color ? { '--dm-a': n.color, '--dm-ai': avatarInk(n.color) ?? '#fff' } as CSSProperties : undefined}><Icon name={n.icon ?? (lv ? 'cpu' : 'spark')} size="xs" /></span>;
     const cost = <span className="dm-atr-c">{n.status === 'queued' && !v ? '' : money(v)}</span>;
@@ -555,7 +561,7 @@ export function DelegationTree({ root, title, status, seconds, collapsed, defaul
               <span className="dm-atr-tx"><span className="dm-atr-nm">{n.name}</span>{k > 0 && <span className="dm-atr-tg dm-mx-press" aria-hidden="true"><Icon name="chev-d" size="xs" /></span>}<span className="dm-atr-sub">{n.task}</span></span>
               <span className="dm-atr-q dm-num">
                 {t >= 1 && <span className="dm-atr-sec"><span>{Math.floor(t)}s</span><span aria-hidden="true"> ·</span></span>}
-                {k ? <Tip label={`Its own ${money(n.cost ?? 0)}, ${kinds(k, lv)} ${money(v - (n.cost ?? 0))}`}>{cost}</Tip> : cost}
+                {k ? <Tip label={`Its own ${money(n.cost ?? 0)}, ${kinds(k, lv)} ${money(v - ct(n.cost ?? 0))}`}>{cost}</Tip> : cost}
               </span>
             </span>
           </div>

@@ -1159,10 +1159,12 @@ DM.def('delegation-tree', (r, c) => {
   if (!r.closest('.ahx')) c.offs.push(hoverGlide(tree, '.atr-b', { keep:'[aria-selected="true"]>.atr-b' }));
   const N = RUN.map(x => ({ cost:0, tok:0, ...x, s:x.s || 'queued', kids:[], secs:0, t0:0 })), by = id => N.find(n => n.id === id);
   N.forEach(n => { n.parent = n.p ? by(n.p) : null; n.lv = n.parent ? n.parent.lv + 1 : 0; if (n.parent) n.parent.kids.push(n); });
-  const money = v => '$' + v.toFixed(2), clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const money = v => '$' + ct(v).toFixed(2), clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const toks = v => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(Math.round(v));
   const here = n => !n.el.hidden, under = n => n.kids.filter(here);
-  const sum = n => n.cost + under(n).reduce((a, k) => a + sum(k), 0), sumTok = n => n.tok + under(n).reduce((a, k) => a + sumTok(k), 0);
+  // costs add up in whole cents, so a branch, the header and the footer's split always agree with the rows they sum
+  const ct = v => Math.round(v * 100) / 100;
+  const sum = n => ct(n.cost) + under(n).reduce((a, k) => a + sum(k), 0), sumTok = n => n.tok + under(n).reduce((a, k) => a + sumTok(k), 0);
   const word = { queued:'queued', run:'running', wait:'needs you', done:'done', fail:'failed' };
 
   // the rows, all built at the start and hidden until each joins the run
@@ -1198,7 +1200,7 @@ DM.def('delegation-tree', (r, c) => {
       if (n.secs >= 1 && !se){ se = html('<span class="atr-sec"><span></span><span aria-hidden="true"> ·</span></span>'); q.prepend(se); } else if (n.secs < 1 && se){ se.remove(); se = null; }
       if (se && se.firstChild.textContent !== Math.floor(n.secs) + 's') se.firstChild.textContent = Math.floor(n.secs) + 's';
       const c$ = n.s === 'queued' && !v ? '' : money(v); if (ce.textContent !== c$) ce.textContent = c$;
-      if (k.length) ce.dataset.tip = `Its own ${money(n.cost)}, ${k.length} ${n.lv ? (k.length === 1 ? 'step' : 'steps') : (k.length === 1 ? 'agent' : 'agents')} ${money(sum(n) - n.cost)}`;
+      if (k.length) ce.dataset.tip = `Its own ${money(n.cost)}, ${k.length} ${n.lv ? (k.length === 1 ? 'step' : 'steps') : (k.length === 1 ? 'agent' : 'agents')} ${money(sum(n) - ct(n.cost))}`;
       const label = `${n.n}, ${word[n.s]}, ${$(':scope>.atr-b .atr-sub', n.el).textContent}${v ? ', ' + money(v) : ''}`;
       if (n.el.getAttribute('aria-label') !== label) n.el.setAttribute('aria-label', label);
     }
@@ -1209,7 +1211,7 @@ DM.def('delegation-tree', (r, c) => {
     if (meta.textContent !== st) meta.textContent = st;
     root.dataset.s = ended ? 'done' : wait ? 'wait' : fail && !run ? 'fail' : 'run';
     time.textContent = clock(((ended || performance.now()) - t0) / 1000);
-    const x = sel || T, kx = under(x), own = kx.length ? ` · its own ${money(x.cost)} · ${kx.length} ${x.lv ? (kx.length === 1 ? 'step' : 'steps') : (kx.length === 1 ? 'agent' : 'agents')} ${money(sum(x) - x.cost)}` : ` · ${money(x.cost)}`;
+    const x = sel || T, kx = under(x), own = kx.length ? ` · its own ${money(x.cost)} · ${kx.length} ${x.lv ? (kx.length === 1 ? 'step' : 'steps') : (kx.length === 1 ? 'agent' : 'agents')} ${money(sum(x) - ct(x.cost))}` : ` · ${money(x.cost)}`;
     const f = `<b></b>${own} · ${toks(sumTok(x))} tokens`;
     if (foot._f !== f + x.n){ foot._f = f + x.n; foot.innerHTML = f; foot.firstChild.textContent = x.n; }
   }
@@ -1224,7 +1226,8 @@ DM.def('delegation-tree', (r, c) => {
   function set(n, s, t){
     if (s === 'run' && n.s !== 'run') n.t0 = performance.now() - n.secs * 1000;
     n.s = s; n.el.dataset.s = s;
-    const m = n.lv ? s : s === 'fail' ? 'fail' : 'src', g = $(':scope>.atr-b .atr-g', n.el);
+    // (the orchestrator's mark is the run's source dot until the run ends: then it takes the tick, as the head's dot turns green)
+    const m = n.lv ? s : s === 'fail' || s === 'done' ? s : 'src', g = $(':scope>.atr-b .atr-g', n.el);
     if (g.dataset.m !== m){ g.dataset.m = m; g.innerHTML = atrMark(m); }
     if (t !== undefined) $(':scope>.atr-b .atr-sub', n.el).textContent = t;
     if (s !== 'wait' && s !== 'fail') ask(n, null);
@@ -1304,6 +1307,8 @@ DM.def('delegation-tree', (r, c) => {
     await c.wait(300); set(by('des'), 'done', 'Cards and tokens done'); set(by('cop'), 'run', 'Writing 3 blurbs');
     await c.wait(1200); say(by('cop'), '3 blurbs written');
     const ps = by('cop1'); await arrive(ps, 'wait', 'Needs your OK');
+    // (the orchestrator says what the run waits on, as the head does, and goes back to work once the post is approved)
+    set(T, 'wait', 'Waiting for you');
     tell(`${ps.n} needs you`);
     await new Promise(res => {
       const box = ask(ps, [['yes', 'Approve'], ['no', 'Hold']]);
@@ -1311,7 +1316,7 @@ DM.def('delegation-tree', (r, c) => {
       $('.atr-no', box).onclick = e => { say(ps, 'On hold'); e.currentTarget.remove(); $('.atr-yes', box).focus({ preventScroll:true }); };
       c.auto(2600, () => res());
     });
-    set(ps, 'done', 'Posted to #pricing');
+    set(ps, 'done', 'Posted to #pricing'); set(T, 'run', '1 agent at work');
     await c.wait(350); set(by('cop'), 'done', '3 blurbs posted');
     await c.wait(300); set(T, 'done', 'Run finished'); ended = performance.now(); paint(); tell('Run finished');
   });
@@ -1630,18 +1635,18 @@ DM.def('delegation-tree', (r, c) => {
 }
 /* ---------- Approval queue ---------- */
 DM.def('approval-queue', (r, c) => {
-  // Studio's one hover: a highlight that glides from row to row (hoverGlide)
-  c.offs.push(hoverGlide($('.aib', r), '.aib-i', { keep:'.mv' }));
+  // the one hover: a highlight that glides from row to row (hoverGlide, .mx-glide); the open run keeps its own fill
+  c.offs.push(hoverGlide($('.aib', r), '.aib-i', { keep:'.mv,.open' }));
   // the runs, grouped by what they need: one waits for approval, one failed and can be retried, two are running with their
   // clocks, two are done
   const A = { 'Design agent':['D','var(--av-l)'], 'Build agent':['B','var(--av-m)'], 'Research agent':['R','var(--av-t)'], 'Copy agent':['C','var(--av-p)'], 'QA agent':['Q','var(--av-b)'] };
   const R = [
-    { id:'pub', t:'Publish the pricing page', a:'Design agent', g:'needs', why:'Waiting for your approval' },
-    { id:'tok', t:'Export tokens to CSS', a:'Build agent', g:'needs', fail:true, why:'Failed: rate limited by Figma', tip:'Figma answered 429 at 10:42. Safe to retry' },
-    { id:'cards', t:'Rework the plan cards', a:'Design agent', g:'run', sec:102, doing:'Editing frame 3 of 6' },
-    { id:'cmp', t:'Compare 3 competitor pages', a:'Research agent', g:'run', sec:38, doing:'Reading page 3 of 3' },
-    { id:'copy', t:'Rewrite plan descriptions', a:'Copy agent', g:'done', ago:'12m ago' },
-    { id:'aud', t:'Audit pricing contrast', a:'QA agent', g:'done', ago:'25m ago' }
+    { id:'pub', t:'Publish the pricing page', a:'Design agent', g:'needs', why:'Waiting for your approval', d:{ needs:'Publishes 6 frames to designme.studio/pricing', run:'Approved by you · Design agent', done:'6 frames live on designme.studio/pricing' } },
+    { id:'tok', t:'Export tokens to CSS', a:'Build agent', g:'needs', fail:true, why:'Failed: rate limited by Figma', tip:'Figma answered 429 at 10:42. Safe to retry', d:{ needs:'Figma answered 429 at 10:42. Safe to retry', run:'Retried by you · Build agent', done:'42 tokens written to tokens.css' } },
+    { id:'cards', t:'Rework the plan cards', a:'Design agent', g:'run', sec:102, doing:'Editing frame 3 of 6', d:{ run:'Design agent · Pricing v5 in Figma', done:'6 frames updated in Pricing v5' } },
+    { id:'cmp', t:'Compare 3 competitor pages', a:'Research agent', g:'run', sec:38, doing:'Reading page 3 of 3', d:{ run:'Research agent · Stripe, Linear and Notion', done:'Notes on 3 pages added to the brief' } },
+    { id:'copy', t:'Rewrite plan descriptions', a:'Copy agent', g:'done', ago:'12m ago', d:{ done:'3 descriptions rewritten in 2m 10s' } },
+    { id:'aud', t:'Audit pricing contrast', a:'QA agent', g:'done', ago:'25m ago', d:{ done:'All 14 colour pairs pass AA' } }
   ];
   const GR = [['needs', 'Needs you'], ['run', 'Running'], ['done', 'Done']];
   const gs = $('.aib-gs', r);
@@ -1656,16 +1661,27 @@ DM.def('approval-queue', (r, c) => {
   const meta = x => x.g === 'needs' ? x.why : x.g === 'run' ? x.doing : x.a;
   const right = x => x.g === 'needs' ? (x.fail ? `<button class="pill sm aib-go" aria-label="Retry ${x.t}">${I('refresh','xs')}Retry</button>` : `<button class="pill primary sm aib-go" aria-label="Approve ${x.t}">Approve</button>`)
     : x.g === 'run' ? `<span class="spin"></span><span class="num aib-ck">${clock(x.sec)}</span>` : `<span class="ok">${I('ok','xs')}</span><span>${x.ago}</span>`;
+  // a run opens where it is: a click on its row shows one more line under its words (what approving does, why it failed,
+  // where it is working, what it made), and closes the run that was open, so the list stays close to its own height
+  const detail = x => x.d[x.g] || '';
+  function open(x, o){
+    x.open = o; x.el.classList.toggle('open', o); const t = $('.aib-t', x.el), f = $('.aib-d', x.el);
+    t.setAttribute('aria-expanded', o); f.classList.toggle('shut', !o); f.inert = !o;
+    // (the open run says in its line what its tooltip says, so the tooltip rests while it is open)
+    const sp = $('.aib-t span', x.el); if (o) delete sp.dataset.tip; else if (x.tip && x.g === 'needs') sp.dataset.tip = x.tip;
+  }
   function row(x){
     const [m, col] = A[x.a];
-    x.el = html(`<div class="aib-i" role="listitem"><span class="aib-av" style="background:${col};color:${col.replace(')', '-ink)')}" aria-hidden="true">${m}</span><span class="aib-t"><b>${x.t}</b><span></span></span><span class="aib-r"></span></div>`);
+    x.el = html(`<div class="aib-i" role="listitem"><span class="aib-av" style="background:${col};color:${col.replace(')', '-ink)')}" aria-hidden="true">${m}</span><span class="aib-t" role="button" tabindex="0" aria-expanded="false" aria-controls="aib-d-${x.id}"><b>${x.t}</b><span></span></span><span class="aib-r"></span><div class="fold shut aib-d" id="aib-d-${x.id}" inert><div><p></p></div></div></div>`);
+    c.on(x.el, 'click', e => { if (e.target.closest('button')) return; const o = !x.open; R.forEach(y => { if (y !== x && y.open) open(y, false); }); open(x, o); });
+    c.on($('.aib-t', x.el), 'keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); x.el.click(); } });
     update(x, true); return x.el;
   }
   function update(x, now){
-    const el = x.el, sp = $('.aib-t span', el), rr = $('.aib-r', el);
+    const el = x.el, sp = $('.aib-t span', el), rr = $('.aib-r', el), dp = $('.aib-d p', el);
     el.classList.toggle('fail', !!x.fail && x.g === 'needs');
-    if (x.tip && x.g === 'needs') sp.dataset.tip = x.tip; else delete sp.dataset.tip;
-    if (now){ sp.textContent = meta(x); rr.innerHTML = right(x); } else { swap(sp, meta(x)); rr.innerHTML = right(x); enter(rr); }
+    if (x.tip && x.g === 'needs' && !x.open) sp.dataset.tip = x.tip; else delete sp.dataset.tip;
+    if (now){ sp.textContent = meta(x); rr.innerHTML = right(x); dp.textContent = detail(x); } else { swap(sp, meta(x)); rr.innerHTML = right(x); enter(rr); swap(dp, detail(x)); }
     const b = $('.aib-go', el); if (b) b.onclick = () => act(x);
   }
   const list = g => $(`.aib-g[data-g="${g}"] .aib-gl`, gs);
@@ -1911,10 +1927,13 @@ DM.def('parallel-agents', (r, c) => {
     { n:'Reviewer', ic:'eye', t:'pm', wait:'Waiting for the designer', acts:['Checking contrast','Checking copy','Signing off'], log:['Contrast passes AA','Fixed 2 lines of copy','Approved'] }
   ];
   const root = $('.aln', r), rows = $('.aln-rows', r), ct = $('.aln-ct', r), say = $('.aln-say', r), STEPS = L.length * 3;
+  // a lane opens to show its log: what the agent has done so far, with the time of each step, or "No steps yet" before its
+  // first one. One lane is open at a time, so the card stays close to its own height: opening one closes the one before it
+  const unfold = (l, o) => { $('.fold', l.el).classList.toggle('shut', !o); $('.aln-row', l.el).setAttribute('aria-expanded', o); };
   L.forEach(l => {
-    l.el = html(`<div class="aln-lane" data-s="queued" style="--c:var(--${l.t});--cb:var(--${l.t}-bg);--cm:var(--aln-${l.t},var(--${l.t}))"><button class="aln-row mx-press" aria-expanded="false"><span class="aln-av">${I(l.ic)}</span><span class="aln-who"><span class="aln-n">${l.n}</span><span class="aln-a">${l.wait || 'Queued'}</span></span><span class="aln-tr" aria-hidden="true"><i></i><i></i><i></i></span><span class="aln-st"><span class="tag">Queued</span></span></button><div class="fold shut"><div><div class="aln-det"></div></div></div></div>`);
-    rows.appendChild(l.el); const b = $('.aln-row', l.el), f = $('.fold', l.el);
-    b.onclick = () => { const s = f.classList.toggle('shut'); b.setAttribute('aria-expanded', !s); };
+    l.el = html(`<div class="aln-lane" data-s="queued" style="--c:var(--${l.t});--cb:var(--${l.t}-bg);--cm:var(--aln-${l.t},var(--${l.t}))"><button class="aln-row mx-press" aria-expanded="false"><span class="aln-av">${I(l.ic)}</span><span class="aln-who"><span class="aln-n">${l.n}</span><span class="aln-a">${l.wait || 'Queued'}</span></span><span class="aln-tr" aria-hidden="true"><i></i><i></i><i></i></span><span class="aln-st"><span class="tag">Queued</span></span></button><div class="fold shut"><div><div class="aln-det"><div class="aln-none">No steps yet</div></div></div></div></div>`);
+    rows.appendChild(l.el); const f = $('.fold', l.el);
+    $('.aln-row', l.el).onclick = () => { const o = f.classList.contains('shut'); L.forEach(x => { if (x !== l) unfold(x, false); }); unfold(l, o); };
   });
   const TAG = { queued:'<span class="tag">Queued</span>', waiting:`<span class="tag">${I('clock','xs')}Waiting</span>`, working:'<span class="tag aln-tg"><span class="spin"></span>Working</span>', paused:'<span class="tag warn">Paused</span>', done:`<span class="tag ok">${I('check','xs')}Done</span>` };
   const state = (l, s) => { l.el.dataset.s = s; const t = $('.aln-st', l.el); t.innerHTML = TAG[s]; enter(t.firstElementChild); };
@@ -1933,19 +1952,27 @@ DM.def('parallel-agents', (r, c) => {
   const pb = $('.aln-pause', r);
   // Pause all is the white outlined secondary (owner, 23 Nov); inside Agent harness (Phase II) it keeps its grey one for now
   if (r.closest('.ahx')) pb.classList.replace('line', 'soft');
+  // (a hand-off under way holds too: its light stops where it is and carries on with the agents)
+  const strokes = new Set();
   pb.onclick = () => { paused = !paused; alnPause(pb, paused, 'Pause all'); swap($('.aln-t', r), paused ? 'All agents paused' : '3 agents working');
-    L.forEach(l => { if (l.running){ state(l, paused ? 'paused' : 'working'); $('.aln-a', l.el).classList.toggle('shim', !paused); } }); tell(); };
+    L.forEach(l => { if (l.running){ state(l, paused ? 'paused' : 'working'); $('.aln-a', l.el).classList.toggle('shim', !paused); } });
+    strokes.forEach(a => paused ? a.pause() : a.play()); tell(); };
   c.every(1000, () => { if (!paused && !finished){ secs++; $('.aln-m', r).textContent = clk(); } });
   // time only passes for the agents while they aren't paused; each() hears how far through the wait they are
   const hold = async (ms, each) => { let t = 0; while (t < ms){ await c.wait(100); if (!paused){ t += 100; each && each(t / ms); } } };
+  // (an agent that starts while every agent is paused starts paused)
   async function work(l){
-    l.running = true; l.did = ''; state(l, 'working'); tell();
+    l.running = true; l.did = ''; state(l, paused ? 'paused' : 'working'); tell();
     const bars = $$('.aln-tr i', l.el), det = $('.aln-det', l.el);
     for (let i = 0; i < 3; i++){
-      bars[i].classList.add('run'); act(l, l.acts[i], true);
+      bars[i].classList.add('run'); act(l, l.acts[i], true); if (paused) $('.aln-a', l.el).classList.remove('shim');
       await hold(1500, p => bars[i].style.setProperty('--p', p.toFixed(3)));
       bars[i].classList.replace('run', 'on'); steps++; count(); l.did = l.log[i]; tell();
-      const d = html(`<div><span>${l.log[i]}</span><span class="muted">${secs}s</span></div>`); det.appendChild(d); enter(d);
+      // the step joins the log: the first takes the place of "No steps yet", the next ones open their room as they come, so
+      // an open lane grows smoothly
+      const d = html(`<div><span>${l.log[i]}</span><span class="muted">${secs}s</span></div>`), none = $('.aln-none', det);
+      if (none) none.replaceWith(d); else { det.appendChild(d); if (!REDUCE && !$('.fold', l.el).classList.contains('shut')){ const h = d.getBoundingClientRect().height; d.animate([{ height:'0px', paddingTop:'0px', paddingBottom:'0px' }, { height:h + 'px' }], { duration:mxT(d, '--t', 300), easing:mxT(d, '--ease', 'ease') }); } }
+      enter(d);
     }
     l.running = false; act(l, l.log[2]); state(l, 'done'); tell();
   }
@@ -1954,26 +1981,33 @@ DM.def('parallel-agents', (r, c) => {
   const links = [];
   const place = k => { const rr = rows.getBoundingClientRect(), a = $('.aln-av', k.from.el).getBoundingClientRect(), b = $('.aln-av', k.to.el).getBoundingClientRect();
     const y0 = a.bottom - rr.top + 4, y1 = b.top - rr.top - 4; k.pk.style.top = y0 + 'px'; k.pk.style.height = Math.max(0, y1 - y0) + 'px'; };
-  const ro = new ResizeObserver(() => links.forEach(place)); ro.observe(rows); c.offs.push(() => ro.disconnect());
-  function carry(from, to){
+  // (placed every frame, not only when the list changes size: one lane closing as another opens moves the badges while the
+  // list keeps its height)
+  c.loop(() => { links.forEach(place); });
+  // the stroke's timing is the run's own (hold), so it holds with Pause all and never waits on the browser drawing frames
+  async function carry(from, to){
     const k = { from, to, pk:html(`<span class="aln-pk" aria-hidden="true" style="--from:var(--aln-${from.t},var(--${from.t}));--to:var(--aln-${to.t},var(--${to.t}))"></span>`) };
     rows.appendChild(k.pk); links.push(k); place(k);
-    const an = REDUCE ? null : k.pk.animate([{ transform:'scaleY(0)' }, { transform:'scaleY(1)' }], { duration:800, easing:'cubic-bezier(.65,0,.35,1)' });
-    return an ? an.finished.catch(() => {}) : Promise.resolve();
+    if (REDUCE) return;
+    const an = k.pk.animate([{ transform:'scaleY(0)' }, { transform:'scaleY(1)' }], { duration:800, easing:'cubic-bezier(.65,0,.35,1)', fill:'backwards' });
+    if (paused) an.pause(); strokes.add(an);
+    await hold(800); strokes.delete(an); try { an.finish(); } catch(e){}
   }
+  // the receiver starts the moment the light reaches its badge; the hand-off's line closes behind it while it works
   async function handoff(from, to, txt){
     const h = html(`<div class="fold shut aln-hf" style="--from:var(--${from.t});--to:var(--${to.t})"><div><div class="aln-hand"><b class="f">${from.n}</b> handed ${txt} to <b class="t">${to.n}</b></div></div></div>`);
     to.el.before(h); void h.offsetWidth; h.classList.remove('shut'); enter($('.aln-hand', h), 80); hand = `${from.n} handed ${txt} to ${to.n}`; hands++; tell();
-    await c.wait(REDUCE ? 0 : 500); await carry(from, to);
+    await hold(REDUCE ? 0 : 500); await carry(from, to);
     from.el.classList.add('sent'); h.classList.add('lit'); to.el.classList.add('got');
     const av = $('.aln-av', to.el); av.classList.add('ping'); c.later(950, () => av.classList.remove('ping'));
-    await c.wait(1300); h.classList.add('shut'); hand = ''; tell(); await c.wait(REDUCE ? 0 : 700); h.remove();
+    (async () => { await hold(1300); h.classList.add('shut'); if (hand === `${from.n} handed ${txt} to ${to.n}`) hand = ''; tell(); await c.wait(REDUCE ? 0 : 700); h.remove(); })().catch(() => {});
   }
   c.run(async () => {
+    // the two agents further down wait from the start, each for the one before it
+    [L[1], L[2]].forEach(l => state(l, 'waiting'));
     await c.wait(600);
-    const r1 = work(L[0]); act(L[1], L[1].wait); state(L[1], 'waiting');
+    const r1 = work(L[0]);
     await r1; await handoff(L[0], L[1], 'the brief');
-    act(L[2], L[2].wait); state(L[2], 'waiting');
     await work(L[1]); await handoff(L[1], L[2], '4 frames');
     await work(L[2]);
     finished = true; root.classList.add('fin'); $('.aln-ic', r).innerHTML = I('ok'); enter($('.aln-ic', r).firstElementChild);

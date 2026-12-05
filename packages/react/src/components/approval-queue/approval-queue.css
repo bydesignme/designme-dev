@@ -17,6 +17,14 @@
 .dm-aib-gl{display:flex;flex-direction:column}
 .dm-aib-i{display:flex;align-items:center;gap:12px;padding:8px 0;border-radius:calc(10px * var(--dm-rk-m,var(--dm-rk)));font-size:13px;transition:background .16s}
 .dm-aib-i.dm-mv{position:relative;z-index:1;background:var(--dm-surface)}
+/* a run opens with a click (the row reaches 8px out round its content, into the card's padding, as every hover row does): one
+   more line under its words, the row filled while it is open. Scoped to the component's own root (.mx-glide), so the Sales
+   CRM's inbox, which reuses these rows inside its own padding, keeps its layout */
+.dm-aib.dm-mx-glide .dm-aib-i{flex-wrap:wrap;row-gap:0;padding:8px;margin-inline:calc(-1 * var(--dm-s-2));cursor:pointer}
+.dm-aib-i.dm-open{background:var(--dm-row)}
+.dm-aib-t[role="button"]{border-radius:var(--dm-r-tiny,5px)}
+.dm-aib-d{flex:0 0 100%}
+.dm-aib-d p{margin:0;padding:4px 0 0 40px;font-size:12px;line-height:18px;color:var(--dm-fg2)}
 /* (as a group goes or comes back the panel springs to its new height at the motion pieces' pace, .mx-grow) */
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Studio's ink primary alone presses */
 .dm-aib :is(.dm-ib,.dm-pill):active,:root[data-style="studio"] .dm-aib .dm-ib:active,:root [data-style="studio"] .dm-aib .dm-ib:active,:root [data-style="studio"].dm-aib .dm-ib:active{transform:none}
@@ -37,6 +45,7 @@
    it never reads as a run's description; a little more room above it sets the groups apart */
 :root[data-style="studio"] .dm-aib-gh,:root [data-style="studio"] .dm-aib-gh,:root [data-style="studio"].dm-aib-gh{padding-top:16px;font-size:11.5px;line-height:16px}
 :root[data-style="studio"] .dm-aib-r .dm-ok,:root [data-style="studio"] .dm-aib-r .dm-ok,:root [data-style="studio"].dm-aib-r .dm-ok{color:var(--dm-ok-mark)}
+:root[data-style="studio"] .dm-aib-i.dm-open,:root [data-style="studio"] .dm-aib-i.dm-open,:root [data-style="studio"].dm-aib-i.dm-open,:root[data-style="studio"] .dm-aib .dm-aib-i.dm-open.dm-fail:not(:hover),:root [data-style="studio"] .dm-aib .dm-aib-i.dm-open.dm-fail:not(:hover),:root [data-style="studio"].dm-aib .dm-aib-i.dm-open.dm-fail:not(:hover){background:var(--dm-row-on)}
 :root[data-style="studio"] .dm-aib-i.dm-fail .dm-aib-r .dm-pill,:root [data-style="studio"] .dm-aib-i.dm-fail .dm-aib-r .dm-pill,:root [data-style="studio"].dm-aib-i.dm-fail .dm-aib-r .dm-pill{color:var(--dm-fg);background:linear-gradient(180deg,var(--dm-btn2-1),var(--dm-btn2-2));box-shadow:var(--dm-btn2-depth)}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .dm-aib-i.dm-fail .dm-aib-r .dm-pill:hover,:root [data-style="studio"] .dm-aib-i.dm-fail .dm-aib-r .dm-pill:hover,:root [data-style="studio"].dm-aib-i.dm-fail .dm-aib-r .dm-pill:hover{color:var(--dm-fg);background:linear-gradient(180deg,var(--dm-btn2-1),var(--dm-btn2-2));box-shadow:var(--dm-btn2-depth)}}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .dm-aib-i.dm-fail .dm-aib-r .dm-pill:hover,:root [data-style="studio"] .dm-aib-i.dm-fail .dm-aib-r .dm-pill:hover,:root [data-style="studio"].dm-aib-i.dm-fail .dm-aib-r .dm-pill:hover{box-shadow:var(--dm-btn2-hover)}}

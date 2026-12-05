@@ -1092,6 +1092,9 @@
 /* a new row: its space opens, its line draws to it (it stays hidden until then), and it rises in */
 .v2 .atr-n:is([data-ph="open"],[data-ph="wait"])>.atr-b{visibility:hidden}
 .v2 .atr-n[data-ph="open"]{overflow:hidden}
+/* a branch that folds or opens keeps its rows inside its own height as it moves: the fold's clip reaches out at the sides (for
+   the rows' hover fills) but not below, so a row on its way out never shows under the next branch */
+.v2 .atr-kids>*{clip-path:inset(-2px -16px)}
 .v2 .atr-n[data-ph="in"]>.atr-b>.atr-r>:is(.atr-av,.atr-w),.v2 .atr-n[data-ph="in"]>.atr-b>.atr-ask{animation:v2-atrin .56s var(--atr-ez) backwards}
 @keyframes v2-atrin{from{opacity:0;transform:translateY(8px);filter:blur(3px)}}
 /* a line of text that changes rises into place; a running step's line is loader text, with the highlight sweep every loader
@@ -1280,6 +1283,14 @@
 .v2 .aib-gl{display:flex;flex-direction:column}
 .v2 .aib-i{display:flex;align-items:center;gap:12px;padding:8px 0;border-radius:calc(10px * var(--rk-m,var(--rk)));font-size:13px;transition:background .16s}
 .v2 .aib-i.mv{position:relative;z-index:1;background:var(--surface)}
+/* a run opens with a click (the row reaches 8px out round its content, into the card's padding, as every hover row does): one
+   more line under its words, the row filled while it is open. Scoped to the component's own root (.mx-glide), so the Sales
+   CRM's inbox, which reuses these rows inside its own padding, keeps its layout */
+.v2 .aib.mx-glide .aib-i{flex-wrap:wrap;row-gap:0;padding:8px;margin-inline:calc(-1 * var(--s-2));cursor:pointer}
+.v2 .aib-i.open{background:var(--row)}
+.v2 .aib-t[role="button"]{border-radius:var(--r-tiny,5px)}
+.v2 .aib-d{flex:0 0 100%}
+.v2 .aib-d p{margin:0;padding:4px 0 0 40px;font-size:12px;line-height:18px;color:var(--fg2)}
 /* (as a group goes or comes back the panel springs to its new height at the motion pieces' pace, .mx-grow) */
 /* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Studio's ink primary alone presses */
 .v2 .aib :is(.ib,.pill):active,:root[data-style="studio"] .v2 .aib .ib:active{transform:none}
@@ -1300,6 +1311,7 @@
    it never reads as a run's description; a little more room above it sets the groups apart */
 :root[data-style="studio"] .v2 .aib-gh{padding-top:16px;font-size:11.5px;line-height:16px}
 :root[data-style="studio"] .v2 .aib-r .ok{color:var(--ok-mark)}
+:root[data-style="studio"] .v2 .aib-i.open,:root[data-style="studio"] .v2 .aib .aib-i.open.fail:not(:hover){background:var(--row-on)}
 :root[data-style="studio"] .v2 .aib-i.fail .aib-r .pill{color:var(--fg);background:linear-gradient(180deg,var(--btn2-1),var(--btn2-2));box-shadow:var(--btn2-depth)}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .v2 .aib-i.fail .aib-r .pill:hover{color:var(--fg);background:linear-gradient(180deg,var(--btn2-1),var(--btn2-2));box-shadow:var(--btn2-depth)}}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .v2 .aib-i.fail .aib-r .pill:hover{box-shadow:var(--btn2-hover)}}
@@ -1994,6 +2006,10 @@
 .v2 .aln-det div{display:flex;align-items:center;gap:var(--s-2);padding:3px 0}
 .v2 .aln-det div::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--c);flex:none}
 .v2 .aln-det .muted{margin-left:auto}
+/* (before its first step, an open lane says so, on the line its first step will take) */
+.v2 .aln-det .aln-none{color:var(--muted)}
+.v2 .aln-det .aln-none::before{display:none}
+.v2 .aln-lane .fold>*{overflow-clip-margin:0px}
 /* a hand-off opens a line between the lanes, glides the lanes below down and closes again */
 .v2 .aln-hf{transition-duration:var(--t-slow)}
 .v2 .aln-hand{padding:6px var(--s-2) 6px 54px;font-size:12.5px;line-height:18px;color:var(--fg2)}

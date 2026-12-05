@@ -39,11 +39,13 @@ Approval queue puts every agent run in one list, grouped by what it needs from y
 - `onApprove` adds a filled Approve button to the runs that need you. A run with `failed` has its detail line in red and gets a white Retry button instead, through `onRetry`; `why` adds a tooltip on its detail line.
 - A running run spins and its clock counts on from its `seconds`. A finished one shows a green check, when it `ended`, and its agent.
 - Each row starts with the agent's first letter on its `color`.
+- A run with `more` opens with a click on its row: one more line shows under its words, like what approving does, why it failed or what it made, and the row keeps a quiet fill while it is open. Opening one closes the one that was open; `open`, `defaultOpen` and `onOpenChange` control it. Approve and Retry work without opening the run.
 - When a run moves to another group, every row and group title glides to its new place and the moving row rides above the rest.
 
 ### Accessibility
 
 - Each group is a labelled `section`, and its runs form a list.
+- A run with `more` is opened from its title, a button with `aria-expanded` that Enter and Space open and close; a closed line is `inert` and hidden from screen readers.
 - Approve and Retry are buttons named for their run, like "Approve Publish the pricing page".
 - With reduced motion the rows move without gliding.
 
@@ -65,13 +67,15 @@ import { useScript, useStory, useWait } from '../lib/useScript';
 /* ---------- Approval queue: approve the publish, retry the failed export, and watch both land in Done ---------- */
 const COLOR: Record<string, string> = { 'Design agent': 'var(--dm-av-l)', 'Build agent': 'var(--dm-av-m)', 'Research agent': 'var(--dm-av-t)', 'Copy agent': 'var(--dm-av-p)', 'QA agent': 'var(--dm-av-b)' };
 const START: InboxRun[] = [
-  { id: 'pub', title: 'Publish the pricing page', agent: 'Design agent', group: 'needs', detail: 'Waiting for your approval' },
-  { id: 'tok', title: 'Export tokens to CSS', agent: 'Build agent', group: 'needs', failed: true, detail: 'Failed: rate limited by Figma', why: 'Figma answered 429 at 10:42. Safe to retry' },
-  { id: 'cards', title: 'Rework the plan cards', agent: 'Design agent', group: 'running', detail: 'Editing frame 3 of 6', seconds: 102 },
-  { id: 'cmp', title: 'Compare 3 competitor pages', agent: 'Research agent', group: 'running', detail: 'Reading page 3 of 3', seconds: 38 },
-  { id: 'copy', title: 'Rewrite plan descriptions', agent: 'Copy agent', group: 'done', ended: '12m ago' },
-  { id: 'aud', title: 'Audit pricing contrast', agent: 'QA agent', group: 'done', ended: '25m ago' }
+  { id: 'pub', title: 'Publish the pricing page', agent: 'Design agent', group: 'needs', detail: 'Waiting for your approval', more: 'Publishes 6 frames to designme.studio/pricing' },
+  { id: 'tok', title: 'Export tokens to CSS', agent: 'Build agent', group: 'needs', failed: true, detail: 'Failed: rate limited by Figma', why: 'Figma answered 429 at 10:42. Safe to retry', more: 'Figma answered 429 at 10:42. Safe to retry' },
+  { id: 'cards', title: 'Rework the plan cards', agent: 'Design agent', group: 'running', detail: 'Editing frame 3 of 6', seconds: 102, more: 'Design agent · Pricing v5 in Figma' },
+  { id: 'cmp', title: 'Compare 3 competitor pages', agent: 'Research agent', group: 'running', detail: 'Reading page 3 of 3', seconds: 38, more: 'Research agent · Stripe, Linear and Notion' },
+  { id: 'copy', title: 'Rewrite plan descriptions', agent: 'Copy agent', group: 'done', ended: '12m ago', more: '3 descriptions rewritten in 2m 10s' },
+  { id: 'aud', title: 'Audit pricing contrast', agent: 'QA agent', group: 'done', ended: '25m ago', more: 'All 14 colour pairs pass AA' }
 ].map(r => ({ ...r, color: COLOR[r.agent] }) as InboxRun);
+// what a run's open line says once it has moved on
+const DONE: Record<string, string> = { pub: '6 frames live on designme.studio/pricing', tok: '42 tokens written to tokens.css', cmp: 'Notes on 3 pages added to the brief' };
 
 export default function ApprovalQueueDemo() {
   const ref = useRef<HTMLDivElement>(null);
@@ -82,13 +86,13 @@ export default function ApprovalQueueDemo() {
 
   // Approve starts the run and Retry tries a failed one again; either runs, then lands in Done
   const start = async (id: string, retry: boolean) => {
-    move(id, { group: 'running', failed: false, seconds: 0, detail: retry ? 'Retrying the export' : 'Publishing to designme.studio/pricing' });
+    move(id, { group: 'running', failed: false, seconds: 0, detail: retry ? 'Retrying the export' : 'Publishing to designme.studio/pricing', more: retry ? 'Retried by you · Build agent' : 'Approved by you · Design agent' });
     await wait(retry ? 5000 : 4000);
-    move(id, { group: 'done', ended: 'Just now' });
+    move(id, { group: 'done', ended: 'Just now', more: DONE[id] });
   };
 
   // the research run finishes on its own while you look
-  useScript(async ({ wait }) => { await wait(6000); move('cmp', { group: 'done', ended: 'Just now' }); });
+  useScript(async ({ wait }) => { await wait(6000); move('cmp', { group: 'done', ended: 'Just now', more: DONE.cmp }); });
 
   // the preview's story: approve the publish, then retry the export
   useStory(ref, async ({ wait, press }) => {
@@ -112,6 +116,9 @@ export default function ApprovalQueueDemo() {
 | `onApprove` (optional) | `(id: string) => void` | Adds Approve to the runs that need you and haven't failed |
 | `onRetry` (optional) | `(id: string) => void` | Adds Retry to the runs that failed |
 | `title` (optional) | `string` | Defaults to "Inbox". Each group shows its own count, so the head has only its mark and title |
+| `open` (optional) | `string \| null` | The id of the open run, or null for none. Leave it out to let a click on a run open its `more` line and close the run that was open, so one run is open at a time |
+| `defaultOpen` (optional) | `string \| null` |  |
+| `onOpenChange` (optional) | `(id: string \| null) => void` |  |
 | `className` (optional) | `string` |  |
 
 ## Usage in Astro
@@ -151,9 +158,9 @@ Not yet. The groups are Needs you, Running and Done; `title` changes the header.
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../lib/cx';
-import { useIsoLayoutEffect, useReducedMotion, useSeconds } from '../lib/hooks';
+import { useControllable, useIsoLayoutEffect, useReducedMotion, useSeconds } from '../lib/hooks';
 import { Icon } from '../lib/icons';
-import { avatarInk, enter, Spin, Swap, Tip, useGrow } from '../lib/motion';
+import { avatarInk, enter, Fold, Spin, Swap, Tip, useGrow } from '../lib/motion';
 import { useHoverGlide } from '../lib/glide';
 import '../designme.css';
 import './approval-queue.css';
@@ -179,6 +186,9 @@ export interface InboxRun {
   seconds?: number;
   /** When a finished run ended, like "12m ago" */
   ended?: string;
+  /** One more line, shown under the run's words when it is opened: what approving does, why it failed, where it is working
+   *  or what it made. A run without it doesn't open */
+  more?: string;
 }
 
 export interface ApprovalQueueProps {
@@ -189,6 +199,11 @@ export interface ApprovalQueueProps {
   onRetry?: (id: string) => void;
   /** Defaults to "Inbox". Each group shows its own count, so the head has only its mark and title */
   title?: string;
+  /** The id of the open run, or null for none. Leave it out to let a click on a run open its `more` line and close the run
+   *  that was open, so one run is open at a time */
+  open?: string | null;
+  defaultOpen?: string | null;
+  onOpenChange?: (id: string | null) => void;
   className?: string;
 }
 
@@ -196,14 +211,16 @@ const GROUPS: [InboxGroup, string][] = [['needs', 'Needs you'], ['running', 'Run
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /** Every agent run in one list, grouped as Needs you, Running and Done, with live clocks on the running ones. Approve
-    starts a run that waits for you and Retry tries a failed one again; a run that changes group glides to its place. */
-export function ApprovalQueue({ runs, onApprove, onRetry, title = 'Inbox', className }: ApprovalQueueProps) {
+    starts a run that waits for you and Retry tries a failed one again; a run that changes group glides to its place. A click
+    on a run opens one more line under it. */
+export function ApprovalQueue({ runs, onApprove, onRetry, title = 'Inbox', open, defaultOpen = null, onOpenChange, className }: ApprovalQueueProps) {
   const reduce = useReducedMotion();
+  const [opened, setOpened] = useControllable<string | null>(open, defaultOpen, onOpenChange);
   const list = useRef<HTMLDivElement>(null);
   // the inbox grows and shrinks with its rows, eased (as grow() on the site)
   const [root, inner] = useGrow();
-  // Studio's one hover: a highlight that glides from run to run; a run on its way to another group keeps its own fill
-  useHoverGlide(root, '.dm-aib-i', { keep: '.dm-mv' });
+  // the one hover: a highlight that glides from run to run; a run on its way to another group, and the open run, keep their own fill
+  useHoverGlide(root, '.dm-aib-i', { keep: '.dm-mv,.dm-open' });
   // what changes after the first render plays its entrance; what is there from the start just appears
   const ready = useRef(false);
   useEffect(() => { ready.current = true; }, []);
@@ -239,7 +256,7 @@ export function ApprovalQueue({ runs, onApprove, onRetry, title = 'Inbox', class
   }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div data-dm="" ref={root} className={cx('dm-aib dm-panel dm-growing dm-mx-grow', className)}>
+    <div data-dm="" ref={root} className={cx('dm-aib dm-panel dm-growing dm-mx-grow dm-mx-glide', className)}>
       <div ref={inner} className="dm-grow">
       <div className="dm-aib-h">
         {/* the head has a neutral mark in a tile, the column the agents' marks sit in; each group carries its own count */}
@@ -258,14 +275,19 @@ export function ApprovalQueue({ runs, onApprove, onRetry, title = 'Inbox', class
                 {rows.map(r => {
                   const col = r.color ?? 'var(--dm-accent)', fail = g === 'needs' && !!r.failed;
                   const detail = g === 'done' ? r.agent : r.detail ?? '';
+                  const isOpen = opened === r.id && !!r.more, toggle = () => { if (r.more) setOpened(isOpen ? null : r.id); };
                   return (
-                    <div key={r.id} data-k={r.id} className={cx('dm-aib-i', fail && 'dm-fail')} role="listitem">
+                    <div key={r.id} data-k={r.id} className={cx('dm-aib-i', fail && 'dm-fail', isOpen && 'dm-open')} role="listitem"
+                      onClick={e => { if (!(e.target as HTMLElement).closest('button')) toggle(); }}>
                       <span className="dm-aib-av" style={{ background: col, color: avatarInk(col) ?? (r.color ? '#fff' : 'var(--dm-on-accent)') }} aria-hidden="true">{r.agent.charAt(0)}</span>
-                      <span className="dm-aib-t">
+                      <span className="dm-aib-t" role={r.more ? 'button' : undefined} tabIndex={r.more ? 0 : undefined} aria-expanded={r.more ? isOpen : undefined} aria-controls={r.more ? `dm-aib-d-${r.id}` : undefined}
+                        onKeyDown={e => { if (r.more && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } }}>
                         <b>{r.title}</b>
-                        {fail && r.why ? <Tip label={r.why}><span><Swap>{detail}</Swap></span></Tip> : <Swap>{detail}</Swap>}
+                        {/* (the open run says in its line what the tooltip says, so the tooltip rests while it is open) */}
+                        {fail && r.why && !isOpen ? <Tip label={r.why}><span><Swap>{detail}</Swap></span></Tip> : <Swap>{detail}</Swap>}
                       </span>
                       <Right key={g + (fail ? '!' : '')} run={r} group={g} fail={fail} secs={g === 'running' ? secs(r) : 0} fresh={ready.current} onApprove={onApprove} onRetry={onRetry} />
+                      {r.more && <Fold open={isOpen} className="dm-aib-d"><p id={`dm-aib-d-${r.id}`}><Swap>{r.more}</Swap></p></Fold>}
                     </div>
                   );
                 })}

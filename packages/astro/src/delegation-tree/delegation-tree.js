@@ -183,10 +183,12 @@ DM.def('delegation-tree', (r, c) => {
   if (!r.closest('.ahx')) c.offs.push(hoverGlide(tree, '.atr-b', { keep:'[aria-selected="true"]>.atr-b' }));
   const N = RUN.map(x => ({ cost:0, tok:0, ...x, s:x.s || 'queued', kids:[], secs:0, t0:0 })), by = id => N.find(n => n.id === id);
   N.forEach(n => { n.parent = n.p ? by(n.p) : null; n.lv = n.parent ? n.parent.lv + 1 : 0; if (n.parent) n.parent.kids.push(n); });
-  const money = v => '$' + v.toFixed(2), clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const money = v => '$' + ct(v).toFixed(2), clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const toks = v => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(Math.round(v));
   const here = n => !n.el.hidden, under = n => n.kids.filter(here);
-  const sum = n => n.cost + under(n).reduce((a, k) => a + sum(k), 0), sumTok = n => n.tok + under(n).reduce((a, k) => a + sumTok(k), 0);
+  // costs add up in whole cents, so a branch, the header and the footer's split always agree with the rows they sum
+  const ct = v => Math.round(v * 100) / 100;
+  const sum = n => ct(n.cost) + under(n).reduce((a, k) => a + sum(k), 0), sumTok = n => n.tok + under(n).reduce((a, k) => a + sumTok(k), 0);
   const word = { queued:'queued', run:'running', wait:'needs you', done:'done', fail:'failed' };
 
   // the rows, all built at the start and hidden until each joins the run
@@ -222,7 +224,7 @@ DM.def('delegation-tree', (r, c) => {
       if (n.secs >= 1 && !se){ se = html('<span class="atr-sec"><span></span><span aria-hidden="true"> ·</span></span>'); q.prepend(se); } else if (n.secs < 1 && se){ se.remove(); se = null; }
       if (se && se.firstChild.textContent !== Math.floor(n.secs) + 's') se.firstChild.textContent = Math.floor(n.secs) + 's';
       const c$ = n.s === 'queued' && !v ? '' : money(v); if (ce.textContent !== c$) ce.textContent = c$;
-      if (k.length) ce.dataset.tip = `Its own ${money(n.cost)}, ${k.length} ${n.lv ? (k.length === 1 ? 'step' : 'steps') : (k.length === 1 ? 'agent' : 'agents')} ${money(sum(n) - n.cost)}`;
+      if (k.length) ce.dataset.tip = `Its own ${money(n.cost)}, ${k.length} ${n.lv ? (k.length === 1 ? 'step' : 'steps') : (k.length === 1 ? 'agent' : 'agents')} ${money(sum(n) - ct(n.cost))}`;
       const label = `${n.n}, ${word[n.s]}, ${$(':scope>.atr-b .atr-sub', n.el).textContent}${v ? ', ' + money(v) : ''}`;
       if (n.el.getAttribute('aria-label') !== label) n.el.setAttribute('aria-label', label);
     }
@@ -233,7 +235,7 @@ DM.def('delegation-tree', (r, c) => {
     if (meta.textContent !== st) meta.textContent = st;
     root.dataset.s = ended ? 'done' : wait ? 'wait' : fail && !run ? 'fail' : 'run';
     time.textContent = clock(((ended || performance.now()) - t0) / 1000);
-    const x = sel || T, kx = under(x), own = kx.length ? ` · its own ${money(x.cost)} · ${kx.length} ${x.lv ? (kx.length === 1 ? 'step' : 'steps') : (kx.length === 1 ? 'agent' : 'agents')} ${money(sum(x) - x.cost)}` : ` · ${money(x.cost)}`;
+    const x = sel || T, kx = under(x), own = kx.length ? ` · its own ${money(x.cost)} · ${kx.length} ${x.lv ? (kx.length === 1 ? 'step' : 'steps') : (kx.length === 1 ? 'agent' : 'agents')} ${money(sum(x) - ct(x.cost))}` : ` · ${money(x.cost)}`;
     const f = `<b></b>${own} · ${toks(sumTok(x))} tokens`;
     if (foot._f !== f + x.n){ foot._f = f + x.n; foot.innerHTML = f; foot.firstChild.textContent = x.n; }
   }
@@ -248,7 +250,8 @@ DM.def('delegation-tree', (r, c) => {
   function set(n, s, t){
     if (s === 'run' && n.s !== 'run') n.t0 = performance.now() - n.secs * 1000;
     n.s = s; n.el.dataset.s = s;
-    const m = n.lv ? s : s === 'fail' ? 'fail' : 'src', g = $(':scope>.atr-b .atr-g', n.el);
+    // (the orchestrator's mark is the run's source dot until the run ends: then it takes the tick, as the head's dot turns green)
+    const m = n.lv ? s : s === 'fail' || s === 'done' ? s : 'src', g = $(':scope>.atr-b .atr-g', n.el);
     if (g.dataset.m !== m){ g.dataset.m = m; g.innerHTML = atrMark(m); }
     if (t !== undefined) $(':scope>.atr-b .atr-sub', n.el).textContent = t;
     if (s !== 'wait' && s !== 'fail') ask(n, null);
@@ -328,6 +331,8 @@ DM.def('delegation-tree', (r, c) => {
     await c.wait(300); set(by('des'), 'done', 'Cards and tokens done'); set(by('cop'), 'run', 'Writing 3 blurbs');
     await c.wait(1200); say(by('cop'), '3 blurbs written');
     const ps = by('cop1'); await arrive(ps, 'wait', 'Needs your OK');
+    // (the orchestrator says what the run waits on, as the head does, and goes back to work once the post is approved)
+    set(T, 'wait', 'Waiting for you');
     tell(`${ps.n} needs you`);
     await new Promise(res => {
       const box = ask(ps, [['yes', 'Approve'], ['no', 'Hold']]);
@@ -335,7 +340,7 @@ DM.def('delegation-tree', (r, c) => {
       $('.atr-no', box).onclick = e => { say(ps, 'On hold'); e.currentTarget.remove(); $('.atr-yes', box).focus({ preventScroll:true }); };
       c.auto(2600, () => res());
     });
-    set(ps, 'done', 'Posted to #pricing');
+    set(ps, 'done', 'Posted to #pricing'); set(T, 'run', '1 agent at work');
     await c.wait(350); set(by('cop'), 'done', '3 blurbs posted');
     await c.wait(300); set(T, 'done', 'Run finished'); ended = performance.now(); paint(); tell('Run finished');
   });

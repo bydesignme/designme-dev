@@ -39,8 +39,8 @@ Parallel agents shows several agents working on one job, each in its own row and
 - The `activity` line crossfades when it changes. The track is cut into `steps` (3 by default). The step after `done` fills as `progress` goes from 0 to 1, with a light running along it; without `progress` it fills part way.
 - Setting `handoff` to `{ from, to, what }` opens a line above the receiving lane and sends a light down the relay line from the sender's badge to the receiver's, which rings once. Set it back to undefined and the line slides away; the stretch the light crossed stays lit.
 - The header reads "3 agents working", "All agents paused" or "All 3 agents finished" unless you pass `title`, with a m:ss clock that counts while agents work and, wider than a phone, how many steps of all the lanes are done.
-- Clicking a lane opens its `log`, with an optional time for each entry. Open lanes can be controlled with `expanded` and `onExpandedChange`.
-- `onPausedChange` adds a Pause all / Resume button that turns working lanes into Paused and stops the clock. It disappears once every lane is done.
+- Clicking a lane opens its `log`, with an optional time for each entry, and closes the lane that was open, so one log shows at a time; a lane with nothing logged yet says "No steps yet". A step logged while its lane is open eases the lane taller. Open lanes can be controlled with `expanded` and `onExpandedChange`, which can open several at once.
+- `onPausedChange` adds a Pause all / Resume button that turns working lanes into Paused, stops the clock and holds a hand-off's light where it is. It disappears once every lane is done.
 
 ### Accessibility
 
@@ -102,13 +102,17 @@ export default function ParallelAgentsDemo() {
       }
       set(p.key, { status: 'done', activity: p.log[2] });
     };
-    // the line opens, the light runs down to the next badge (about 1.5s), then the line closes
-    const hand = async (from: string, to: string, what: string) => { setHandoff({ from, to, what }); await wait(2750); setHandoff(undefined); await wait(700); };
+    // the line opens and the light runs down to the next badge (1.3s, held by Pause all as the agents are); the taker starts
+    // the moment it arrives, and the line closes behind it while it works
+    const hand = async (from: string, to: string, what: string) => {
+      setHandoff({ from, to, what }); await hold(1300);
+      void hold(1300).then(() => setHandoff(h => h && h.from === from && h.to === to ? undefined : h));
+    };
 
+    // the two agents further down wait from the start, each for the one before it
+    set('designer', { status: 'waiting' }); set('reviewer', { status: 'waiting' });
     await wait(600);
-    const first = work(PLAN[0]); set('designer', { status: 'waiting' });
-    await first; await hand('researcher', 'designer', 'the brief');
-    set('reviewer', { status: 'waiting' });
+    await work(PLAN[0]); await hand('researcher', 'designer', 'the brief');
     await work(PLAN[1]); await hand('designer', 'reviewer', '4 frames');
     await work(PLAN[2]);
     setFinished(true);
@@ -133,7 +137,7 @@ export default function ParallelAgentsDemo() {
 | `defaultPaused` (optional) | `boolean` |  |
 | `onPausedChange` (optional) | `(paused: boolean) => void` | Adds the Pause all / Resume button, until every lane is done |
 | `handoff` (optional) | `AgentHandoff` | The handoff to show. Set it back to undefined and its line slides away; the stretch of relay line it crossed stays lit |
-| `expanded` (optional) | `string[]` | Keys of the lanes that are open. Leave it out to let each row toggle itself |
+| `expanded` (optional) | `string[]` | Keys of the lanes that are open. Leave it out to let each row toggle itself: a click opens that lane's log and closes the one that was open, so one lane is open at a time |
 | `defaultExpanded` (optional) | `string[]` |  |
 | `onExpandedChange` (optional) | `(keys: string[]) => void` |  |
 | `bare` (optional) | `boolean` | Draws its own container (the default, as on designme.dev). Set true to sit it flat in a chat thread |
@@ -158,7 +162,7 @@ No. It changes how the lanes look and calls `onPausedChange`. Your code pauses t
 
 **How do I show one agent handing work to another?**
 
-Set `handoff` with the `from` and `to` lane keys and a short `what`, like "the brief". The light takes about a second and a half to arrive; clear `handoff` after that and the line closes before it goes.
+Set `handoff` with the `from` and `to` lane keys and a short `what`, like "the brief". The light reaches the taker's badge about 1.3 seconds later (Pause all holds it); start the taker's work then, and clear `handoff` when you like: the line closes before it goes.
 
 **Can a lane have more than three steps?**
 
@@ -198,7 +202,8 @@ export interface AgentLane {
   done?: number;
   /** How far the agent is through the step in hand, from 0 to 1. Leave it out and that step fills part way */
   progress?: number;
-  /** What the agent did, shown when the lane is opened. New entries slide in */
+  /** What the agent did, shown when the lane is opened. New entries slide in, and an open lane eases taller to fit them.
+   *  An open lane with nothing logged yet says "No steps yet" */
   log?: { text: string; time?: string }[];
 }
 
@@ -225,7 +230,8 @@ export interface ParallelAgentsProps {
   onPausedChange?: (paused: boolean) => void;
   /** The handoff to show. Set it back to undefined and its line slides away; the stretch of relay line it crossed stays lit */
   handoff?: AgentHandoff;
-  /** Keys of the lanes that are open. Leave it out to let each row toggle itself */
+  /** Keys of the lanes that are open. Leave it out to let each row toggle itself: a click opens that lane's log and closes the
+   *  one that was open, so one lane is open at a time */
   expanded?: string[];
   defaultExpanded?: string[];
   onExpandedChange?: (keys: string[]) => void;
@@ -282,6 +288,16 @@ function Lane({ lane, paused, open, sent, got, ping, onToggle }: { lane: AgentLa
   const status = paused && lane.status === 'working' ? 'paused' : lane.status;
   const tone = hue(lane), steps = lane.steps ?? 3, done = lane.done ?? 0;
   const live = status === 'working' || status === 'paused';
+  // a step logged while the lane is open opens its room as it comes, so the lane grows smoothly (the first takes the place of
+  // "No steps yet", which is as tall)
+  const det = useRef<HTMLDivElement>(null), logged = lane.log?.length ?? 0, seen = useRef(logged), reduce = useReducedMotion();
+  useLayoutEffect(() => {
+    const was = seen.current; seen.current = logged;
+    const d = det.current?.lastElementChild as HTMLElement | null | undefined;
+    if (!open || reduce || logged <= Math.max(was, 1) || !d) return;
+    const cs = getComputedStyle(d), h = d.getBoundingClientRect().height;
+    d.animate([{ height: '0px', paddingTop: '0px', paddingBottom: '0px' }, { height: h + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }, [logged]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={cx('dm-aln-lane', sent && 'dm-sent', got && 'dm-got')} data-s={status} data-lane={lane.key} style={{ '--dm-c': `var(--dm-${tone})`, '--dm-cb': `var(--dm-${tone}-bg)`, '--dm-cm': `var(--dm-aln-${tone},var(--dm-${tone}))` } as CSSProperties}>
       <button type="button" className="dm-aln-row dm-mx-press" aria-expanded={open} onClick={onToggle}>
@@ -299,8 +315,9 @@ function Lane({ lane, paused, open, sent, got, ping, onToggle }: { lane: AgentLa
         <span className="dm-aln-st"><StatusTag status={status} /></span>
       </button>
       <Fold open={open}>
-        <div className="dm-aln-det">
-          {lane.log?.map((l, i) => <div key={i} className="dm-enter"><span>{l.text}</span>{l.time && <span className="dm-muted">{l.time}</span>}</div>)}
+        <div className="dm-aln-det" ref={det}>
+          {lane.log?.length ? lane.log.map((l, i) => <div key={i} className="dm-enter"><span>{l.text}</span>{l.time && <span className="dm-muted">{l.time}</span>}</div>)
+            : <div className="dm-aln-none">No steps yet</div>}
         </div>
       </Fold>
     </div>
@@ -323,6 +340,8 @@ export function ParallelAgents({ lanes, title, seconds, paused, defaultPaused = 
   const [relayed, setRelayed] = useState<string[]>([]);
   const [drawing, setDrawing] = useState<string>();
   const [ping, setPing] = useState<string>();
+  const stroke = useRef<{ an: Animation; left: number; at: number; t: number; arrive: () => void }>(undefined);
+  const pausedRef = useRef(isPaused);
   const handKey = hand ? `${hand.from}>${hand.to}` : '';
   // the line opens first, then the relay line draws itself from the sender's badge down to the taker's, in the gap between
   // them, so nothing passes over a badge
@@ -360,9 +379,19 @@ export function ParallelAgents({ lanes, title, seconds, paused, defaultPaused = 
     const arrive = () => { setRelayed(r => r.includes(key) ? r : [...r, key]); setDrawing(d => d === key ? undefined : d); setPing(to); t2 = window.setTimeout(() => setPing(p => p === to ? undefined : p), 950); };
     if (!pk || reduce) { arrive(); return () => clearTimeout(t2); }
     const an = pk.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 800, easing: 'cubic-bezier(.65,0,.35,1)' });
-    an.finished.then(arrive, () => {});
-    return () => { clearTimeout(t2); };
+    // (its arrival is timed here rather than on the animation's end, which waits on the browser drawing frames; Pause all
+    // holds the stroke and its timer together)
+    stroke.current = { an, left: 800, at: performance.now(), t: 0, arrive: () => { stroke.current = undefined; arrive(); } };
+    const k = stroke.current;
+    if (pausedRef.current) an.pause(); else k.t = window.setTimeout(k.arrive, k.left);
+    return () => { clearTimeout(t2); clearTimeout(k.t); if (stroke.current === k) stroke.current = undefined; };
   }, [drawing]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    pausedRef.current = isPaused;
+    const k = stroke.current; if (!k) return;
+    if (isPaused) { clearTimeout(k.t); k.left = Math.max(0, k.left - (performance.now() - k.at)); k.an.pause(); }
+    else { k.at = performance.now(); k.an.play(); k.t = window.setTimeout(k.arrive, k.left); }
+  }, [isPaused]);
 
   const nameOf = (key: string) => lanes.find(l => l.key === key)?.name ?? key;
   const toneOf = (key: string) => hue(lanes.find(l => l.key === key));
@@ -402,7 +431,7 @@ export function ParallelAgents({ lanes, title, seconds, paused, defaultPaused = 
             )}
             <Lane lane={l} paused={isPaused} open={open.includes(l.key)} ping={ping === l.key}
               sent={relayed.some(k => k.startsWith(l.key + '>'))} got={relayed.some(k => k.endsWith('>' + l.key))}
-              onToggle={() => setOpen(open.includes(l.key) ? open.filter(k => k !== l.key) : [...open, l.key])} />
+              onToggle={() => setOpen(open.includes(l.key) ? open.filter(k => k !== l.key) : [l.key])} />
           </Fragment>
         ))}
         {strokes.map(k => {

@@ -103,6 +103,9 @@
 /* a new row: its space opens, its line draws to it (it stays hidden until then), and it rises in */
 .atr-n:is([data-ph="open"],[data-ph="wait"])>.atr-b{visibility:hidden}
 .atr-n[data-ph="open"]{overflow:hidden}
+/* a branch that folds or opens keeps its rows inside its own height as it moves: the fold's clip reaches out at the sides (for
+   the rows' hover fills) but not below, so a row on its way out never shows under the next branch */
+.atr-kids>*{clip-path:inset(-2px -16px)}
 .atr-n[data-ph="in"]>.atr-b>.atr-r>:is(.atr-av,.atr-w),.atr-n[data-ph="in"]>.atr-b>.atr-ask{animation:atrin .56s var(--dm-atr-ez) backwards}
 @keyframes atrin{from{opacity:0;transform:translateY(8px);filter:blur(3px)}}
 /* a line of text that changes rises into place; a running step's line is loader text, with the highlight sweep every loader

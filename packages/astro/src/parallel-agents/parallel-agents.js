@@ -1,5 +1,5 @@
 // Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync.
-import { $, $$, DM, I, REDUCE, enter, hold, html, iconSwap, swap } from '../core/core.js';
+import { $, $$, DM, I, REDUCE, enter, hold, html, iconSwap, mxT, swap } from '../core/core.js';
 // Pause and Resume: the icon crossfades and the words ease the pill to their width (motion pieces, 26 Nov)
 function alnPause(b, on, word){
   const ic = $('.mx-icon', b), w = $('.aln-pl', b);
@@ -15,10 +15,13 @@ DM.def('parallel-agents', (r, c) => {
     { n:'Reviewer', ic:'eye', t:'pm', wait:'Waiting for the designer', acts:['Checking contrast','Checking copy','Signing off'], log:['Contrast passes AA','Fixed 2 lines of copy','Approved'] }
   ];
   const root = $('.aln', r), rows = $('.aln-rows', r), ct = $('.aln-ct', r), say = $('.aln-say', r), STEPS = L.length * 3;
+  // a lane opens to show its log: what the agent has done so far, with the time of each step, or "No steps yet" before its
+  // first one. One lane is open at a time, so the card stays close to its own height: opening one closes the one before it
+  const unfold = (l, o) => { $('.fold', l.el).classList.toggle('shut', !o); $('.aln-row', l.el).setAttribute('aria-expanded', o); };
   L.forEach(l => {
-    l.el = html(`<div class="aln-lane" data-s="queued" style="--dm-c:var(--dm-${l.t});--dm-cb:var(--dm-${l.t}-bg);--dm-cm:var(--dm-aln-${l.t},var(--dm-${l.t}))"><button class="aln-row mx-press" aria-expanded="false"><span class="aln-av">${I(l.ic)}</span><span class="aln-who"><span class="aln-n">${l.n}</span><span class="aln-a">${l.wait || 'Queued'}</span></span><span class="aln-tr" aria-hidden="true"><i></i><i></i><i></i></span><span class="aln-st"><span class="tag">Queued</span></span></button><div class="fold shut"><div><div class="aln-det"></div></div></div></div>`);
-    rows.appendChild(l.el); const b = $('.aln-row', l.el), f = $('.fold', l.el);
-    b.onclick = () => { const s = f.classList.toggle('shut'); b.setAttribute('aria-expanded', !s); };
+    l.el = html(`<div class="aln-lane" data-s="queued" style="--dm-c:var(--dm-${l.t});--dm-cb:var(--dm-${l.t}-bg);--dm-cm:var(--dm-aln-${l.t},var(--dm-${l.t}))"><button class="aln-row mx-press" aria-expanded="false"><span class="aln-av">${I(l.ic)}</span><span class="aln-who"><span class="aln-n">${l.n}</span><span class="aln-a">${l.wait || 'Queued'}</span></span><span class="aln-tr" aria-hidden="true"><i></i><i></i><i></i></span><span class="aln-st"><span class="tag">Queued</span></span></button><div class="fold shut"><div><div class="aln-det"><div class="aln-none">No steps yet</div></div></div></div></div>`);
+    rows.appendChild(l.el); const f = $('.fold', l.el);
+    $('.aln-row', l.el).onclick = () => { const o = f.classList.contains('shut'); L.forEach(x => { if (x !== l) unfold(x, false); }); unfold(l, o); };
   });
   const TAG = { queued:'<span class="tag">Queued</span>', waiting:`<span class="tag">${I('clock','xs')}Waiting</span>`, working:'<span class="tag aln-tg"><span class="spin"></span>Working</span>', paused:'<span class="tag warn">Paused</span>', done:`<span class="tag ok">${I('check','xs')}Done</span>` };
   const state = (l, s) => { l.el.dataset.s = s; const t = $('.aln-st', l.el); t.innerHTML = TAG[s]; enter(t.firstElementChild); };
@@ -37,19 +40,27 @@ DM.def('parallel-agents', (r, c) => {
   const pb = $('.aln-pause', r);
   // Pause all is the white outlined secondary (owner, 23 Nov); inside Agent harness (Phase II) it keeps its grey one for now
   if (r.closest('.ahx')) pb.classList.replace('line', 'soft');
+  // (a hand-off under way holds too: its light stops where it is and carries on with the agents)
+  const strokes = new Set();
   pb.onclick = () => { paused = !paused; alnPause(pb, paused, 'Pause all'); swap($('.aln-t', r), paused ? 'All agents paused' : '3 agents working');
-    L.forEach(l => { if (l.running){ state(l, paused ? 'paused' : 'working'); $('.aln-a', l.el).classList.toggle('shim', !paused); } }); tell(); };
+    L.forEach(l => { if (l.running){ state(l, paused ? 'paused' : 'working'); $('.aln-a', l.el).classList.toggle('shim', !paused); } });
+    strokes.forEach(a => paused ? a.pause() : a.play()); tell(); };
   c.every(1000, () => { if (!paused && !finished){ secs++; $('.aln-m', r).textContent = clk(); } });
   // time only passes for the agents while they aren't paused; each() hears how far through the wait they are
   const hold = async (ms, each) => { let t = 0; while (t < ms){ await c.wait(100); if (!paused){ t += 100; each && each(t / ms); } } };
+  // (an agent that starts while every agent is paused starts paused)
   async function work(l){
-    l.running = true; l.did = ''; state(l, 'working'); tell();
+    l.running = true; l.did = ''; state(l, paused ? 'paused' : 'working'); tell();
     const bars = $$('.aln-tr i', l.el), det = $('.aln-det', l.el);
     for (let i = 0; i < 3; i++){
-      bars[i].classList.add('run'); act(l, l.acts[i], true);
+      bars[i].classList.add('run'); act(l, l.acts[i], true); if (paused) $('.aln-a', l.el).classList.remove('shim');
       await hold(1500, p => bars[i].style.setProperty('--dm-p', p.toFixed(3)));
       bars[i].classList.replace('run', 'on'); steps++; count(); l.did = l.log[i]; tell();
-      const d = html(`<div><span>${l.log[i]}</span><span class="muted">${secs}s</span></div>`); det.appendChild(d); enter(d);
+      // the step joins the log: the first takes the place of "No steps yet", the next ones open their room as they come, so
+      // an open lane grows smoothly
+      const d = html(`<div><span>${l.log[i]}</span><span class="muted">${secs}s</span></div>`), none = $('.aln-none', det);
+      if (none) none.replaceWith(d); else { det.appendChild(d); if (!REDUCE && !$('.fold', l.el).classList.contains('shut')){ const h = d.getBoundingClientRect().height; d.animate([{ height:'0px', paddingTop:'0px', paddingBottom:'0px' }, { height:h + 'px' }], { duration:mxT(d, '--dm-t', 300), easing:mxT(d, '--dm-ease', 'ease') }); } }
+      enter(d);
     }
     l.running = false; act(l, l.log[2]); state(l, 'done'); tell();
   }
@@ -58,26 +69,33 @@ DM.def('parallel-agents', (r, c) => {
   const links = [];
   const place = k => { const rr = rows.getBoundingClientRect(), a = $('.aln-av', k.from.el).getBoundingClientRect(), b = $('.aln-av', k.to.el).getBoundingClientRect();
     const y0 = a.bottom - rr.top + 4, y1 = b.top - rr.top - 4; k.pk.style.top = y0 + 'px'; k.pk.style.height = Math.max(0, y1 - y0) + 'px'; };
-  const ro = new ResizeObserver(() => links.forEach(place)); ro.observe(rows); c.offs.push(() => ro.disconnect());
-  function carry(from, to){
+  // (placed every frame, not only when the list changes size: one lane closing as another opens moves the badges while the
+  // list keeps its height)
+  c.loop(() => { links.forEach(place); });
+  // the stroke's timing is the run's own (hold), so it holds with Pause all and never waits on the browser drawing frames
+  async function carry(from, to){
     const k = { from, to, pk:html(`<span class="aln-pk" aria-hidden="true" style="--dm-from:var(--dm-aln-${from.t},var(--dm-${from.t}));--dm-to:var(--dm-aln-${to.t},var(--dm-${to.t}))"></span>`) };
     rows.appendChild(k.pk); links.push(k); place(k);
-    const an = REDUCE ? null : k.pk.animate([{ transform:'scaleY(0)' }, { transform:'scaleY(1)' }], { duration:800, easing:'cubic-bezier(.65,0,.35,1)' });
-    return an ? an.finished.catch(() => {}) : Promise.resolve();
+    if (REDUCE) return;
+    const an = k.pk.animate([{ transform:'scaleY(0)' }, { transform:'scaleY(1)' }], { duration:800, easing:'cubic-bezier(.65,0,.35,1)', fill:'backwards' });
+    if (paused) an.pause(); strokes.add(an);
+    await hold(800); strokes.delete(an); try { an.finish(); } catch(e){}
   }
+  // the receiver starts the moment the light reaches its badge; the hand-off's line closes behind it while it works
   async function handoff(from, to, txt){
     const h = html(`<div class="fold shut aln-hf" style="--dm-from:var(--dm-${from.t});--dm-to:var(--dm-${to.t})"><div><div class="aln-hand"><b class="f">${from.n}</b> handed ${txt} to <b class="t">${to.n}</b></div></div></div>`);
     to.el.before(h); void h.offsetWidth; h.classList.remove('shut'); enter($('.aln-hand', h), 80); hand = `${from.n} handed ${txt} to ${to.n}`; hands++; tell();
-    await c.wait(REDUCE ? 0 : 500); await carry(from, to);
+    await hold(REDUCE ? 0 : 500); await carry(from, to);
     from.el.classList.add('sent'); h.classList.add('lit'); to.el.classList.add('got');
     const av = $('.aln-av', to.el); av.classList.add('ping'); c.later(950, () => av.classList.remove('ping'));
-    await c.wait(1300); h.classList.add('shut'); hand = ''; tell(); await c.wait(REDUCE ? 0 : 700); h.remove();
+    (async () => { await hold(1300); h.classList.add('shut'); if (hand === `${from.n} handed ${txt} to ${to.n}`) hand = ''; tell(); await c.wait(REDUCE ? 0 : 700); h.remove(); })().catch(() => {});
   }
   c.run(async () => {
+    // the two agents further down wait from the start, each for the one before it
+    [L[1], L[2]].forEach(l => state(l, 'waiting'));
     await c.wait(600);
-    const r1 = work(L[0]); act(L[1], L[1].wait); state(L[1], 'waiting');
+    const r1 = work(L[0]);
     await r1; await handoff(L[0], L[1], 'the brief');
-    act(L[2], L[2].wait); state(L[2], 'waiting');
     await work(L[1]); await handoff(L[1], L[2], '4 frames');
     await work(L[2]);
     finished = true; root.classList.add('fin'); $('.aln-ic', r).innerHTML = I('ok'); enter($('.aln-ic', r).firstElementChild);
