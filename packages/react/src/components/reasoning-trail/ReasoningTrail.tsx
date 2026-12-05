@@ -135,6 +135,21 @@ export function ReasoningTrail({ running = false, seconds, title, plan, notes, s
     anim.current = a;
   });
 
+  // the view going out fades away over the one coming in (a crossfade), so a switch never shows an empty trail for a frame: a
+  // copy of it, laid where it was, fades in 160ms while the new view's rows come in and the trail eases to its new height
+  const last = useRef<{ tab: ReasoningTrailView; node: HTMLElement | null }>({ tab, node: null });
+  useIsoLayoutEffect(() => {
+    const el = bodyRef.current, was = last.current;
+    last.current = { tab, node: el ? el.cloneNode(true) as HTMLElement : null };
+    if (!el || !was.node || was.tab === tab || !isOpen || reduce || typeof el.animate !== 'function') return;
+    const root = rootRef.current; root?.querySelectorAll('.dm-rtr-was').forEach(x => x.remove());
+    const g = was.node; g.classList.add('dm-rtr-was'); g.inert = true; g.setAttribute('aria-hidden', 'true');
+    g.querySelectorAll('.dm-enter,.dm-just,.dm-next-in').forEach(x => x.classList.remove('dm-enter', 'dm-just', 'dm-next-in'));
+    g.style.top = el.offsetTop + 'px'; el.after(g);
+    const a = g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' });
+    a.finished.then(() => g.remove(), () => g.remove());
+  });
+
   // a row that a new one lands above (a note found later that belongs higher up) glides down to its new place instead of
   // jumping there
   const places = useRef<{ sig: string; at: Map<string, { x: number; y: number }> }>({ sig: '', at: new Map() });

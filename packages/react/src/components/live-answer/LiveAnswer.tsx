@@ -89,8 +89,11 @@ function Turn({ turn, followUps, onFollowUp, onRetry, onRate, onCopy, onSourceCl
   const { state, text = '', thoughts, sources = [] } = turn;
   const done = state === 'done';
   const counted = useSeconds(state === 'thinking' && turn.thoughtFor === undefined);
-  const [thoughtsOpen, setThoughtsOpen] = useState(false);
-  const [listOpen, setListOpen] = useState(false);
+  // the steps and the sources open one at a time (an accordion): opening one closes the other, so a turn never holds both lists
+  const [thoughtsOpen, setThoughtsOpenRaw] = useState(false);
+  const [listOpen, setListOpenRaw] = useState(false);
+  const setThoughtsOpen = (o: boolean) => { setThoughtsOpenRaw(o); if (o) setListOpenRaw(false); };
+  const setListOpen = (o: boolean) => { setListOpenRaw(o); if (o) setThoughtsOpenRaw(false); };
   // hovering a citation or a source previews it, a click pins it until the next click
   const [hover, setHover] = useState<number | null>(null);
   const [pin, setPin] = useState<number | null>(null);

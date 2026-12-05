@@ -716,6 +716,9 @@ th:last-child>.col-rz{display:none}
 .rtr-chev{margin-left:auto;color:var(--muted);transition:transform .4s var(--ease)}
 .rtr-h[aria-expanded="false"] .rtr-chev{transform:rotate(-90deg)}
 .rtr-body{padding:var(--s-1) var(--s-3) 10px}
+/* the view a tab switch leaves fades out over the new one, laid where it was (the foot strip stays above it) */
+.rtr-fold>div,.rtr-ff{position:relative}
+.rtr-was{position:absolute;left:0;right:0;pointer-events:none}
 .rtr-li{position:relative;display:flex;gap:10px;padding:6px 0 6px var(--s-6);font-size:13.5px;color:var(--fg2)}
 .rtr-li .g{position:absolute;left:0;top:7px;width:16px;height:16px;display:grid;place-items:center;color:var(--muted)}
 .rtr-li:not(:last-child)::before{content:"";position:absolute;left:7.5px;top:25px;bottom:-6px;width:1px;background:var(--rail)}
@@ -15410,7 +15413,18 @@ DM.def('reasoning-trail', (r, c) => {
     body._a = body.animate([{ height:from + 'px' }, { height:to + 'px' }], { duration:ms, easing:cs.getPropertyValue('--ease').trim() || 'ease' });
     body._a.onfinish = body._a.oncancel = () => { body.style.overflow = ''; body._a = null; };
   };
-  seg($('.seg2', r), v => { const from = body.offsetHeight; tab = v; paint(true); ease(from); });
+  // the view going out fades away over the one coming in (a crossfade), so a switch never shows an empty trail for a frame:
+  // a copy of it, laid where it was, fades in 160ms while the new view's rows come in and the trail eases to its new height
+  const fade = () => {
+    $$('.rtr-was', rtr).forEach(x => x.remove());
+    if (REDUCE || !open || !body.children.length) return;
+    const g = body.cloneNode(true); g.classList.add('rtr-was'); g.inert = true; g.setAttribute('aria-hidden', 'true');
+    $$('.enter,.just,.next-in', g).forEach(x => x.classList.remove('enter', 'just', 'next-in')); $$('[data-tip]', g).forEach(x => x.removeAttribute('data-tip'));
+    g.style.top = body.offsetTop + 'px'; body.after(g);
+    const a = g.animate([{ opacity:1 }, { opacity:0 }], { duration:160, easing:'ease-out', fill:'forwards' });
+    a.finished.then(() => g.remove(), () => g.remove());
+  };
+  seg($('.seg2', r), v => { if (v === tab) return; const from = body.offsetHeight; fade(); tab = v; paint(true); ease(from); });
   paint(true);
   // what the run has just made comes into the view on screen: new rows and chips come in as a view's do, and a row that a
   // new one lands above glides down to make room
@@ -17678,14 +17692,17 @@ DM.def('live-answer', (r, c) => {
   const steps = ['Read the funnel for the last 30 days','Matched the drop to the interview notes','Checked step 2 in Onboarding.fig'];
   /* each answer streams into its own turn, so follow-ups add to the thread instead of replacing it */
   async function answer(q, turn){
-    if (turn._busy) return; turn._busy = true; turn.innerHTML = '';
+    if (turn._busy) return; turn._busy = true; turn.innerHTML = ''; turn._srcs = null;
     const th = html(`<div class="lva-th"><span class="think on" style="color:var(--fg2)"><i></i><i></i><i></i><i></i></span><span class="shim">Thinking</span></div>`);
     turn.appendChild(th); enter(th);
     await c.wait(1300);
     const tb = html(`<button class="lva-th lva-tb" aria-expanded="false"><span>${steps.length} steps · 2s</span>${I('chev-d','xs')}</button>`);
     const tl = html(`<div class="fold shut lva-tl"><div><ul class="lva-tlist">${steps.map(x => `<li>${x}</li>`).join('')}</ul></div></div>`);
     th.replaceWith(tb); tb.after(tl);
-    tb.onclick = () => { const s = tl.classList.toggle('shut'); tb.setAttribute('aria-expanded', !s); };
+    /* the steps and the sources are both details of how the answer was made, and they open one at a time (an accordion):
+       opening one closes the other, so the turn never holds both lists and stays close to its own height */
+    const steps0 = () => { tl.classList.add('shut'); tb.setAttribute('aria-expanded', false); };
+    tb.onclick = () => { const s = tl.classList.toggle('shut'); tb.setAttribute('aria-expanded', !s); if (!s && turn._srcs) turn._srcs(false); };
     const p = html('<p class="lva-p"></p>'); turn.appendChild(p);
     for (const tok of T[q].split(' ')){
       const m = tok.match(/^\[(\d)\](.*)$/);
@@ -17697,7 +17714,8 @@ DM.def('live-answer', (r, c) => {
     const src = html(`<div class="lva-src"><span class="lva-acts mx-ic"><button class="ib mx-press" aria-label="Copy" data-tip="Copy">${I('copy')}</button><button class="ib mx-press" aria-label="Good answer" data-tip="Good answer">${I('up-thumb')}</button><button class="ib mx-press" aria-label="Bad answer" data-tip="Bad answer">${I('down-thumb')}</button><button class="ib mx-press" aria-label="Try again" data-tip="Try again">${I('refresh')}</button></span><button class="lva-sb" aria-expanded="false"><span class="lva-fav">${S.map(x => `<span class="vivid" style="background-color:${x[2]}">${x[1]}</span>`).join('')}</span>3 sources${I('chev-d','xs')}</button></div>`);
     const ls = html(`<div class="fold shut lva-ls"><div><div class="lva-ll">${S.map(x => `<button class="lva-s" data-n="${x[0]}"><span class="n">${x[0]}</span><span class="t">${x[3]}</span><span class="d">${x[4]}</span>${I('ext','xs')}</button>`).join('')}</div></div></div>`);
     turn.appendChild(src); turn.appendChild(ls); enter(src);
-    const sb = $('.lva-sb', src), open = o => { ls.classList.toggle('shut', !o); sb.setAttribute('aria-expanded', o); };
+    const sb = $('.lva-sb', src), open = o => { ls.classList.toggle('shut', !o); sb.setAttribute('aria-expanded', o); if (o) steps0(); };
+    turn._srcs = open;
     sb.onclick = () => open(ls.classList.contains('shut'));
     /* hover previews a source, a click pins it until the next click */
     let pin = '';
@@ -28990,6 +29008,11 @@ DM.def('web-search', (r, c) => {
     await c.wait(400); setOpen(false);
     const A = 'Stripe caps metered usage at 100 million events a month for each meter [1]. Metronome and Orb both take events in bulk with no monthly cap [2]. At your volume Stripe still fits, with room to grow.'.split(' ');
     for (let i = 1; i <= A.length; i++){ ans.innerHTML = A.slice(0, i).join(' ').replace(/\[(\d)\]/g, (m, k) => `<button class="wsx-cite" data-n="${k}" aria-label="Source ${k}: ${$('.t', pages[k].li).textContent}, ${pages[k].d}" data-tip="${$('.t', pages[k].li).textContent} · ${pages[k].d}">${k}</button>`); await c.wait(50); }
+    // the agent's work ends here; what is left of the demo is the story, the person's own clicks (opening the trail and a
+    // search, pointing at a citation). Those hold under a resting mouse like any demo's: as an agent at work (DM.PLAYS) the
+    // card never held, so the story opened the trail under a visitor who was reading the citations, and their own click on
+    // the header then closed it again, which read as a first click that did nothing
+    if (r === c.st){ if (r.matches(':hover')) c.held = true; c.on(r, 'pointerenter', e => { if (e.pointerType === 'mouse') c.held = true; }); }
 
   });
   // a citation lights the page it came from (and the query that found it), and its site's mark
