@@ -17069,7 +17069,11 @@ DM.def('toast-stack', (r, c) => {
     k.cd.onfinish = () => { k.cd = null; dismiss(k, 'timeout'); }; };
   c.offs.push(() => cards.forEach(k => k.cd && k.cd.cancel()));
 
-  /* a new card comes in at the front: it rises out of a short blur as the cards it covers step back and lose their words */
+  /* a new card comes in at the front: the cards it covers make room first (fanned out, they move up out of its place; stacked,
+     the front one steps back and loses its words), then it rises into the gap out of a short blur, so it never covers a
+     neighbour or shows one through itself half-faded */
+  const clear = (k, prev) => { const kb = k.el.getBoundingClientRect(), pb = prev.el.getBoundingClientRect();
+    return fanned() ? pb.bottom <= kb.top + .5 : +getComputedStyle(prev.inner).opacity <= .05; };
   const push = (d, job) => {
     const k = make(job); k.fresh = true; stack.appendChild(k.el); cards.push(k);
     set(k, d);
@@ -17077,7 +17081,11 @@ DM.def('toast-stack', (r, c) => {
     const ro = new ResizeObserver(() => { const h = k.inner.offsetHeight; if (h && h !== k.h && !k.gone){ k.h = h; layout(); } }); ro.observe(k.inner); c.offs.push(() => ro.disconnect()); k.ro = ro;
     while (cards.length > MAX) dismiss(cards[0], 'drop');
     layout();
-    requestAnimationFrame(() => requestAnimationFrame(() => { if (c.dead || k.gone) return; k.fresh = false; k.el.classList.remove('tsk-new'); layout(); }));
+    const prev = cards[cards.length - 2], t0 = performance.now(), cap = motion().tin * 1.4 + 120;
+    const rise = () => { if (c.dead || k.gone) return;
+      if (prev && !prev.gone && !REDUCE && performance.now() - t0 < cap && !clear(k, prev)) return requestAnimationFrame(rise);
+      k.fresh = false; k.el.classList.remove('tsk-new'); layout(); };
+    requestAnimationFrame(() => requestAnimationFrame(rise));
     return k;
   };
   /* a card goes: Close, its countdown or Escape fade it 8px down while the others close the gap; a swipe has carried it off */
@@ -17085,13 +17093,12 @@ DM.def('toast-stack', (r, c) => {
     if (k.gone) return; k.gone = true; countdown(k, 0); k.ro && k.ro.disconnect();
     const had = k.el.contains(document.activeElement);
     if (hover && how !== 'drop') linger = stack.getBoundingClientRect();
-    cards = cards.filter(x => x !== k); k.el.inert = true; k.el.classList.add('tsk-out');
+    // it goes under the cards closing the gap, and its words are gone before they reach it, so no two cards ever show through
+    // each other half-faded (a swiped one too, as it slides off)
+    cards = cards.filter(x => x !== k); k.el.inert = true; k.el.classList.add('tsk-out'); k.el.style.zIndex = 0;
     const end = () => k.el.remove();
     if (how === 'swipe') c.later(motion().t, end);
     else { const from = getComputedStyle(k.el).transform, t0 = from === 'none' ? '' : from, o = getComputedStyle(k.el).opacity;
-      // it goes under the cards closing the gap, and its words are gone before they reach it, so no two cards ever show through
-      // each other half-faded
-      k.el.style.zIndex = 0;
       const a = k.el.animate(REDUCE ? [{ opacity:o }, { opacity:0 }] : [{ transform:t0 || 'none', opacity:o }, { opacity:0, offset:.5 }, { transform:t0 + ' translateY(8px) scale(.98)', opacity:0 }], { duration:motion().tin, easing:motion().ease, fill:'forwards' });
       a.finished.then(end, end); }
     layout();
@@ -17164,7 +17171,9 @@ DM.def('toast-stack', (r, c) => {
   const news = (d = POOL[sent++ % POOL.length]) => { let k;
     const acts = d.acts && d.acts.map(([v, t]) => [v, t, () => t === 'Raise cap' ? set(k, { status:'success', title:'Cap raised to 3,000', desc:'1,600 of 3,000 credits', time:6000 }) : dismiss(k)]);
     k = push({ ...d, acts }); return k; };
-  c.on(addB, 'click', () => news());
+  // a new card can push the oldest one out of the fan, so the stack may get shorter and Send notification move out from under
+  // the pointer: the stack stays open until the pointer leaves the room the stack and the button took when it was pressed
+  c.on(addB, 'click', () => { if (hover){ const b = stack.getBoundingClientRect(), a = addB.getBoundingClientRect(); linger = { left:Math.min(b.left, a.left), right:Math.max(b.right, a.right), top:b.top, bottom:a.bottom }; } news(); });
 
   /* the demo: a job starts, a success and a problem arrive; the pointer opens the stack, fixes the problem, swipes the success
      away, and leaves the stack to fold back */

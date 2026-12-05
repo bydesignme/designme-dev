@@ -57,11 +57,24 @@ export function ToastStack({ toasts, onDismiss, expanded, max = 6, className }: 
   const [heights, setHeights] = useState<Record<string, number>>({});
   const hs = front.map(t => heights[t.id] ?? 0);
 
-  // a new card waits two frames below its place, so its rise to it eases; the cards it covers step back as it comes
+  // a new card waits below its place, unseen, while the cards it covers make room (fanned out, they move up out of its place;
+  // stacked, the front one steps back and loses its words); then it rises into the gap, so it never covers a neighbour or
+  // shows one through itself half-faded
   const [placed, setPlaced] = useState<Set<ToastData['id']>>(() => new Set());
+  const fanNow = useRef(fan); fanNow.current = fan;
   useEffect(() => {
     const fresh = live.filter(t => !placed.has(t.id)).map(t => t.id); if (!fresh.length) return;
-    let raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => setPlaced(p => new Set([...p, ...fresh]))); });
+    const t0 = performance.now(), still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clear = () => {
+      const el = root.current, cards = el ? [...el.querySelectorAll<HTMLElement>(':scope>.dm-tst-t:not(.dm-tsk-out)')] : [];
+      const k = cards.filter(c => c.classList.contains('dm-tsk-new')).pop(), prev = cards.filter(c => !c.classList.contains('dm-tsk-new')).pop();
+      if (!k || !prev) return true;
+      if (fanNow.current) return prev.getBoundingClientRect().bottom <= k.getBoundingClientRect().top + .5;
+      const inner = prev.firstElementChild; return !inner || +getComputedStyle(inner).opacity <= .05;
+    };
+    let raf = 0;
+    const rise = () => { if (!still && performance.now() - t0 < 640 && !clear()) { raf = requestAnimationFrame(rise); return; } setPlaced(p => new Set([...p, ...fresh])); };
+    raf = requestAnimationFrame(() => { raf = requestAnimationFrame(rise); });
     return () => cancelAnimationFrame(raf);
   }, [ids]); // eslint-disable-line react-hooks/exhaustive-deps
 
