@@ -72,7 +72,9 @@ const S_OF: Record<AgentNodeStatus, string> = { queued: 'queued', running: 'run'
 const WORD: Record<AgentNodeStatus, string> = { queued: 'queued', running: 'running', waiting: 'needs you', done: 'done', failed: 'failed' };
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const toks = (v: number) => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(Math.round(v));
-const sum = (n: AgentNode): number => (n.cost ?? 0) + (n.children ?? []).reduce((a, k) => a + sum(k), 0);
+// a total adds each node's own cost after `r` rounds it, so with the default dollars-and-cents format a branch, the header and
+// the footer's split always agree with the rows they sum
+const sumBy = (n: AgentNode, r: (v: number) => number): number => r(n.cost ?? 0) + (n.children ?? []).reduce((a, k) => a + sumBy(k, r), 0);
 const sumTok = (n: AgentNode): number => (n.tokens ?? 0) + (n.children ?? []).reduce((a, k) => a + sumTok(k), 0);
 const walk = (n: AgentNode, lv: number, parent: AgentNode | undefined, out: Flat[]) => { out.push({ n, lv, parent }); n.children?.forEach(k => walk(k, lv + 1, n, out)); return out; };
 const kinds = (k: number, lv: number) => `${k} ${lv ? (k === 1 ? 'step' : 'steps') : (k === 1 ? 'agent' : 'agents')}`;
@@ -240,7 +242,9 @@ export function DelegationTree({ root, title, status, seconds, collapsed, defaul
   const finished = root.status === 'done';
   const counted = useSeconds(seconds === undefined && !finished);
   const secs = seconds ?? counted;
-  const money = formatCost ?? ((v: number) => '$' + v.toFixed(2));
+  const ct = formatCost ? (v: number) => v : (v: number) => Math.round(v * 100) / 100;
+  const money = formatCost ?? ((v: number) => '$' + ct(v).toFixed(2));
+  const sum = (n: AgentNode) => sumBy(n, ct);
 
   const all = walk(root, 0, undefined, []);
   const byId = (id?: string | null) => all.find(x => x.n.id === id);
@@ -320,10 +324,10 @@ export function DelegationTree({ root, title, status, seconds, collapsed, defaul
   const line = status ?? (finished ? 'Done' : waiting ? 'Needs you' : failed && !running ? `${failed} failed` : running ? `${running} running` : all.some(x => x.lv && x.n.status === 'done') ? 'Wrapping up' : 'Starting');
   const runState = finished ? 'done' : waiting ? 'wait' : failed && !running ? 'fail' : 'run';
   const picked = byId(sel) ?? all[0], pk = picked.n.children?.length ?? 0;
-  const split = pk ? ` · its own ${money(picked.n.cost ?? 0)} · ${kinds(pk, picked.lv)} ${money(sum(picked.n) - (picked.n.cost ?? 0))}` : ` · ${money(picked.n.cost ?? 0)}`;
+  const split = pk ? ` · its own ${money(picked.n.cost ?? 0)} · ${kinds(pk, picked.lv)} ${money(sum(picked.n) - ct(picked.n.cost ?? 0))}` : ` · ${money(picked.n.cost ?? 0)}`;
 
   const node = (n: AgentNode, lv: number): ReactNode => {
-    const k = n.children?.length ?? 0, v = k ? sum(n) : (n.cost ?? 0), s = S_OF[n.status], m = lv ? s : s === 'fail' ? 'fail' : 'src', t = own(n);
+    const k = n.children?.length ?? 0, v = k ? sum(n) : (n.cost ?? 0), s = S_OF[n.status], m = lv ? s : s === 'fail' || s === 'done' ? s : 'src', t = own(n);
     const who = n.app ? <span className="dm-atr-av dm-app" aria-hidden="true"><Brand name={n.app} /></span>
       : <span className={cx('dm-atr-av', !n.color && lv > 0 && 'dm-app')} aria-hidden="true" style={n.color ? { '--dm-a': n.color, '--dm-ai': avatarInk(n.color) ?? '#fff' } as CSSProperties : undefined}><Icon name={n.icon ?? (lv ? 'cpu' : 'spark')} size="xs" /></span>;
     const cost = <span className="dm-atr-c">{n.status === 'queued' && !v ? '' : money(v)}</span>;
@@ -344,7 +348,7 @@ export function DelegationTree({ root, title, status, seconds, collapsed, defaul
               <span className="dm-atr-tx"><span className="dm-atr-nm">{n.name}</span>{k > 0 && <span className="dm-atr-tg dm-mx-press" aria-hidden="true"><Icon name="chev-d" size="xs" /></span>}<span className="dm-atr-sub">{n.task}</span></span>
               <span className="dm-atr-q dm-num">
                 {t >= 1 && <span className="dm-atr-sec"><span>{Math.floor(t)}s</span><span aria-hidden="true"> ·</span></span>}
-                {k ? <Tip label={`Its own ${money(n.cost ?? 0)}, ${kinds(k, lv)} ${money(v - (n.cost ?? 0))}`}>{cost}</Tip> : cost}
+                {k ? <Tip label={`Its own ${money(n.cost ?? 0)}, ${kinds(k, lv)} ${money(v - ct(n.cost ?? 0))}`}>{cost}</Tip> : cost}
               </span>
             </span>
           </div>

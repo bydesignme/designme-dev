@@ -42,13 +42,17 @@ export default function ParallelAgentsDemo() {
       }
       set(p.key, { status: 'done', activity: p.log[2] });
     };
-    // the line opens, the light runs down to the next badge (about 1.5s), then the line closes
-    const hand = async (from: string, to: string, what: string) => { setHandoff({ from, to, what }); await wait(2750); setHandoff(undefined); await wait(700); };
+    // the line opens and the light runs down to the next badge (1.3s, held by Pause all as the agents are); the taker starts
+    // the moment it arrives, and the line closes behind it while it works
+    const hand = async (from: string, to: string, what: string) => {
+      setHandoff({ from, to, what }); await hold(1300);
+      void hold(1300).then(() => setHandoff(h => h && h.from === from && h.to === to ? undefined : h));
+    };
 
+    // the two agents further down wait from the start, each for the one before it
+    set('designer', { status: 'waiting' }); set('reviewer', { status: 'waiting' });
     await wait(600);
-    const first = work(PLAN[0]); set('designer', { status: 'waiting' });
-    await first; await hand('researcher', 'designer', 'the brief');
-    set('reviewer', { status: 'waiting' });
+    await work(PLAN[0]); await hand('researcher', 'designer', 'the brief');
     await work(PLAN[1]); await hand('designer', 'reviewer', '4 frames');
     await work(PLAN[2]);
     setFinished(true);

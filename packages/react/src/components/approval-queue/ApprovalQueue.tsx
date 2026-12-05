@@ -1,9 +1,9 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cx';
-import { useIsoLayoutEffect, useReducedMotion, useSeconds } from '../../lib/hooks';
+import { useControllable, useIsoLayoutEffect, useReducedMotion, useSeconds } from '../../lib/hooks';
 import { Icon } from '../../lib/icons';
-import { avatarInk, enter, Spin, Swap, Tip, useGrow } from '../../lib/motion';
+import { avatarInk, enter, Fold, Spin, Swap, Tip, useGrow } from '../../lib/motion';
 import { useHoverGlide } from '../../lib/glide';
 import '../../designme.css';
 import './approval-queue.css';
@@ -29,6 +29,9 @@ export interface InboxRun {
   seconds?: number;
   /** When a finished run ended, like "12m ago" */
   ended?: string;
+  /** One more line, shown under the run's words when it is opened: what approving does, why it failed, where it is working
+   *  or what it made. A run without it doesn't open */
+  more?: string;
 }
 
 export interface ApprovalQueueProps {
@@ -39,6 +42,11 @@ export interface ApprovalQueueProps {
   onRetry?: (id: string) => void;
   /** Defaults to "Inbox". Each group shows its own count, so the head has only its mark and title */
   title?: string;
+  /** The id of the open run, or null for none. Leave it out to let a click on a run open its `more` line and close the run
+   *  that was open, so one run is open at a time */
+  open?: string | null;
+  defaultOpen?: string | null;
+  onOpenChange?: (id: string | null) => void;
   className?: string;
 }
 
@@ -46,14 +54,16 @@ const GROUPS: [InboxGroup, string][] = [['needs', 'Needs you'], ['running', 'Run
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 /** Every agent run in one list, grouped as Needs you, Running and Done, with live clocks on the running ones. Approve
-    starts a run that waits for you and Retry tries a failed one again; a run that changes group glides to its place. */
-export function ApprovalQueue({ runs, onApprove, onRetry, title = 'Inbox', className }: ApprovalQueueProps) {
+    starts a run that waits for you and Retry tries a failed one again; a run that changes group glides to its place. A click
+    on a run opens one more line under it. */
+export function ApprovalQueue({ runs, onApprove, onRetry, title = 'Inbox', open, defaultOpen = null, onOpenChange, className }: ApprovalQueueProps) {
   const reduce = useReducedMotion();
+  const [opened, setOpened] = useControllable<string | null>(open, defaultOpen, onOpenChange);
   const list = useRef<HTMLDivElement>(null);
   // the inbox grows and shrinks with its rows, eased (as grow() on the site)
   const [root, inner] = useGrow();
-  // Studio's one hover: a highlight that glides from run to run; a run on its way to another group keeps its own fill
-  useHoverGlide(root, '.dm-aib-i', { keep: '.dm-mv' });
+  // the one hover: a highlight that glides from run to run; a run on its way to another group, and the open run, keep their own fill
+  useHoverGlide(root, '.dm-aib-i', { keep: '.dm-mv,.dm-open' });
   // what changes after the first render plays its entrance; what is there from the start just appears
   const ready = useRef(false);
   useEffect(() => { ready.current = true; }, []);
@@ -89,7 +99,7 @@ export function ApprovalQueue({ runs, onApprove, onRetry, title = 'Inbox', class
   }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div data-dm="" ref={root} className={cx('dm-aib dm-panel dm-growing dm-mx-grow', className)}>
+    <div data-dm="" ref={root} className={cx('dm-aib dm-panel dm-growing dm-mx-grow dm-mx-glide', className)}>
       <div ref={inner} className="dm-grow">
       <div className="dm-aib-h">
         {/* the head has a neutral mark in a tile, the column the agents' marks sit in; each group carries its own count */}
@@ -108,14 +118,19 @@ export function ApprovalQueue({ runs, onApprove, onRetry, title = 'Inbox', class
                 {rows.map(r => {
                   const col = r.color ?? 'var(--dm-accent)', fail = g === 'needs' && !!r.failed;
                   const detail = g === 'done' ? r.agent : r.detail ?? '';
+                  const isOpen = opened === r.id && !!r.more, toggle = () => { if (r.more) setOpened(isOpen ? null : r.id); };
                   return (
-                    <div key={r.id} data-k={r.id} className={cx('dm-aib-i', fail && 'dm-fail')} role="listitem">
+                    <div key={r.id} data-k={r.id} className={cx('dm-aib-i', fail && 'dm-fail', isOpen && 'dm-open')} role="listitem"
+                      onClick={e => { if (!(e.target as HTMLElement).closest('button')) toggle(); }}>
                       <span className="dm-aib-av" style={{ background: col, color: avatarInk(col) ?? (r.color ? '#fff' : 'var(--dm-on-accent)') }} aria-hidden="true">{r.agent.charAt(0)}</span>
-                      <span className="dm-aib-t">
+                      <span className="dm-aib-t" role={r.more ? 'button' : undefined} tabIndex={r.more ? 0 : undefined} aria-expanded={r.more ? isOpen : undefined} aria-controls={r.more ? `dm-aib-d-${r.id}` : undefined}
+                        onKeyDown={e => { if (r.more && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } }}>
                         <b>{r.title}</b>
-                        {fail && r.why ? <Tip label={r.why}><span><Swap>{detail}</Swap></span></Tip> : <Swap>{detail}</Swap>}
+                        {/* (the open run says in its line what the tooltip says, so the tooltip rests while it is open) */}
+                        {fail && r.why && !isOpen ? <Tip label={r.why}><span><Swap>{detail}</Swap></span></Tip> : <Swap>{detail}</Swap>}
                       </span>
                       <Right key={g + (fail ? '!' : '')} run={r} group={g} fail={fail} secs={g === 'running' ? secs(r) : 0} fresh={ready.current} onApprove={onApprove} onRetry={onRetry} />
+                      {r.more && <Fold open={isOpen} className="dm-aib-d"><p id={`dm-aib-d-${r.id}`}><Swap>{r.more}</Swap></p></Fold>}
                     </div>
                   );
                 })}

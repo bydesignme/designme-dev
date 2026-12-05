@@ -12,8 +12,8 @@
     "The `activity` line crossfades when it changes. The track is cut into `steps` (3 by default). The step after `done` fills as `progress` goes from 0 to 1, with a light running along it; without `progress` it fills part way.",
     "Setting `handoff` to `{ from, to, what }` opens a line above the receiving lane and sends a light down the relay line from the sender's badge to the receiver's, which rings once. Set it back to undefined and the line slides away; the stretch the light crossed stays lit.",
     "The header reads \"3 agents working\", \"All agents paused\" or \"All 3 agents finished\" unless you pass `title`, with a m:ss clock that counts while agents work and, wider than a phone, how many steps of all the lanes are done.",
-    "Clicking a lane opens its `log`, with an optional time for each entry. Open lanes can be controlled with `expanded` and `onExpandedChange`.",
-    "`onPausedChange` adds a Pause all / Resume button that turns working lanes into Paused and stops the clock. It disappears once every lane is done."
+    "Clicking a lane opens its `log`, with an optional time for each entry, and closes the lane that was open, so one log shows at a time; a lane with nothing logged yet says \"No steps yet\". A step logged while its lane is open eases the lane taller. Open lanes can be controlled with `expanded` and `onExpandedChange`, which can open several at once.",
+    "`onPausedChange` adds a Pause all / Resume button that turns working lanes into Paused, stops the clock and holds a hand-off's light where it is. It disappears once every lane is done."
   ],
   "a11y": [
     "Each lane row is a button with `aria-expanded` for its log.",
@@ -28,7 +28,7 @@
     },
     {
       "q": "How do I show one agent handing work to another?",
-      "a": "Set `handoff` with the `from` and `to` lane keys and a short `what`, like \"the brief\". The light takes about a second and a half to arrive; clear `handoff` after that and the line closes before it goes."
+      "a": "Set `handoff` with the `from` and `to` lane keys and a short `what`, like \"the brief\". The light reaches the taker's badge about 1.3 seconds later (Pause all holds it); start the taker's work then, and clear `handoff` when you like: the line closes before it goes."
     },
     {
       "q": "Can a lane have more than three steps?",

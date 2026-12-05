@@ -10,7 +10,7 @@
     "`root` is the orchestrator. Each node has an `id`, a `name`, a `task` (what it is on now, shown after its name), a `status` of `queued`, `running`, `waiting`, `done` or `failed`, and `children`.",
     "An agent's avatar is a solid tile in its `color` (one of the avatar colours, like `var(--dm-av-l)`, with its own ink) and its `icon`; the root's tile is ink. A step shows the `app` it works in (Figma, Slack and the other shared logos) or its `icon` on a plain tile. The lines never take these colours.",
     "In Studio's dark mode the colour of a run in progress (its spinner, the waiting ring, the root's disc and the lines and band that follow the run) is white, as every Studio loader is; elsewhere it is the accent.",
-    "Each row starts with a small mark: a ring while queued, a spinner while running, a ring with a dot in the accent while waiting, and a filled disc with a tick or a cross once done or failed. The root's mark is the accent disc where the run starts. A new tick or cross draws itself.",
+    "Each row starts with a small mark: a ring while queued, a spinner while running, a ring with a dot in the accent while waiting, and a filled disc with a tick or a cross once done or failed. The root's mark is the accent disc where the run starts, and turns to a tick or a cross once the whole run is done or failed. A new tick or cross draws itself.",
     "A parent's line runs down from its mark and each child branches off it. Soft rounds each corner and Blueprint cuts it at 45 degrees. A line is the accent tint once its step has started, grey while it is queued, and red only for a failed step. Lines are drawn on every animation frame from where the marks are, so they meet each mark's edge and follow rows as they move.",
     "A node added to `root` after the first render opens its space, its parent's line draws down to it and its branch out to its mark, and then its row rises in. New rows arrive one at a time.",
     "One band per agent eases along its route from the root down to the step that agent is running, once that whole route is drawn, fading in as it leaves and out as it arrives.",
@@ -35,7 +35,7 @@
   "faq": [
     {
       "q": "Does it keep track of costs?",
-      "a": "No. Give each node the `cost` and `tokens` it spent on its own and the tree adds up the branches. Update them as your run reports them and the totals follow."
+      "a": "No. Give each node the `cost` and `tokens` it spent on its own and the tree adds up the branches. Update them as your run reports them and the totals follow. With the default format each cost is rounded to the cent before it is added, so a branch, the header and the line under the tree always agree with the rows they sum."
     },
     {
       "q": "How do I show agents joining the run?",
