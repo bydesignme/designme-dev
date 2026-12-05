@@ -1803,24 +1803,38 @@ DM.def('trace-view', (r, c) => {
   }
   // a span's details: what went in, what came out, how long it took and what it used
   function open(x){
+    const was = sel;
     if (sel) sel.el.setAttribute('aria-expanded', 'false');
     sel = x; dt.classList.toggle('shut', !x); dt.inert = !x; rows.classList.toggle('sel', !!x);
     if (!x) return;
     x.el.setAttribute('aria-expanded', 'true');
     const [kind, icon, col] = K[x.k];
-    dc.innerHTML = `<div class="trv-dh"><span class="trv-k" style="--k:${col}">${I(icon,'xs')}</span><b>${x.n}</b>${x.slow ? '<span class="tag warn">slow</span>' : ''}<button class="ib trv-x mx-press" aria-label="Close details" data-tip="Close">${I('x')}</button></div>
+    // another span picked while the details are open: the same details change in place. Its mark crossfades (iconSwap), its
+    // words crossfade (swap), the slow tag comes or goes, and the bar glides to where the new span sat in the run
+    if (was && $('.trv-dh', dc)){
+      const mk = $('.trv-dh>.trv-k', dc), nm = $('.trv-dh b', dc), tg = $('.trv-dh .tag', dc), q = s => $(s, dc);
+      mk.style.setProperty('--k', col); iconSwap(mk, () => { mk.innerHTML = I(icon,'xs'); }, { inner:true });
+      swap(nm, x.n);
+      if (x.slow && !tg){ const t = html('<span class="tag warn">slow</span>'); nm.after(t); enter(t); } else if (!x.slow && tg) tg.remove();
+      q('.trv-pos').style.setProperty('--k', col); q('.trv-pos i').style.left = (x.s / SPAN * 100) + '%';
+      swap(q('.trv-kd'), kind); swap(q('.trv-st0'), sec(x.s)); swap(q('.trv-in'), x.in);
+      fill(true);
+      return;
+    }
+    dc.innerHTML = `<div class="trv-dh"><span class="trv-k mx-ic" style="--k:${col}">${I(icon,'xs')}</span><b>${x.n}</b>${x.slow ? '<span class="tag warn">slow</span>' : ''}<button class="ib trv-x mx-press" aria-label="Close details" data-tip="Close">${I('x')}</button></div>
       <div class="trv-pos" aria-hidden="true" style="--k:${col}"><i style="left:${x.s / SPAN * 100}%"></i></div>
-      <div class="trv-kv"><div><span>Kind</span><b>${kind}</b></div><div><span>Starts at</span><b class="num">${sec(x.s)}</b></div><div><span>Latency</span><b class="num trv-lt"></b></div><div><span>Tokens</span><b class="num trv-tn"></b></div></div>
-      <div class="trv-io"><span>Input</span><code>${x.in}</code><span>Output</span><code class="out"></code></div>`;
+      <div class="trv-kv"><div><span>Kind</span><b class="trv-kd">${kind}</b></div><div><span>Starts at</span><b class="num trv-st0">${sec(x.s)}</b></div><div><span>Latency</span><b class="num trv-lt"></b></div><div><span>Tokens</span><b class="num trv-tn"></b></div></div>
+      <div class="trv-io"><span>Input</span><code><span class="trv-in">${x.in}</span></code><span>Output</span><code><span class="trv-out"></span></code></div>`;
     // closing hands focus back to the span, if it was inside the details
     $('.trv-x', dc).onclick = () => { const el = sel.el, back = dc.contains(document.activeElement); open(null); if (back) el.focus({ preventScroll:true }); };
     // (its parts settle one after another as it opens: .mx-rows on the card, motion pieces)
     fill();
   }
-  function fill(){
-    const x = sel, done = T >= x.s + x.d;
-    $('.trv-lt', dc).textContent = sec(took(x)); $('.trv-tn', dc).textContent = Math.round(used(x)).toLocaleString('en-US'); $('.trv-pos i', dc).style.width = (took(x) / SPAN * 100) + '%';
-    const o = $('.out', dc), t = done ? x.out : 'Running…'; if (o.textContent !== t) o.textContent = t;
+  // (a, when another span is picked: its numbers crossfade; while the run streams they tick over at once)
+  function fill(a){
+    const x = sel, done = T >= x.s + x.d, put = (el, t) => { if (a) swap(el, t); else if (!el._sw && el.textContent !== t) el.textContent = t; };
+    put($('.trv-lt', dc), sec(took(x))); put($('.trv-tn', dc), Math.round(used(x)).toLocaleString('en-US')); $('.trv-pos i', dc).style.width = (took(x) / SPAN * 100) + '%';
+    put($('.trv-out', dc), done ? x.out : 'Running…');
   }
   // the arrow keys move between spans, and Escape shuts the details
   c.on(r, 'keydown', e => {
@@ -2188,14 +2202,17 @@ DM.def('live-answer', (r, c) => {
   const steps = ['Read the funnel for the last 30 days','Matched the drop to the interview notes','Checked step 2 in Onboarding.fig'];
   /* each answer streams into its own turn, so follow-ups add to the thread instead of replacing it */
   async function answer(q, turn){
-    if (turn._busy) return; turn._busy = true; turn.innerHTML = '';
+    if (turn._busy) return; turn._busy = true; turn.innerHTML = ''; turn._srcs = null;
     const th = html(`<div class="lva-th"><span class="think on" style="color:var(--fg2)"><i></i><i></i><i></i><i></i></span><span class="shim">Thinking</span></div>`);
     turn.appendChild(th); enter(th);
     await c.wait(1300);
     const tb = html(`<button class="lva-th lva-tb" aria-expanded="false"><span>${steps.length} steps · 2s</span>${I('chev-d','xs')}</button>`);
     const tl = html(`<div class="fold shut lva-tl"><div><ul class="lva-tlist">${steps.map(x => `<li>${x}</li>`).join('')}</ul></div></div>`);
     th.replaceWith(tb); tb.after(tl);
-    tb.onclick = () => { const s = tl.classList.toggle('shut'); tb.setAttribute('aria-expanded', !s); };
+    /* the steps and the sources are both details of how the answer was made, and they open one at a time (an accordion):
+       opening one closes the other, so the turn never holds both lists and stays close to its own height */
+    const steps0 = () => { tl.classList.add('shut'); tb.setAttribute('aria-expanded', false); };
+    tb.onclick = () => { const s = tl.classList.toggle('shut'); tb.setAttribute('aria-expanded', !s); if (!s && turn._srcs) turn._srcs(false); };
     const p = html('<p class="lva-p"></p>'); turn.appendChild(p);
     for (const tok of T[q].split(' ')){
       const m = tok.match(/^\[(\d)\](.*)$/);
@@ -2207,7 +2224,8 @@ DM.def('live-answer', (r, c) => {
     const src = html(`<div class="lva-src"><span class="lva-acts mx-ic"><button class="ib mx-press" aria-label="Copy" data-tip="Copy">${I('copy')}</button><button class="ib mx-press" aria-label="Good answer" data-tip="Good answer">${I('up-thumb')}</button><button class="ib mx-press" aria-label="Bad answer" data-tip="Bad answer">${I('down-thumb')}</button><button class="ib mx-press" aria-label="Try again" data-tip="Try again">${I('refresh')}</button></span><button class="lva-sb" aria-expanded="false"><span class="lva-fav">${S.map(x => `<span class="vivid" style="background-color:${x[2]}">${x[1]}</span>`).join('')}</span>3 sources${I('chev-d','xs')}</button></div>`);
     const ls = html(`<div class="fold shut lva-ls"><div><div class="lva-ll">${S.map(x => `<button class="lva-s" data-n="${x[0]}"><span class="n">${x[0]}</span><span class="t">${x[3]}</span><span class="d">${x[4]}</span>${I('ext','xs')}</button>`).join('')}</div></div></div>`);
     turn.appendChild(src); turn.appendChild(ls); enter(src);
-    const sb = $('.lva-sb', src), open = o => { ls.classList.toggle('shut', !o); sb.setAttribute('aria-expanded', o); };
+    const sb = $('.lva-sb', src), open = o => { ls.classList.toggle('shut', !o); sb.setAttribute('aria-expanded', o); if (o) steps0(); };
+    turn._srcs = open;
     sb.onclick = () => open(ls.classList.contains('shut'));
     /* hover previews a source, a click pins it until the next click */
     let pin = '';
@@ -3035,7 +3053,7 @@ DM.def('permission-gate', (r, c) => {
   });
 });
 /* ---------- the sections' components, loaded the first time a section comes near (DEF_PARTS in build.js) ---------- */
-const PARTS = {"files":{"s-status":"/assets/v2-status.608e50a224.js","s-product":"/assets/v2-product.090ba87bb1.js","s-review":"/assets/v2-review.bd3677d9e4.js","s-data":"/assets/v2-data.2c5202934c.js","s-workspace":"/assets/v2-workspace.e6ea3e382d.js","s-charts":"/assets/v2-charts.32f31682dc.js","s-dates":"/assets/v2-dates.947f7c8d28.js","s-forms":"/assets/v2-forms.7a893a9bfd.js","s-collab":"/assets/v2-collab.13eec0ac32.js"},"of":{"status-pill":"s-status","step-loader":"s-status","thinking-states":"s-status","reasoning-trail":"s-status","thinking":"s-status","context-meter":"s-status","toast":"s-status","toast-stack":"s-status","set-limit":"s-product","agent-run-timeline":"s-status","decision-prompt":"s-review","plan-review":"s-review","inline-text-diff":"s-review","source-stack":"s-data","terminal-stream":"s-data","citation-hover":"s-data","command-palette":"s-workspace","file-explorer":"s-workspace","tool-rail":"s-workspace","zoom-bar":"s-workspace","action-cards":"s-review","run-drawer":"s-workspace","team-memory":"s-workspace","tool-connections":"s-workspace","knowledge-sources":"s-workspace","recurring-jobs":"s-workspace","line-chart":"s-charts","health-score":"s-charts","stat-cards":"s-charts","date-picker":"s-dates","segmented-control":"s-dates","event-calendar":"s-dates","meeting-card":"s-dates","tooltip":"s-forms","search-input":"s-forms","form":"s-forms","comments":"s-collab","notifications":"s-collab","banner":"s-collab","profile-menu":"s-collab","context-menu":"s-collab","web-search":"s-status"},"all":[]};
+const PARTS = {"files":{"s-status":"/assets/v2-status.f0507002cd.js","s-product":"/assets/v2-product.090ba87bb1.js","s-review":"/assets/v2-review.e8e1aecadb.js","s-data":"/assets/v2-data.90867c5d1b.js","s-workspace":"/assets/v2-workspace.2601682f1e.js","s-charts":"/assets/v2-charts.32f31682dc.js","s-dates":"/assets/v2-dates.947f7c8d28.js","s-forms":"/assets/v2-forms.7a893a9bfd.js","s-collab":"/assets/v2-collab.13eec0ac32.js"},"of":{"status-pill":"s-status","step-loader":"s-status","thinking-states":"s-status","reasoning-trail":"s-status","thinking":"s-status","context-meter":"s-status","toast":"s-status","toast-stack":"s-status","set-limit":"s-product","agent-run-timeline":"s-status","decision-prompt":"s-review","plan-review":"s-review","inline-text-diff":"s-review","source-stack":"s-data","terminal-stream":"s-data","citation-hover":"s-data","command-palette":"s-workspace","file-explorer":"s-workspace","tool-rail":"s-workspace","zoom-bar":"s-workspace","action-cards":"s-review","run-drawer":"s-workspace","team-memory":"s-workspace","tool-connections":"s-workspace","knowledge-sources":"s-workspace","recurring-jobs":"s-workspace","line-chart":"s-charts","health-score":"s-charts","stat-cards":"s-charts","date-picker":"s-dates","segmented-control":"s-dates","event-calendar":"s-dates","meeting-card":"s-dates","tooltip":"s-forms","search-input":"s-forms","form":"s-forms","comments":"s-collab","notifications":"s-collab","banner":"s-collab","profile-menu":"s-collab","context-menu":"s-collab","web-search":"s-status"},"all":[]};
 const partRun = src => eval(src);
 // the markup of the cards whose section has a file of its own comes with that file
 const TPLS = {};

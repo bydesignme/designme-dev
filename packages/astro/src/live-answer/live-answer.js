@@ -17,14 +17,17 @@ DM.def('live-answer', (r, c) => {
   const steps = ['Read the funnel for the last 30 days','Matched the drop to the interview notes','Checked step 2 in Onboarding.fig'];
   /* each answer streams into its own turn, so follow-ups add to the thread instead of replacing it */
   async function answer(q, turn){
-    if (turn._busy) return; turn._busy = true; turn.innerHTML = '';
+    if (turn._busy) return; turn._busy = true; turn.innerHTML = ''; turn._srcs = null;
     const th = html(`<div class="lva-th"><span class="think on" style="color:var(--dm-fg2)"><i></i><i></i><i></i><i></i></span><span class="shim">Thinking</span></div>`);
     turn.appendChild(th); enter(th);
     await c.wait(1300);
     const tb = html(`<button class="lva-th lva-tb" aria-expanded="false"><span>${steps.length} steps · 2s</span>${I('chev-d','xs')}</button>`);
     const tl = html(`<div class="fold shut lva-tl"><div><ul class="lva-tlist">${steps.map(x => `<li>${x}</li>`).join('')}</ul></div></div>`);
     th.replaceWith(tb); tb.after(tl);
-    tb.onclick = () => { const s = tl.classList.toggle('shut'); tb.setAttribute('aria-expanded', !s); };
+    /* the steps and the sources are both details of how the answer was made, and they open one at a time (an accordion):
+       opening one closes the other, so the turn never holds both lists and stays close to its own height */
+    const steps0 = () => { tl.classList.add('shut'); tb.setAttribute('aria-expanded', false); };
+    tb.onclick = () => { const s = tl.classList.toggle('shut'); tb.setAttribute('aria-expanded', !s); if (!s && turn._srcs) turn._srcs(false); };
     const p = html('<p class="lva-p"></p>'); turn.appendChild(p);
     for (const tok of T[q].split(' ')){
       const m = tok.match(/^\[(\d)\](.*)$/);
@@ -36,7 +39,8 @@ DM.def('live-answer', (r, c) => {
     const src = html(`<div class="lva-src"><span class="lva-acts mx-ic"><button class="ib mx-press" aria-label="Copy" data-tip="Copy">${I('copy')}</button><button class="ib mx-press" aria-label="Good answer" data-tip="Good answer">${I('up-thumb')}</button><button class="ib mx-press" aria-label="Bad answer" data-tip="Bad answer">${I('down-thumb')}</button><button class="ib mx-press" aria-label="Try again" data-tip="Try again">${I('refresh')}</button></span><button class="lva-sb" aria-expanded="false"><span class="lva-fav">${S.map(x => `<span class="vivid" style="background-color:${x[2]}">${x[1]}</span>`).join('')}</span>3 sources${I('chev-d','xs')}</button></div>`);
     const ls = html(`<div class="fold shut lva-ls"><div><div class="lva-ll">${S.map(x => `<button class="lva-s" data-n="${x[0]}"><span class="n">${x[0]}</span><span class="t">${x[3]}</span><span class="d">${x[4]}</span>${I('ext','xs')}</button>`).join('')}</div></div></div>`);
     turn.appendChild(src); turn.appendChild(ls); enter(src);
-    const sb = $('.lva-sb', src), open = o => { ls.classList.toggle('shut', !o); sb.setAttribute('aria-expanded', o); };
+    const sb = $('.lva-sb', src), open = o => { ls.classList.toggle('shut', !o); sb.setAttribute('aria-expanded', o); if (o) steps0(); };
+    turn._srcs = open;
     sb.onclick = () => open(ls.classList.contains('shut'));
     /* hover previews a source, a click pins it until the next click */
     let pin = '';

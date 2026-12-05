@@ -38,7 +38,7 @@ Reasoning trail is a foldable record of how an agent worked through a task: its 
 - Plan steps are done (a check and their `detail`), now (a pulse and "Working") or next (a grey dot and "Next"). In Studio they sit on a hairline rail that fills down as each step finishes: a green disc whose tick draws in, a turning ring for the step in hand and an outlined circle for the next.
 - Notes are plain lines, sources are file and link chips with tooltips, and edits list each file with its removed and added lines. Pass them as the agent makes them, so each view shows only what it has made so far. A source marked `reading` shimmers, as the header does, until you pass it without.
 - While `running` is true, the header shimmers and counts seconds, unless you pass `seconds`. `title` replaces the default header text.
-- Clicking the header, or pressing Enter or Space on it, folds the trail open or shut, controlled with `open` and `onOpenChange` or left to the component. Switching views grows or shrinks the open trail to its new height and plays the entrance again. A note, source or edit added to the view on screen comes in by itself, the trail grows to take it, and a row it lands above glides down to make room.
+- Clicking the header, or pressing Enter or Space on it, folds the trail open or shut, controlled with `open` and `onOpenChange` or left to the component. Switching views crossfades them: the view going out fades away as the new one's rows come in, and the open trail grows or shrinks to its new height. A note, source or edit added to the view on screen comes in by itself, the trail grows to take it, and a row it lands above glides down to make room.
 - It sits flat in a chat thread by default, and `bare={false}` gives it a card of its own. In Studio it always has its card, which grows and shrinks with what it shows, and once `running` is false a foot strip sums the trail up: the plan steps done and how many sources and edits it has.
 
 ### Accessibility
@@ -319,6 +319,21 @@ export function ReasoningTrail({ running = false, seconds, title, plan, notes, s
     const a = el.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: ms, easing: cs.getPropertyValue('--dm-ease').trim() || 'ease' });
     a.onfinish = a.oncancel = () => { el.style.overflow = ''; if (anim.current === a) anim.current = null; };
     anim.current = a;
+  });
+
+  // the view going out fades away over the one coming in (a crossfade), so a switch never shows an empty trail for a frame: a
+  // copy of it, laid where it was, fades in 160ms while the new view's rows come in and the trail eases to its new height
+  const last = useRef<{ tab: ReasoningTrailView; node: HTMLElement | null }>({ tab, node: null });
+  useIsoLayoutEffect(() => {
+    const el = bodyRef.current, was = last.current;
+    last.current = { tab, node: el ? el.cloneNode(true) as HTMLElement : null };
+    if (!el || !was.node || was.tab === tab || !isOpen || reduce || typeof el.animate !== 'function') return;
+    const root = rootRef.current; root?.querySelectorAll('.dm-rtr-was').forEach(x => x.remove());
+    const g = was.node; g.classList.add('dm-rtr-was'); g.inert = true; g.setAttribute('aria-hidden', 'true');
+    g.querySelectorAll('.dm-enter,.dm-just,.dm-next-in').forEach(x => x.classList.remove('dm-enter', 'dm-just', 'dm-next-in'));
+    g.style.top = el.offsetTop + 'px'; el.after(g);
+    const a = g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' });
+    a.finished.then(() => g.remove(), () => g.remove());
   });
 
   // a row that a new one lands above (a note found later that belongs higher up) glides down to its new place instead of

@@ -40,6 +40,7 @@ Agent run timeline draws one agent run as a Gantt chart: every model, tool and a
 - The column at the right shows how long each step took, counting up in the step's colour while it runs.
 - Leave `time` out once the run is over. The tag turns from Running to Done, the playhead stops at the end of the last step and turns green with a check, and the status line keeps the last steps that ran unless you set `status` (the demo says what the run did; the totals under the chart already give its time and retries).
 - `failed` hatches a bar red and puts a red tag after the label, reading `tag` or "Failed". `retry` on the next step draws a dashed amber line from the end of the failed step to it once it starts. `note` is added to the bar's tooltip, which also lists the step's duration and cost.
+- Press a step to pick it: its row keeps a grey fill and its details open under the timeline, above the totals, with its mark, its name and its failed tag, then its kind, when it started, how long it has run and what it has cost so far (they keep up while the run plays). Pressing another step changes them in place, and pressing the picked step again or Escape shuts them. Pass `selected` (a step's index, or null) and `onSelectedChange` to drive it yourself.
 - The footer counts up total time, cost, steps and retries as the playhead moves, each with an icon. Pass `stats` to show your own figures once the run is done.
 - The axis covers `span` seconds, defaulting to the end of the last step rounded up to a multiple of 4, with labels at quarters unless you pass `ticks`. An axis label hides while the playhead's time covers it.
 - In Blueprint the bars are flat, the running bar is hatched and steps along, its icon's ring blinks in steps, the lanes behind the playhead are hatched and the lines are hairlines, with no glow.
@@ -50,6 +51,7 @@ Agent run timeline draws one agent run as a Gantt chart: every model, tool and a
 - The run's state is written as text, Running or Done, and the spinner beside it is `aria-hidden`.
 - The key is a list labelled "Time by kind of step", so the colours are never the only way to tell the kinds apart. Icons, app marks, the axis, the playhead and the retry line are `aria-hidden`; each step's label and time are text.
 - A failed step says so in its tag, not only with its hatching and colour.
+- Each step is a button that says whether its details are open (`aria-expanded`), and the details are a region labelled "Step details". The arrow keys, Home and End move between steps, and Escape shuts the details and puts the focus back on the step.
 - With `prefers-reduced-motion: reduce`, the passing light, the shimmer and the breathing ring stop, and the status text changes without a crossfade.
 
 ## Usage in React
@@ -120,6 +122,9 @@ export default function AgentRunTimelineDemo() {
 | `stats` (optional) | `TimelineStat[]` | The figures in the footer once the run is done. Defaults to the total time, cost, steps and retries, which count up while it plays |
 | `kindLabels` (optional) | `Partial<Record<StepKind, string>>` | The names of the kinds in the key. Defaults to Model, Tools and Apps |
 | `bare` (optional) | `boolean` | Draws its own container (the default, as on designme.dev). Set true to sit it flat in a chat thread |
+| `selected` (optional) | `number \| null` | The index of the picked step, whose details (kind, start, duration and cost so far) show under the timeline. null shuts them. Leave it out and pressing a step picks it, pressing it again or Escape shuts its details |
+| `defaultSelected` (optional) | `number \| null` | The step picked at first when `selected` is left out |
+| `onSelectedChange` (optional) | `(index: number \| null) => void` | Called with the step's index when a step is picked, and with null when its details shut |
 | `className` (optional) | `string` |  |
 
 ## Usage in Astro
@@ -157,12 +162,13 @@ Yes. Pass the full `steps` list and move `time` from 0 to the end of the run. Th
 
 ```tsx
 'use client';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { cx } from '../lib/cx';
-import { useIsoLayoutEffect, useReducedMotion, useTween } from '../lib/hooks';
+import { useControllable, useIsoLayoutEffect, useReducedMotion, useTween } from '../lib/hooks';
 import { Icon, type IconName } from '../lib/icons';
 import { Brand, type BrandName } from '../lib/brands';
-import { enter, Tip } from '../lib/motion';
+import { enter, Fold, Swap, SwapIcon, Tip, useGrow } from '../lib/motion';
+import { useHoverGlide } from '../lib/glide';
 import '../designme.css';
 import './agent-run-timeline.css';
 
@@ -224,6 +230,13 @@ export interface AgentRunTimelineProps {
   kindLabels?: Partial<Record<StepKind, string>>;
   /** Draws its own container (the default, as on designme.dev). Set true to sit it flat in a chat thread */
   bare?: boolean;
+  /** The index of the picked step, whose details (kind, start, duration and cost so far) show under the timeline. null shuts
+      them. Leave it out and pressing a step picks it, pressing it again or Escape shuts its details */
+  selected?: number | null;
+  /** The step picked at first when `selected` is left out */
+  defaultSelected?: number | null;
+  /** Called with the step's index when a step is picked, and with null when its details shut */
+  onSelectedChange?: (index: number | null) => void;
   className?: string;
 }
 
@@ -264,7 +277,16 @@ const secs = (n: number) => String(+n.toFixed(1));
 type State = 'wait' | 'run' | 'done' | 'fail';
 
 /** A run drawn as a Gantt chart: every step as a bar in its kind's colour on a shared time axis, with a playhead while it runs. */
-export function AgentRunTimeline({ title, steps, time, span, ticks, status, stats, kindLabels, icon = 'bolt', bare = false, className }: AgentRunTimelineProps) {
+// the kind of a single step, in its details
+const ONE: Record<StepKind, string> = { model: 'Model', tool: 'Tool', app: 'App' };
+
+export function AgentRunTimeline({ title, steps, time, span, ticks, status, stats, kindLabels, icon = 'bolt', bare = false, selected, defaultSelected = null, onSelectedChange, className }: AgentRunTimelineProps) {
+  // a step can be picked: its row keeps the hover's fill (Studio: its stronger one, under its one gliding hover), and its details
+  // open under the timeline. The card grows and shrinks with them, eased (as grow() on the site)
+  const [picked, setPicked] = useControllable(selected, defaultSelected, onSelectedChange);
+  const rowsRef = useRef<HTMLDivElement>(null);
+  useHoverGlide(rowsRef, '.dm-art-row', { keep: '[aria-expanded="true"]' });
+  const [root, inner] = useGrow();
   const end = Math.max(0, ...steps.map(s => s.start + s.duration));
   const T = span ?? Math.max(4, Math.ceil(end / 4) * 4);
   const done = time === undefined || time >= T;
@@ -305,8 +327,28 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
     g.querySelectorAll('.dm-art-ticks span').forEach(el => { const x = el.getBoundingClientRect(); el.classList.toggle('dm-hid', x.right > b.left - 4 && x.left < b.right + 4); });
   });
 
+  // the picked step's details keep the last step while they fold shut; they settle in one part after another each time they open,
+  // and picking another while they are open changes them in place (its mark and words crossfade)
+  const pick = picked !== null && picked !== undefined ? steps[picked] : undefined;
+  const lastPick = useRef<TimelineStep | undefined>(undefined); if (pick) lastPick.current = pick;
+  const cur = pick ?? lastPick.current;
+  const opened = useRef({ n: 0, was: false }); if (pick && !opened.current.was) opened.current.n++; opened.current.was = !!pick;
+  const hueOf = (s: TimelineStep) => { const k = s.kind ? KIND[s.kind] : null;
+    return { '--dm-k': s.color ?? (k ? k[1] : 'var(--dm-c1)'), '--dm-kt': k ? `var(--dm-${k[2]})` : 'var(--dm-fg2)', '--dm-kb': k ? `var(--dm-${k[2]}-bg)` : 'var(--dm-chip)' } as CSSProperties; };
+  // the arrow keys, Home and End move between steps, and Escape shuts the details and puts the focus back on the step
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape' && pick) { const back = e.currentTarget.contains(document.activeElement), i = picked; setPicked(null);
+      if (back) rowsRef.current?.querySelectorAll<HTMLElement>('.dm-art-row')[i as number]?.focus({ preventScroll: true }); return; }
+    const btns = [...(rowsRef.current?.querySelectorAll<HTMLElement>('.dm-art-row') ?? [])], i = btns.indexOf(document.activeElement as HTMLElement);
+    if (i < 0) return;
+    const go = e.key === 'ArrowDown' ? btns[i + 1] : e.key === 'ArrowUp' ? btns[i - 1] : e.key === 'Home' ? btns[0] : e.key === 'End' ? btns[btns.length - 1] : null;
+    if (!go && !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault(); go?.focus({ preventScroll: true });
+  };
+
   return (
-    <div data-dm="" className={cx('dm-art', !bare && 'dm-panel', done ? 'dm-fin' : 'dm-live', className)} style={bare ? { paddingInline: 0 } : undefined}>
+    <div data-dm="" ref={root} className={cx('dm-art dm-growing', !bare && 'dm-panel', done ? 'dm-fin' : 'dm-live', className)} style={bare ? { paddingInline: 0 } : undefined} onKeyDown={onKey}>
+      <div ref={inner} className="dm-grow">
       <div className="dm-art-h">
         <span className="dm-art-hi" aria-hidden="true"><Icon name={icon} size="xs" /></span>
         <div className="dm-art-hd">
@@ -329,7 +371,7 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
           <span />
         </div>
         <div className="dm-art-past" aria-hidden="true" />
-        <div className="dm-art-rows">
+        <div ref={rowsRef} className="dm-art-rows">
           {steps.map((s, i) => {
             const st = state(s), w = Math.max(0, Math.min(s.duration, eased - s.start)), prev = steps[i - 1];
             const k = s.kind ? KIND[s.kind] : null;
@@ -337,7 +379,8 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
             const e = enter(i * 40);
             const hue = { '--dm-k': s.color ?? (k ? k[1] : 'var(--dm-c1)'), '--dm-kt': k ? `var(--dm-${k[2]})` : 'var(--dm-fg2)', '--dm-kb': k ? `var(--dm-${k[2]}-bg)` : 'var(--dm-chip)' } as CSSProperties;
             return (
-              <div key={i} className={cx('dm-art-row', e.className, st === 'done' && seenRunning.current.has(i) && 'dm-bump')} style={{ ...e.style, ...hue }} data-k={s.kind} data-s={st}>
+              <button type="button" key={i} className={cx('dm-art-row', e.className, st === 'done' && seenRunning.current.has(i) && 'dm-bump')} style={{ ...e.style, ...hue }} data-k={s.kind} data-s={st}
+                aria-expanded={picked === i} onClick={() => setPicked(picked === i ? null : i)}>
                 <span className="dm-art-lab">
                   <span className="dm-art-ic" aria-hidden="true">{s.brand ? <Brand name={s.brand} /> : s.icon && <Icon name={s.icon} size="xs" />}</span>
                   <span className="dm-t">{s.label}</span>
@@ -350,14 +393,37 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
                   </Tip>
                 </span>
                 <span className="dm-art-d dm-num">{st === 'wait' ? '' : `${ran(s).toFixed(1)}s`}</span>
-              </div>
+              </button>
             );
           })}
         </div>
         <div className="dm-art-head" aria-hidden="true"><i /><span className="dm-art-now dm-num">{done && <Icon name="check" size="xs" />}{t.toFixed(1)}s</span></div>
       </div>
+      <Fold open={!!pick} className="dm-art-dt">
+        {cur && (() => {
+          const st = state(cur), wait = st === 'wait', live = st === 'run';
+          const du = wait ? 'Not started' : `${ran(cur).toFixed(1)}s`, co = wait || cur.cost === undefined ? '–' : `$${((cur.cost ?? 0) * ran(cur) / (cur.duration || 1)).toFixed(2)}`;
+          return (
+            <div key={opened.current.n} className="dm-art-dc dm-mx-rows dm-mx-play" data-k={cur.kind} style={hueOf(cur)} role="region" aria-label="Step details">
+              <div className="dm-art-dh">
+                <span className="dm-art-ic dm-mx-ic" aria-hidden="true"><SwapIcon id={cur.brand ?? cur.icon ?? ''}>{cur.brand ? <Brand name={cur.brand} /> : cur.icon && <Icon name={cur.icon} size="xs" />}</SwapIcon></span>
+                <b><Swap>{cur.label}</Swap></b>
+                {st === 'fail' && <span key={cur.label} className="dm-tag dm-bad dm-enter">{cur.tag ?? 'Failed'}</span>}
+              </div>
+              <div className="dm-art-kv dm-num">
+                <div><span>Kind</span><b><Swap>{cur.kind ? ONE[cur.kind] : 'Step'}</Swap></b></div>
+                <div><span>Starts at</span><b><Swap>{`${cur.start.toFixed(1)}s`}</Swap></b></div>
+                {/* (while the step runs its figures tick over at once; picking another step crossfades them) */}
+                <div><span>Duration</span><b>{live ? du : <Swap>{du}</Swap>}</b></div>
+                <div><span>Cost</span><b>{live ? co : <Swap>{co}</Swap>}</b></div>
+              </div>
+            </div>
+          );
+        })()}
+      </Fold>
       <div className="dm-art-f dm-muted dm-num">
         {figures.map((f, i) => <span key={i}>{f.icon && <Icon name={f.icon} size="xs" />}<span><b>{f.value}</b> {f.label}</span></span>)}
+      </div>
       </div>
     </div>
   );

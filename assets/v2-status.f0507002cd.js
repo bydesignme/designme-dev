@@ -4,7 +4,7 @@ TPLS["status-pill"] = "<div class=\"spl dm\">\n  <div class=\"spl-stage dm-main\
 TPLS["toast"] = "<div class=\"tst dm\">\n  <div class=\"dm-main\"><div class=\"tst-slot\">\n    <button type=\"button\" class=\"pill line sm tst-make\"><svg class=\"i s\"><use href=\"#v2i-spark\"/></svg><span>Make slides</span></button>\n    <div class=\"tst-t\" hidden>\n      <div class=\"tst-hd\">\n        <span class=\"tst-dk idle\" aria-hidden=\"true\"><svg viewBox=\"0 0 64 40\"></svg></span>\n        <div class=\"tst-tx\"><span class=\"tst-ti\"></span><span class=\"tst-de\"></span></div>\n        <div class=\"tst-hb\">\n          <button type=\"button\" class=\"ib tst-more\" aria-expanded=\"false\" aria-label=\"Show the steps\" data-tip=\"Steps\"><svg class=\"i s\"><use href=\"#v2i-chev-d\"/></svg></button>\n          <button type=\"button\" class=\"ib tst-stop\" aria-label=\"Stop the job\" data-tip=\"Stop\"><svg class=\"i s\"><use href=\"#v2i-stop\"/></svg></button>\n          <button type=\"button\" class=\"ib tst-x\" aria-label=\"Close\" data-tip=\"Close\" hidden><svg class=\"tst-ring\" viewBox=\"0 0 28 28\" aria-hidden=\"true\" hidden><rect class=\"tst-tk\" x=\".75\" y=\".75\" width=\"26.5\" height=\"26.5\"/><rect class=\"tst-rn\" x=\".75\" y=\".75\" width=\"26.5\" height=\"26.5\" pathLength=\"100\"/></svg><svg class=\"i s\"><use href=\"#v2i-x\"/></svg></button>\n        </div>\n      </div>\n      <div class=\"fold shut tst-mf\"><div><ol class=\"tst-st\" aria-label=\"Steps\"></ol></div></div>\n      <div class=\"fold shut tst-ft\"><div><div class=\"tst-fi\"></div></div></div>\n    </div>\n    <div class=\"tst-sr\" role=\"status\" aria-live=\"polite\"></div>\n    <div class=\"tst-sr\" role=\"alert\" aria-live=\"assertive\"></div>\n  </div></div>\n</div>";
 TPLS["toast-stack"] = "<div class=\"tsk dm\">\n  <div class=\"dm-main\"><div class=\"tsk-stack\" role=\"region\" aria-label=\"Notifications\"></div>\n    <div class=\"tst-sr\" role=\"status\" aria-live=\"polite\"></div>\n    <div class=\"tst-sr\" role=\"alert\" aria-live=\"assertive\"></div>\n  </div>\n  <div class=\"demo\"><button type=\"button\" class=\"pill line sm tsk-add\"><svg class=\"i s\"><use href=\"#v2i-bell\"/></svg>Send notification</button></div>\n</div>";
 TPLS["context-meter"] = "<div class=\"ctm\" data-open=\"1\" data-pos=\"up\">\n  <button class=\"ctm-tg\" aria-expanded=\"true\" aria-label=\"Context\"><span class=\"ctm-ring\" aria-hidden=\"true\"><svg viewBox=\"0 0 20 20\"><circle class=\"tr\" cx=\"10\" cy=\"10\" r=\"7.5\"/><circle class=\"fl\" cx=\"10\" cy=\"10\" r=\"7.5\" pathLength=\"100\"/><circle class=\"fw\" cx=\"10\" cy=\"10\" r=\"7.5\" pathLength=\"100\"/><circle class=\"hl\" cx=\"10\" cy=\"10\" r=\"7.5\" pathLength=\"100\"/></svg></span><span><span class=\"ctm-pc num\">0%</span> of context used</span>{chev}</button>\n  <div class=\"ctm-pop panel\" role=\"region\" aria-label=\"What fills the context\">\n    <div class=\"ctm-ph\"><span>In context</span><span class=\"num\"><b class=\"ctm-tot\">0k</b> of 200k tokens</span></div>\n    <div class=\"ctm-bar\" aria-hidden=\"true\"></div>\n    <div class=\"ctm-leg mx-glide\"></div>\n    <div class=\"ctm-msg\" aria-live=\"polite\"><span></span></div>\n    <div class=\"ctm-f\"><span class=\"ctm-hint\">Summarises older turns</span><button class=\"pill line sm ctm-go mx-press\">Compact</button></div>\n  </div>\n</div>";
-TPLS["agent-run-timeline"] = "<div class=\"art panel\">\n  <div class=\"art-h\"><span class=\"art-hi\" aria-hidden=\"true\"></span><div class=\"art-hd\"><div class=\"art-t\">Run 4821, update the pricing page</div><div class=\"art-s muted num\">Starting</div></div><span class=\"art-tag tag\"><span class=\"spin\" aria-hidden=\"true\"></span>Running</span></div>\n  <div class=\"art-key num\" role=\"list\" aria-label=\"Time by kind of step\"></div>\n  <div class=\"art-grid\">\n    <div class=\"art-axis\" aria-hidden=\"true\"><span></span><div class=\"art-ticks\"></div><span></span></div>\n    <div class=\"art-past\" aria-hidden=\"true\"></div>\n    <div class=\"art-rows\"></div>\n    <div class=\"art-head\" aria-hidden=\"true\"><i></i><span class=\"art-now num\">0.0s</span></div>\n  </div>\n  <div class=\"art-f muted num\"></div>\n</div>";
+TPLS["agent-run-timeline"] = "<div class=\"art panel\">\n  <div class=\"art-h\"><span class=\"art-hi\" aria-hidden=\"true\"></span><div class=\"art-hd\"><div class=\"art-t\">Run 4821, update the pricing page</div><div class=\"art-s muted num\">Starting</div></div><span class=\"art-tag tag\"><span class=\"spin\" aria-hidden=\"true\"></span>Running</span></div>\n  <div class=\"art-key num\" role=\"list\" aria-label=\"Time by kind of step\"></div>\n  <div class=\"art-grid\">\n    <div class=\"art-axis\" aria-hidden=\"true\"><span></span><div class=\"art-ticks\"></div><span></span></div>\n    <div class=\"art-past\" aria-hidden=\"true\"></div>\n    <div class=\"art-rows\"></div>\n    <div class=\"art-head\" aria-hidden=\"true\"><i></i><span class=\"art-now num\">0.0s</span></div>\n  </div>\n  <div class=\"fold shut art-dt\" inert><div><div class=\"art-dc mx-rows\" role=\"region\" aria-label=\"Step details\"></div></div></div>\n  <div class=\"art-f muted num\"></div>\n</div>";
 TPLS["web-search"] = "<div class=\"wsx panel mx-grow mx-ic\">\n  <button class=\"wsx-h mx-press\" aria-expanded=\"true\"><span class=\"wsx-ic\"><span class=\"spin\"></span></span><span class=\"wsx-st shim\">Searching the web</span><span class=\"wsx-marks\" aria-hidden=\"true\"></span>{chev}</button>\n  <div class=\"fold wsx-fold\"><div><div class=\"wsx-list\"></div></div></div>\n  <div class=\"wsx-ans\"></div>\n  <p class=\"wsx-sr\" role=\"status\"></p>\n</div>";
 TPLS["reasoning-trail"] = "<div class=\"rtr-dm dm\"><div class=\"dm-main\"><div class=\"rtr panel mx-grow\">\n  <button class=\"rtr-h mx-press\" aria-expanded=\"true\">\n    <span class=\"think on rtr-mark\"><i></i><i></i><i></i><i></i></span>\n    <span class=\"rtr-title shim\">Reasoning</span><span class=\"rtr-time num muted\">0s</span>\n    <svg class=\"i xs rtr-chev\"><use href=\"#v2i-chev-d\"/></svg>\n  </button>\n  <div class=\"fold rtr-fold\"><div>\n    <div class=\"rtr-body\"></div>\n    <div class=\"fold rtr-ff shut\"><div><p class=\"rtr-f\"><span class=\"rtr-fk\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path d=\"m5 12.5 4.5 4.5L19 7.5\"/></svg></span><span class=\"rtr-fd\"></span><span class=\"rtr-fs\"></span></p></div></div>\n  </div></div>\n</div></div>\n  <div class=\"demo\"><div class=\"seg2\" role=\"group\" aria-label=\"View\"><button aria-pressed=\"true\" data-v=\"plan\">Plan</button><button aria-pressed=\"false\" data-v=\"notes\">Notes</button><button aria-pressed=\"false\" data-v=\"sources\">Sources</button><button aria-pressed=\"false\" data-v=\"edits\">Edits</button></div></div>\n</div>";
 TPLS["thinking"] = "<div class=\"tk mx-grow mx-ic\" data-open=\"1\">\n  <button class=\"tk-h\" aria-expanded=\"true\">\n    <span class=\"tk-mark\"><span class=\"think on\"><i></i><i></i><i></i><i></i></span></span>\n    <span class=\"tk-title shim\">Checking the pricing page</span><span class=\"tk-time num\">0s</span>\n    <svg class=\"i xs tk-chev\"><use href=\"#v2i-chev-d\"/></svg>\n  </button>\n  <div class=\"fold tk-fold\"><div><ol class=\"tk-list\" aria-live=\"polite\"></ol></div></div>\n</div>";
@@ -253,7 +253,18 @@ DM.def('reasoning-trail', (r, c) => {
     body._a = body.animate([{ height:from + 'px' }, { height:to + 'px' }], { duration:ms, easing:cs.getPropertyValue('--ease').trim() || 'ease' });
     body._a.onfinish = body._a.oncancel = () => { body.style.overflow = ''; body._a = null; };
   };
-  seg($('.seg2', r), v => { const from = body.offsetHeight; tab = v; paint(true); ease(from); });
+  // the view going out fades away over the one coming in (a crossfade), so a switch never shows an empty trail for a frame:
+  // a copy of it, laid where it was, fades in 160ms while the new view's rows come in and the trail eases to its new height
+  const fade = () => {
+    $$('.rtr-was', rtr).forEach(x => x.remove());
+    if (REDUCE || !open || !body.children.length) return;
+    const g = body.cloneNode(true); g.classList.add('rtr-was'); g.inert = true; g.setAttribute('aria-hidden', 'true');
+    $$('.enter,.just,.next-in', g).forEach(x => x.classList.remove('enter', 'just', 'next-in')); $$('[data-tip]', g).forEach(x => x.removeAttribute('data-tip'));
+    g.style.top = body.offsetTop + 'px'; body.after(g);
+    const a = g.animate([{ opacity:1 }, { opacity:0 }], { duration:160, easing:'ease-out', fill:'forwards' });
+    a.finished.then(() => g.remove(), () => g.remove());
+  };
+  seg($('.seg2', r), v => { if (v === tab) return; const from = body.offsetHeight; fade(); tab = v; paint(true); ease(from); });
   paint(true);
   // what the run has just made comes into the view on screen: new rows and chips come in as a view's do, and a row that a
   // new one lands above glides down to make room
@@ -717,8 +728,8 @@ DM.def('toast-stack', (r, c) => {
   const stack = $('.tsk-stack', r), addB = $('.tsk-add', r), [polite, loud] = $$('.tst-sr', r);
   const wait = ms => new Promise(res => c.later(REDUCE ? Math.min(ms, 400) : ms, res));
   const motion = () => { const cs = getComputedStyle(r), s = v => parseFloat(cs.getPropertyValue(v)) * 1000 || 340; return { ease:cs.getPropertyValue('--ease').trim() || 'ease', t:s('--t'), fast:s('--t-fast'), tin:s('--t-in') }; };
-  // collapsed, the two cards behind the front one peek out 8px each; fanned out, the four in front show, 8px apart; six at most
-  const PEEK = 8, GAP = 8, FAN = 4, MAX = 6;
+  // collapsed, the two cards behind the front one peek out 8px each; fanned out, the same three show, 8px apart; six at most
+  const PEEK = 8, GAP = 8, FAN = 3, MAX = 6;
   const MARK = { success:I('ok'), error:I('alert'), warning:I('warn'), info:I('info'), stopped:I('pause'), working:'<span class="spin"></span>' };
   const STEP = { done:I('check'), now:'<span class="spin"></span>', bad:I('alert'), paused:I('pause'), wait:'<span class="tst-pend"></span>' };
   // announcements, through the stack's two live regions: news politely, a problem at once
@@ -744,8 +755,22 @@ DM.def('toast-stack', (r, c) => {
     // the countdowns hold while the stack is open for reading
     cards.forEach(k => { if (!k.cd) return; if (fan) k.cd.pause(); else if (k.cd.playState === 'paused') k.cd.play(); });
   };
-  c.on(stack, 'pointerenter', e => { if (e.pointerType === 'mouse'){ hover = true; layout(); } });
-  c.on(stack, 'pointerleave', e => { if (e.pointerType === 'mouse'){ hover = false; layout(); } });
+  // a card closing under the pointer shortens the list, so the stack slides out from under it: the stack stays open until the
+  // pointer leaves the room the list took before (linger), and doesn't snap shut while the others close the gap. On this page it
+  // also stays open while the pointer goes down to Send notification, so that button doesn't jump away as the list folds
+  let linger = null, chase = null;
+  const inside = (b, e) => !!b && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom;
+  const room = e => { if (inside(linger, e)) return true; const b = stack.getBoundingClientRect(); if (!addB.offsetParent) return false;
+    const a = addB.getBoundingClientRect(); return inside({ left:Math.min(b.left, a.left), right:Math.max(b.right, a.right), top:b.top, bottom:Math.max(b.bottom, a.bottom) }, e); };
+  const unchase = () => { if (chase){ document.removeEventListener('pointermove', chase); chase = null; } };
+  c.offs.push(unchase);
+  const fold = () => { unchase(); linger = null; if (hover){ hover = false; layout(); } };
+  c.on(stack, 'pointerenter', e => { if (e.pointerType === 'mouse'){ unchase(); linger = null; if (!hover){ hover = true; layout(); } } });
+  c.on(stack, 'pointerleave', e => { if (e.pointerType !== 'mouse') return;
+    if (!room(e)) return fold();
+    unchase(); chase = m => { if (inside(stack.getBoundingClientRect(), m)){ unchase(); linger = null; } else if (!room(m)) fold(); };
+    document.addEventListener('pointermove', chase); });
+  c.on(document.documentElement, 'pointerleave', () => { if (chase) fold(); });
   c.on(stack, 'focusin', e => { if (!focused && e.target.matches(':focus-visible')){ focused = true; layout(); } });
   c.on(stack, 'focusout', e => { if (focused && !stack.contains(e.relatedTarget)){ focused = false; layout(); } });
   // touch has no hover: a tap on the deck opens it, a tap anywhere else closes it
@@ -841,11 +866,15 @@ DM.def('toast-stack', (r, c) => {
   const dismiss = (k, how = 'close') => {
     if (k.gone) return; k.gone = true; countdown(k, 0); k.ro && k.ro.disconnect();
     const had = k.el.contains(document.activeElement);
+    if (hover && how !== 'drop') linger = stack.getBoundingClientRect();
     cards = cards.filter(x => x !== k); k.el.inert = true; k.el.classList.add('tsk-out');
     const end = () => k.el.remove();
     if (how === 'swipe') c.later(motion().t, end);
-    else { const from = getComputedStyle(k.el).transform, t0 = from === 'none' ? '' : from;
-      const a = k.el.animate(REDUCE ? [{ opacity:getComputedStyle(k.el).opacity }, { opacity:0 }] : [{ transform:t0 || 'none', opacity:getComputedStyle(k.el).opacity }, { transform:t0 + ' translateY(8px) scale(.98)', opacity:0 }], { duration:motion().tin, easing:motion().ease, fill:'forwards' });
+    else { const from = getComputedStyle(k.el).transform, t0 = from === 'none' ? '' : from, o = getComputedStyle(k.el).opacity;
+      // it goes under the cards closing the gap, and its words are gone before they reach it, so no two cards ever show through
+      // each other half-faded
+      k.el.style.zIndex = 0;
+      const a = k.el.animate(REDUCE ? [{ opacity:o }, { opacity:0 }] : [{ transform:t0 || 'none', opacity:o }, { opacity:0, offset:.5 }, { transform:t0 + ' translateY(8px) scale(.98)', opacity:0 }], { duration:motion().tin, easing:motion().ease, fill:'forwards' });
       a.finished.then(end, end); }
     layout();
     if (had && how !== 'drop'){ const next = cards[cards.length - 1]; c.later(0, () => ((next && !next.xB.hidden ? next.xB : next && next.stopB) || addB).focus({ preventScroll:true })); }
@@ -969,7 +998,7 @@ DM.def('agent-run-timeline', (r, c) => {
     { l:'Post to Slack', ic:'@slack', k:'app', s:11.1, d:.6, cost:.01 }
   ];
   const T = 12, END = Math.max(...S.map(s => s.s + s.d)), PACE = 1.6, TK = [0, 3, 6, 9, 12];
-  const art = $('.art', r), grid = $('.art-grid', r), rows = $('.art-rows', r), now = $('.art-now', r), head = $('.art-head', r), st = $('.art-s', r), foot = $('.art-f', r);
+  const art = $('.art', r), grid = $('.art-grid', r), rows = $('.art-rows', r), now = $('.art-now', r), head = $('.art-head', r), st = $('.art-s', r), foot = $('.art-f', r), dt = $('.art-dt', r), dc = $('.art-dc', r);
   $('.art-hi', r).innerHTML = I('bolt', 'xs');
   $('.art-ticks', r).innerHTML = TK.map(t => `<span style="left:${t / T * 100}%">${t}s</span>`).join('');
   const ticks = $$('.art-ticks span', r);
@@ -979,14 +1008,64 @@ DM.def('agent-run-timeline', (r, c) => {
   S.forEach((s, i) => {
     const k = K[s.k], prev = S[i - 1];
     const link = s.retry && prev ? `<span class="art-link" aria-hidden="true" style="left:${pct(prev.s + prev.d)};width:${pct(s.s - prev.s - prev.d)}"></span>` : '';
-    s.el = html(`<div class="art-row" data-k="${s.k}" data-s="wait" style="--k:${k[1]};--kt:var(--${k[2]});--kb:var(--${k[2]}-bg)"><span class="art-lab"><span class="art-ic" aria-hidden="true">${s.ic[0] === '@' ? BRAND[s.ic.slice(1)] : I(s.ic, 'xs')}</span><span class="t">${s.l}</span></span><span class="art-lane">${link}<span class="art-bar" style="left:${pct(s.s)}" data-tip="${s.l}: ${s.d.toFixed(1)}s, $${s.cost.toFixed(2)}${s.fail ? ', 2 tests failed' : ''}"><i></i></span></span><span class="art-d num"></span></div>`);
+    s.el = html(`<button type="button" class="art-row" aria-expanded="false" data-k="${s.k}" data-s="wait" style="--k:${k[1]};--kt:var(--${k[2]});--kb:var(--${k[2]}-bg)"><span class="art-lab"><span class="art-ic" aria-hidden="true">${s.ic[0] === '@' ? BRAND[s.ic.slice(1)] : I(s.ic, 'xs')}</span><span class="t">${s.l}</span></span><span class="art-lane">${link}<span class="art-bar" style="left:${pct(s.s)}" data-tip="${s.l}: ${s.d.toFixed(1)}s, $${s.cost.toFixed(2)}${s.fail ? ', 2 tests failed' : ''}"><i></i></span></span><span class="art-d num"></span></button>`);
     s.bar = $('.art-bar', s.el); s.dur = $('.art-d', s.el); s.st = 'wait';
+    s.el.onclick = () => pick(s === sel ? null : s);
     rows.appendChild(s.el);
+  });
+  // Studio's one hover glides from step to step; the picked step keeps its stronger fill
+  c.offs.push(hoverGlide(rows, '.art-row', { keep:'[aria-expanded="true"]' }));
+  // the card keeps no room for the details: it grows as they open and shrinks as they shut (grow(), centred in its stage), once
+  // its entrance has ended
+  Promise.resolve().then(() => Promise.all(art.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && art.isConnected) c.offs.push(grow(art)); });
+  /* a picked step's details, under the timeline: its mark, name and failed tag, then its kind, start, how long it has run and
+     what it has cost so far. Picking another while they are open changes them in place (the mark and the words crossfade);
+     pressing the step again or Escape shuts them */
+  let sel = null, tNow = 0;
+  const KN = { model:'Model', tool:'Tool', app:'App' };
+  const ran = s => Math.max(0, Math.min(s.d, tNow - s.s));
+  const figs = s => tNow < s.s ? ['Not started', '–'] : [ran(s).toFixed(1) + 's', '$' + (s.cost * ran(s) / s.d).toFixed(2)];
+  const mark = s => s.ic[0] === '@' ? BRAND[s.ic.slice(1)] : I(s.ic, 'xs');
+  const hue = (el, s) => { const k = K[s.k]; el.dataset.k = s.k; el.style.cssText = `--k:${k[1]};--kt:var(--${k[2]});--kb:var(--${k[2]}-bg)`; };
+  const failTag = s => s.fail && tNow >= s.s + s.d ? s.fail : '';
+  function pick(s){
+    const was = sel;
+    if (sel) sel.el.setAttribute('aria-expanded', 'false');
+    sel = s; dt.classList.toggle('shut', !s); dt.inert = !s;
+    if (!s) return;
+    s.el.setAttribute('aria-expanded', 'true');
+    const [du, co] = figs(s);
+    if (was && $('.art-dh', dc)){
+      const ic = $('.art-dh>.art-ic', dc);
+      hue(dc, s); iconSwap(ic, () => { ic.innerHTML = mark(s); }, { inner:true });
+      swap($('.art-dh b', dc), s.l); swap($('.art-kk', dc), KN[s.k]); swap($('.art-ks', dc), s.s.toFixed(1) + 's'); swap($('.art-kd', dc), du); swap($('.art-kc', dc), co);
+      const tg = $('.art-dh .tag', dc), f = failTag(s);
+      if (tg && tg.textContent !== f) tg.remove();
+      if (f && !$('.art-dh .tag', dc)){ const t = html(`<span class="tag bad">${f}</span>`); $('.art-dh', dc).appendChild(t); enter(t); }
+      return;
+    }
+    hue(dc, s);
+    dc.innerHTML = `<div class="art-dh"><span class="art-ic mx-ic" aria-hidden="true">${mark(s)}</span><b>${s.l}</b>${failTag(s) ? `<span class="tag bad">${failTag(s)}</span>` : ''}</div>
+      <div class="art-kv num"><div><span>Kind</span><b class="art-kk">${KN[s.k]}</b></div><div><span>Starts at</span><b class="art-ks">${s.s.toFixed(1)}s</b></div><div><span>Duration</span><b class="art-kd">${du}</b></div><div><span>Cost</span><b class="art-kc">${co}</b></div></div>`;
+    dc.classList.remove('mx-play'); void dc.offsetWidth; dc.classList.add('mx-play');
+  }
+  // while the run plays, the picked step's figures keep up with it
+  const follow = () => { if (!sel) return; const [du, co] = figs(sel), d = $('.art-kd', dc), k = $('.art-kc', dc);
+    if (d && !d._sw && d.textContent !== du) d.textContent = du; if (k && !k._sw && k.textContent !== co) k.textContent = co;
+    const f = failTag(sel); if (f && !$('.art-dh .tag', dc)){ const t = html(`<span class="tag bad">${f}</span>`); $('.art-dh', dc).appendChild(t); enter(t); } };
+  // the arrow keys, Home and End move between steps, and Escape shuts the details and puts the focus back on the step
+  c.on(r, 'keydown', e => {
+    if (e.key === 'Escape' && sel){ const el = sel.el, back = r.contains(document.activeElement); pick(null); if (back) el.focus({ preventScroll:true }); return; }
+    const all = S.map(x => x.el), i = all.indexOf(document.activeElement); if (i < 0) return;
+    const go = e.key === 'ArrowDown' ? all[i + 1] : e.key === 'ArrowUp' ? all[i - 1] : e.key === 'Home' ? all[0] : e.key === 'End' ? all[all.length - 1] : undefined;
+    if (go === undefined && !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault(); if (go) go.focus({ preventScroll:true });
   });
   stagger($$('.art-row', r), 40);
   let line = '', ft = '';
   // the run as it stands t seconds in: bars, states, times, the key, the footer and the line under the title
   function draw(t){
+    tNow = t;
     grid.style.setProperty('--p', (t / T).toFixed(4));
     let cost = 0, n = 0, re = 0; const per = { model:0, tool:0, app:0 }, live = [];
     S.forEach(s => {
@@ -1014,6 +1093,7 @@ DM.def('agent-run-timeline', (r, c) => {
     // the time on the playhead covers the axis labels it passes
     const b = now.getBoundingClientRect();
     ticks.forEach(el => { const x = el.getBoundingClientRect(); el.classList.toggle('hid', x.right > b.left - 4 && x.left < b.right + 4); });
+    follow();
   }
   draw(0);
   c.run(async () => {
@@ -1089,6 +1169,11 @@ DM.def('web-search', (r, c) => {
     await c.wait(400); setOpen(false);
     const A = 'Stripe caps metered usage at 100 million events a month for each meter [1]. Metronome and Orb both take events in bulk with no monthly cap [2]. At your volume Stripe still fits, with room to grow.'.split(' ');
     for (let i = 1; i <= A.length; i++){ ans.innerHTML = A.slice(0, i).join(' ').replace(/\[(\d)\]/g, (m, k) => `<button class="wsx-cite" data-n="${k}" aria-label="Source ${k}: ${$('.t', pages[k].li).textContent}, ${pages[k].d}" data-tip="${$('.t', pages[k].li).textContent} · ${pages[k].d}">${k}</button>`); await c.wait(50); }
+    // the agent's work ends here; what is left of the demo is the story, the person's own clicks (opening the trail and a
+    // search, pointing at a citation). Those hold under a resting mouse like any demo's: as an agent at work (DM.PLAYS) the
+    // card never held, so the story opened the trail under a visitor who was reading the citations, and their own click on
+    // the header then closed it again, which read as a first click that did nothing
+    if (r === c.st){ if (r.matches(':hover')) c.held = true; c.on(r, 'pointerenter', e => { if (e.pointerType === 'mouse') c.held = true; }); }
 
   });
   // a citation lights the page it came from (and the query that found it), and its site's mark

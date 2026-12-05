@@ -31,13 +31,31 @@
 .art-ticks span.hid{opacity:0}
 .art-rows{position:relative}
 .art-row{height:32px}
+/* a step can be picked (promo pass, 5 Dec): the whole row is a button, with the quiet row hover reaching 8px out round it and
+   the same fill kept on the picked one (Studio: its stronger --dm-row-on, under its one gliding hover). Its details open under
+   the timeline, above the totals: its mark on the steps' icon column, its words and figures on the names' column */
+.art{--dm-row:color-mix(in srgb,var(--dm-fg) 5%,transparent)}
+.art-row{width:calc(100% + 16px);margin:0 -8px;padding-inline:8px;border-radius:calc(10px * var(--dm-rk-m,var(--dm-rk)));text-align:left;transition:background-color var(--dm-t-fast) var(--dm-ease)}
+.art-row[aria-expanded="true"]{background:var(--dm-row)}
+@media (hover:hover) and (pointer:fine){.art-row:hover{background:var(--dm-row)}}
+.art-row:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--dm-focus)}
+.art-dc{display:flex;flex-direction:column;gap:var(--dm-s-3);margin-top:var(--dm-s-3);padding:var(--dm-s-4) 0 var(--dm-s-1);border-top:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent)}
+.art-dh{display:flex;align-items:center;gap:var(--dm-s-2);min-width:0;font-size:13px}
+.art-dh b{min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-dh .tag{flex:none}
+.art-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--dm-s-2);padding-left:30px}
+.art-kv div{display:flex;flex-direction:column;min-width:0}
+.art-kv span{font-size:12px;color:var(--dm-muted)}
+.art-kv b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-dc .sw{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.art-dh>.art-ic{transition:background-color var(--dm-t) var(--dm-ease),color var(--dm-t) var(--dm-ease),box-shadow var(--dm-t) var(--dm-ease)}
 .art-lab{display:flex;align-items:center;gap:var(--dm-s-2);min-width:0;padding-right:var(--dm-s-3);font-size:12.5px;color:var(--dm-fg2);white-space:nowrap;transition:color .3s}
 .art-lab .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .art-lab .tag{flex:none}
 .art-ic{--dm-ring:0 0 0 0 transparent;width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;flex:none;background:var(--dm-kb);color:var(--dm-kt);box-shadow:var(--dm-ring);transition:opacity .3s}
 .art-ic .brand{width:13px;height:13px}
 /* an app's own mark sits on a plain tile */
-.art-row[data-k="app"] .art-ic{--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent);background:var(--dm-surface);color:var(--dm-fg)}
+:is(.art-row,.art-dc)[data-k="app"] .art-ic{--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent);background:var(--dm-surface);color:var(--dm-fg)}
 /* a step that hasn't started waits quietly; the one at work breathes a ring of its hue round its icon */
 .art-row[data-s="wait"] .art-lab{color:var(--dm-muted)}
 .art-row[data-s="wait"] .art-ic{opacity:.45}
@@ -49,7 +67,7 @@
 @keyframes artpop{40%{transform:scale(1.14)}}
 /* the lanes: quarter lines at half strength, a bar for each step */
 .art-lane{position:relative;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--dm-line) 50%,transparent) 1px,transparent 1px) 0 0/25% 100%;box-shadow:inset -1px 0 color-mix(in srgb,var(--dm-line) 50%,transparent)}
-.art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--dm-r-tiny,5px);background:linear-gradient(90deg,var(--dm-k),color-mix(in oklab,var(--dm-k) 82%,#fff));cursor:default;transition:filter .2s}
+.art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--dm-r-tiny,5px);background:linear-gradient(90deg,var(--dm-k),color-mix(in oklab,var(--dm-k) 82%,#fff));transition:filter .2s}
 @media (hover:hover) and (pointer:fine){.art-bar:hover{filter:brightness(1.08) saturate(1.1)}}
 /* the bar at work carries a passing light and a bright leading edge */
 .art-row[data-s="run"] .art-bar{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.42) 46%,transparent 62%) 0 0/250% 100% no-repeat,var(--dm-k);animation:artsheen 1.3s linear infinite}
@@ -88,19 +106,19 @@
 /* a phone: each step's name sits on its own line above its bar, so it is read in full; the bars take the whole width */
 @media (max-width:480px){
   .art{--dm-lab:0px}
-  .art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding:5px 0 3px}
+  .art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding-block:5px 3px}
   .art-row .art-lab{grid-column:1/-1;grid-row:1;padding-right:0}
   .art-row .art-lab .t{white-space:normal;overflow:visible}
   .art-row .art-lane{grid-column:2;grid-row:2;height:22px}
   .art-row .art-d{grid-column:3;grid-row:2}
   .art-bar{top:4px}
   .art-ic,.art-hi{width:20px;height:20px}
-  .art-key{padding-left:28px}
+  .art-key,.art-kv{padding-left:28px}
   .art-f>span>svg{padding:0 4px}
   .art-link{top:-35px;height:39px}
 }
 :root:not([data-style="soft"],[data-style="studio"]) .art-ic:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-k) 35%,transparent)}
-:root:not([data-style="soft"],[data-style="studio"]) .art-row[data-k="app"] .art-ic:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent)}
+:root:not([data-style="soft"],[data-style="studio"]) :is(.art-row,.art-dc)[data-k="app"] .art-ic:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent)}
 :root:not([data-style="soft"],[data-style="studio"]) .art-row[data-s="run"] .art-ic:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){animation:artbp 1s steps(1,end) infinite}
 @keyframes artbp{0%,55%{box-shadow:inset 0 0 0 1px var(--dm-k)}56%,100%{box-shadow:var(--dm-ring)}}
 :root:not([data-style="soft"],[data-style="studio"]) .art-row.bump .art-ic:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){animation:none}
@@ -119,6 +137,7 @@
    every edge and 16px over the strip */
 :root[data-style="studio"] .art,:root [data-style="studio"] .art,:root [data-style="studio"].art{padding:16px 16px 0}
 :root[data-style="studio"] .art-hi,:root [data-style="studio"] .art-hi,:root [data-style="studio"].art-hi{box-shadow:inset 0 0 0 1px var(--dm-hair)}
+:root[data-style="studio"] .art-row[aria-expanded="true"],:root [data-style="studio"] .art-row[aria-expanded="true"],:root [data-style="studio"].art-row[aria-expanded="true"]{background:var(--dm-row-on)}
 :root[data-style="studio"] .art-lab .tag.bad,:root [data-style="studio"] .art-lab .tag.bad,:root [data-style="studio"].art-lab .tag.bad{background:var(--dm-surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-bad-mark) 45%,transparent)}
 :root[data-style="studio"] .art-bar,:root [data-style="studio"] .art-bar,:root [data-style="studio"].art-bar,:root[data-style="studio"] .art-row[data-s="run"] .art-bar,:root [data-style="studio"] .art-row[data-s="run"] .art-bar,:root [data-style="studio"].art-row[data-s="run"] .art-bar{top:11px;height:10px;border-radius:var(--dm-r-tiny,3px);background:var(--dm-k);animation:none}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .art-bar:hover,:root [data-style="studio"] .art-bar:hover,:root [data-style="studio"].art-bar:hover{filter:none}}

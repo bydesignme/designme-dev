@@ -39,7 +39,7 @@ Trace view lays one agent run out as an observability waterfall: every span, whe
 - Each row shows its bar on the time axis, its tokens and its latency; the header shows the run's total tokens and its total time. An agent span is drawn as a bracket over the time its spans take.
 - `time` streams a run in: spans that start later stay hidden, a span without a `duration` grows up to it with a bright leading edge (in Studio, a flat bar), and a playhead marks `time` down every track. Leave it out once the run is over and the playhead fades.
 - A tool call that takes longer than `slowAfter` seconds (2 by default) turns amber and hatched and gets a slow tag, with the budget in its tooltip.
-- Pressing a span opens its details at the card's foot, under the waterfall: a bar showing where it sat in the run, its kind, start, latency, tokens, input and output. The open span's row takes a grey fill and the other bars stay as they are (in Studio the details are an off-white strip). Pressing it again, the close button or Escape shuts them.
+- Pressing a span opens its details at the card's foot, under the waterfall: a bar showing where it sat in the run, its kind, start, latency, tokens, input and output. The open span's row takes a grey fill and the other bars stay as they are (in Studio the details are an off-white strip). Pressing another span while they are open changes them in place: the mark and the words crossfade and the bar glides to the new span's place. Pressing the open span again, the close button or Escape shuts them.
 - On a narrow card the names keep their room: the tokens column, the slow tag and the guides give way, the amber bar and time still mark a slow span, and every span's tokens stay in its details.
 
 ### Accessibility
@@ -167,7 +167,7 @@ import { useEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react
 import { cx } from '../lib/cx';
 import { useControllable, useReducedMotion } from '../lib/hooks';
 import { Icon, type IconName } from '../lib/icons';
-import { enter, Fold, mxT, Swap, Tip, useGrow } from '../lib/motion';
+import { enter, Fold, mxT, Swap, SwapIcon, Tip, useGrow } from '../lib/motion';
 import { useHoverGlide } from '../lib/glide';
 import '../designme.css';
 import './trace-view.css';
@@ -281,6 +281,9 @@ export function TraceView({ title, spans, time, axis, slowAfter = 2, status, sel
   // the details keep the last span while they fold shut
   const last = useRef<TraceSpan | undefined>(undefined); if (sel) last.current = sel;
   const cur = sel ?? last.current;
+  // the details settle in one part after another each time they open; picking another span while they are open changes them in
+  // place: the mark and the words crossfade and the bar glides to where the new span sat
+  const openN = useRef({ n: 0, was: false }); if (sel && !openN.current.was) openN.current.n++; openN.current.was = !!sel;
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const btns = [...(rows.current?.querySelectorAll<HTMLElement>('.dm-trv-r') ?? [])], i = btns.indexOf(document.activeElement as HTMLElement);
@@ -342,24 +345,25 @@ export function TraceView({ title, spans, time, axis, slowAfter = 2, status, sel
       </div>
       <Fold open={!!sel} className="dm-trv-dt">
         {cur && (
-          <div key={cur.id} className="dm-trv-dc dm-mx-rows dm-mx-play" role="region" aria-label="Span details">
+          <div key={openN.current.n} className="dm-trv-dc dm-mx-rows dm-mx-play" role="region" aria-label="Span details">
             <div className="dm-trv-dh">
-              <span className="dm-trv-k" style={{ '--dm-k': KIND[cur.kind][2] } as CSSProperties}><Icon name={KIND[cur.kind][1]} size="xs" /></span>
-              <b>{cur.name}</b>{slow(cur) && <span className="dm-tag dm-warn">slow</span>}
+              <span className="dm-trv-k dm-mx-ic" style={{ '--dm-k': KIND[cur.kind][2] } as CSSProperties}><SwapIcon id={KIND[cur.kind][1]}><Icon name={KIND[cur.kind][1]} size="xs" /></SwapIcon></span>
+              <b><Swap>{cur.name}</Swap></b>{slow(cur) && <span className={cx('dm-tag dm-warn', enter().className)}>slow</span>}
               <Tip label="Close"><button type="button" className="dm-ib dm-trv-x dm-mx-press" aria-label="Close details" onClick={e => close(e.currentTarget.contains(document.activeElement))}><Icon name="x" /></button></Tip>
             </div>
             <div className="dm-trv-pos" aria-hidden="true" style={{ '--dm-k': KIND[cur.kind][2] } as CSSProperties}>
               <i style={{ left: `${(cur.start / span) * 100}%`, width: `${(took(cur) / span) * 100}%` }} />
             </div>
             <div className="dm-trv-kv">
-              <div><span>Kind</span><b>{KIND[cur.kind][0]}</b></div>
-              <div><span>Starts at</span><b className="dm-num">{sec(cur.start)}</b></div>
-              <div><span>Latency</span><b className="dm-num">{sec(took(cur))}</b></div>
-              <div><span>Tokens</span><b className="dm-num">{Math.round(tokensOf(cur)).toLocaleString('en-US')}</b></div>
+              <div><span>Kind</span><b><Swap>{KIND[cur.kind][0]}</Swap></b></div>
+              <div><span>Starts at</span><b className="dm-num"><Swap>{sec(cur.start)}</Swap></b></div>
+              {/* (while the span runs its numbers tick over at once; picking another span crossfades them) */}
+              <div><span>Latency</span><b className="dm-num">{running(cur) ? sec(took(cur)) : <Swap>{sec(took(cur))}</Swap>}</b></div>
+              <div><span>Tokens</span><b className="dm-num">{running(cur) ? Math.round(tokensOf(cur)).toLocaleString('en-US') : <Swap>{Math.round(tokensOf(cur)).toLocaleString('en-US')}</Swap>}</b></div>
             </div>
             <div className="dm-trv-io">
-              <span>Input</span><code>{cur.input ?? '–'}</code>
-              <span>Output</span><code>{running(cur) ? 'Running…' : cur.output ?? '–'}</code>
+              <span>Input</span><code><Swap>{cur.input ?? '–'}</Swap></code>
+              <span>Output</span><code><Swap>{running(cur) ? 'Running…' : cur.output ?? '–'}</Swap></code>
             </div>
           </div>
         )}

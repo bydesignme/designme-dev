@@ -167,7 +167,7 @@
   // a click in a template, or a view switching, took the reader back up to the templates section)
   var P = window.parent; if (P && P !== window){ var keep = function(fn){ return function(){ var x, y; try { x = P.scrollX; y = P.scrollY; } catch(e){ return fn.apply(this, arguments); }
       var r = fn.apply(this, arguments); try { if (P.scrollX !== x || P.scrollY !== y) P.scrollTo({ left:x, top:y, behavior:'instant' }); } catch(e){} return r; }; };
-    [HTMLElement.prototype, SVGElement.prototype].forEach(function(o){ o.focus = keep(o.focus); }); Element.prototype.scrollIntoView = keep(Element.prototype.scrollIntoView); } } } catch(e){}</script><style>html[data-embed]{--pg-head:0px;scrollbar-gutter:auto}html[data-embed] :is(.pg-top,.pg-skip,.dmf){display:none!important}</style><link rel="stylesheet" href="/components/assets/core.css?v=885d8af8e9"><style>/* Canvas toolbar */
+    [HTMLElement.prototype, SVGElement.prototype].forEach(function(o){ o.focus = keep(o.focus); }); Element.prototype.scrollIntoView = keep(Element.prototype.scrollIntoView); } } } catch(e){}</script><style>html[data-embed]{--pg-head:0px;scrollbar-gutter:auto}html[data-embed] :is(.pg-top,.pg-skip,.dmf){display:none!important}</style><link rel="stylesheet" href="/components/assets/core.css?v=bfd5e83e53"><style>/* Canvas toolbar */
 /* ---------- Canvas toolbar ---------- */
 /* a workflow canvas with its floating toolbar fixed at the bottom centre: Run (Stop while a run is going), the pointer tools
    as one radio group, Comment, Fit and zoom. A narrow canvas moves Comment and Fit, then the zoom buttons, into a More menu,
@@ -424,6 +424,25 @@
 .cpl-f>.cpl-st:last-child{flex:0 1 auto;margin-left:auto}
 .cpl-st .dot{color:var(--dm-ok-mark);margin-right:6px;vertical-align:1px}
 .cpl-empty{padding:30px 10px;text-align:center;font-size:13px;color:var(--dm-muted)}
+/* closed, the palette leaves a search field in its place with the ⌘K key (the Search input's field: its width, height, edge and
+   corners, the words in the interface's type); a click on it, or ⌘K (Ctrl K), opens the palette out of it again. A command
+   that runs closes the palette once the footer has said what ran, and Escape on an empty box closes it. Each is the core's
+   pop: the palette scales and fades out of a slight blur round its centre, where the field sits, and back into it quicker */
+.cpl-tg{display:flex;align-items:center;gap:var(--dm-s-2);width:100%;max-width:var(--dm-field-w);height:var(--dm-field-h);margin:0 auto;padding:0 var(--dm-s-3);border-radius:var(--dm-r-field);background:var(--dm-surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-field-line) 50%,transparent);color:var(--dm-muted);font-size:13px;text-align:left;transition:box-shadow var(--dm-t-fast) var(--dm-ease)}
+@supports (corner-shape:squircle){.cpl-tg{corner-shape:squircle;border-radius:var(--dm-r-field-sq)}}
+@media (hover:hover) and (pointer:fine){.cpl-tg:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-field-line-strong) 50%,transparent)}}
+.cpl-tg>svg,.cpl-tg>.kbd{flex:none}
+.cpl-tg>.t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpl-tg[hidden],.cpl.shut{display:none}
+.cpl.in{animation:cplin var(--dm-t-in) var(--dm-ease-pop) both}
+.cpl.out{animation:cplout var(--dm-t-out) var(--dm-ease-io) both;pointer-events:none}
+.cpl-tg.in{animation:cpltgin var(--dm-t-in) var(--dm-ease-pop) both}
+@keyframes cplin{from{opacity:0;transform:scale(.95);filter:blur(var(--dm-blur-in))}}
+@keyframes cplout{to{opacity:0;transform:scale(.95);filter:blur(var(--dm-blur-in))}}
+@keyframes cpltgin{from{opacity:0;transform:scale(.97)}}
+:root[data-style="studio"] .cpl.in,:root [data-style="studio"] .cpl.in,:root [data-style="studio"].cpl.in{animation-duration:var(--dm-t);animation-timing-function:var(--dm-ease)}
+:root[data-style="studio"] .cpl.out,:root [data-style="studio"] .cpl.out,:root [data-style="studio"].cpl.out{animation-duration:var(--dm-t-fast);animation-timing-function:var(--dm-ease)}
+@media (prefers-reduced-motion:reduce){.cpl.in,.cpl.out,.cpl-tg.in{animation:none}}
 :root:not([data-style="soft"],[data-style="studio"]) .cpl-i.hl .ic:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){transform:none}
 /* Studio (owner, 18 Nov): the tiles are one neutral grey with a hairline (the groups' hues carry no meaning here), and the row that
    hands the text to the agent has the ink tile of Studio's primary; the letters a search matches read in the text colour, a step

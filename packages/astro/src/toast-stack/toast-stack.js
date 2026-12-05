@@ -10,8 +10,8 @@ DM.def('toast-stack', (r, c) => {
   const stack = $('.tsk-stack', r), addB = $('.tsk-add', r), [polite, loud] = $$('.tst-sr', r);
   const wait = ms => new Promise(res => c.later(REDUCE ? Math.min(ms, 400) : ms, res));
   const motion = () => { const cs = getComputedStyle(r), s = v => parseFloat(cs.getPropertyValue(v)) * 1000 || 340; return { ease:cs.getPropertyValue('--dm-ease').trim() || 'ease', t:s('--dm-t'), fast:s('--dm-t-fast'), tin:s('--dm-t-in') }; };
-  // collapsed, the two cards behind the front one peek out 8px each; fanned out, the four in front show, 8px apart; six at most
-  const PEEK = 8, GAP = 8, FAN = 4, MAX = 6;
+  // collapsed, the two cards behind the front one peek out 8px each; fanned out, the same three show, 8px apart; six at most
+  const PEEK = 8, GAP = 8, FAN = 3, MAX = 6;
   const MARK = { success:I('ok'), error:I('alert'), warning:I('warn'), info:I('info'), stopped:I('pause'), working:'<span class="spin"></span>' };
   const STEP = { done:I('check'), now:'<span class="spin"></span>', bad:I('alert'), paused:I('pause'), wait:'<span class="tst-pend"></span>' };
   // announcements, through the stack's two live regions: news politely, a problem at once
@@ -37,8 +37,22 @@ DM.def('toast-stack', (r, c) => {
     // the countdowns hold while the stack is open for reading
     cards.forEach(k => { if (!k.cd) return; if (fan) k.cd.pause(); else if (k.cd.playState === 'paused') k.cd.play(); });
   };
-  c.on(stack, 'pointerenter', e => { if (e.pointerType === 'mouse'){ hover = true; layout(); } });
-  c.on(stack, 'pointerleave', e => { if (e.pointerType === 'mouse'){ hover = false; layout(); } });
+  // a card closing under the pointer shortens the list, so the stack slides out from under it: the stack stays open until the
+  // pointer leaves the room the list took before (linger), and doesn't snap shut while the others close the gap. On this page it
+  // also stays open while the pointer goes down to Send notification, so that button doesn't jump away as the list folds
+  let linger = null, chase = null;
+  const inside = (b, e) => !!b && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom;
+  const room = e => { if (inside(linger, e)) return true; const b = stack.getBoundingClientRect(); if (!addB.offsetParent) return false;
+    const a = addB.getBoundingClientRect(); return inside({ left:Math.min(b.left, a.left), right:Math.max(b.right, a.right), top:b.top, bottom:Math.max(b.bottom, a.bottom) }, e); };
+  const unchase = () => { if (chase){ document.removeEventListener('pointermove', chase); chase = null; } };
+  c.offs.push(unchase);
+  const fold = () => { unchase(); linger = null; if (hover){ hover = false; layout(); } };
+  c.on(stack, 'pointerenter', e => { if (e.pointerType === 'mouse'){ unchase(); linger = null; if (!hover){ hover = true; layout(); } } });
+  c.on(stack, 'pointerleave', e => { if (e.pointerType !== 'mouse') return;
+    if (!room(e)) return fold();
+    unchase(); chase = m => { if (inside(stack.getBoundingClientRect(), m)){ unchase(); linger = null; } else if (!room(m)) fold(); };
+    document.addEventListener('pointermove', chase); });
+  c.on(document.documentElement, 'pointerleave', () => { if (chase) fold(); });
   c.on(stack, 'focusin', e => { if (!focused && e.target.matches(':focus-visible')){ focused = true; layout(); } });
   c.on(stack, 'focusout', e => { if (focused && !stack.contains(e.relatedTarget)){ focused = false; layout(); } });
   // touch has no hover: a tap on the deck opens it, a tap anywhere else closes it
@@ -134,11 +148,15 @@ DM.def('toast-stack', (r, c) => {
   const dismiss = (k, how = 'close') => {
     if (k.gone) return; k.gone = true; countdown(k, 0); k.ro && k.ro.disconnect();
     const had = k.el.contains(document.activeElement);
+    if (hover && how !== 'drop') linger = stack.getBoundingClientRect();
     cards = cards.filter(x => x !== k); k.el.inert = true; k.el.classList.add('tsk-out');
     const end = () => k.el.remove();
     if (how === 'swipe') c.later(motion().t, end);
-    else { const from = getComputedStyle(k.el).transform, t0 = from === 'none' ? '' : from;
-      const a = k.el.animate(REDUCE ? [{ opacity:getComputedStyle(k.el).opacity }, { opacity:0 }] : [{ transform:t0 || 'none', opacity:getComputedStyle(k.el).opacity }, { transform:t0 + ' translateY(8px) scale(.98)', opacity:0 }], { duration:motion().tin, easing:motion().ease, fill:'forwards' });
+    else { const from = getComputedStyle(k.el).transform, t0 = from === 'none' ? '' : from, o = getComputedStyle(k.el).opacity;
+      // it goes under the cards closing the gap, and its words are gone before they reach it, so no two cards ever show through
+      // each other half-faded
+      k.el.style.zIndex = 0;
+      const a = k.el.animate(REDUCE ? [{ opacity:o }, { opacity:0 }] : [{ transform:t0 || 'none', opacity:o }, { opacity:0, offset:.5 }, { transform:t0 + ' translateY(8px) scale(.98)', opacity:0 }], { duration:motion().tin, easing:motion().ease, fill:'forwards' });
       a.finished.then(end, end); }
     layout();
     if (had && how !== 'drop'){ const next = cards[cards.length - 1]; c.later(0, () => ((next && !next.xB.hidden ? next.xB : next && next.stopB) || addB).focus({ preventScroll:true })); }

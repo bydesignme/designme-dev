@@ -671,6 +671,9 @@
 .v2 .rtr-chev{margin-left:auto;color:var(--muted);transition:transform .4s var(--ease)}
 .v2 .rtr-h[aria-expanded="false"] .rtr-chev{transform:rotate(-90deg)}
 .v2 .rtr-body{padding:var(--s-1) var(--s-3) 10px}
+/* the view a tab switch leaves fades out over the new one, laid where it was (the foot strip stays above it) */
+.v2 .rtr-fold>div,.v2 .rtr-ff{position:relative}
+.v2 .rtr-was{position:absolute;left:0;right:0;pointer-events:none}
 .v2 .rtr-li{position:relative;display:flex;gap:10px;padding:6px 0 6px var(--s-6);font-size:13.5px;color:var(--fg2)}
 .v2 .rtr-li .g{position:absolute;left:0;top:7px;width:16px;height:16px;display:grid;place-items:center;color:var(--muted)}
 .v2 .rtr-li:not(:last-child)::before{content:"";position:absolute;left:7.5px;top:25px;bottom:-6px;width:1px;background:var(--rail)}
@@ -1495,6 +1498,12 @@
 /* where the open span sat in the run */
 .v2 .trv-pos{position:relative;height:6px;border-radius:var(--r-tiny,3px);background:var(--line)}
 .v2 .trv-pos i{position:absolute;top:0;bottom:0;min-width:3px;border-radius:var(--r-tiny,3px);background:var(--k);transition:width .25s linear}
+/* (the words in the input and output change on a span of their own, so their grey boxes stay put as the words crossfade) */
+/* picking another span while the details are open: the bar glides to the new span's place and length, and the mark's tile takes
+   its colour as its icon crossfades (motion pieces: a move, .mx-ic) */
+.v2 .trv-dt:not(.shut) .trv-pos i{transition:left var(--t) var(--ease),width var(--t) var(--ease),background-color var(--t) var(--ease)}
+.v2 .trv-dh>.trv-k{transition:background-color var(--t) var(--ease),color var(--t) var(--ease)}
+.v2 .trv-dc .sw{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .v2 .trv-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-2)}
 .v2 .trv-kv div{display:flex;flex-direction:column;min-width:0}
 .v2 .trv-kv span{font-size:12px;color:var(--muted)}
@@ -1725,8 +1734,8 @@
 /* each toast in the stack is a Toast card (owner, 26 Nov: "Let's launch toast stack and toasts as launch components too"): the
    same head, steps and footer, Close with its countdown ring, swipe and Escape, in each style's own corners, dividers and
    shadow (Toast's section, which its installs carry too). The stack only places them. Collapsed, the cards behind the front one
-   take its height and peek out 8px above it, a step narrower each; under the pointer or the focus they fan out into a list, each
-   at its own height, 8px apart. The stack is as tall as what it shows (--tsk-h, set as cards come, go and change height), so it
+   take its height and peek out 8px above it, a step narrower each; under the pointer or the focus those three fan out into a
+   list, each at its own height, 8px apart. The stack is as tall as what it shows (--tsk-h, set as cards come, go and change height), so it
    stays centred in its stage as it grows and shrinks; the cards and the stack move together on the motion pieces' spring */
 .v2 .tsk-stack{--tsk-mv:calc(var(--t-in) * 1.4) var(--ease-spring);position:relative;width:100%;max-width:380px;height:var(--tsk-h,0px);transition:height var(--tsk-mv)}
 .v2 .tsk-stack>.tst-t{position:absolute;left:0;right:0;bottom:0;max-width:none;transform-origin:50% 0;transition:transform var(--tsk-mv),height var(--tsk-mv),opacity var(--t-fast) var(--ease),filter var(--t-fast) var(--ease)}
@@ -2392,13 +2401,31 @@
 .v2 .art-ticks span.hid{opacity:0}
 .v2 .art-rows{position:relative}
 .v2 .art-row{height:32px}
+/* a step can be picked (promo pass, 5 Dec): the whole row is a button, with the quiet row hover reaching 8px out round it and
+   the same fill kept on the picked one (Studio: its stronger --row-on, under its one gliding hover). Its details open under
+   the timeline, above the totals: its mark on the steps' icon column, its words and figures on the names' column */
+.v2 .art{--row:color-mix(in srgb,var(--fg) 5%,transparent)}
+.v2 .art-row{width:calc(100% + 16px);margin:0 -8px;padding-inline:8px;border-radius:calc(10px * var(--rk-m,var(--rk)));text-align:left;transition:background-color var(--t-fast) var(--ease)}
+.v2 .art-row[aria-expanded="true"]{background:var(--row)}
+@media (hover:hover) and (pointer:fine){.v2 .art-row:hover{background:var(--row)}}
+.v2 .art-row:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--focus)}
+.v2 .art-dc{display:flex;flex-direction:column;gap:var(--s-3);margin-top:var(--s-3);padding:var(--s-4) 0 var(--s-1);border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.v2 .art-dh{display:flex;align-items:center;gap:var(--s-2);min-width:0;font-size:13px}
+.v2 .art-dh b{min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2 .art-dh .tag{flex:none}
+.v2 .art-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-2);padding-left:30px}
+.v2 .art-kv div{display:flex;flex-direction:column;min-width:0}
+.v2 .art-kv span{font-size:12px;color:var(--muted)}
+.v2 .art-kv b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2 .art-dc .sw{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.v2 .art-dh>.art-ic{transition:background-color var(--t) var(--ease),color var(--t) var(--ease),box-shadow var(--t) var(--ease)}
 .v2 .art-lab{display:flex;align-items:center;gap:var(--s-2);min-width:0;padding-right:var(--s-3);font-size:12.5px;color:var(--fg2);white-space:nowrap;transition:color .3s}
 .v2 .art-lab .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .v2 .art-lab .tag{flex:none}
 .v2 .art-ic{--ring:0 0 0 0 transparent;width:22px;height:22px;border-radius:calc(7px * var(--rk-m,var(--rk)));display:grid;place-items:center;flex:none;background:var(--kb);color:var(--kt);box-shadow:var(--ring);transition:opacity .3s}
 .v2 .art-ic .brand{width:13px;height:13px}
 /* an app's own mark sits on a plain tile */
-.v2 .art-row[data-k="app"] .art-ic{--ring:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent);background:var(--surface);color:var(--fg)}
+.v2 :is(.art-row,.art-dc)[data-k="app"] .art-ic{--ring:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent);background:var(--surface);color:var(--fg)}
 /* a step that hasn't started waits quietly; the one at work breathes a ring of its hue round its icon */
 .v2 .art-row[data-s="wait"] .art-lab{color:var(--muted)}
 .v2 .art-row[data-s="wait"] .art-ic{opacity:.45}
@@ -2410,7 +2437,7 @@
 @keyframes v2-artpop{40%{transform:scale(1.14)}}
 /* the lanes: quarter lines at half strength, a bar for each step */
 .v2 .art-lane{position:relative;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--line) 50%,transparent) 1px,transparent 1px) 0 0/25% 100%;box-shadow:inset -1px 0 color-mix(in srgb,var(--line) 50%,transparent)}
-.v2 .art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--r-tiny,5px);background:linear-gradient(90deg,var(--k),color-mix(in oklab,var(--k) 82%,#fff));cursor:default;transition:filter .2s}
+.v2 .art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--r-tiny,5px);background:linear-gradient(90deg,var(--k),color-mix(in oklab,var(--k) 82%,#fff));transition:filter .2s}
 @media (hover:hover) and (pointer:fine){.v2 .art-bar:hover{filter:brightness(1.08) saturate(1.1)}}
 /* the bar at work carries a passing light and a bright leading edge */
 .v2 .art-row[data-s="run"] .art-bar{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.42) 46%,transparent 62%) 0 0/250% 100% no-repeat,var(--k);animation:v2-artsheen 1.3s linear infinite}
@@ -2449,19 +2476,19 @@
 /* a phone: each step's name sits on its own line above its bar, so it is read in full; the bars take the whole width */
 @media (max-width:480px){
   .v2 .art{--lab:0px}
-  .v2 .art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding:5px 0 3px}
+  .v2 .art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding-block:5px 3px}
   .v2 .art-row .art-lab{grid-column:1/-1;grid-row:1;padding-right:0}
   .v2 .art-row .art-lab .t{white-space:normal;overflow:visible}
   .v2 .art-row .art-lane{grid-column:2;grid-row:2;height:22px}
   .v2 .art-row .art-d{grid-column:3;grid-row:2}
   .v2 .art-bar{top:4px}
   .v2 .art-ic,.v2 .art-hi{width:20px;height:20px}
-  .v2 .art-key{padding-left:28px}
+  .v2 .art-key,.v2 .art-kv{padding-left:28px}
   .v2 .art-f>span>svg{padding:0 4px}
   .v2 .art-link{top:-35px;height:39px}
 }
 :root:not([data-style="soft"],[data-style="studio"]) .v2 .art-ic{--ring:inset 0 0 0 1px color-mix(in srgb,var(--k) 35%,transparent)}
-:root:not([data-style="soft"],[data-style="studio"]) .v2 .art-row[data-k="app"] .art-ic{--ring:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent)}
+:root:not([data-style="soft"],[data-style="studio"]) .v2 :is(.art-row,.art-dc)[data-k="app"] .art-ic{--ring:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent)}
 :root:not([data-style="soft"],[data-style="studio"]) .v2 .art-row[data-s="run"] .art-ic{animation:v2-artbp 1s steps(1,end) infinite}
 @keyframes v2-artbp{0%,55%{box-shadow:inset 0 0 0 1px var(--k)}56%,100%{box-shadow:var(--ring)}}
 :root:not([data-style="soft"],[data-style="studio"]) .v2 .art-row.bump .art-ic{animation:none}
@@ -2480,6 +2507,7 @@
    every edge and 16px over the strip */
 :root[data-style="studio"] .v2 .art{padding:16px 16px 0}
 :root[data-style="studio"] .v2 .art-hi{box-shadow:inset 0 0 0 1px var(--hair)}
+:root[data-style="studio"] .v2 .art-row[aria-expanded="true"]{background:var(--row-on)}
 :root[data-style="studio"] .v2 .art-lab .tag.bad{background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad-mark) 45%,transparent)}
 :root[data-style="studio"] .v2 .art-bar,:root[data-style="studio"] .v2 .art-row[data-s="run"] .art-bar{top:11px;height:10px;border-radius:var(--r-tiny,3px);background:var(--k);animation:none}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .v2 .art-bar:hover{filter:none}}
@@ -4583,6 +4611,23 @@
 .v2 .plx-add{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--fg2);margin-inline:calc(-1 * var(--s-2));padding:6px var(--s-2);align-self:stretch;border-radius:calc(10px * var(--rk-m,var(--rk)))}
 .v2 .plx-add .i{margin-inline:10px}
 @media (hover:hover) and (pointer:fine){.v2 .plx-add:hover{color:var(--fg);background:var(--row)}}
+/* While it runs, a step that hasn't started can still be skipped (or put back): its skip button shows on hover as before.
+   Once a step starts, and once the run is over, its button goes, all of them quiet together. See changes (promo pass, 5 Dec)
+   opens the frames the run changed between the steps and the foot, a plain list on the steps' columns under a hairline: a
+   frame's mark where the steps' numbers sit, its name where their words start, and the step that changed it on the right edge.
+   (The fold pulls back the column's gap while it is shut, so a shut one keeps no room; the foot comes 8px closer while it is
+   open, so the list has the same room over and under its words) */
+.v2 .plx-cf{margin-top:-10px}
+.v2 .plx-cw{margin-top:16px;padding-top:var(--s-2);border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.v2 .plx-cg{list-style:none;margin:0 calc(-1 * var(--s-2));padding:0;display:flex;flex-direction:column}
+.v2 .plx-cg li{display:flex;align-items:center;gap:10px;padding:4px var(--s-2);font-size:13px;line-height:20px}
+.v2 .plx-cg .n{width:20px;height:20px;margin:0 6px;border-radius:var(--r-tiny,5px);background:var(--chip);color:var(--fg2);display:grid;place-items:center;flex:none}
+.v2 .plx-cg .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2 .plx-cg .s{flex:none;font-size:12px;color:var(--muted)}
+.v2 .plx-f{transition:margin-top var(--t) var(--ease)}
+.v2 .plx-cf:not(.shut)+.plx-f{margin-top:-2px}
+:root[data-style="studio"] .v2 .plx-cg li{gap:12px}
+:root[data-style="studio"] .v2 .plx-cg .n{box-shadow:inset 0 0 0 1px var(--hair)}
 /* the footer's buttons end on the content's right edge, also on a phone, where the note beside them is left out */
 .v2 .plx-f{display:flex;align-items:center;justify-content:flex-end;gap:6px}
 /* the footer sits under a hairline in Soft and Blueprint, in every state (owner, 21 Nov: "shouldn't there be a divider line
@@ -5896,6 +5941,25 @@
 .v2 .cpl-f>.cpl-st:last-child{flex:0 1 auto;margin-left:auto}
 .v2 .cpl-st .dot{color:var(--ok-mark);margin-right:6px;vertical-align:1px}
 .v2 .cpl-empty{padding:30px 10px;text-align:center;font-size:13px;color:var(--muted)}
+/* closed, the palette leaves a search field in its place with the ⌘K key (the Search input's field: its width, height, edge and
+   corners, the words in the interface's type); a click on it, or ⌘K (Ctrl K), opens the palette out of it again. A command
+   that runs closes the palette once the footer has said what ran, and Escape on an empty box closes it. Each is the core's
+   pop: the palette scales and fades out of a slight blur round its centre, where the field sits, and back into it quicker */
+.v2 .cpl-tg{display:flex;align-items:center;gap:var(--s-2);width:100%;max-width:var(--field-w);height:var(--field-h);margin:0 auto;padding:0 var(--s-3);border-radius:var(--r-field);background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line) 50%,transparent);color:var(--muted);font-size:13.5px;text-align:left;transition:box-shadow var(--t-fast) var(--ease)}
+@supports (corner-shape:squircle){.v2 .cpl-tg{corner-shape:squircle;border-radius:var(--r-field-sq)}}
+@media (hover:hover) and (pointer:fine){.v2 .cpl-tg:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line-strong) 50%,transparent)}}
+.v2 .cpl-tg>svg,.v2 .cpl-tg>.kbd{flex:none}
+.v2 .cpl-tg>.t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2 .cpl-tg[hidden],.v2 .cpl.shut{display:none}
+.v2 .cpl.in{animation:v2-cplin var(--t-in) var(--ease-pop) both}
+.v2 .cpl.out{animation:v2-cplout var(--t-out) var(--ease-io) both;pointer-events:none}
+.v2 .cpl-tg.in{animation:v2-cpltgin var(--t-in) var(--ease-pop) both}
+@keyframes v2-cplin{from{opacity:0;transform:scale(.95);filter:blur(var(--blur-in))}}
+@keyframes v2-cplout{to{opacity:0;transform:scale(.95);filter:blur(var(--blur-in))}}
+@keyframes v2-cpltgin{from{opacity:0;transform:scale(.97)}}
+:root[data-style="studio"] .v2 .cpl.in{animation-duration:var(--t);animation-timing-function:var(--ease)}
+:root[data-style="studio"] .v2 .cpl.out{animation-duration:var(--t-fast);animation-timing-function:var(--ease)}
+@media (prefers-reduced-motion:reduce){.v2 .cpl.in,.v2 .cpl.out,.v2 .cpl-tg.in{animation:none}}
 :root:not([data-style="soft"],[data-style="studio"]) .v2 .cpl-i.hl .ic{transform:none}
 /* Studio (owner, 18 Nov): the tiles are one neutral grey with a hairline (the groups' hues carry no meaning here), and the row that
    hands the text to the agent has the ink tile of Studio's primary; the letters a search matches read in the text colour, a step
@@ -12062,7 +12126,7 @@
    the grey is a step under the strip, so it shows as it does on the card. (A remove × inside a filled chip, a tinted banner
    or the ink save bar takes a little of its own colour instead, color-mix(currentColor 12%), as no grey shows on a fill) */
 /* the cards that set a stronger grey of their own for the stage take Studio's, so every hover in Studio is the same fill */
-:root[data-style="studio"] .v2 :is(.tst-t,.tsk-c,.lva,.plx,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar){--row:inherit}
+:root[data-style="studio"] .v2 :is(.tst-t,.tsk-c,.lva,.plx,.art,.ssx,.ahx,.lnx,.dnx,.cmx,.ntx.panel,.rxx,.rgx,.wsx,.rvx-bar,.fbx-bar){--row:inherit}
 /* menus: rows with 10px corners, the hover and the picked row's fill easing in and out over 220ms */
 :root[data-style="studio"] .v2 .mi{border-radius:10px;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
 /* Studio's menus have the cards' corners, and their rows stay concentric with them (owner, 30 Nov) */

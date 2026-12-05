@@ -90,6 +90,12 @@
 /* where the open span sat in the run */
 .trv-pos{position:relative;height:6px;border-radius:var(--dm-r-tiny,3px);background:var(--dm-line)}
 .trv-pos i{position:absolute;top:0;bottom:0;min-width:3px;border-radius:var(--dm-r-tiny,3px);background:var(--dm-k);transition:width .25s linear}
+/* (the words in the input and output change on a span of their own, so their grey boxes stay put as the words crossfade) */
+/* picking another span while the details are open: the bar glides to the new span's place and length, and the mark's tile takes
+   its colour as its icon crossfades (motion pieces: a move, .mx-ic) */
+.trv-dt:not(.shut) .trv-pos i{transition:left var(--dm-t) var(--dm-ease),width var(--dm-t) var(--dm-ease),background-color var(--dm-t) var(--dm-ease)}
+.trv-dh>.trv-k{transition:background-color var(--dm-t) var(--dm-ease),color var(--dm-t) var(--dm-ease)}
+.trv-dc .sw{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
 .trv-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--dm-s-2)}
 .trv-kv div{display:flex;flex-direction:column;min-width:0}
 .trv-kv span{font-size:12px;color:var(--dm-muted)}

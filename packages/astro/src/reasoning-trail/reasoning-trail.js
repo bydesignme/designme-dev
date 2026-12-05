@@ -85,7 +85,18 @@ DM.def('reasoning-trail', (r, c) => {
     body._a = body.animate([{ height:from + 'px' }, { height:to + 'px' }], { duration:ms, easing:cs.getPropertyValue('--dm-ease').trim() || 'ease' });
     body._a.onfinish = body._a.oncancel = () => { body.style.overflow = ''; body._a = null; };
   };
-  seg($('.seg2', r), v => { const from = body.offsetHeight; tab = v; paint(true); ease(from); });
+  // the view going out fades away over the one coming in (a crossfade), so a switch never shows an empty trail for a frame:
+  // a copy of it, laid where it was, fades in 160ms while the new view's rows come in and the trail eases to its new height
+  const fade = () => {
+    $$('.rtr-was', rtr).forEach(x => x.remove());
+    if (REDUCE || !open || !body.children.length) return;
+    const g = body.cloneNode(true); g.classList.add('rtr-was'); g.inert = true; g.setAttribute('aria-hidden', 'true');
+    $$('.enter,.just,.next-in', g).forEach(x => x.classList.remove('enter', 'just', 'next-in')); $$('[data-tip]', g).forEach(x => x.removeAttribute('data-tip'));
+    g.style.top = body.offsetTop + 'px'; body.after(g);
+    const a = g.animate([{ opacity:1 }, { opacity:0 }], { duration:160, easing:'ease-out', fill:'forwards' });
+    a.finished.then(() => g.remove(), () => g.remove());
+  };
+  seg($('.seg2', r), v => { if (v === tab) return; const from = body.offsetHeight; fade(); tab = v; paint(true); ease(from); });
   paint(true);
   // what the run has just made comes into the view on screen: new rows and chips come in as a view's do, and a row that a
   // new one lands above glides down to make room

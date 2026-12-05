@@ -1,5 +1,5 @@
 // Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync.
-import { $, DM, I, REDUCE, enter, grow, hoverGlide, html, mxT, swap } from '../core/core.js';
+import { $, DM, I, REDUCE, enter, grow, hoverGlide, html, iconSwap, mxT, swap } from '../core/core.js';
 DM.def('trace-view', (r, c) => {
   // the kinds of span, each with its mark and colour: the identity slots of the chart palette, and grey for the agents
   // that hold the other spans. The name is always on the mark, in a tooltip, and in the span's label
@@ -96,24 +96,38 @@ DM.def('trace-view', (r, c) => {
   }
   // a span's details: what went in, what came out, how long it took and what it used
   function open(x){
+    const was = sel;
     if (sel) sel.el.setAttribute('aria-expanded', 'false');
     sel = x; dt.classList.toggle('shut', !x); dt.inert = !x; rows.classList.toggle('sel', !!x);
     if (!x) return;
     x.el.setAttribute('aria-expanded', 'true');
     const [kind, icon, col] = K[x.k];
-    dc.innerHTML = `<div class="trv-dh"><span class="trv-k" style="--dm-k:${col}">${I(icon,'xs')}</span><b>${x.n}</b>${x.slow ? '<span class="tag warn">slow</span>' : ''}<button class="ib trv-x mx-press" aria-label="Close details" data-tip="Close">${I('x')}</button></div>
+    // another span picked while the details are open: the same details change in place. Its mark crossfades (iconSwap), its
+    // words crossfade (swap), the slow tag comes or goes, and the bar glides to where the new span sat in the run
+    if (was && $('.trv-dh', dc)){
+      const mk = $('.trv-dh>.trv-k', dc), nm = $('.trv-dh b', dc), tg = $('.trv-dh .tag', dc), q = s => $(s, dc);
+      mk.style.setProperty('--dm-k', col); iconSwap(mk, () => { mk.innerHTML = I(icon,'xs'); }, { inner:true });
+      swap(nm, x.n);
+      if (x.slow && !tg){ const t = html('<span class="tag warn">slow</span>'); nm.after(t); enter(t); } else if (!x.slow && tg) tg.remove();
+      q('.trv-pos').style.setProperty('--dm-k', col); q('.trv-pos i').style.left = (x.s / SPAN * 100) + '%';
+      swap(q('.trv-kd'), kind); swap(q('.trv-st0'), sec(x.s)); swap(q('.trv-in'), x.in);
+      fill(true);
+      return;
+    }
+    dc.innerHTML = `<div class="trv-dh"><span class="trv-k mx-ic" style="--dm-k:${col}">${I(icon,'xs')}</span><b>${x.n}</b>${x.slow ? '<span class="tag warn">slow</span>' : ''}<button class="ib trv-x mx-press" aria-label="Close details" data-tip="Close">${I('x')}</button></div>
       <div class="trv-pos" aria-hidden="true" style="--dm-k:${col}"><i style="left:${x.s / SPAN * 100}%"></i></div>
-      <div class="trv-kv"><div><span>Kind</span><b>${kind}</b></div><div><span>Starts at</span><b class="num">${sec(x.s)}</b></div><div><span>Latency</span><b class="num trv-lt"></b></div><div><span>Tokens</span><b class="num trv-tn"></b></div></div>
-      <div class="trv-io"><span>Input</span><code>${x.in}</code><span>Output</span><code class="out"></code></div>`;
+      <div class="trv-kv"><div><span>Kind</span><b class="trv-kd">${kind}</b></div><div><span>Starts at</span><b class="num trv-st0">${sec(x.s)}</b></div><div><span>Latency</span><b class="num trv-lt"></b></div><div><span>Tokens</span><b class="num trv-tn"></b></div></div>
+      <div class="trv-io"><span>Input</span><code><span class="trv-in">${x.in}</span></code><span>Output</span><code><span class="trv-out"></span></code></div>`;
     // closing hands focus back to the span, if it was inside the details
     $('.trv-x', dc).onclick = () => { const el = sel.el, back = dc.contains(document.activeElement); open(null); if (back) el.focus({ preventScroll:true }); };
     // (its parts settle one after another as it opens: .mx-rows on the card, motion pieces)
     fill();
   }
-  function fill(){
-    const x = sel, done = T >= x.s + x.d;
-    $('.trv-lt', dc).textContent = sec(took(x)); $('.trv-tn', dc).textContent = Math.round(used(x)).toLocaleString('en-US'); $('.trv-pos i', dc).style.width = (took(x) / SPAN * 100) + '%';
-    const o = $('.out', dc), t = done ? x.out : 'Running…'; if (o.textContent !== t) o.textContent = t;
+  // (a, when another span is picked: its numbers crossfade; while the run streams they tick over at once)
+  function fill(a){
+    const x = sel, done = T >= x.s + x.d, put = (el, t) => { if (a) swap(el, t); else if (!el._sw && el.textContent !== t) el.textContent = t; };
+    put($('.trv-lt', dc), sec(took(x))); put($('.trv-tn', dc), Math.round(used(x)).toLocaleString('en-US')); $('.trv-pos i', dc).style.width = (took(x) / SPAN * 100) + '%';
+    put($('.trv-out', dc), done ? x.out : 'Running…');
   }
   // the arrow keys move between spans, and Escape shuts the details
   c.on(r, 'keydown', e => {

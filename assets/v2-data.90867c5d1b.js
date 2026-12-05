@@ -82,7 +82,9 @@ DM.def('terminal-stream', (r, c) => {
     const more = html(`<button class="tmx-more mx-press" aria-expanded="false" hidden>${I('chev-d','xs')}<span></span><i class="sp"></i></button>`), hid = html('<div class="fold shut"><code class="tmx-o"></code></div>'), tail = html('<code class="tmx-o"></code>');
     const inner = hid.firstElementChild; hid.inert = true; el.append(more, hid, tail);
     const label = () => { const n = inner.children.length + $$('.gone', tail).length, open = !hid.classList.contains('shut'); $('span', more).textContent = open ? 'Show fewer lines' : `Show ${n} more line${n > 1 ? 's' : ''}`; more.setAttribute('aria-expanded', open); };
-    more.onclick = () => { hid.inert = hid.classList.toggle('shut'); label(); };
+    // (opening or closing the fold is the reader reading: the log stops following new lines, and the button stays where it was
+    // under the pointer while the lines open or close below it; scrolling back to the end follows again)
+    more.onclick = () => keep(more, () => { hid.inert = hid.classList.toggle('shut'); label(); });
     // (the lines that fold away above the last four close as the new one opens, in the same time and curve, and then move
     // into the folded part; with the fold open, or no easing to an auto height, they move at once, which keeps the height)
     const hidden = () => inner.children.length + $$('.gone', tail).length;
@@ -111,16 +113,33 @@ DM.def('terminal-stream', (r, c) => {
     foot.className = 'tmx-f' + (how === 'stopped' ? ' stop' : how === 'failed' ? ' bad' : ''); $('.g', foot).innerHTML = I(how === 'passed' ? 'ok' : how === 'failed' ? 'alert' : 'stop');
     ff.classList.remove('shut');
   }
-  // new output keeps the log on its newest line, unless the person has scrolled up to read; then it stays where they are
-  let pinned = true, till = 0;
-  const stick = () => { if (pinned) body.scrollTop = body.scrollHeight; };
+  // new output keeps the log on its newest line, unless the person has scrolled up to read; then it stays where they are. While a
+  // mouse rests on the log it stays where it is too, so a button in it never slides away from the pointer about to press it, and
+  // it catches up with the newest line once the pointer leaves
+  let pinned = true, till = 0, rest = false;
+  const stick = () => { if (pinned && !rest) body.scrollTop = body.scrollHeight; };
   // (a line that opens its height grows the log frame by frame, so once it scrolls the log stays on it as it opens)
   const OPENS = !REDUCE && CSS.supports('interpolate-size', 'allow-keywords');
   const follow = () => { const go = !till; till = performance.now() + 240; if (go) requestAnimationFrame(function f(t){ stick(); if (t < till && !c.dead) requestAnimationFrame(f); else till = 0; }); };
-  c.on(body, 'scroll', () => { pinned = body.scrollTop + body.clientHeight >= body.scrollHeight - 24; });
+  let held = 0;
+  c.on(body, 'scroll', () => { if (!held) pinned = body.scrollTop + body.clientHeight >= body.scrollHeight - 24; });
+  c.on(body, 'pointerenter', e => { if (e.pointerType === 'mouse') rest = true; });
+  // and while a mouse rests anywhere on the terminal it keeps its size, so nothing under the pointer moves as it grows (the run
+  // goes on, its new lines in the log); it grows to fit, eased, once the pointer leaves
+  const cap = on => { const w = $(':scope>.dm-grow', root); if (w) w.style.maxHeight = on ? w.offsetHeight + 'px' : ''; };
+  c.on(root, 'pointerenter', e => { if (e.pointerType === 'mouse') cap(true); });
+  c.on(root, 'pointerleave', () => cap(false));
+  c.on(body, 'pointerleave', () => { if (!rest) return; rest = false; if (!pinned || held) return;
+    const id = ++held; body.scrollTo({ top:body.scrollHeight, behavior:REDUCE ? 'auto' : 'smooth' }); c.later(450, () => { if (held === id){ held = 0; stick(); } }); });
+  function keep(el, change){
+    const y = el.getBoundingClientRect().top, id = ++held, end = performance.now() + mxT(root, '--t', 300) + 120; pinned = false; change();
+    requestAnimationFrame(function f(t){ if (c.dead || held !== id) return; body.scrollTop += el.getBoundingClientRect().top - y;
+      if (t < end) requestAnimationFrame(f); else { held = 0; pinned = body.scrollTop + body.clientHeight >= body.scrollHeight - 24; } });
+  }
   const mo = new MutationObserver(stick); mo.observe(body, { childList:true, subtree:true }); c.offs.push(() => mo.disconnect());
   const ro = new ResizeObserver(stick); ro.observe(body); c.offs.push(() => ro.disconnect());
-  stop.onclick = () => { halt = true; };
+  // (a finished run can't be stopped: Stop goes as the run ends, and a press that lands as it ends does nothing)
+  stop.onclick = () => { if (!over) halt = true; };
   cp.onclick = () => copied(cp, log.join('\n'));
   root.classList.add('live'); sv.classList.add('shim'); if (OPENS) root.dataset.growFollow = '';
   c.run(async () => {

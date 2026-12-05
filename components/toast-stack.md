@@ -36,8 +36,8 @@ Toast stack collects the news an agent sends while it works and piles it into a 
 
 - Pass `toasts` oldest first. Each is Toast's `ToastData`: a `status`, a `title`, a `description`, and optionally a `glyph`, `steps`, one or two `actions`, `onStop` and a `duration`. The last one sits in front.
 - Keep a toast's `id` and change it, and its card changes in place: its words crossfade (a counter ticks over at once), its status mark crossfades, its footer opens and closes, and the card eases to its new height. The demo turns "2 tests failed" into "Fixing 2 tests…" and then "42 tests passed" this way.
-- Collapsed, the two cards behind the front one take its height and peek out 8px above it, a step narrower each, with their words hidden. Fanned out, the four in front show at their own heights, 8px apart. The stack is as tall as what it shows, and the cards and the stack ease together, so nothing jumps when a card comes, goes or changes height.
-- It fans out under a mouse, while the keyboard's focus is in it, and on a tap on touch screens (a tap anywhere else folds it). Set `expanded` to fan it yourself.
+- Collapsed, the two cards behind the front one take its height and peek out 8px above it, a step narrower each, with their words hidden. Fanned out, those three show at their own heights, 8px apart. The stack is as tall as what it shows, and the cards and the stack ease together, so nothing jumps when a card comes, goes or changes height.
+- It fans out under a mouse, while the keyboard's focus is in it, and on a tap on touch screens (a tap anywhere else folds it). Closing a card while it is fanned out keeps it open until the pointer leaves the room the list took, so it never folds under the pointer as the others close the gap. Set `expanded` to fan it yourself.
 - Each card has Close with a countdown ring when it has a `duration`, and Stop in its place while it is `working` with an `onStop`. Every countdown holds while the stack is fanned out, and while the pointer or the focus is on its card.
 - Swipe a card sideways to dismiss it, or press Escape while the focus is in it. `onDismiss` tells you how it was closed: `close`, `timeout`, `swipe` or `escape`. A new card rises in at the front, and a closed one fades 8px down as the others close the gap.
 - `max` caps how many toasts stay mounted (6 by default). Older ones drop off the back.
@@ -47,7 +47,7 @@ Toast stack collects the news an agent sends while it works and piles it into a 
 
 - The stack is a region named "Notifications" with two live regions: a card's `announce` (or its title) is read each time it changes, politely, and an `error` is read at once (assertive).
 - Close, Stop and the steps' chevron are real buttons with labels ("Close", "Stop the job", "Show the steps" or "Hide the steps"), and the chevron sets `aria-expanded`. Glyphs and status marks are hidden from screen readers; the words carry the news.
-- Cards that can't be seen (behind the front one in the deck, or past the fourth when fanned out) and a card on its way out are `inert`, so Tab only reaches cards on show.
+- Cards that can't be seen (behind the front one in the deck, or past the third when fanned out) and a card on its way out are `inert`, so Tab only reaches cards on show.
 - Escape closes the card the focus is in and moves the focus to the next card's Close.
 - The countdowns pause while the stack is open for reading, so there is time to reach a card's buttons.
 - With reduced motion turned on, cards change place and size at once, with no rise, blur or swipe-off glide.
@@ -237,8 +237,8 @@ export interface ToastStackProps {
   className?: string;
 }
 
-// collapsed, the two cards behind the front one peek out 8px each; fanned out, the four in front show, 8px apart
-const PEEK = 8, GAP = 8, FAN = 4;
+// collapsed, the two cards behind the front one peek out 8px each; fanned out, the same three show, 8px apart
+const PEEK = 8, GAP = 8, FAN = 3;
 
 /** Where each card sits, counting from the front: collapsed into a deck (the cards behind take the front one's height and
     peek out above it, a step narrower each), or fanned out into a list, each at its own height */
@@ -291,7 +291,8 @@ export function ToastStack({ toasts, onDismiss, expanded, max = 6, className }: 
     const gone = prev.live.flatMap((t, at): Leaving[] => {
       if (now.has(t.id) || leaving.some(l => l.toast.id === t.id)) return [];
       const was = place(n - 1 - at, prev.fan, prev.hs);
-      return [{ toast: t, at, height: was.height, style: { ...was.style, transform: `${was.style.transform} translateY(8px) scale(.98)`, opacity: 0 } }];
+      // it goes under the cards closing the gap, so no two cards show through each other half-faded
+      return [{ toast: t, at, height: was.height, style: { ...was.style, transform: `${was.style.transform} translateY(8px) scale(.98)`, opacity: 0, zIndex: 0 } }];
     });
     setPrev({ ids, live, fan, hs });
     if (gone.length) setLeaving(l => [...l, ...gone]);
@@ -318,8 +319,25 @@ export function ToastStack({ toasts, onDismiss, expanded, max = 6, className }: 
     return () => clearTimeout(t);
   }, [newsKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // a card closing under the pointer shortens the list, so the stack slides out from under it: it stays open until the pointer
+  // leaves the room the list took before (linger), and doesn't snap shut while the others close the gap
+  const linger = useRef<DOMRect | null>(null), chase = useRef<((e: PointerEvent) => void) | null>(null);
+  const unchase = () => { if (chase.current) { document.removeEventListener('pointermove', chase.current); chase.current = null; } };
+  useEffect(() => unchase, []);
+  const inside = (b: DOMRect | null, e: { clientX: number; clientY: number }) => !!b && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom;
+  const leave = (e: { clientX: number; clientY: number }) => {
+    if (!inside(linger.current, e)) { linger.current = null; setHover(false); return; }
+    unchase();
+    chase.current = m => {
+      if (root.current && inside(root.current.getBoundingClientRect(), m)) { unchase(); linger.current = null; }
+      else if (!inside(linger.current, m)) { unchase(); linger.current = null; setHover(false); }
+    };
+    document.addEventListener('pointermove', chase.current);
+  };
+
   const close = (id: ToastData['id'], r: ToastDismissReason) => {
     const had = !!root.current?.contains(document.activeElement);
+    if (hover && root.current) linger.current = root.current.getBoundingClientRect();
     setClosed(c => new Set(c).add(id)); onDismiss?.(id, r);
     // the focus goes on to the next card's Close (or Stop)
     if (had) setTimeout(() => { const b = root.current?.querySelectorAll<HTMLElement>('.dm-tst-t:not([inert]) :is(.dm-tst-x,.dm-tst-stop)'); b?.[b.length - 1]?.focus({ preventScroll: true }); }, 0);
@@ -342,7 +360,7 @@ export function ToastStack({ toasts, onDismiss, expanded, max = 6, className }: 
 
   return (
     <div data-dm="" ref={root} className={cx('dm-tsk-stack', className)} role="region" aria-label="Notifications"
-      onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(true); }} onPointerLeave={e => { if (e.pointerType === 'mouse') setHover(false); }}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') { unchase(); linger.current = null; setHover(true); } }} onPointerLeave={e => { if (e.pointerType === 'mouse') leave(e); }}
       onPointerDown={e => { if (e.pointerType !== 'mouse' && !(e.target as Element).closest('button')) setTapped(true); }}
       onFocus={e => { if (e.target.matches(':focus-visible')) setFocused(true); }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false); }}>
       {leaving.slice().sort((a, b) => a.at - b.at).reduce((all, l) => { all.splice(Math.min(l.at, all.length), 0, gone(l)); return all; },

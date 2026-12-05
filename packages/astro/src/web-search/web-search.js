@@ -58,6 +58,11 @@ DM.def('web-search', (r, c) => {
     await c.wait(400); setOpen(false);
     const A = 'Stripe caps metered usage at 100 million events a month for each meter [1]. Metronome and Orb both take events in bulk with no monthly cap [2]. At your volume Stripe still fits, with room to grow.'.split(' ');
     for (let i = 1; i <= A.length; i++){ ans.innerHTML = A.slice(0, i).join(' ').replace(/\[(\d)\]/g, (m, k) => `<button class="wsx-cite" data-n="${k}" aria-label="Source ${k}: ${$('.t', pages[k].li).textContent}, ${pages[k].d}" data-tip="${$('.t', pages[k].li).textContent} · ${pages[k].d}">${k}</button>`); await c.wait(50); }
+    // the agent's work ends here; what is left of the demo is the story, the person's own clicks (opening the trail and a
+    // search, pointing at a citation). Those hold under a resting mouse like any demo's: as an agent at work (DM.PLAYS) the
+    // card never held, so the story opened the trail under a visitor who was reading the citations, and their own click on
+    // the header then closed it again, which read as a first click that did nothing
+    if (r === c.st){ if (r.matches(':hover')) c.held = true; c.on(r, 'pointerenter', e => { if (e.pointerType === 'mouse') c.held = true; }); }
 
   });
   // a citation lights the page it came from (and the query that found it), and its site's mark

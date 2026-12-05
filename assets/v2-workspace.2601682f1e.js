@@ -3,7 +3,7 @@ TPLS["recurring-jobs"] = "<div class=\"shx panel mx-grow\" data-reveal=\"flat\">
 TPLS["knowledge-sources"] = "<div class=\"ksx panel mx-grow\" data-reveal=\"flat\">\n  <div class=\"ksx-h\"><span class=\"ksx-hi\" aria-hidden=\"true\"><svg class=\"i xs\"><use href=\"#v2i-book\"/></svg></span><div><b>Knowledge sources</b><span class=\"muted ksx-st\" aria-live=\"polite\"></span></div></div>\n  <div class=\"ksx-list mx-glide\" role=\"list\" aria-label=\"Sources\"></div>\n  <div class=\"ksx-em\"><span class=\"ksx-em-art\" aria-hidden=\"true\"></span><b>No sources yet</b><span>Add files, a website or a folder, and the agent reads them.</span><button class=\"pill line sm ksx-add2 mx-press\" data-pop=\".ksx-pop\" aria-haspopup=\"menu\" aria-expanded=\"false\"><svg class=\"i xs\"><use href=\"#v2i-plus\"/></svg>Add source</button></div>\n  <div class=\"ksx-ft\"><button class=\"ksx-add mx-press\" data-pop=\".ksx-pop\" aria-haspopup=\"menu\" aria-expanded=\"false\"><svg class=\"i xs\"><use href=\"#v2i-plus\"/></svg>Add source</button></div>\n  <div class=\"pop ksx-pop mx-pop mx-rows mx-glide\" role=\"menu\" aria-label=\"Add source\"></div>\n  <div class=\"pop ksx-mpop mx-pop mx-rows mx-glide\" role=\"menu\" aria-label=\"Source actions\"><button class=\"mi ksx-rs mx-press\" role=\"menuitem\" data-close>{refresh}Re-sync</button><div class=\"sep\"></div><button class=\"mi del ksx-rm mx-press\" role=\"menuitem\" data-close>{trash}Remove</button></div>\n  <input class=\"ksx-file\" type=\"file\" multiple hidden>\n</div>";
 TPLS["tool-connections"] = "<div class=\"hnx panel mx-grow\" data-reveal=\"flat\">\n  <div class=\"hnx-h\"><span class=\"hnx-hi\" aria-hidden=\"true\"><svg class=\"i xs\"><use href=\"#v2i-link\"/></svg></span><div class=\"hnx-ht\"><b>Tools and connections</b></div><button class=\"pill ghost sm hnx-test mx-press\"><svg class=\"i xs\"><use href=\"#v2i-refresh\"/></svg><span>Test all</span></button></div>\n  <div class=\"hnx-list\" role=\"list\" aria-label=\"Tools\"></div>\n  <div class=\"hnx-ft\"><button class=\"hnx-add mx-press\" data-pop=\".hnx-pop\" aria-haspopup=\"menu\" aria-expanded=\"false\"><svg class=\"i xs\"><use href=\"#v2i-plus\"/></svg>Connect a tool</button><span class=\"muted hnx-st\" aria-live=\"polite\"></span></div>\n  <div class=\"pop hnx-pop mx-pop mx-rows mx-glide\" role=\"menu\" aria-label=\"Connect a tool\"></div>\n</div>";
 TPLS["team-memory"] = "<div class=\"mmx panel mx-grow mx-ic\" data-reveal=\"flat\">\n  <div class=\"mmx-h\"><span class=\"mmx-ic\"><svg class=\"i s\"><use href=\"#v2i-book\"/></svg></span><b class=\"mmx-ht\">Team memory</b></div>\n  <div class=\"utabs mmx-ut\" role=\"tablist\" aria-label=\"Filter\"><span class=\"utabs-i\" aria-hidden=\"true\"></span><button role=\"tab\" aria-selected=\"true\" data-v=\"all\">All</button><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" data-v=\"brand\">Brand</button><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" data-v=\"process\">Process</button></div>\n  <div class=\"mmx-list mx-glide\" role=\"tabpanel\"></div>\n  <div class=\"mmx-f\" aria-live=\"polite\"><span class=\"mmx-fi\" aria-hidden=\"true\">{spark}</span><span class=\"mmx-ft\">Used in 14 answers this week</span></div>\n</div>";
-TPLS["command-palette"] = "<div class=\"cpl panel mx-ic mx-grow\" data-reveal=\"pop\">\n  <div class=\"cpl-in\">{search}<input class=\"cpl-q\" placeholder=\"Search or ask the agent\" aria-label=\"Command\" spellcheck=\"false\"><span class=\"kbd\" data-k=\"Escape\">esc</span></div>\n  <div class=\"cpl-list\" role=\"listbox\"></div>\n  <div class=\"cpl-f muted mx-foot\"><span class=\"cpl-st\"></span><span><span class=\"kbd\" data-k=\"ArrowUp\">↑</span><span class=\"kbd\" data-k=\"ArrowDown\">↓</span> move</span><span><span class=\"kbd\" data-k=\"Enter\">↵</span> run</span></div>\n</div>";
+TPLS["command-palette"] = "<div class=\"cpl panel mx-ic mx-grow\" data-reveal=\"pop\">\n  <div class=\"cpl-in\">{search}<input class=\"cpl-q\" placeholder=\"Search or ask the agent\" aria-label=\"Command\" spellcheck=\"false\"><span class=\"kbd\" data-k=\"Escape\">esc</span></div>\n  <div class=\"cpl-list\" role=\"listbox\"></div>\n  <div class=\"cpl-f muted mx-foot\"><span class=\"cpl-st\"></span><span><span class=\"kbd\" data-k=\"ArrowUp\">↑</span><span class=\"kbd\" data-k=\"ArrowDown\">↓</span> move</span><span><span class=\"kbd\" data-k=\"Enter\">↵</span> run</span></div>\n</div>\n<button class=\"cpl-tg\" type=\"button\" hidden data-reveal=\"none\" aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-keyshortcuts=\"Meta+K Control+K\">{searchxs}<span class=\"t\">Search or ask the agent</span><span class=\"kbd\" data-k=\"k\">⌘K</span></button>";
 TPLS["run-drawer"] = "<div class=\"rdr\" data-reveal=\"flat\">\n  <div class=\"rdr-cv\"><div class=\"rdr-flow\" role=\"group\" aria-label=\"Steps of the workflow\"></div></div>\n  <div class=\"rdr-dw\" role=\"region\" aria-label=\"Run\">\n    <div class=\"rdr-grip\" role=\"separator\" aria-orientation=\"horizontal\" aria-label=\"Resize the run drawer\" tabindex=\"0\" aria-valuemin=\"120\" aria-valuemax=\"408\" aria-valuenow=\"312\"><i></i></div>\n    <div class=\"rdr-h\">\n      <button class=\"rdr-tg mx-press\" aria-expanded=\"true\">{chev-u.xs}<span><span class=\"w\">Test run </span><span class=\"rdr-id num\">#2088</span></span><span class=\"rdr-st tag run\"><span class=\"spin\"></span>Running</span></button>\n      <span class=\"rdr-meta num\"></span>\n      <span class=\"rdr-sp\"></span>\n      <button class=\"pill ghost sm rdr-stop mx-press\" aria-label=\"Stop the run\" data-tip=\"Stop the run\">{stop.xs}<span>Stop</span></button>\n      <button class=\"pill ghost sm rdr-again mx-press\" aria-label=\"Run again\" data-tip=\"Run again\" hidden>{refresh.xs}<span>Run again</span></button>\n      <button class=\"ib rdr-follow mx-press\" aria-pressed=\"true\" aria-label=\"Follow the run\" data-tip=\"Follow the run\">{target}</button>\n    </div>\n    <div class=\"utabs rdr-ut\" role=\"tablist\" aria-label=\"Show\"><span class=\"utabs-i\" aria-hidden=\"true\"></span><button role=\"tab\" aria-selected=\"true\" data-v=\"steps\">Steps</button><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" data-v=\"log\">Log</button><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\" data-v=\"data\">Data</button></div>\n    <div class=\"rdr-b\" role=\"tabpanel\">\n      <div class=\"rdr-v\" data-v=\"steps\"><div class=\"rdr-hd rdr-ax\" aria-hidden=\"true\"><span></span><span class=\"rdr-sc\"></span><span class=\"ms\">Time</span></div><div class=\"rdr-rows mx-glide\" role=\"group\" aria-label=\"Steps of the run\"></div></div>\n      <div class=\"rdr-v\" data-v=\"log\" hidden><div class=\"rdr-hd rdr-lf\"><span aria-hidden=\"true\">Time</span><span aria-hidden=\"true\">Message</span><button class=\"rdr-lvt\" data-pop=\".rdr-lvm\" data-pop-align=\"end\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-label=\"Show: All levels\"><span class=\"t\">All levels</span>{chev-d.xs}</button></div><ol class=\"rdr-log\" aria-label=\"Run log\"></ol></div>\n      <div class=\"rdr-v\" data-v=\"data\" hidden><div class=\"rdr-hd rdr-dh\" aria-hidden=\"true\"><span></span><span class=\"kv\"><span>Field</span><span>Value</span></span></div><div class=\"rdr-data\"><div class=\"rdr-ds mx-glide\" role=\"group\" aria-label=\"Steps\"></div><div class=\"rdr-io\"></div></div></div>\n    </div>\n    <p class=\"rdr-live\" aria-live=\"polite\"></p>\n  </div>\n</div>\n<div class=\"pop rdr-lvm mx-pop mx-rows mx-glide\" role=\"menu\" aria-label=\"Show\"><button class=\"mi mx-press\" role=\"menuitemradio\" aria-checked=\"true\" data-close data-v=\"all\" tabindex=\"-1\"><span>All levels</span><span class=\"r num\"></span></button><button class=\"mi mx-press\" role=\"menuitemradio\" aria-checked=\"false\" data-close data-v=\"warn\" tabindex=\"-1\"><span>Warnings</span><span class=\"r num\"></span></button><button class=\"mi mx-press\" role=\"menuitemradio\" aria-checked=\"false\" data-close data-v=\"error\" tabindex=\"-1\"><span>Errors</span><span class=\"r num\"></span></button></div>";
 TPLS["zoom-bar"] = "<div class=\"zmb\">\n  <div class=\"zmb-bar\" role=\"toolbar\" aria-label=\"View\">\n    <button class=\"zmb-b mx-press zmb-undo\" aria-label=\"Undo\" data-tip=\"Undo\" data-tip-k=\"⌘Z\">{undo}</button>\n    <button class=\"zmb-b mx-press zmb-redo\" aria-label=\"Redo\" data-tip=\"Redo\" data-tip-k=\"⇧⌘Z\">{redo}</button>\n    <span class=\"zmb-sep\" aria-hidden=\"true\"></span>\n    <button class=\"zmb-b mx-press zmb-zo\" aria-label=\"Zoom out\" data-tip=\"Zoom out\" data-tip-k=\"−\">{minus}</button>\n    <button class=\"zmb-z mx-press num zmb-zl\" aria-label=\"Zoom 100%, zoom to 100%\" data-tip=\"Zoom to 100%\" data-tip-k=\"⇧0\">100%</button>\n    <button class=\"zmb-b mx-press zmb-zi\" aria-label=\"Zoom in\" data-tip=\"Zoom in\" data-tip-k=\"+\">{plus}</button>\n    <span class=\"zmb-sep\" aria-hidden=\"true\"></span>\n    <button class=\"zmb-b mx-press zmb-fit\" aria-label=\"Fit to screen\" data-tip=\"Fit to screen\" data-tip-k=\"⇧1\">{fit}</button>\n  </div>\n  <p class=\"zmb-live\" aria-live=\"polite\"></p>\n</div>";
 TPLS["tool-rail"] = "<div class=\"tlr\">\n  <div class=\"tlr-bar\" role=\"toolbar\" aria-label=\"Tools\" aria-orientation=\"vertical\">\n    <div class=\"tlr-tools\" role=\"radiogroup\" aria-label=\"Tool\">\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"true\" data-t=\"select\" aria-label=\"Select\" data-tip=\"Select\" data-tip-k=\"V\">{cursor}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"hand\" aria-label=\"Pan\" data-tip=\"Pan\" data-tip-k=\"H\">{hand}</button>\n      <span class=\"tlr-sep\" aria-hidden=\"true\"></span>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"sticky\" aria-label=\"Sticky note\" data-tip=\"Sticky note\" data-tip-k=\"S\">{sticky}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"pen\" aria-label=\"Pen\" data-tip=\"Pen\" data-tip-k=\"P\">{pen}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"eraser\" aria-label=\"Eraser\" data-tip=\"Eraser\" data-tip-k=\"E\">{eraser}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"shape\" aria-label=\"Shape\" data-tip=\"Shape\" data-tip-k=\"R\">{shape}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"arrow\" aria-label=\"Connector\" data-tip=\"Connector\" data-tip-k=\"A\">{connector}</button>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"text\" aria-label=\"Text\" data-tip=\"Text\" data-tip-k=\"T\">{text}</button>\n      <span class=\"tlr-sep\" aria-hidden=\"true\"></span>\n      <button class=\"tlr-b mx-press\" role=\"radio\" aria-checked=\"false\" tabindex=\"-1\" data-t=\"comment\" aria-label=\"Comment\" data-tip=\"Comment\" data-tip-k=\"C\">{comment}</button>\n    </div>\n  </div>\n</div>";
@@ -21,7 +21,7 @@ function cplMark(s, v){
   return h + (open ? '</mark>' : '');
 }
 DM.def('command-palette', (r, c) => {
-  r.innerHTML = r.innerHTML.replace('{search}', I('search'));
+  r.innerHTML = r.innerHTML.replace('{search}', I('search')).replace('{searchxs}', I('search','xs'));
   // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.cpl-list', r), '.cpl-i'));
   // [group, icon, label, keys, hint]; each group's tiles take its hue
@@ -69,28 +69,79 @@ DM.def('command-palette', (r, c) => {
   // a command that runs turns its tile into a spinner for a beat, then the footer says what ran
   // (nothing in it scales when pressed, owner 18 Nov)
   // (its glyph and the spinner crossfade, iconSwap(), and the footer's ↵ dips with it)
-  function run(b){
+  // and then the palette closes into its field (below); from the keyboard, the focus goes to the field
+  function run(b, byKey){
     const ic = $('.ic', b), was = ic.innerHTML; key('Enter'); iconSwap(ic, () => { ic.innerHTML = '<span class="spin"></span>'; }, { inner:true });
-    setTimeout(() => { if (ic.isConnected) iconSwap(ic, () => { ic.innerHTML = was; }, { inner:true }); swap(st, `<span class="dot"></span>${b.dataset.ask ? 'Sent to the agent' : 'Ran: ' + b.dataset.t}`, true); }, REDUCE ? 0 : 650);
+    clearTimeout(shutT);
+    setTimeout(() => { if (ic.isConnected) iconSwap(ic, () => { ic.innerHTML = was; }, { inner:true }); swap(st, `<span class="dot"></span>${b.dataset.ask ? 'Sent to the agent' : 'Ran: ' + b.dataset.t}`, true);
+      if (tg && !c.dead) shutT = setTimeout(() => close(byKey), REDUCE ? 0 : 900); }, REDUCE ? 0 : 650);
   }
   // the key hints answer the keys: the one pressed (↑, ↓, ↵ or esc) dips for a moment, as a key cap does (owner's trial, 26 Nov)
   function key(k){ const el = $(`.kbd[data-k="${k}"]`, r); if (!el) return; el.classList.add('kp'); clearTimeout(el._kp); el._kp = setTimeout(() => el.classList.remove('kp'), 140); }
   q.oninput = paint;
-  q.onkeydown = e => { if (/^(ArrowDown|ArrowUp|Escape)$/.test(e.key)) key(e.key); if (e.key === 'ArrowDown'){ move(1); e.preventDefault(); } else if (e.key === 'ArrowUp'){ move(-1); e.preventDefault(); } else if (e.key === 'Enter' && items[hi]) run(items[hi]); else if (e.key === 'Escape'){ q.value = ''; paint(); } };
+  // Escape clears the box first, and closes the palette once the box is empty
+  q.onkeydown = e => { if (/^(ArrowDown|ArrowUp|Escape)$/.test(e.key)) key(e.key); if (e.key === 'ArrowDown'){ move(1); e.preventDefault(); } else if (e.key === 'ArrowUp'){ move(-1); e.preventDefault(); } else if (e.key === 'Enter' && items[hi]) run(items[hi], true); else if (e.key === 'Escape'){ if (q.value || !tg){ q.value = ''; paint(); } else close(true); } };
   paint();
   // no room is kept for a longer list (owner, 18 Nov): the box is as tall as what it shows and eases to its new height as a
   // search narrows or widens it (grow(), centred in its stage), once its entrance (which scales it) has ended
   const pal = r.classList.contains('cpl') ? r : $('.cpl', r);
-  if (pal && r === c.st) Promise.resolve().then(() => Promise.all(pal.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && pal.isConnected) c.offs.push(grow(pal)); });
+  let growing = false;
+  const growOn = () => { if (!growing || pal._grow || c.dead || !pal.isConnected) return; const w = $(':scope>.dm-grow', pal);
+    if (!w) return c.offs.push(grow(pal));
+    // (opened again, it fits its content from the first frame, as the scale it pops in with has its height already)
+    pal.classList.add('growing'); const stop = growFit(pal, w); pal._grow = () => { stop(); pal._grow = null; pal.classList.remove('growing'); }; c.offs.push(pal._grow); };
+  if (pal && r === c.st) Promise.resolve().then(() => Promise.all(pal.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { growing = true; if (!shut) growOn(); });
+  /* closed, it leaves a field in its place (.cpl-tg) with the ⌘K key: a click on the field, or ⌘K (Ctrl K) while the pointer or
+     the focus is on the component, opens the palette out of it again, its box empty and the full list showing. A command that
+     runs closes it once the footer has said what ran, and Escape on an empty box closes it. The stage keeps it centred, the
+     palette or the field. Placed inside something else, with no field beside it, it stays open */
+  const tg = pal && pal.parentElement && $(':scope>.cpl-tg', pal.parentElement);
+  let shut = false, shutT = 0, ends = null;
+  if (tg) c.on(pal, 'animationend', e => ends && ends(e));
+  function close(focus){
+    if (!tg || shut) return; shut = true; clearTimeout(shutT);
+    const done = () => {
+      if (!shut || c.dead) return;
+      pal.classList.remove('out', 'in'); if (pal._grow) pal._grow(); pal.classList.add('shut');
+      tg.hidden = false; tg.classList.remove('in'); void tg.offsetWidth; tg.classList.add('in'); tg.setAttribute('aria-expanded', 'false');
+      if (focus) tg.focus({ preventScroll:true });
+    };
+    pal.classList.remove('in'); void pal.offsetWidth;
+    if (REDUCE) return done();
+    pal.classList.add('out'); ends = e => { if (e.target === pal && /cplout$/.test(e.animationName)){ ends = null; done(); } };
+  }
+  function open(focus){
+    if (!tg || !shut) return; shut = false; ends = null; clearTimeout(shutT);
+    tg.hidden = true; tg.classList.remove('in'); tg.setAttribute('aria-expanded', 'true');
+    pal.classList.remove('shut', 'out'); growOn();
+    // the box opens empty with the full list, its highlight on the first row at once
+    q.value = ''; items = []; list.scrollTop = 0; hl.style.transition = 'none'; paint(); void hl.offsetWidth; hl.style.transition = '';
+    if (!REDUCE){ void pal.offsetWidth; pal.classList.add('in'); }
+    if (focus) q.focus({ preventScroll:true });
+  }
+  if (tg){
+    tg.onclick = e => open(e.isTrusted);
+    const area = c.st.closest('.stage') || c.st.parentElement || c.st;
+    c.on(document, 'keydown', e => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k' || c.dead || !c.st.isConnected) return;
+      if (!area.matches(':hover') && !c.st.contains(document.activeElement)) return;
+      e.preventDefault(); if (e.isTrusted) c.mine = true;
+      key('k'); if (shut) open(true); else close(true);
+    });
+  }
   // the preview's story: someone types "tok" and runs the token export, then looks for "invi" and runs the invite; clicking,
   // focusing or typing in it takes over, and what it had typed goes
+  // (it closes into its field after each, and opens again: by ⌘K the first time, by a click on the field the second)
   c.story(async s => {
     await s.beat(3);
     await s.type(q, 'tok', { n:.36, each:paint });
-    await s.beat(2); run(items[hi]); await s.beat(4);
-    await s.type(q, '', { n:.36, each:paint, clear:true }); await s.beat(1);
+    await s.beat(2); run(items[hi]);
+    if (tg){ await s.until(() => shut); await s.beat(2); key('k'); open(); await s.beat(2); }
+    else { await s.beat(4); await s.type(q, '', { n:.36, each:paint, clear:true }); await s.beat(1); }
     await s.type(q, 'invi', { n:.36, each:paint });
-    await s.beat(2); run(items[hi]); await s.beat(4);
+    await s.beat(2); run(items[hi]);
+    if (tg){ await s.until(() => shut); await s.beat(3); await s.tap(tg); s.away(); await s.beat(3); }
+    else await s.beat(4);
   });
 });
 /* ---------- File explorer ---------- */

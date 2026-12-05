@@ -162,7 +162,7 @@
   };
   try { var a = localStorage.getItem('dmui-accent'); if (a && a !== 'default') window.dmAccent(a); } catch(e){}
 })();
-</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Agent run timeline","description":"Agent run timeline draws one agent run as a Gantt chart: every model, tool and app step is a bar on a shared time axis, in its kind's colour and with its own icon or app mark, so people can see what ran in parallel, what took longest and where a step failed and was retried. While the run is live, a playhead with the time on it sweeps across, the bars grow up to it and the step at work carries a passing light.","url":"https://designme.dev/components/agent-run-timeline","image":"https://designme.dev/components/og/agent-run-timeline.jpg","programmingLanguage":["HTML","CSS","JavaScript","TypeScript"],"runtimePlatform":"Web browser","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"keywords":"Agent run timeline, Agent status, AI agent UI, React component, HTML component","author":{"@type":"Organization","name":"DesignMe","url":"https://designme.agency"},"isPartOf":{"@type":"WebSite","name":"Designme.dev","url":"https://designme.dev/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Library","item":"https://designme.dev/library"},{"@type":"ListItem","position":2,"name":"Agent status","item":"https://designme.dev/library#s-status"},{"@type":"ListItem","position":3,"name":"Agent run timeline","item":"https://designme.dev/components/agent-run-timeline"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I follow a run live?","acceptedAnswer":{"@type":"Answer","text":"Keep the steps you know about in steps and update time with the seconds since the run started, for example on each animation frame. When the run ends, leave time out."}},{"@type":"Question","name":"How do I show a failed step and its retry?","acceptedAnswer":{"@type":"Answer","text":"Mark the failed step with failed: true, a short tag like \"2 failed\" and an optional note for its tooltip, then add the retry as its own step after it with retry: true. The footer counts the failed steps as retries."}},{"@type":"Question","name":"Which app marks can a step show?","acceptedAnswer":{"@type":"Answer","text":"Set brand to one of the marks the components share: google, github, figma, slack, notion, linear, gmail or drive. For anything else, use icon."}},{"@type":"Question","name":"Can I replay a finished run?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pass the full steps list and move time from 0 to the end of the run. The demo plays it back at 1.6 times real speed, and holds while a mouse rests on it."}}]}</script><link rel="stylesheet" href="/components/assets/core.css?v=885d8af8e9"><style>/* ---------- Agent run timeline ---------- */
+</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Agent run timeline","description":"Agent run timeline draws one agent run as a Gantt chart: every model, tool and app step is a bar on a shared time axis, in its kind's colour and with its own icon or app mark, so people can see what ran in parallel, what took longest and where a step failed and was retried. While the run is live, a playhead with the time on it sweeps across, the bars grow up to it and the step at work carries a passing light.","url":"https://designme.dev/components/agent-run-timeline","image":"https://designme.dev/components/og/agent-run-timeline.jpg","programmingLanguage":["HTML","CSS","JavaScript","TypeScript"],"runtimePlatform":"Web browser","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"keywords":"Agent run timeline, Agent status, AI agent UI, React component, HTML component","author":{"@type":"Organization","name":"DesignMe","url":"https://designme.agency"},"isPartOf":{"@type":"WebSite","name":"Designme.dev","url":"https://designme.dev/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Library","item":"https://designme.dev/library"},{"@type":"ListItem","position":2,"name":"Agent status","item":"https://designme.dev/library#s-status"},{"@type":"ListItem","position":3,"name":"Agent run timeline","item":"https://designme.dev/components/agent-run-timeline"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I follow a run live?","acceptedAnswer":{"@type":"Answer","text":"Keep the steps you know about in steps and update time with the seconds since the run started, for example on each animation frame. When the run ends, leave time out."}},{"@type":"Question","name":"How do I show a failed step and its retry?","acceptedAnswer":{"@type":"Answer","text":"Mark the failed step with failed: true, a short tag like \"2 failed\" and an optional note for its tooltip, then add the retry as its own step after it with retry: true. The footer counts the failed steps as retries."}},{"@type":"Question","name":"Which app marks can a step show?","acceptedAnswer":{"@type":"Answer","text":"Set brand to one of the marks the components share: google, github, figma, slack, notion, linear, gmail or drive. For anything else, use icon."}},{"@type":"Question","name":"Can I replay a finished run?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pass the full steps list and move time from 0 to the end of the run. The demo plays it back at 1.6 times real speed, and holds while a mouse rests on it."}}]}</script><link rel="stylesheet" href="/components/assets/core.css?v=bfd5e83e53"><style>/* ---------- Agent run timeline ---------- */
 /* each kind of step has a hue: --dm-k paints its bar, --dm-kt its text and icon, --dm-kb the icon's tint. The model is purple, tools
    are teal and apps orange, each app with its own mark. The playhead runs in the accent with the time on it, and the lanes it
    has passed take a faint wash; once the run is done it stops at the finish and turns green */
@@ -194,13 +194,31 @@
 .art-ticks span.hid{opacity:0}
 .art-rows{position:relative}
 .art-row{height:32px}
+/* a step can be picked (promo pass, 5 Dec): the whole row is a button, with the quiet row hover reaching 8px out round it and
+   the same fill kept on the picked one (Studio: its stronger --dm-row-on, under its one gliding hover). Its details open under
+   the timeline, above the totals: its mark on the steps' icon column, its words and figures on the names' column */
+.art{--dm-row:color-mix(in srgb,var(--dm-fg) 5%,transparent)}
+.art-row{width:calc(100% + 16px);margin:0 -8px;padding-inline:8px;border-radius:calc(10px * var(--dm-rk-m,var(--dm-rk)));text-align:left;transition:background-color var(--dm-t-fast) var(--dm-ease)}
+.art-row[aria-expanded="true"]{background:var(--dm-row)}
+@media (hover:hover) and (pointer:fine){.art-row:hover{background:var(--dm-row)}}
+.art-row:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--dm-focus)}
+.art-dc{display:flex;flex-direction:column;gap:var(--dm-s-3);margin-top:var(--dm-s-3);padding:var(--dm-s-4) 0 var(--dm-s-1);border-top:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent)}
+.art-dh{display:flex;align-items:center;gap:var(--dm-s-2);min-width:0;font-size:13px}
+.art-dh b{min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-dh .tag{flex:none}
+.art-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--dm-s-2);padding-left:30px}
+.art-kv div{display:flex;flex-direction:column;min-width:0}
+.art-kv span{font-size:12px;color:var(--dm-muted)}
+.art-kv b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-dc .sw{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.art-dh>.art-ic{transition:background-color var(--dm-t) var(--dm-ease),color var(--dm-t) var(--dm-ease),box-shadow var(--dm-t) var(--dm-ease)}
 .art-lab{display:flex;align-items:center;gap:var(--dm-s-2);min-width:0;padding-right:var(--dm-s-3);font-size:12.5px;color:var(--dm-fg2);white-space:nowrap;transition:color .3s}
 .art-lab .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .art-lab .tag{flex:none}
 .art-ic{--dm-ring:0 0 0 0 transparent;width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;flex:none;background:var(--dm-kb);color:var(--dm-kt);box-shadow:var(--dm-ring);transition:opacity .3s}
 .art-ic .brand{width:13px;height:13px}
 /* an app's own mark sits on a plain tile */
-.art-row[data-k="app"] .art-ic{--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent);background:var(--dm-surface);color:var(--dm-fg)}
+:is(.art-row,.art-dc)[data-k="app"] .art-ic{--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent);background:var(--dm-surface);color:var(--dm-fg)}
 /* a step that hasn't started waits quietly; the one at work breathes a ring of its hue round its icon */
 .art-row[data-s="wait"] .art-lab{color:var(--dm-muted)}
 .art-row[data-s="wait"] .art-ic{opacity:.45}
@@ -212,7 +230,7 @@
 @keyframes artpop{40%{transform:scale(1.14)}}
 /* the lanes: quarter lines at half strength, a bar for each step */
 .art-lane{position:relative;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--dm-line) 50%,transparent) 1px,transparent 1px) 0 0/25% 100%;box-shadow:inset -1px 0 color-mix(in srgb,var(--dm-line) 50%,transparent)}
-.art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--dm-r-tiny,5px);background:linear-gradient(90deg,var(--dm-k),color-mix(in oklab,var(--dm-k) 82%,#fff));cursor:default;transition:filter .2s}
+.art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--dm-r-tiny,5px);background:linear-gradient(90deg,var(--dm-k),color-mix(in oklab,var(--dm-k) 82%,#fff));transition:filter .2s}
 @media (hover:hover) and (pointer:fine){.art-bar:hover{filter:brightness(1.08) saturate(1.1)}}
 /* the bar at work carries a passing light and a bright leading edge */
 .art-row[data-s="run"] .art-bar{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.42) 46%,transparent 62%) 0 0/250% 100% no-repeat,var(--dm-k);animation:artsheen 1.3s linear infinite}
@@ -251,19 +269,19 @@
 /* a phone: each step's name sits on its own line above its bar, so it is read in full; the bars take the whole width */
 @media (max-width:480px){
   .art{--dm-lab:0px}
-  .art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding:5px 0 3px}
+  .art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding-block:5px 3px}
   .art-row .art-lab{grid-column:1/-1;grid-row:1;padding-right:0}
   .art-row .art-lab .t{white-space:normal;overflow:visible}
   .art-row .art-lane{grid-column:2;grid-row:2;height:22px}
   .art-row .art-d{grid-column:3;grid-row:2}
   .art-bar{top:4px}
   .art-ic,.art-hi{width:20px;height:20px}
-  .art-key{padding-left:28px}
+  .art-key,.art-kv{padding-left:28px}
   .art-f>span>svg{padding:0 4px}
   .art-link{top:-35px;height:39px}
 }
 :root:not([data-style="soft"],[data-style="studio"]) .art-ic:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-k) 35%,transparent)}
-:root:not([data-style="soft"],[data-style="studio"]) .art-row[data-k="app"] .art-ic:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent)}
+:root:not([data-style="soft"],[data-style="studio"]) :is(.art-row,.art-dc)[data-k="app"] .art-ic:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent)}
 :root:not([data-style="soft"],[data-style="studio"]) .art-row[data-s="run"] .art-ic:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){animation:artbp 1s steps(1,end) infinite}
 @keyframes artbp{0%,55%{box-shadow:inset 0 0 0 1px var(--dm-k)}56%,100%{box-shadow:var(--dm-ring)}}
 :root:not([data-style="soft"],[data-style="studio"]) .art-row.bump .art-ic:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){animation:none}
@@ -282,6 +300,7 @@
    every edge and 16px over the strip */
 :root[data-style="studio"] .art,:root [data-style="studio"] .art,:root [data-style="studio"].art{padding:16px 16px 0}
 :root[data-style="studio"] .art-hi,:root [data-style="studio"] .art-hi,:root [data-style="studio"].art-hi{box-shadow:inset 0 0 0 1px var(--dm-hair)}
+:root[data-style="studio"] .art-row[aria-expanded="true"],:root [data-style="studio"] .art-row[aria-expanded="true"],:root [data-style="studio"].art-row[aria-expanded="true"]{background:var(--dm-row-on)}
 :root[data-style="studio"] .art-lab .tag.bad,:root [data-style="studio"] .art-lab .tag.bad,:root [data-style="studio"].art-lab .tag.bad{background:var(--dm-surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-bad-mark) 45%,transparent)}
 :root[data-style="studio"] .art-bar,:root [data-style="studio"] .art-bar,:root [data-style="studio"].art-bar,:root[data-style="studio"] .art-row[data-s="run"] .art-bar,:root [data-style="studio"] .art-row[data-s="run"] .art-bar,:root [data-style="studio"].art-row[data-s="run"] .art-bar{top:11px;height:10px;border-radius:var(--dm-r-tiny,3px);background:var(--dm-k);animation:none}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .art-bar:hover,:root [data-style="studio"] .art-bar:hover,:root [data-style="studio"].art-bar:hover{filter:none}}
@@ -314,6 +333,7 @@
         <div class="art-rows"></div>
         <div class="art-head" aria-hidden="true"><i></i><span class="art-now num">0.0s</span></div>
       </div>
+      <div class="fold shut art-dt" inert><div><div class="art-dc mx-rows" role="region" aria-label="Step details"></div></div></div>
       <div class="art-f muted num"></div>
     </div>
   </div>
@@ -360,7 +380,7 @@
   addEventListener('resize', function(){ cur = -2; mark(); });
   mark();
 })();
-</script><div class="dc-bar"><nav aria-label="On this page"><a href="#install">Install</a><a href="#about">About</a><a href="#usage">Usage</a><a href="#props">Props</a><a href="#code">Code</a><a href="#questions">Questions</a><a href="#more">More</a></nav></div><section class="cp-sec" id="install"><div class="pg-sh"><span class="n">01</span><h2>Install</h2><p>Add it to your project with the CLI.</p></div><div class="cp-ins"><div class="cp-row"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e34f26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0z"/><path fill="#fff" d="M8.531 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></svg>HTML, CSS and JS</h3><div class="cp-line"><span class="d">$</span><code><span class="cp-w">npx</span> <span class="cp-w">designme</span> <span class="cp-w">add</span> <span class="cp-w">agent-run-timeline</span></code><button class="cp-copy" type="button" data-copy="npx designme add agent-run-timeline" data-label="Copy" aria-label="Copy the HTML install command">Copy</button></div></div><div class="cp-row"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--pg-react)" d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg>React</h3><div class="cp-line"><span class="d">$</span><code><span class="cp-w">npx</span> <span class="cp-w">designme</span> <span class="cp-w">add</span> <span class="cp-w">agent-run-timeline</span> <span class="cp-w">--react</span></code><button class="cp-copy" type="button" data-copy="npx designme add agent-run-timeline --react" data-label="Copy" aria-label="Copy the React install command">Copy</button></div></div><div class="cp-row"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="#bc52ee" d="M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z"/></svg>Astro</h3><div class="cp-line"><span class="d">$</span><code><span class="cp-w">npx</span> <span class="cp-w">designme</span> <span class="cp-w">add</span> <span class="cp-w">agent-run-timeline</span> <span class="cp-w">--astro</span></code><button class="cp-copy" type="button" data-copy="npx designme add agent-run-timeline --astro" data-label="Copy" aria-label="Copy the Astro install command">Copy</button></div></div><div class="cp-row"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--pg-react)" d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg>shadcn, React</h3><div class="cp-line"><span class="d">$</span><code><span class="cp-w">npx</span> <span class="cp-w">shadcn@latest</span> <span class="cp-w">add</span> https:/<wbr>/<wbr>designme.dev/<wbr>r/<wbr>shadcn/<wbr>agent-run-timeline.json</code><button class="cp-copy" type="button" data-copy="npx shadcn@latest add https://designme.dev/r/shadcn/agent-run-timeline.json" data-label="Copy" aria-label="Copy the shadcn command for React">Copy</button></div></div><div class="cp-row"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="#bc52ee" d="M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z"/></svg>shadcn, Astro</h3><div class="cp-line"><span class="d">$</span><code><span class="cp-w">npx</span> <span class="cp-w">shadcn@latest</span> <span class="cp-w">add</span> https:/<wbr>/<wbr>designme.dev/<wbr>r/<wbr>shadcn/<wbr>astro/<wbr>agent-run-timeline.json</code><button class="cp-copy" type="button" data-copy="npx shadcn@latest add https://designme.dev/r/shadcn/astro/agent-run-timeline.json" data-label="Copy" aria-label="Copy the shadcn command for Astro">Copy</button></div></div></div><p class="cp-note">The CLI copies the source into your project, so you own it and can change anything. Where each version lands, what it needs and the shadcn theme bridge: <a href="/docs/installation">Installation</a>.</p></section><section class="cp-sec" id="about"><div class="pg-sh"><span class="n">02</span><h2>About</h2><p>What it is for and what it does.</p></div><p class="cp-sum">Agent run timeline draws one agent run as a Gantt chart: every model, tool and app step is a bar on a shared time axis, in its kind's colour and with its own icon or app mark, so people can see what ran in parallel, what took longest and where a step failed and was retried. While the run is live, a playhead with the time on it sweeps across, the bars grow up to it and the step at work carries a passing light.</p><div class="cp-gap"><div class="cp-tl" role="tablist" aria-label="About"><button type="button" role="tab" id="ab-t0" aria-controls="ab-p0" aria-selected="true" tabindex="0">When to use it</button><button type="button" role="tab" id="ab-t1" aria-controls="ab-p1" aria-selected="false" tabindex="-1">What it does</button><button type="button" role="tab" id="ab-t2" aria-controls="ab-p2" aria-selected="false" tabindex="-1">Accessibility</button></div><div class="cp-tp" role="tabpanel" id="ab-p0" aria-labelledby="ab-t0"><ul><li>When you need to see why an agent run was slow and which steps overlapped.</li><li>When a step failed and was retried, and people should see where in the run that happened.</li><li>When people care about cost per step as well as time.</li><li>In a run history or debugging view, to replay a finished run or follow one live.</li></ul></div><div class="cp-tp" role="tabpanel" id="ab-p1" aria-labelledby="ab-t1" hidden><ul><li>Each step is a bar placed by its <code>start</code> and <code>duration</code> in seconds, with an optional <code>icon</code> (or <code>brand</code>, an app's own mark like Figma, GitHub or Slack) and <code>cost</code>. The head has a neutral tile with <code>icon</code> (a bolt unless you pass one) in the steps' icon column, so the steps' names start where the title starts.</li><li>A step's <code>kind</code> colours it: <code>model</code> in purple, <code>tool</code> in teal and <code>app</code> in orange, in light and dark. Its bar, its icon's tint and its live time take the colour, and a key under the title adds up how long each kind has run. <code>color</code> overrides the bar's colour.</li><li>Pass <code>time</code> while the run is live. Bars grow up to it, a playhead in the accent (white in Studio's dark mode, as every Studio loader is) carries the time on the axis, the lanes it has passed take a faint wash, and the line under the title names the steps at work, shimmering. The step at work has a passing light along its bar, a bright leading edge and a soft ring that breathes round its icon. Steps that haven't started yet are dimmed.</li><li>The column at the right shows how long each step took, counting up in the step's colour while it runs.</li><li>Leave <code>time</code> out once the run is over. The tag turns from Running to Done, the playhead stops at the end of the last step and turns green with a check, and the status line keeps the last steps that ran unless you set <code>status</code> (the demo says what the run did; the totals under the chart already give its time and retries).</li><li><code>failed</code> hatches a bar red and puts a red tag after the label, reading <code>tag</code> or "Failed". <code>retry</code> on the next step draws a dashed amber line from the end of the failed step to it once it starts. <code>note</code> is added to the bar's tooltip, which also lists the step's duration and cost.</li><li>The footer counts up total time, cost, steps and retries as the playhead moves, each with an icon. Pass <code>stats</code> to show your own figures once the run is done.</li><li>The axis covers <code>span</code> seconds, defaulting to the end of the last step rounded up to a multiple of 4, with labels at quarters unless you pass <code>ticks</code>. An axis label hides while the playhead's time covers it.</li><li>In Blueprint the bars are flat, the running bar is hatched and steps along, its icon's ring blinks in steps, the lanes behind the playhead are hatched and the lines are hairlines, with no glow.</li><li>Ships in Studio too (<code>data-style="studio"</code>): the kinds of step keep their colours as flat, round bars, the icon tiles have round corners, the failed run is a red hatch with no red fill, the content sits 16px in from every edge, and the totals sit on an off-white foot strip.</li></ul></div><div class="cp-tp" role="tabpanel" id="ab-p2" aria-labelledby="ab-t2" hidden><ul><li>The run's state is written as text, Running or Done, and the spinner beside it is <code>aria-hidden</code>.</li><li>The key is a list labelled "Time by kind of step", so the colours are never the only way to tell the kinds apart. Icons, app marks, the axis, the playhead and the retry line are <code>aria-hidden</code>; each step's label and time are text.</li><li>A failed step says so in its tag, not only with its hatching and colour.</li><li>With <code>prefers-reduced-motion: reduce</code>, the passing light, the shimmer and the breathing ring stop, and the status text changes without a crossfade.</li></ul></div></div></section><section class="cp-sec" id="usage"><div class="pg-sh"><span class="n">03</span><h2>Usage</h2><p>Import it in React and drive it from your own state, or place it in an Astro page.</p></div><div class="cp-box"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--pg-react)" d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg>React</h3><pre class="cp-pre" data-name="React import"><code>import { AgentRunTimeline } from &#39;@/components/designme/agent-run-timeline/AgentRunTimeline&#39;;</code></pre></div><div class="cp-box cp-gap"><h3 class="pg-t">React example</h3><p class="pg-d">The demo above as a React component, 44 lines you can copy.</p><pre class="cp-pre" data-name="React example"><code>&#39;use client&#39;;
+</script><div class="dc-bar"><nav aria-label="On this page"><a href="#install">Install</a><a href="#about">About</a><a href="#usage">Usage</a><a href="#props">Props</a><a href="#code">Code</a><a href="#questions">Questions</a><a href="#more">More</a></nav></div><section class="cp-sec" id="install"><div class="pg-sh"><span class="n">01</span><h2>Install</h2><p>Add it to your project with the CLI.</p></div><div class="cp-ins"><div class="cp-row"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e34f26" d="M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0z"/><path fill="#fff" d="M8.531 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z"/></svg>HTML, CSS and JS</h3><div class="cp-line"><span class="d">$</span><code><span class="cp-w">npx</span> <span class="cp-w">designme</span> <span class="cp-w">add</span> <span class="cp-w">agent-run-timeline</span></code><button class="cp-copy" type="button" data-copy="npx designme add agent-run-timeline" data-label="Copy" aria-label="Copy the HTML install command">Copy</button></div></div><div class="cp-row"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--pg-react)" d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg>React</h3><div class="cp-line"><span class="d">$</span><code><span class="cp-w">npx</span> <span class="cp-w">designme</span> <span class="cp-w">add</span> <span class="cp-w">agent-run-timeline</span> <span class="cp-w">--react</span></code><button class="cp-copy" type="button" data-copy="npx designme add agent-run-timeline --react" data-label="Copy" aria-label="Copy the React install command">Copy</button></div></div><div class="cp-row"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="#bc52ee" d="M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z"/></svg>Astro</h3><div class="cp-line"><span class="d">$</span><code><span class="cp-w">npx</span> <span class="cp-w">designme</span> <span class="cp-w">add</span> <span class="cp-w">agent-run-timeline</span> <span class="cp-w">--astro</span></code><button class="cp-copy" type="button" data-copy="npx designme add agent-run-timeline --astro" data-label="Copy" aria-label="Copy the Astro install command">Copy</button></div></div><div class="cp-row"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--pg-react)" d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg>shadcn, React</h3><div class="cp-line"><span class="d">$</span><code><span class="cp-w">npx</span> <span class="cp-w">shadcn@latest</span> <span class="cp-w">add</span> https:/<wbr>/<wbr>designme.dev/<wbr>r/<wbr>shadcn/<wbr>agent-run-timeline.json</code><button class="cp-copy" type="button" data-copy="npx shadcn@latest add https://designme.dev/r/shadcn/agent-run-timeline.json" data-label="Copy" aria-label="Copy the shadcn command for React">Copy</button></div></div><div class="cp-row"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="#bc52ee" d="M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z"/></svg>shadcn, Astro</h3><div class="cp-line"><span class="d">$</span><code><span class="cp-w">npx</span> <span class="cp-w">shadcn@latest</span> <span class="cp-w">add</span> https:/<wbr>/<wbr>designme.dev/<wbr>r/<wbr>shadcn/<wbr>astro/<wbr>agent-run-timeline.json</code><button class="cp-copy" type="button" data-copy="npx shadcn@latest add https://designme.dev/r/shadcn/astro/agent-run-timeline.json" data-label="Copy" aria-label="Copy the shadcn command for Astro">Copy</button></div></div></div><p class="cp-note">The CLI copies the source into your project, so you own it and can change anything. Where each version lands, what it needs and the shadcn theme bridge: <a href="/docs/installation">Installation</a>.</p></section><section class="cp-sec" id="about"><div class="pg-sh"><span class="n">02</span><h2>About</h2><p>What it is for and what it does.</p></div><p class="cp-sum">Agent run timeline draws one agent run as a Gantt chart: every model, tool and app step is a bar on a shared time axis, in its kind's colour and with its own icon or app mark, so people can see what ran in parallel, what took longest and where a step failed and was retried. While the run is live, a playhead with the time on it sweeps across, the bars grow up to it and the step at work carries a passing light.</p><div class="cp-gap"><div class="cp-tl" role="tablist" aria-label="About"><button type="button" role="tab" id="ab-t0" aria-controls="ab-p0" aria-selected="true" tabindex="0">When to use it</button><button type="button" role="tab" id="ab-t1" aria-controls="ab-p1" aria-selected="false" tabindex="-1">What it does</button><button type="button" role="tab" id="ab-t2" aria-controls="ab-p2" aria-selected="false" tabindex="-1">Accessibility</button></div><div class="cp-tp" role="tabpanel" id="ab-p0" aria-labelledby="ab-t0"><ul><li>When you need to see why an agent run was slow and which steps overlapped.</li><li>When a step failed and was retried, and people should see where in the run that happened.</li><li>When people care about cost per step as well as time.</li><li>In a run history or debugging view, to replay a finished run or follow one live.</li></ul></div><div class="cp-tp" role="tabpanel" id="ab-p1" aria-labelledby="ab-t1" hidden><ul><li>Each step is a bar placed by its <code>start</code> and <code>duration</code> in seconds, with an optional <code>icon</code> (or <code>brand</code>, an app's own mark like Figma, GitHub or Slack) and <code>cost</code>. The head has a neutral tile with <code>icon</code> (a bolt unless you pass one) in the steps' icon column, so the steps' names start where the title starts.</li><li>A step's <code>kind</code> colours it: <code>model</code> in purple, <code>tool</code> in teal and <code>app</code> in orange, in light and dark. Its bar, its icon's tint and its live time take the colour, and a key under the title adds up how long each kind has run. <code>color</code> overrides the bar's colour.</li><li>Pass <code>time</code> while the run is live. Bars grow up to it, a playhead in the accent (white in Studio's dark mode, as every Studio loader is) carries the time on the axis, the lanes it has passed take a faint wash, and the line under the title names the steps at work, shimmering. The step at work has a passing light along its bar, a bright leading edge and a soft ring that breathes round its icon. Steps that haven't started yet are dimmed.</li><li>The column at the right shows how long each step took, counting up in the step's colour while it runs.</li><li>Leave <code>time</code> out once the run is over. The tag turns from Running to Done, the playhead stops at the end of the last step and turns green with a check, and the status line keeps the last steps that ran unless you set <code>status</code> (the demo says what the run did; the totals under the chart already give its time and retries).</li><li><code>failed</code> hatches a bar red and puts a red tag after the label, reading <code>tag</code> or "Failed". <code>retry</code> on the next step draws a dashed amber line from the end of the failed step to it once it starts. <code>note</code> is added to the bar's tooltip, which also lists the step's duration and cost.</li><li>Press a step to pick it: its row keeps a grey fill and its details open under the timeline, above the totals, with its mark, its name and its failed tag, then its kind, when it started, how long it has run and what it has cost so far (they keep up while the run plays). Pressing another step changes them in place, and pressing the picked step again or Escape shuts them. Pass <code>selected</code> (a step's index, or null) and <code>onSelectedChange</code> to drive it yourself.</li><li>The footer counts up total time, cost, steps and retries as the playhead moves, each with an icon. Pass <code>stats</code> to show your own figures once the run is done.</li><li>The axis covers <code>span</code> seconds, defaulting to the end of the last step rounded up to a multiple of 4, with labels at quarters unless you pass <code>ticks</code>. An axis label hides while the playhead's time covers it.</li><li>In Blueprint the bars are flat, the running bar is hatched and steps along, its icon's ring blinks in steps, the lanes behind the playhead are hatched and the lines are hairlines, with no glow.</li><li>Ships in Studio too (<code>data-style="studio"</code>): the kinds of step keep their colours as flat, round bars, the icon tiles have round corners, the failed run is a red hatch with no red fill, the content sits 16px in from every edge, and the totals sit on an off-white foot strip.</li></ul></div><div class="cp-tp" role="tabpanel" id="ab-p2" aria-labelledby="ab-t2" hidden><ul><li>The run's state is written as text, Running or Done, and the spinner beside it is <code>aria-hidden</code>.</li><li>The key is a list labelled "Time by kind of step", so the colours are never the only way to tell the kinds apart. Icons, app marks, the axis, the playhead and the retry line are <code>aria-hidden</code>; each step's label and time are text.</li><li>A failed step says so in its tag, not only with its hatching and colour.</li><li>Each step is a button that says whether its details are open (<code>aria-expanded</code>), and the details are a region labelled "Step details". The arrow keys, Home and End move between steps, and Escape shuts the details and puts the focus back on the step.</li><li>With <code>prefers-reduced-motion: reduce</code>, the passing light, the shimmer and the breathing ring stop, and the status text changes without a crossfade.</li></ul></div></div></section><section class="cp-sec" id="usage"><div class="pg-sh"><span class="n">03</span><h2>Usage</h2><p>Import it in React and drive it from your own state, or place it in an Astro page.</p></div><div class="cp-box"><h3 class="pg-t cp-mt"><svg class="cp-mk" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--pg-react)" d="M14.23 12.004a2.236 2.236 0 0 1-2.235 2.236 2.236 2.236 0 0 1-2.236-2.236 2.236 2.236 0 0 1 2.235-2.236 2.236 2.236 0 0 1 2.236 2.236zm2.648-10.69c-1.346 0-3.107.96-4.888 2.622-1.78-1.653-3.542-2.602-4.887-2.602-.41 0-.783.093-1.106.278-1.375.793-1.683 3.264-.973 6.365C1.98 8.917 0 10.42 0 12.004c0 1.59 1.99 3.097 5.043 4.03-.704 3.113-.39 5.588.988 6.38.32.187.69.275 1.102.275 1.345 0 3.107-.96 4.888-2.624 1.78 1.654 3.542 2.603 4.887 2.603.41 0 .783-.09 1.106-.275 1.374-.792 1.683-3.263.973-6.365C22.02 15.096 24 13.59 24 12.004c0-1.59-1.99-3.097-5.043-4.032.704-3.11.39-5.587-.988-6.38-.318-.184-.688-.277-1.092-.278zm-.005 1.09v.006c.225 0 .406.044.558.127.666.382.955 1.835.73 3.704-.054.46-.142.945-.25 1.44-.96-.236-2.006-.417-3.107-.534-.66-.905-1.345-1.727-2.035-2.447 1.592-1.48 3.087-2.292 4.105-2.295zm-9.77.02c1.012 0 2.514.808 4.11 2.28-.686.72-1.37 1.537-2.02 2.442-1.107.117-2.154.298-3.113.538-.112-.49-.195-.964-.254-1.42-.23-1.868.054-3.32.714-3.707.19-.09.4-.127.563-.132zm4.882 3.05c.455.468.91.992 1.36 1.564-.44-.02-.89-.034-1.345-.034-.46 0-.915.01-1.36.034.44-.572.895-1.096 1.345-1.565zM12 8.1c.74 0 1.477.034 2.202.093.406.582.802 1.203 1.183 1.86.372.64.71 1.29 1.018 1.946-.308.655-.646 1.31-1.013 1.95-.38.66-.773 1.288-1.18 1.87-.728.063-1.466.098-2.21.098-.74 0-1.477-.035-2.202-.093-.406-.582-.802-1.204-1.183-1.86-.372-.64-.71-1.29-1.018-1.946.303-.657.646-1.313 1.013-1.954.38-.66.773-1.286 1.18-1.868.728-.064 1.466-.098 2.21-.098zm-3.635.254c-.24.377-.48.763-.704 1.16-.225.39-.435.782-.635 1.174-.265-.656-.49-1.31-.676-1.947.64-.15 1.315-.283 2.015-.386zm7.26 0c.695.103 1.365.23 2.006.387-.18.632-.405 1.282-.66 1.933-.2-.39-.41-.783-.64-1.174-.225-.392-.465-.774-.705-1.146zm3.063.675c.484.15.944.317 1.375.498 1.732.74 2.852 1.708 2.852 2.476-.005.768-1.125 1.74-2.857 2.475-.42.18-.88.342-1.355.493-.28-.958-.646-1.956-1.1-2.98.45-1.017.81-2.01 1.085-2.964zm-13.395.004c.278.96.645 1.957 1.1 2.98-.45 1.017-.812 2.01-1.086 2.964-.484-.15-.944-.318-1.37-.5-1.732-.737-2.852-1.706-2.852-2.474 0-.768 1.12-1.742 2.852-2.476.42-.18.88-.342 1.356-.494zm11.678 4.28c.265.657.49 1.312.676 1.948-.64.157-1.316.29-2.016.39.24-.375.48-.762.705-1.158.225-.39.435-.788.636-1.18zm-9.945.02c.2.392.41.783.64 1.175.23.39.465.772.705 1.143-.695-.102-1.365-.23-2.006-.386.18-.63.406-1.282.66-1.933zM17.92 16.32c.112.493.2.968.254 1.423.23 1.868-.054 3.32-.714 3.708-.147.09-.338.128-.563.128-1.012 0-2.514-.807-4.11-2.28.686-.72 1.37-1.536 2.02-2.44 1.107-.118 2.154-.3 3.113-.54zm-11.83.01c.96.234 2.006.415 3.107.532.66.905 1.345 1.727 2.035 2.446-1.595 1.483-3.092 2.295-4.11 2.295-.22-.005-.406-.05-.553-.132-.666-.38-.955-1.834-.73-3.703.054-.46.142-.944.25-1.438zm4.56.64c.44.02.89.034 1.345.034.46 0 .915-.01 1.36-.034-.44.572-.895 1.095-1.345 1.565-.455-.47-.91-.993-1.36-1.565z"/></svg>React</h3><pre class="cp-pre" data-name="React import"><code>import { AgentRunTimeline } from &#39;@/components/designme/agent-run-timeline/AgentRunTimeline&#39;;</code></pre></div><div class="cp-box cp-gap"><h3 class="pg-t">React example</h3><p class="pg-d">The demo above as a React component, 44 lines you can copy.</p><pre class="cp-pre" data-name="React example"><code>&#39;use client&#39;;
 // The animated preview from designme.dev, rebuilt from the React component: an example of driving it from your own state.
 import { useRef, useState } from &#39;react&#39;;
 import { AgentRunTimeline, type TimelineStep } from &#39;./AgentRunTimeline&#39;;
@@ -407,13 +427,14 @@ export default function AgentRunTimelineDemo() {
 import AgentRunTimeline from &#39;../components/designme/agent-run-timeline/AgentRunTimeline.astro&#39;;
 ---
 &lt;AgentRunTimeline /&gt;
-&lt;AgentRunTimeline data-style=&quot;soft&quot; class=&quot;my-class&quot; /&gt;</code></pre></div></section><section class="cp-sec" id="props"><div class="pg-sh"><span class="n">04</span><h2>Props</h2><p>Everything AgentRunTimeline takes.</p></div><div class="cp-props"><table><thead><tr><th>Prop</th><th>Type</th><th>What it does</th></tr></thead><tbody><tr><td><code>title</code><span class="opt">required</span></td><td><code>string</code></td><td>Like &quot;Run 4821, update the pricing page&quot;</td></tr><tr><td><code>steps</code><span class="opt">required</span></td><td><code>TimelineStep[]</code></td><td></td></tr><tr><td><code>time</code></td><td><code>number</code></td><td>Seconds into the run. Bars grow up to it and the playhead sits on it. Leave it out once the run has finished</td></tr><tr><td><code>span</code></td><td><code>number</code></td><td>Seconds the axis covers. Defaults to the end of the last step, rounded up to a multiple of 4</td></tr><tr><td><code>ticks</code></td><td><code>number[]</code></td><td>Labels on the axis, in seconds. Defaults to quarters of the span</td></tr><tr><td><code>status</code></td><td><code>string</code></td><td>The line under the title. Defaults to the steps running now and, once the run is done, the last ones that ran. Say what the run did here when it ends; the totals under the chart already give its time and retries</td></tr><tr><td><code>icon</code></td><td><code>IconName</code></td><td>The neutral mark in the head&#39;s tile, in the steps&#39; icon column. Defaults to a bolt</td></tr><tr><td><code>stats</code></td><td><code>TimelineStat[]</code></td><td>The figures in the footer once the run is done. Defaults to the total time, cost, steps and retries, which count up while it plays</td></tr><tr><td><code>kindLabels</code></td><td><code>Partial&lt;Record&lt;StepKind, string&gt;&gt;</code></td><td>The names of the kinds in the key. Defaults to Model, Tools and Apps</td></tr><tr><td><code>bare</code></td><td><code>boolean</code></td><td>Draws its own container (the default, as on designme.dev). Set true to sit it flat in a chat thread</td></tr><tr><td><code>className</code></td><td><code>string</code></td><td></td></tr></tbody></table></div></section><section class="cp-sec" id="code"><div class="pg-sh"><span class="n">05</span><h2>Code</h2><p>The full source, as the CLI installs it.</p></div><div class="cp-files"><details class="cp-file"><summary>AgentRunTimeline.tsx<span class="l">React · 207 lines</span></summary><pre class="cp-pre" data-name="AgentRunTimeline.tsx"><code>&#39;use client&#39;;
-import { useEffect, useRef, useState, type CSSProperties } from &#39;react&#39;;
+&lt;AgentRunTimeline data-style=&quot;soft&quot; class=&quot;my-class&quot; /&gt;</code></pre></div></section><section class="cp-sec" id="props"><div class="pg-sh"><span class="n">04</span><h2>Props</h2><p>Everything AgentRunTimeline takes.</p></div><div class="cp-props"><table><thead><tr><th>Prop</th><th>Type</th><th>What it does</th></tr></thead><tbody><tr><td><code>title</code><span class="opt">required</span></td><td><code>string</code></td><td>Like &quot;Run 4821, update the pricing page&quot;</td></tr><tr><td><code>steps</code><span class="opt">required</span></td><td><code>TimelineStep[]</code></td><td></td></tr><tr><td><code>time</code></td><td><code>number</code></td><td>Seconds into the run. Bars grow up to it and the playhead sits on it. Leave it out once the run has finished</td></tr><tr><td><code>span</code></td><td><code>number</code></td><td>Seconds the axis covers. Defaults to the end of the last step, rounded up to a multiple of 4</td></tr><tr><td><code>ticks</code></td><td><code>number[]</code></td><td>Labels on the axis, in seconds. Defaults to quarters of the span</td></tr><tr><td><code>status</code></td><td><code>string</code></td><td>The line under the title. Defaults to the steps running now and, once the run is done, the last ones that ran. Say what the run did here when it ends; the totals under the chart already give its time and retries</td></tr><tr><td><code>icon</code></td><td><code>IconName</code></td><td>The neutral mark in the head&#39;s tile, in the steps&#39; icon column. Defaults to a bolt</td></tr><tr><td><code>stats</code></td><td><code>TimelineStat[]</code></td><td>The figures in the footer once the run is done. Defaults to the total time, cost, steps and retries, which count up while it plays</td></tr><tr><td><code>kindLabels</code></td><td><code>Partial&lt;Record&lt;StepKind, string&gt;&gt;</code></td><td>The names of the kinds in the key. Defaults to Model, Tools and Apps</td></tr><tr><td><code>bare</code></td><td><code>boolean</code></td><td>Draws its own container (the default, as on designme.dev). Set true to sit it flat in a chat thread</td></tr><tr><td><code>selected</code></td><td><code>number | null</code></td><td>The index of the picked step, whose details (kind, start, duration and cost so far) show under the timeline. null shuts them. Leave it out and pressing a step picks it, pressing it again or Escape shuts its details</td></tr><tr><td><code>defaultSelected</code></td><td><code>number | null</code></td><td>The step picked at first when `selected` is left out</td></tr><tr><td><code>onSelectedChange</code></td><td><code>(index: number | null) =&gt; void</code></td><td>Called with the step&#39;s index when a step is picked, and with null when its details shut</td></tr><tr><td><code>className</code></td><td><code>string</code></td><td></td></tr></tbody></table></div></section><section class="cp-sec" id="code"><div class="pg-sh"><span class="n">05</span><h2>Code</h2><p>The full source, as the CLI installs it.</p></div><div class="cp-files"><details class="cp-file"><summary>AgentRunTimeline.tsx<span class="l">React · 268 lines</span></summary><pre class="cp-pre" data-name="AgentRunTimeline.tsx"><code>&#39;use client&#39;;
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from &#39;react&#39;;
 import { cx } from &#39;../lib/cx&#39;;
-import { useIsoLayoutEffect, useReducedMotion, useTween } from &#39;../lib/hooks&#39;;
+import { useControllable, useIsoLayoutEffect, useReducedMotion, useTween } from &#39;../lib/hooks&#39;;
 import { Icon, type IconName } from &#39;../lib/icons&#39;;
 import { Brand, type BrandName } from &#39;../lib/brands&#39;;
-import { enter, Tip } from &#39;../lib/motion&#39;;
+import { enter, Fold, Swap, SwapIcon, Tip, useGrow } from &#39;../lib/motion&#39;;
+import { useHoverGlide } from &#39;../lib/glide&#39;;
 import &#39;../designme.css&#39;;
 import &#39;./agent-run-timeline.css&#39;;
 
@@ -475,6 +496,13 @@ export interface AgentRunTimelineProps {
   kindLabels?: Partial&lt;Record&lt;StepKind, string&gt;&gt;;
   /** Draws its own container (the default, as on designme.dev). Set true to sit it flat in a chat thread */
   bare?: boolean;
+  /** The index of the picked step, whose details (kind, start, duration and cost so far) show under the timeline. null shuts
+      them. Leave it out and pressing a step picks it, pressing it again or Escape shuts its details */
+  selected?: number | null;
+  /** The step picked at first when `selected` is left out */
+  defaultSelected?: number | null;
+  /** Called with the step&#39;s index when a step is picked, and with null when its details shut */
+  onSelectedChange?: (index: number | null) =&gt; void;
   className?: string;
 }
 
@@ -515,7 +543,16 @@ const secs = (n: number) =&gt; String(+n.toFixed(1));
 type State = &#39;wait&#39; | &#39;run&#39; | &#39;done&#39; | &#39;fail&#39;;
 
 /** A run drawn as a Gantt chart: every step as a bar in its kind&#39;s colour on a shared time axis, with a playhead while it runs. */
-export function AgentRunTimeline({ title, steps, time, span, ticks, status, stats, kindLabels, icon = &#39;bolt&#39;, bare = false, className }: AgentRunTimelineProps) {
+// the kind of a single step, in its details
+const ONE: Record&lt;StepKind, string&gt; = { model: &#39;Model&#39;, tool: &#39;Tool&#39;, app: &#39;App&#39; };
+
+export function AgentRunTimeline({ title, steps, time, span, ticks, status, stats, kindLabels, icon = &#39;bolt&#39;, bare = false, selected, defaultSelected = null, onSelectedChange, className }: AgentRunTimelineProps) {
+  // a step can be picked: its row keeps the hover&#39;s fill (Studio: its stronger one, under its one gliding hover), and its details
+  // open under the timeline. The card grows and shrinks with them, eased (as grow() on the site)
+  const [picked, setPicked] = useControllable(selected, defaultSelected, onSelectedChange);
+  const rowsRef = useRef&lt;HTMLDivElement&gt;(null);
+  useHoverGlide(rowsRef, &#39;.dm-art-row&#39;, { keep: &#39;[aria-expanded=&quot;true&quot;]&#39; });
+  const [root, inner] = useGrow();
   const end = Math.max(0, ...steps.map(s =&gt; s.start + s.duration));
   const T = span ?? Math.max(4, Math.ceil(end / 4) * 4);
   const done = time === undefined || time &gt;= T;
@@ -556,8 +593,28 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
     g.querySelectorAll(&#39;.dm-art-ticks span&#39;).forEach(el =&gt; { const x = el.getBoundingClientRect(); el.classList.toggle(&#39;dm-hid&#39;, x.right &gt; b.left - 4 &amp;&amp; x.left &lt; b.right + 4); });
   });
 
+  // the picked step&#39;s details keep the last step while they fold shut; they settle in one part after another each time they open,
+  // and picking another while they are open changes them in place (its mark and words crossfade)
+  const pick = picked !== null &amp;&amp; picked !== undefined ? steps[picked] : undefined;
+  const lastPick = useRef&lt;TimelineStep | undefined&gt;(undefined); if (pick) lastPick.current = pick;
+  const cur = pick ?? lastPick.current;
+  const opened = useRef({ n: 0, was: false }); if (pick &amp;&amp; !opened.current.was) opened.current.n++; opened.current.was = !!pick;
+  const hueOf = (s: TimelineStep) =&gt; { const k = s.kind ? KIND[s.kind] : null;
+    return { &#39;--dm-k&#39;: s.color ?? (k ? k[1] : &#39;var(--dm-c1)&#39;), &#39;--dm-kt&#39;: k ? `var(--dm-${k[2]})` : &#39;var(--dm-fg2)&#39;, &#39;--dm-kb&#39;: k ? `var(--dm-${k[2]}-bg)` : &#39;var(--dm-chip)&#39; } as CSSProperties; };
+  // the arrow keys, Home and End move between steps, and Escape shuts the details and puts the focus back on the step
+  const onKey = (e: KeyboardEvent&lt;HTMLDivElement&gt;) =&gt; {
+    if (e.key === &#39;Escape&#39; &amp;&amp; pick) { const back = e.currentTarget.contains(document.activeElement), i = picked; setPicked(null);
+      if (back) rowsRef.current?.querySelectorAll&lt;HTMLElement&gt;(&#39;.dm-art-row&#39;)[i as number]?.focus({ preventScroll: true }); return; }
+    const btns = [...(rowsRef.current?.querySelectorAll&lt;HTMLElement&gt;(&#39;.dm-art-row&#39;) ?? [])], i = btns.indexOf(document.activeElement as HTMLElement);
+    if (i &lt; 0) return;
+    const go = e.key === &#39;ArrowDown&#39; ? btns[i + 1] : e.key === &#39;ArrowUp&#39; ? btns[i - 1] : e.key === &#39;Home&#39; ? btns[0] : e.key === &#39;End&#39; ? btns[btns.length - 1] : null;
+    if (!go &amp;&amp; ![&#39;ArrowDown&#39;, &#39;ArrowUp&#39;, &#39;Home&#39;, &#39;End&#39;].includes(e.key)) return;
+    e.preventDefault(); go?.focus({ preventScroll: true });
+  };
+
   return (
-    &lt;div data-dm=&quot;&quot; className={cx(&#39;dm-art&#39;, !bare &amp;&amp; &#39;dm-panel&#39;, done ? &#39;dm-fin&#39; : &#39;dm-live&#39;, className)} style={bare ? { paddingInline: 0 } : undefined}&gt;
+    &lt;div data-dm=&quot;&quot; ref={root} className={cx(&#39;dm-art dm-growing&#39;, !bare &amp;&amp; &#39;dm-panel&#39;, done ? &#39;dm-fin&#39; : &#39;dm-live&#39;, className)} style={bare ? { paddingInline: 0 } : undefined} onKeyDown={onKey}&gt;
+      &lt;div ref={inner} className=&quot;dm-grow&quot;&gt;
       &lt;div className=&quot;dm-art-h&quot;&gt;
         &lt;span className=&quot;dm-art-hi&quot; aria-hidden=&quot;true&quot;&gt;&lt;Icon name={icon} size=&quot;xs&quot; /&gt;&lt;/span&gt;
         &lt;div className=&quot;dm-art-hd&quot;&gt;
@@ -580,7 +637,7 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
           &lt;span /&gt;
         &lt;/div&gt;
         &lt;div className=&quot;dm-art-past&quot; aria-hidden=&quot;true&quot; /&gt;
-        &lt;div className=&quot;dm-art-rows&quot;&gt;
+        &lt;div ref={rowsRef} className=&quot;dm-art-rows&quot;&gt;
           {steps.map((s, i) =&gt; {
             const st = state(s), w = Math.max(0, Math.min(s.duration, eased - s.start)), prev = steps[i - 1];
             const k = s.kind ? KIND[s.kind] : null;
@@ -588,7 +645,8 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
             const e = enter(i * 40);
             const hue = { &#39;--dm-k&#39;: s.color ?? (k ? k[1] : &#39;var(--dm-c1)&#39;), &#39;--dm-kt&#39;: k ? `var(--dm-${k[2]})` : &#39;var(--dm-fg2)&#39;, &#39;--dm-kb&#39;: k ? `var(--dm-${k[2]}-bg)` : &#39;var(--dm-chip)&#39; } as CSSProperties;
             return (
-              &lt;div key={i} className={cx(&#39;dm-art-row&#39;, e.className, st === &#39;done&#39; &amp;&amp; seenRunning.current.has(i) &amp;&amp; &#39;dm-bump&#39;)} style={{ ...e.style, ...hue }} data-k={s.kind} data-s={st}&gt;
+              &lt;button type=&quot;button&quot; key={i} className={cx(&#39;dm-art-row&#39;, e.className, st === &#39;done&#39; &amp;&amp; seenRunning.current.has(i) &amp;&amp; &#39;dm-bump&#39;)} style={{ ...e.style, ...hue }} data-k={s.kind} data-s={st}
+                aria-expanded={picked === i} onClick={() =&gt; setPicked(picked === i ? null : i)}&gt;
                 &lt;span className=&quot;dm-art-lab&quot;&gt;
                   &lt;span className=&quot;dm-art-ic&quot; aria-hidden=&quot;true&quot;&gt;{s.brand ? &lt;Brand name={s.brand} /&gt; : s.icon &amp;&amp; &lt;Icon name={s.icon} size=&quot;xs&quot; /&gt;}&lt;/span&gt;
                   &lt;span className=&quot;dm-t&quot;&gt;{s.label}&lt;/span&gt;
@@ -601,19 +659,42 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
                   &lt;/Tip&gt;
                 &lt;/span&gt;
                 &lt;span className=&quot;dm-art-d dm-num&quot;&gt;{st === &#39;wait&#39; ? &#39;&#39; : `${ran(s).toFixed(1)}s`}&lt;/span&gt;
-              &lt;/div&gt;
+              &lt;/button&gt;
             );
           })}
         &lt;/div&gt;
         &lt;div className=&quot;dm-art-head&quot; aria-hidden=&quot;true&quot;&gt;&lt;i /&gt;&lt;span className=&quot;dm-art-now dm-num&quot;&gt;{done &amp;&amp; &lt;Icon name=&quot;check&quot; size=&quot;xs&quot; /&gt;}{t.toFixed(1)}s&lt;/span&gt;&lt;/div&gt;
       &lt;/div&gt;
+      &lt;Fold open={!!pick} className=&quot;dm-art-dt&quot;&gt;
+        {cur &amp;&amp; (() =&gt; {
+          const st = state(cur), wait = st === &#39;wait&#39;, live = st === &#39;run&#39;;
+          const du = wait ? &#39;Not started&#39; : `${ran(cur).toFixed(1)}s`, co = wait || cur.cost === undefined ? &#39;–&#39; : `$${((cur.cost ?? 0) * ran(cur) / (cur.duration || 1)).toFixed(2)}`;
+          return (
+            &lt;div key={opened.current.n} className=&quot;dm-art-dc dm-mx-rows dm-mx-play&quot; data-k={cur.kind} style={hueOf(cur)} role=&quot;region&quot; aria-label=&quot;Step details&quot;&gt;
+              &lt;div className=&quot;dm-art-dh&quot;&gt;
+                &lt;span className=&quot;dm-art-ic dm-mx-ic&quot; aria-hidden=&quot;true&quot;&gt;&lt;SwapIcon id={cur.brand ?? cur.icon ?? &#39;&#39;}&gt;{cur.brand ? &lt;Brand name={cur.brand} /&gt; : cur.icon &amp;&amp; &lt;Icon name={cur.icon} size=&quot;xs&quot; /&gt;}&lt;/SwapIcon&gt;&lt;/span&gt;
+                &lt;b&gt;&lt;Swap&gt;{cur.label}&lt;/Swap&gt;&lt;/b&gt;
+                {st === &#39;fail&#39; &amp;&amp; &lt;span key={cur.label} className=&quot;dm-tag dm-bad dm-enter&quot;&gt;{cur.tag ?? &#39;Failed&#39;}&lt;/span&gt;}
+              &lt;/div&gt;
+              &lt;div className=&quot;dm-art-kv dm-num&quot;&gt;
+                &lt;div&gt;&lt;span&gt;Kind&lt;/span&gt;&lt;b&gt;&lt;Swap&gt;{cur.kind ? ONE[cur.kind] : &#39;Step&#39;}&lt;/Swap&gt;&lt;/b&gt;&lt;/div&gt;
+                &lt;div&gt;&lt;span&gt;Starts at&lt;/span&gt;&lt;b&gt;&lt;Swap&gt;{`${cur.start.toFixed(1)}s`}&lt;/Swap&gt;&lt;/b&gt;&lt;/div&gt;
+                {/* (while the step runs its figures tick over at once; picking another step crossfades them) */}
+                &lt;div&gt;&lt;span&gt;Duration&lt;/span&gt;&lt;b&gt;{live ? du : &lt;Swap&gt;{du}&lt;/Swap&gt;}&lt;/b&gt;&lt;/div&gt;
+                &lt;div&gt;&lt;span&gt;Cost&lt;/span&gt;&lt;b&gt;{live ? co : &lt;Swap&gt;{co}&lt;/Swap&gt;}&lt;/b&gt;&lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          );
+        })()}
+      &lt;/Fold&gt;
       &lt;div className=&quot;dm-art-f dm-muted dm-num&quot;&gt;
         {figures.map((f, i) =&gt; &lt;span key={i}&gt;{f.icon &amp;&amp; &lt;Icon name={f.icon} size=&quot;xs&quot; /&gt;}&lt;span&gt;&lt;b&gt;{f.value}&lt;/b&gt; {f.label}&lt;/span&gt;&lt;/span&gt;)}
+      &lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
   );
 }
-</code></pre></details><details class="cp-file"><summary>agent-run-timeline.css<span class="l">React · 128 lines</span></summary><pre class="cp-pre" data-name="agent-run-timeline.css"><code>/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
+</code></pre></details><details class="cp-file"><summary>agent-run-timeline.css<span class="l">React · 147 lines</span></summary><pre class="cp-pre" data-name="agent-run-timeline.css"><code>/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
 /* ---------- Agent run timeline ---------- */
 /* each kind of step has a hue: --dm-k paints its bar, --dm-kt its text and icon, --dm-kb the icon&#39;s tint. The model is purple, tools
    are teal and apps orange, each app with its own mark. The playhead runs in the accent with the time on it, and the lanes it
@@ -646,13 +727,31 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
 .dm-art-ticks span.dm-hid{opacity:0}
 .dm-art-rows{position:relative}
 .dm-art-row{height:32px}
+/* a step can be picked (promo pass, 5 Dec): the whole row is a button, with the quiet row hover reaching 8px out round it and
+   the same fill kept on the picked one (Studio: its stronger --dm-row-on, under its one gliding hover). Its details open under
+   the timeline, above the totals: its mark on the steps&#39; icon column, its words and figures on the names&#39; column */
+.dm-art{--dm-row:color-mix(in srgb,var(--dm-fg) 5%,transparent)}
+.dm-art-row{width:calc(100% + 16px);margin:0 -8px;padding-inline:8px;border-radius:calc(10px * var(--dm-rk-m,var(--dm-rk)));text-align:left;transition:background-color var(--dm-t-fast) var(--dm-ease)}
+.dm-art-row[aria-expanded=&quot;true&quot;]{background:var(--dm-row)}
+@media (hover:hover) and (pointer:fine){.dm-art-row:hover{background:var(--dm-row)}}
+.dm-art-row:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--dm-focus)}
+.dm-art-dc{display:flex;flex-direction:column;gap:var(--dm-s-3);margin-top:var(--dm-s-3);padding:var(--dm-s-4) 0 var(--dm-s-1);border-top:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent)}
+.dm-art-dh{display:flex;align-items:center;gap:var(--dm-s-2);min-width:0;font-size:13px}
+.dm-art-dh b{min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-art-dh .dm-tag{flex:none}
+.dm-art-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--dm-s-2);padding-left:30px}
+.dm-art-kv div{display:flex;flex-direction:column;min-width:0}
+.dm-art-kv span{font-size:12px;color:var(--dm-muted)}
+.dm-art-kv b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-art-dc .dm-sw{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.dm-art-dh&gt;.dm-art-ic{transition:background-color var(--dm-t) var(--dm-ease),color var(--dm-t) var(--dm-ease),box-shadow var(--dm-t) var(--dm-ease)}
 .dm-art-lab{display:flex;align-items:center;gap:var(--dm-s-2);min-width:0;padding-right:var(--dm-s-3);font-size:12.5px;color:var(--dm-fg2);white-space:nowrap;transition:color .3s}
 .dm-art-lab .dm-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .dm-art-lab .dm-tag{flex:none}
 .dm-art-ic{--dm-ring:0 0 0 0 transparent;width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;flex:none;background:var(--dm-kb);color:var(--dm-kt);box-shadow:var(--dm-ring);transition:opacity .3s}
 .dm-art-ic .dm-brand{width:13px;height:13px}
 /* an app&#39;s own mark sits on a plain tile */
-.dm-art-row[data-k=&quot;app&quot;] .dm-art-ic{--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent);background:var(--dm-surface);color:var(--dm-fg)}
+:is(.dm-art-row,.dm-art-dc)[data-k=&quot;app&quot;] .dm-art-ic{--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent);background:var(--dm-surface);color:var(--dm-fg)}
 /* a step that hasn&#39;t started waits quietly; the one at work breathes a ring of its hue round its icon */
 .dm-art-row[data-s=&quot;wait&quot;] .dm-art-lab{color:var(--dm-muted)}
 .dm-art-row[data-s=&quot;wait&quot;] .dm-art-ic{opacity:.45}
@@ -664,7 +763,7 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
 @keyframes dm-artpop{40%{transform:scale(1.14)}}
 /* the lanes: quarter lines at half strength, a bar for each step */
 .dm-art-lane{position:relative;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--dm-line) 50%,transparent) 1px,transparent 1px) 0 0/25% 100%;box-shadow:inset -1px 0 color-mix(in srgb,var(--dm-line) 50%,transparent)}
-.dm-art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--dm-r-tiny,5px);background:linear-gradient(90deg,var(--dm-k),color-mix(in oklab,var(--dm-k) 82%,#fff));cursor:default;transition:filter .2s}
+.dm-art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--dm-r-tiny,5px);background:linear-gradient(90deg,var(--dm-k),color-mix(in oklab,var(--dm-k) 82%,#fff));transition:filter .2s}
 @media (hover:hover) and (pointer:fine){.dm-art-bar:hover{filter:brightness(1.08) saturate(1.1)}}
 /* the bar at work carries a passing light and a bright leading edge */
 .dm-art-row[data-s=&quot;run&quot;] .dm-art-bar{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.42) 46%,transparent 62%) 0 0/250% 100% no-repeat,var(--dm-k);animation:dm-artsheen 1.3s linear infinite}
@@ -703,19 +802,19 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
 /* a phone: each step&#39;s name sits on its own line above its bar, so it is read in full; the bars take the whole width */
 @media (max-width:480px){
   .dm-art{--dm-lab:0px}
-  .dm-art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding:5px 0 3px}
+  .dm-art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding-block:5px 3px}
   .dm-art-row .dm-art-lab{grid-column:1/-1;grid-row:1;padding-right:0}
   .dm-art-row .dm-art-lab .dm-t{white-space:normal;overflow:visible}
   .dm-art-row .dm-art-lane{grid-column:2;grid-row:2;height:22px}
   .dm-art-row .dm-art-d{grid-column:3;grid-row:2}
   .dm-art-bar{top:4px}
   .dm-art-ic,.dm-art-hi{width:20px;height:20px}
-  .dm-art-key{padding-left:28px}
+  .dm-art-key,.dm-art-kv{padding-left:28px}
   .dm-art-f&gt;span&gt;svg{padding:0 4px}
   .dm-art-link{top:-35px;height:39px}
 }
 :root:not([data-style=&quot;soft&quot;],[data-style=&quot;studio&quot;]) .dm-art-ic:not(:where([data-style=&quot;soft&quot;],[data-style=&quot;soft&quot;] *,[data-style=&quot;studio&quot;],[data-style=&quot;studio&quot;] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-k) 35%,transparent)}
-:root:not([data-style=&quot;soft&quot;],[data-style=&quot;studio&quot;]) .dm-art-row[data-k=&quot;app&quot;] .dm-art-ic:not(:where([data-style=&quot;soft&quot;],[data-style=&quot;soft&quot;] *,[data-style=&quot;studio&quot;],[data-style=&quot;studio&quot;] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent)}
+:root:not([data-style=&quot;soft&quot;],[data-style=&quot;studio&quot;]) :is(.dm-art-row,.dm-art-dc)[data-k=&quot;app&quot;] .dm-art-ic:not(:where([data-style=&quot;soft&quot;],[data-style=&quot;soft&quot;] *,[data-style=&quot;studio&quot;],[data-style=&quot;studio&quot;] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent)}
 :root:not([data-style=&quot;soft&quot;],[data-style=&quot;studio&quot;]) .dm-art-row[data-s=&quot;run&quot;] .dm-art-ic:not(:where([data-style=&quot;soft&quot;],[data-style=&quot;soft&quot;] *,[data-style=&quot;studio&quot;],[data-style=&quot;studio&quot;] *)){animation:dm-artbp 1s steps(1,end) infinite}
 @keyframes dm-artbp{0%,55%{box-shadow:inset 0 0 0 1px var(--dm-k)}56%,100%{box-shadow:var(--dm-ring)}}
 :root:not([data-style=&quot;soft&quot;],[data-style=&quot;studio&quot;]) .dm-art-row.dm-bump .dm-art-ic:not(:where([data-style=&quot;soft&quot;],[data-style=&quot;soft&quot;] *,[data-style=&quot;studio&quot;],[data-style=&quot;studio&quot;] *)){animation:none}
@@ -734,13 +833,14 @@ export function AgentRunTimeline({ title, steps, time, span, ticks, status, stat
    every edge and 16px over the strip */
 :root[data-style=&quot;studio&quot;] .dm-art,:root [data-style=&quot;studio&quot;] .dm-art,:root [data-style=&quot;studio&quot;].dm-art{padding:16px 16px 0}
 :root[data-style=&quot;studio&quot;] .dm-art-hi,:root [data-style=&quot;studio&quot;] .dm-art-hi,:root [data-style=&quot;studio&quot;].dm-art-hi{box-shadow:inset 0 0 0 1px var(--dm-hair)}
+:root[data-style=&quot;studio&quot;] .dm-art-row[aria-expanded=&quot;true&quot;],:root [data-style=&quot;studio&quot;] .dm-art-row[aria-expanded=&quot;true&quot;],:root [data-style=&quot;studio&quot;].dm-art-row[aria-expanded=&quot;true&quot;]{background:var(--dm-row-on)}
 :root[data-style=&quot;studio&quot;] .dm-art-lab .dm-tag.dm-bad,:root [data-style=&quot;studio&quot;] .dm-art-lab .dm-tag.dm-bad,:root [data-style=&quot;studio&quot;].dm-art-lab .dm-tag.dm-bad{background:var(--dm-surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-bad-mark) 45%,transparent)}
 :root[data-style=&quot;studio&quot;] .dm-art-bar,:root [data-style=&quot;studio&quot;] .dm-art-bar,:root [data-style=&quot;studio&quot;].dm-art-bar,:root[data-style=&quot;studio&quot;] .dm-art-row[data-s=&quot;run&quot;] .dm-art-bar,:root [data-style=&quot;studio&quot;] .dm-art-row[data-s=&quot;run&quot;] .dm-art-bar,:root [data-style=&quot;studio&quot;].dm-art-row[data-s=&quot;run&quot;] .dm-art-bar{top:11px;height:10px;border-radius:var(--dm-r-tiny,3px);background:var(--dm-k);animation:none}
 @media (hover:hover) and (pointer:fine){:root[data-style=&quot;studio&quot;] .dm-art-bar:hover,:root [data-style=&quot;studio&quot;] .dm-art-bar:hover,:root [data-style=&quot;studio&quot;].dm-art-bar:hover{filter:none}}
 :root[data-style=&quot;studio&quot;] .dm-art-row[data-s=&quot;fail&quot;] .dm-art-bar,:root [data-style=&quot;studio&quot;] .dm-art-row[data-s=&quot;fail&quot;] .dm-art-bar,:root [data-style=&quot;studio&quot;].dm-art-row[data-s=&quot;fail&quot;] .dm-art-bar{background:repeating-linear-gradient(135deg,var(--dm-bad-mark) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--dm-bad-mark)}
 :root[data-style=&quot;studio&quot;] .dm-art-f,:root [data-style=&quot;studio&quot;] .dm-art-f,:root [data-style=&quot;studio&quot;].dm-art-f{margin:11px -16px 0;padding:calc(var(--dm-strip-y) + 5px) 16px;line-height:18px;background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
 /* (the figures keep the base&#39;s columns: each icon centred on the steps&#39; icon column, its words on their names&#39; column) */
-</code></pre></details><details class="cp-file"><summary>AgentRunTimeline.astro<span class="l">Astro · 34 lines</span></summary><pre class="cp-pre" data-name="AgentRunTimeline.astro"><code>---
+</code></pre></details><details class="cp-file"><summary>AgentRunTimeline.astro<span class="l">Astro · 35 lines</span></summary><pre class="cp-pre" data-name="AgentRunTimeline.astro"><code>---
 // Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync.
 // Agent run timeline: Every model and tool step of a run on one time axis.
 // The markup, CSS and script are designme.dev&#39;s own, run by the shared core in ../core, which mounts the component when it scrolls
@@ -766,6 +866,7 @@ const { class: className, ...rest } = Astro.props;
     &lt;div class=&quot;art-rows&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;art-head&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span class=&quot;art-now num&quot;&gt;0.0s&lt;/span&gt;&lt;/div&gt;
   &lt;/div&gt;
+  &lt;div class=&quot;fold shut art-dt&quot; inert&gt;&lt;div&gt;&lt;div class=&quot;art-dc mx-rows&quot; role=&quot;region&quot; aria-label=&quot;Step details&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
   &lt;div class=&quot;art-f muted num&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;
   &lt;/Fragment&gt;&lt;/div&gt;
@@ -773,7 +874,7 @@ const { class: className, ...rest } = Astro.props;
 &lt;script&gt;
   import &#39;./agent-run-timeline.js&#39;;
 &lt;/script&gt;
-</code></pre></details><details class="cp-file"><summary>agent-run-timeline.html<span class="l">HTML · 16 lines</span></summary><pre class="cp-pre" data-name="agent-run-timeline.html"><code>&lt;div class=&quot;card wide&quot; data-c=&quot;agent-run-timeline&quot;&gt;
+</code></pre></details><details class="cp-file"><summary>agent-run-timeline.html<span class="l">HTML · 17 lines</span></summary><pre class="cp-pre" data-name="agent-run-timeline.html"><code>&lt;div class=&quot;card wide&quot; data-c=&quot;agent-run-timeline&quot;&gt;
   &lt;div class=&quot;stage-in&quot;&gt;
     &lt;div class=&quot;art panel&quot;&gt;
       &lt;div class=&quot;art-h&quot;&gt;&lt;span class=&quot;art-hi&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;&lt;div class=&quot;art-hd&quot;&gt;&lt;div class=&quot;art-t&quot;&gt;Run 4821, update the pricing page&lt;/div&gt;&lt;div class=&quot;art-s muted num&quot;&gt;Starting&lt;/div&gt;&lt;/div&gt;&lt;span class=&quot;art-tag tag&quot;&gt;&lt;span class=&quot;spin&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;Running&lt;/span&gt;&lt;/div&gt;
@@ -784,11 +885,12 @@ const { class: className, ...rest } = Astro.props;
         &lt;div class=&quot;art-rows&quot;&gt;&lt;/div&gt;
         &lt;div class=&quot;art-head&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span class=&quot;art-now num&quot;&gt;0.0s&lt;/span&gt;&lt;/div&gt;
       &lt;/div&gt;
+      &lt;div class=&quot;fold shut art-dt&quot; inert&gt;&lt;div&gt;&lt;div class=&quot;art-dc mx-rows&quot; role=&quot;region&quot; aria-label=&quot;Step details&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
       &lt;div class=&quot;art-f muted num&quot;&gt;&lt;/div&gt;
     &lt;/div&gt;
   &lt;/div&gt;
 &lt;/div&gt;
-</code></pre></details><details class="cp-file"><summary>agent-run-timeline.css<span class="l">HTML · 127 lines</span></summary><pre class="cp-pre" data-name="agent-run-timeline.css"><code>/* ---------- Agent run timeline ---------- */
+</code></pre></details><details class="cp-file"><summary>agent-run-timeline.css<span class="l">HTML · 146 lines</span></summary><pre class="cp-pre" data-name="agent-run-timeline.css"><code>/* ---------- Agent run timeline ---------- */
 /* each kind of step has a hue: --dm-k paints its bar, --dm-kt its text and icon, --dm-kb the icon&#39;s tint. The model is purple, tools
    are teal and apps orange, each app with its own mark. The playhead runs in the accent with the time on it, and the lanes it
    has passed take a faint wash; once the run is done it stops at the finish and turns green */
@@ -820,13 +922,31 @@ const { class: className, ...rest } = Astro.props;
 .art-ticks span.hid{opacity:0}
 .art-rows{position:relative}
 .art-row{height:32px}
+/* a step can be picked (promo pass, 5 Dec): the whole row is a button, with the quiet row hover reaching 8px out round it and
+   the same fill kept on the picked one (Studio: its stronger --dm-row-on, under its one gliding hover). Its details open under
+   the timeline, above the totals: its mark on the steps&#39; icon column, its words and figures on the names&#39; column */
+.art{--dm-row:color-mix(in srgb,var(--dm-fg) 5%,transparent)}
+.art-row{width:calc(100% + 16px);margin:0 -8px;padding-inline:8px;border-radius:calc(10px * var(--dm-rk-m,var(--dm-rk)));text-align:left;transition:background-color var(--dm-t-fast) var(--dm-ease)}
+.art-row[aria-expanded=&quot;true&quot;]{background:var(--dm-row)}
+@media (hover:hover) and (pointer:fine){.art-row:hover{background:var(--dm-row)}}
+.art-row:focus-visible{outline:0;box-shadow:inset 0 0 0 2px var(--dm-focus)}
+.art-dc{display:flex;flex-direction:column;gap:var(--dm-s-3);margin-top:var(--dm-s-3);padding:var(--dm-s-4) 0 var(--dm-s-1);border-top:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent)}
+.art-dh{display:flex;align-items:center;gap:var(--dm-s-2);min-width:0;font-size:13px}
+.art-dh b{min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-dh .tag{flex:none}
+.art-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--dm-s-2);padding-left:30px}
+.art-kv div{display:flex;flex-direction:column;min-width:0}
+.art-kv span{font-size:12px;color:var(--dm-muted)}
+.art-kv b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.art-dc .sw{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.art-dh&gt;.art-ic{transition:background-color var(--dm-t) var(--dm-ease),color var(--dm-t) var(--dm-ease),box-shadow var(--dm-t) var(--dm-ease)}
 .art-lab{display:flex;align-items:center;gap:var(--dm-s-2);min-width:0;padding-right:var(--dm-s-3);font-size:12.5px;color:var(--dm-fg2);white-space:nowrap;transition:color .3s}
 .art-lab .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .art-lab .tag{flex:none}
 .art-ic{--dm-ring:0 0 0 0 transparent;width:22px;height:22px;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;flex:none;background:var(--dm-kb);color:var(--dm-kt);box-shadow:var(--dm-ring);transition:opacity .3s}
 .art-ic .brand{width:13px;height:13px}
 /* an app&#39;s own mark sits on a plain tile */
-.art-row[data-k=&quot;app&quot;] .art-ic{--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent);background:var(--dm-surface);color:var(--dm-fg)}
+:is(.art-row,.art-dc)[data-k=&quot;app&quot;] .art-ic{--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent);background:var(--dm-surface);color:var(--dm-fg)}
 /* a step that hasn&#39;t started waits quietly; the one at work breathes a ring of its hue round its icon */
 .art-row[data-s=&quot;wait&quot;] .art-lab{color:var(--dm-muted)}
 .art-row[data-s=&quot;wait&quot;] .art-ic{opacity:.45}
@@ -838,7 +958,7 @@ const { class: className, ...rest } = Astro.props;
 @keyframes artpop{40%{transform:scale(1.14)}}
 /* the lanes: quarter lines at half strength, a bar for each step */
 .art-lane{position:relative;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--dm-line) 50%,transparent) 1px,transparent 1px) 0 0/25% 100%;box-shadow:inset -1px 0 color-mix(in srgb,var(--dm-line) 50%,transparent)}
-.art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--dm-r-tiny,5px);background:linear-gradient(90deg,var(--dm-k),color-mix(in oklab,var(--dm-k) 82%,#fff));cursor:default;transition:filter .2s}
+.art-bar{position:absolute;top:9px;height:14px;width:0;border-radius:var(--dm-r-tiny,5px);background:linear-gradient(90deg,var(--dm-k),color-mix(in oklab,var(--dm-k) 82%,#fff));transition:filter .2s}
 @media (hover:hover) and (pointer:fine){.art-bar:hover{filter:brightness(1.08) saturate(1.1)}}
 /* the bar at work carries a passing light and a bright leading edge */
 .art-row[data-s=&quot;run&quot;] .art-bar{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.42) 46%,transparent 62%) 0 0/250% 100% no-repeat,var(--dm-k);animation:artsheen 1.3s linear infinite}
@@ -877,19 +997,19 @@ const { class: className, ...rest } = Astro.props;
 /* a phone: each step&#39;s name sits on its own line above its bar, so it is read in full; the bars take the whole width */
 @media (max-width:480px){
   .art{--dm-lab:0px}
-  .art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding:5px 0 3px}
+  .art-row{height:auto;grid-template-rows:auto 22px;row-gap:2px;padding-block:5px 3px}
   .art-row .art-lab{grid-column:1/-1;grid-row:1;padding-right:0}
   .art-row .art-lab .t{white-space:normal;overflow:visible}
   .art-row .art-lane{grid-column:2;grid-row:2;height:22px}
   .art-row .art-d{grid-column:3;grid-row:2}
   .art-bar{top:4px}
   .art-ic,.art-hi{width:20px;height:20px}
-  .art-key{padding-left:28px}
+  .art-key,.art-kv{padding-left:28px}
   .art-f&gt;span&gt;svg{padding:0 4px}
   .art-link{top:-35px;height:39px}
 }
 :root:not([data-style=&quot;soft&quot;],[data-style=&quot;studio&quot;]) .art-ic:not(:where([data-style=&quot;soft&quot;],[data-style=&quot;soft&quot;] *,[data-style=&quot;studio&quot;],[data-style=&quot;studio&quot;] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-k) 35%,transparent)}
-:root:not([data-style=&quot;soft&quot;],[data-style=&quot;studio&quot;]) .art-row[data-k=&quot;app&quot;] .art-ic:not(:where([data-style=&quot;soft&quot;],[data-style=&quot;soft&quot;] *,[data-style=&quot;studio&quot;],[data-style=&quot;studio&quot;] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent)}
+:root:not([data-style=&quot;soft&quot;],[data-style=&quot;studio&quot;]) :is(.art-row,.art-dc)[data-k=&quot;app&quot;] .art-ic:not(:where([data-style=&quot;soft&quot;],[data-style=&quot;soft&quot;] *,[data-style=&quot;studio&quot;],[data-style=&quot;studio&quot;] *)){--dm-ring:inset 0 0 0 1px color-mix(in srgb,var(--dm-rail) 50%,transparent)}
 :root:not([data-style=&quot;soft&quot;],[data-style=&quot;studio&quot;]) .art-row[data-s=&quot;run&quot;] .art-ic:not(:where([data-style=&quot;soft&quot;],[data-style=&quot;soft&quot;] *,[data-style=&quot;studio&quot;],[data-style=&quot;studio&quot;] *)){animation:artbp 1s steps(1,end) infinite}
 @keyframes artbp{0%,55%{box-shadow:inset 0 0 0 1px var(--dm-k)}56%,100%{box-shadow:var(--dm-ring)}}
 :root:not([data-style=&quot;soft&quot;],[data-style=&quot;studio&quot;]) .art-row.bump .art-ic:not(:where([data-style=&quot;soft&quot;],[data-style=&quot;soft&quot;] *,[data-style=&quot;studio&quot;],[data-style=&quot;studio&quot;] *)){animation:none}
@@ -908,13 +1028,14 @@ const { class: className, ...rest } = Astro.props;
    every edge and 16px over the strip */
 :root[data-style=&quot;studio&quot;] .art,:root [data-style=&quot;studio&quot;] .art,:root [data-style=&quot;studio&quot;].art{padding:16px 16px 0}
 :root[data-style=&quot;studio&quot;] .art-hi,:root [data-style=&quot;studio&quot;] .art-hi,:root [data-style=&quot;studio&quot;].art-hi{box-shadow:inset 0 0 0 1px var(--dm-hair)}
+:root[data-style=&quot;studio&quot;] .art-row[aria-expanded=&quot;true&quot;],:root [data-style=&quot;studio&quot;] .art-row[aria-expanded=&quot;true&quot;],:root [data-style=&quot;studio&quot;].art-row[aria-expanded=&quot;true&quot;]{background:var(--dm-row-on)}
 :root[data-style=&quot;studio&quot;] .art-lab .tag.bad,:root [data-style=&quot;studio&quot;] .art-lab .tag.bad,:root [data-style=&quot;studio&quot;].art-lab .tag.bad{background:var(--dm-surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-bad-mark) 45%,transparent)}
 :root[data-style=&quot;studio&quot;] .art-bar,:root [data-style=&quot;studio&quot;] .art-bar,:root [data-style=&quot;studio&quot;].art-bar,:root[data-style=&quot;studio&quot;] .art-row[data-s=&quot;run&quot;] .art-bar,:root [data-style=&quot;studio&quot;] .art-row[data-s=&quot;run&quot;] .art-bar,:root [data-style=&quot;studio&quot;].art-row[data-s=&quot;run&quot;] .art-bar{top:11px;height:10px;border-radius:var(--dm-r-tiny,3px);background:var(--dm-k);animation:none}
 @media (hover:hover) and (pointer:fine){:root[data-style=&quot;studio&quot;] .art-bar:hover,:root [data-style=&quot;studio&quot;] .art-bar:hover,:root [data-style=&quot;studio&quot;].art-bar:hover{filter:none}}
 :root[data-style=&quot;studio&quot;] .art-row[data-s=&quot;fail&quot;] .art-bar,:root [data-style=&quot;studio&quot;] .art-row[data-s=&quot;fail&quot;] .art-bar,:root [data-style=&quot;studio&quot;].art-row[data-s=&quot;fail&quot;] .art-bar{background:repeating-linear-gradient(135deg,var(--dm-bad-mark) 0 2px,transparent 2px 5px);box-shadow:inset 0 0 0 1px var(--dm-bad-mark)}
 :root[data-style=&quot;studio&quot;] .art-f,:root [data-style=&quot;studio&quot;] .art-f,:root [data-style=&quot;studio&quot;].art-f{margin:11px -16px 0;padding:calc(var(--dm-strip-y) + 5px) 16px;line-height:18px;background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
 /* (the figures keep the base&#39;s columns: each icon centred on the steps&#39; icon column, its words on their names&#39; column) */
-</code></pre></details><details class="cp-file"><summary>agent-run-timeline.js<span class="l">HTML · 78 lines</span></summary><pre class="cp-pre" data-name="agent-run-timeline.js"><code>DM.def(&#39;agent-run-timeline&#39;, (r, c) =&gt; {
+</code></pre></details><details class="cp-file"><summary>agent-run-timeline.js<span class="l">HTML · 129 lines</span></summary><pre class="cp-pre" data-name="agent-run-timeline.js"><code>DM.def(&#39;agent-run-timeline&#39;, (r, c) =&gt; {
   // each kind of step has a hue (a chart colour for its bar, the palette slot for its text and icon tint) and a name in the key.
   // Teal and orange take a little of their text slot, so the bars keep 3:1 on a light stage
   const K = { model:[&#39;Model&#39;, &#39;var(--dm-c2)&#39;, &#39;pl&#39;], tool:[&#39;Tools&#39;, &#39;color-mix(in srgb,var(--dm-c6) 70%,var(--dm-pt))&#39;, &#39;pt&#39;], app:[&#39;Apps&#39;, &#39;color-mix(in srgb,var(--dm-c4) 75%,var(--dm-pp))&#39;, &#39;pp&#39;] };
@@ -930,7 +1051,7 @@ const { class: className, ...rest } = Astro.props;
     { l:&#39;Post to Slack&#39;, ic:&#39;@slack&#39;, k:&#39;app&#39;, s:11.1, d:.6, cost:.01 }
   ];
   const T = 12, END = Math.max(...S.map(s =&gt; s.s + s.d)), PACE = 1.6, TK = [0, 3, 6, 9, 12];
-  const art = $(&#39;.art&#39;, r), grid = $(&#39;.art-grid&#39;, r), rows = $(&#39;.art-rows&#39;, r), now = $(&#39;.art-now&#39;, r), head = $(&#39;.art-head&#39;, r), st = $(&#39;.art-s&#39;, r), foot = $(&#39;.art-f&#39;, r);
+  const art = $(&#39;.art&#39;, r), grid = $(&#39;.art-grid&#39;, r), rows = $(&#39;.art-rows&#39;, r), now = $(&#39;.art-now&#39;, r), head = $(&#39;.art-head&#39;, r), st = $(&#39;.art-s&#39;, r), foot = $(&#39;.art-f&#39;, r), dt = $(&#39;.art-dt&#39;, r), dc = $(&#39;.art-dc&#39;, r);
   $(&#39;.art-hi&#39;, r).innerHTML = I(&#39;bolt&#39;, &#39;xs&#39;);
   $(&#39;.art-ticks&#39;, r).innerHTML = TK.map(t =&gt; `&lt;span style=&quot;left:${t / T * 100}%&quot;&gt;${t}s&lt;/span&gt;`).join(&#39;&#39;);
   const ticks = $$(&#39;.art-ticks span&#39;, r);
@@ -940,14 +1061,64 @@ const { class: className, ...rest } = Astro.props;
   S.forEach((s, i) =&gt; {
     const k = K[s.k], prev = S[i - 1];
     const link = s.retry &amp;&amp; prev ? `&lt;span class=&quot;art-link&quot; aria-hidden=&quot;true&quot; style=&quot;left:${pct(prev.s + prev.d)};width:${pct(s.s - prev.s - prev.d)}&quot;&gt;&lt;/span&gt;` : &#39;&#39;;
-    s.el = html(`&lt;div class=&quot;art-row&quot; data-k=&quot;${s.k}&quot; data-s=&quot;wait&quot; style=&quot;--dm-k:${k[1]};--dm-kt:var(--dm-${k[2]});--dm-kb:var(--dm-${k[2]}-bg)&quot;&gt;&lt;span class=&quot;art-lab&quot;&gt;&lt;span class=&quot;art-ic&quot; aria-hidden=&quot;true&quot;&gt;${s.ic[0] === &#39;@&#39; ? BRAND[s.ic.slice(1)] : I(s.ic, &#39;xs&#39;)}&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;${s.l}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;art-lane&quot;&gt;${link}&lt;span class=&quot;art-bar&quot; style=&quot;left:${pct(s.s)}&quot; data-tip=&quot;${s.l}: ${s.d.toFixed(1)}s, $${s.cost.toFixed(2)}${s.fail ? &#39;, 2 tests failed&#39; : &#39;&#39;}&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;art-d num&quot;&gt;&lt;/span&gt;&lt;/div&gt;`);
+    s.el = html(`&lt;button type=&quot;button&quot; class=&quot;art-row&quot; aria-expanded=&quot;false&quot; data-k=&quot;${s.k}&quot; data-s=&quot;wait&quot; style=&quot;--dm-k:${k[1]};--dm-kt:var(--dm-${k[2]});--dm-kb:var(--dm-${k[2]}-bg)&quot;&gt;&lt;span class=&quot;art-lab&quot;&gt;&lt;span class=&quot;art-ic&quot; aria-hidden=&quot;true&quot;&gt;${s.ic[0] === &#39;@&#39; ? BRAND[s.ic.slice(1)] : I(s.ic, &#39;xs&#39;)}&lt;/span&gt;&lt;span class=&quot;t&quot;&gt;${s.l}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;art-lane&quot;&gt;${link}&lt;span class=&quot;art-bar&quot; style=&quot;left:${pct(s.s)}&quot; data-tip=&quot;${s.l}: ${s.d.toFixed(1)}s, $${s.cost.toFixed(2)}${s.fail ? &#39;, 2 tests failed&#39; : &#39;&#39;}&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;art-d num&quot;&gt;&lt;/span&gt;&lt;/button&gt;`);
     s.bar = $(&#39;.art-bar&#39;, s.el); s.dur = $(&#39;.art-d&#39;, s.el); s.st = &#39;wait&#39;;
+    s.el.onclick = () =&gt; pick(s === sel ? null : s);
     rows.appendChild(s.el);
+  });
+  // Studio&#39;s one hover glides from step to step; the picked step keeps its stronger fill
+  c.offs.push(hoverGlide(rows, &#39;.art-row&#39;, { keep:&#39;[aria-expanded=&quot;true&quot;]&#39; }));
+  // the card keeps no room for the details: it grows as they open and shrinks as they shut (grow(), centred in its stage), once
+  // its entrance has ended
+  Promise.resolve().then(() =&gt; Promise.all(art.getAnimations().map(a =&gt; a.finished.catch(() =&gt; {})))).then(() =&gt; { if (!c.dead &amp;&amp; art.isConnected) c.offs.push(grow(art)); });
+  /* a picked step&#39;s details, under the timeline: its mark, name and failed tag, then its kind, start, how long it has run and
+     what it has cost so far. Picking another while they are open changes them in place (the mark and the words crossfade);
+     pressing the step again or Escape shuts them */
+  let sel = null, tNow = 0;
+  const KN = { model:&#39;Model&#39;, tool:&#39;Tool&#39;, app:&#39;App&#39; };
+  const ran = s =&gt; Math.max(0, Math.min(s.d, tNow - s.s));
+  const figs = s =&gt; tNow &lt; s.s ? [&#39;Not started&#39;, &#39;–&#39;] : [ran(s).toFixed(1) + &#39;s&#39;, &#39;$&#39; + (s.cost * ran(s) / s.d).toFixed(2)];
+  const mark = s =&gt; s.ic[0] === &#39;@&#39; ? BRAND[s.ic.slice(1)] : I(s.ic, &#39;xs&#39;);
+  const hue = (el, s) =&gt; { const k = K[s.k]; el.dataset.k = s.k; el.style.cssText = `--dm-k:${k[1]};--dm-kt:var(--dm-${k[2]});--dm-kb:var(--dm-${k[2]}-bg)`; };
+  const failTag = s =&gt; s.fail &amp;&amp; tNow &gt;= s.s + s.d ? s.fail : &#39;&#39;;
+  function pick(s){
+    const was = sel;
+    if (sel) sel.el.setAttribute(&#39;aria-expanded&#39;, &#39;false&#39;);
+    sel = s; dt.classList.toggle(&#39;shut&#39;, !s); dt.inert = !s;
+    if (!s) return;
+    s.el.setAttribute(&#39;aria-expanded&#39;, &#39;true&#39;);
+    const [du, co] = figs(s);
+    if (was &amp;&amp; $(&#39;.art-dh&#39;, dc)){
+      const ic = $(&#39;.art-dh&gt;.art-ic&#39;, dc);
+      hue(dc, s); iconSwap(ic, () =&gt; { ic.innerHTML = mark(s); }, { inner:true });
+      swap($(&#39;.art-dh b&#39;, dc), s.l); swap($(&#39;.art-kk&#39;, dc), KN[s.k]); swap($(&#39;.art-ks&#39;, dc), s.s.toFixed(1) + &#39;s&#39;); swap($(&#39;.art-kd&#39;, dc), du); swap($(&#39;.art-kc&#39;, dc), co);
+      const tg = $(&#39;.art-dh .tag&#39;, dc), f = failTag(s);
+      if (tg &amp;&amp; tg.textContent !== f) tg.remove();
+      if (f &amp;&amp; !$(&#39;.art-dh .tag&#39;, dc)){ const t = html(`&lt;span class=&quot;tag bad&quot;&gt;${f}&lt;/span&gt;`); $(&#39;.art-dh&#39;, dc).appendChild(t); enter(t); }
+      return;
+    }
+    hue(dc, s);
+    dc.innerHTML = `&lt;div class=&quot;art-dh&quot;&gt;&lt;span class=&quot;art-ic mx-ic&quot; aria-hidden=&quot;true&quot;&gt;${mark(s)}&lt;/span&gt;&lt;b&gt;${s.l}&lt;/b&gt;${failTag(s) ? `&lt;span class=&quot;tag bad&quot;&gt;${failTag(s)}&lt;/span&gt;` : &#39;&#39;}&lt;/div&gt;
+      &lt;div class=&quot;art-kv num&quot;&gt;&lt;div&gt;&lt;span&gt;Kind&lt;/span&gt;&lt;b class=&quot;art-kk&quot;&gt;${KN[s.k]}&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;Starts at&lt;/span&gt;&lt;b class=&quot;art-ks&quot;&gt;${s.s.toFixed(1)}s&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;Duration&lt;/span&gt;&lt;b class=&quot;art-kd&quot;&gt;${du}&lt;/b&gt;&lt;/div&gt;&lt;div&gt;&lt;span&gt;Cost&lt;/span&gt;&lt;b class=&quot;art-kc&quot;&gt;${co}&lt;/b&gt;&lt;/div&gt;&lt;/div&gt;`;
+    dc.classList.remove(&#39;mx-play&#39;); void dc.offsetWidth; dc.classList.add(&#39;mx-play&#39;);
+  }
+  // while the run plays, the picked step&#39;s figures keep up with it
+  const follow = () =&gt; { if (!sel) return; const [du, co] = figs(sel), d = $(&#39;.art-kd&#39;, dc), k = $(&#39;.art-kc&#39;, dc);
+    if (d &amp;&amp; !d._sw &amp;&amp; d.textContent !== du) d.textContent = du; if (k &amp;&amp; !k._sw &amp;&amp; k.textContent !== co) k.textContent = co;
+    const f = failTag(sel); if (f &amp;&amp; !$(&#39;.art-dh .tag&#39;, dc)){ const t = html(`&lt;span class=&quot;tag bad&quot;&gt;${f}&lt;/span&gt;`); $(&#39;.art-dh&#39;, dc).appendChild(t); enter(t); } };
+  // the arrow keys, Home and End move between steps, and Escape shuts the details and puts the focus back on the step
+  c.on(r, &#39;keydown&#39;, e =&gt; {
+    if (e.key === &#39;Escape&#39; &amp;&amp; sel){ const el = sel.el, back = r.contains(document.activeElement); pick(null); if (back) el.focus({ preventScroll:true }); return; }
+    const all = S.map(x =&gt; x.el), i = all.indexOf(document.activeElement); if (i &lt; 0) return;
+    const go = e.key === &#39;ArrowDown&#39; ? all[i + 1] : e.key === &#39;ArrowUp&#39; ? all[i - 1] : e.key === &#39;Home&#39; ? all[0] : e.key === &#39;End&#39; ? all[all.length - 1] : undefined;
+    if (go === undefined &amp;&amp; ![&#39;ArrowDown&#39;, &#39;ArrowUp&#39;, &#39;Home&#39;, &#39;End&#39;].includes(e.key)) return;
+    e.preventDefault(); if (go) go.focus({ preventScroll:true });
   });
   stagger($$(&#39;.art-row&#39;, r), 40);
   let line = &#39;&#39;, ft = &#39;&#39;;
   // the run as it stands t seconds in: bars, states, times, the key, the footer and the line under the title
   function draw(t){
+    tNow = t;
     grid.style.setProperty(&#39;--dm-p&#39;, (t / T).toFixed(4));
     let cost = 0, n = 0, re = 0; const per = { model:0, tool:0, app:0 }, live = [];
     S.forEach(s =&gt; {
@@ -975,6 +1146,7 @@ const { class: className, ...rest } = Astro.props;
     // the time on the playhead covers the axis labels it passes
     const b = now.getBoundingClientRect();
     ticks.forEach(el =&gt; { const x = el.getBoundingClientRect(); el.classList.toggle(&#39;hid&#39;, x.right &gt; b.left - 4 &amp;&amp; x.left &lt; b.right + 4); });
+    follow();
   }
   draw(0);
   c.run(async () =&gt; {
@@ -1349,7 +1521,7 @@ const fitHits = window.dmFitHits || (() => {
     { l:'Post to Slack', ic:'@slack', k:'app', s:11.1, d:.6, cost:.01 }
   ];
   const T = 12, END = Math.max(...S.map(s => s.s + s.d)), PACE = 1.6, TK = [0, 3, 6, 9, 12];
-  const art = $('.art', r), grid = $('.art-grid', r), rows = $('.art-rows', r), now = $('.art-now', r), head = $('.art-head', r), st = $('.art-s', r), foot = $('.art-f', r);
+  const art = $('.art', r), grid = $('.art-grid', r), rows = $('.art-rows', r), now = $('.art-now', r), head = $('.art-head', r), st = $('.art-s', r), foot = $('.art-f', r), dt = $('.art-dt', r), dc = $('.art-dc', r);
   $('.art-hi', r).innerHTML = I('bolt', 'xs');
   $('.art-ticks', r).innerHTML = TK.map(t => `<span style="left:${t / T * 100}%">${t}s</span>`).join('');
   const ticks = $$('.art-ticks span', r);
@@ -1359,14 +1531,64 @@ const fitHits = window.dmFitHits || (() => {
   S.forEach((s, i) => {
     const k = K[s.k], prev = S[i - 1];
     const link = s.retry && prev ? `<span class="art-link" aria-hidden="true" style="left:${pct(prev.s + prev.d)};width:${pct(s.s - prev.s - prev.d)}"></span>` : '';
-    s.el = html(`<div class="art-row" data-k="${s.k}" data-s="wait" style="--dm-k:${k[1]};--dm-kt:var(--dm-${k[2]});--dm-kb:var(--dm-${k[2]}-bg)"><span class="art-lab"><span class="art-ic" aria-hidden="true">${s.ic[0] === '@' ? BRAND[s.ic.slice(1)] : I(s.ic, 'xs')}</span><span class="t">${s.l}</span></span><span class="art-lane">${link}<span class="art-bar" style="left:${pct(s.s)}" data-tip="${s.l}: ${s.d.toFixed(1)}s, $${s.cost.toFixed(2)}${s.fail ? ', 2 tests failed' : ''}"><i></i></span></span><span class="art-d num"></span></div>`);
+    s.el = html(`<button type="button" class="art-row" aria-expanded="false" data-k="${s.k}" data-s="wait" style="--dm-k:${k[1]};--dm-kt:var(--dm-${k[2]});--dm-kb:var(--dm-${k[2]}-bg)"><span class="art-lab"><span class="art-ic" aria-hidden="true">${s.ic[0] === '@' ? BRAND[s.ic.slice(1)] : I(s.ic, 'xs')}</span><span class="t">${s.l}</span></span><span class="art-lane">${link}<span class="art-bar" style="left:${pct(s.s)}" data-tip="${s.l}: ${s.d.toFixed(1)}s, $${s.cost.toFixed(2)}${s.fail ? ', 2 tests failed' : ''}"><i></i></span></span><span class="art-d num"></span></button>`);
     s.bar = $('.art-bar', s.el); s.dur = $('.art-d', s.el); s.st = 'wait';
+    s.el.onclick = () => pick(s === sel ? null : s);
     rows.appendChild(s.el);
+  });
+  // Studio's one hover glides from step to step; the picked step keeps its stronger fill
+  c.offs.push(hoverGlide(rows, '.art-row', { keep:'[aria-expanded="true"]' }));
+  // the card keeps no room for the details: it grows as they open and shrinks as they shut (grow(), centred in its stage), once
+  // its entrance has ended
+  Promise.resolve().then(() => Promise.all(art.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && art.isConnected) c.offs.push(grow(art)); });
+  /* a picked step's details, under the timeline: its mark, name and failed tag, then its kind, start, how long it has run and
+     what it has cost so far. Picking another while they are open changes them in place (the mark and the words crossfade);
+     pressing the step again or Escape shuts them */
+  let sel = null, tNow = 0;
+  const KN = { model:'Model', tool:'Tool', app:'App' };
+  const ran = s => Math.max(0, Math.min(s.d, tNow - s.s));
+  const figs = s => tNow < s.s ? ['Not started', '–'] : [ran(s).toFixed(1) + 's', '$' + (s.cost * ran(s) / s.d).toFixed(2)];
+  const mark = s => s.ic[0] === '@' ? BRAND[s.ic.slice(1)] : I(s.ic, 'xs');
+  const hue = (el, s) => { const k = K[s.k]; el.dataset.k = s.k; el.style.cssText = `--dm-k:${k[1]};--dm-kt:var(--dm-${k[2]});--dm-kb:var(--dm-${k[2]}-bg)`; };
+  const failTag = s => s.fail && tNow >= s.s + s.d ? s.fail : '';
+  function pick(s){
+    const was = sel;
+    if (sel) sel.el.setAttribute('aria-expanded', 'false');
+    sel = s; dt.classList.toggle('shut', !s); dt.inert = !s;
+    if (!s) return;
+    s.el.setAttribute('aria-expanded', 'true');
+    const [du, co] = figs(s);
+    if (was && $('.art-dh', dc)){
+      const ic = $('.art-dh>.art-ic', dc);
+      hue(dc, s); iconSwap(ic, () => { ic.innerHTML = mark(s); }, { inner:true });
+      swap($('.art-dh b', dc), s.l); swap($('.art-kk', dc), KN[s.k]); swap($('.art-ks', dc), s.s.toFixed(1) + 's'); swap($('.art-kd', dc), du); swap($('.art-kc', dc), co);
+      const tg = $('.art-dh .tag', dc), f = failTag(s);
+      if (tg && tg.textContent !== f) tg.remove();
+      if (f && !$('.art-dh .tag', dc)){ const t = html(`<span class="tag bad">${f}</span>`); $('.art-dh', dc).appendChild(t); enter(t); }
+      return;
+    }
+    hue(dc, s);
+    dc.innerHTML = `<div class="art-dh"><span class="art-ic mx-ic" aria-hidden="true">${mark(s)}</span><b>${s.l}</b>${failTag(s) ? `<span class="tag bad">${failTag(s)}</span>` : ''}</div>
+      <div class="art-kv num"><div><span>Kind</span><b class="art-kk">${KN[s.k]}</b></div><div><span>Starts at</span><b class="art-ks">${s.s.toFixed(1)}s</b></div><div><span>Duration</span><b class="art-kd">${du}</b></div><div><span>Cost</span><b class="art-kc">${co}</b></div></div>`;
+    dc.classList.remove('mx-play'); void dc.offsetWidth; dc.classList.add('mx-play');
+  }
+  // while the run plays, the picked step's figures keep up with it
+  const follow = () => { if (!sel) return; const [du, co] = figs(sel), d = $('.art-kd', dc), k = $('.art-kc', dc);
+    if (d && !d._sw && d.textContent !== du) d.textContent = du; if (k && !k._sw && k.textContent !== co) k.textContent = co;
+    const f = failTag(sel); if (f && !$('.art-dh .tag', dc)){ const t = html(`<span class="tag bad">${f}</span>`); $('.art-dh', dc).appendChild(t); enter(t); } };
+  // the arrow keys, Home and End move between steps, and Escape shuts the details and puts the focus back on the step
+  c.on(r, 'keydown', e => {
+    if (e.key === 'Escape' && sel){ const el = sel.el, back = r.contains(document.activeElement); pick(null); if (back) el.focus({ preventScroll:true }); return; }
+    const all = S.map(x => x.el), i = all.indexOf(document.activeElement); if (i < 0) return;
+    const go = e.key === 'ArrowDown' ? all[i + 1] : e.key === 'ArrowUp' ? all[i - 1] : e.key === 'Home' ? all[0] : e.key === 'End' ? all[all.length - 1] : undefined;
+    if (go === undefined && !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault(); if (go) go.focus({ preventScroll:true });
   });
   stagger($$('.art-row', r), 40);
   let line = '', ft = '';
   // the run as it stands t seconds in: bars, states, times, the key, the footer and the line under the title
   function draw(t){
+    tNow = t;
     grid.style.setProperty('--dm-p', (t / T).toFixed(4));
     let cost = 0, n = 0, re = 0; const per = { model:0, tool:0, app:0 }, live = [];
     S.forEach(s => {
@@ -1394,6 +1616,7 @@ const fitHits = window.dmFitHits || (() => {
     // the time on the playhead covers the axis labels it passes
     const b = now.getBoundingClientRect();
     ticks.forEach(el => { const x = el.getBoundingClientRect(); el.classList.toggle('hid', x.right > b.left - 4 && x.left < b.right + 4); });
+    follow();
   }
   draw(0);
   c.run(async () => {

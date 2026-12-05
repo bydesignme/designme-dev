@@ -37,7 +37,7 @@ Live answer shows a question and the agent's reply as it streams in word by word
 - Each turn has a `state`: waiting shows nothing, thinking shows a Thinking line, answering streams `text`, and done adds sources and actions.
 - Write [1] after a word in `text` to cite source 1. A half-typed citation like "[2" is held back until it is complete, and a blank line starts a new paragraph.
 - Hovering a citation or a source highlights the pair, and a click pins it and opens the source list until the next click.
-- A toggle like "3 steps · 2s" lists the agent's `thoughts`. Leave out `thoughtFor` and it counts the seconds while the turn is thinking.
+- A toggle like "3 steps · 2s" lists the agent's `thoughts`. Leave out `thoughtFor` and it counts the seconds while the turn is thinking. The steps and the source list open one at a time: opening one closes the other, so the answer stays close to its own height.
 - Copy, Good answer and Bad answer buttons sit under every finished answer, and `onRetry` adds a Try again button. Copying strips the citation numbers before calling `onCopy`.
 - `followUps` appear under the last answer once it is done, and `onFollowUp` receives the chosen question so you can add the next turn.
 
@@ -256,8 +256,11 @@ function Turn({ turn, followUps, onFollowUp, onRetry, onRate, onCopy, onSourceCl
   const { state, text = '', thoughts, sources = [] } = turn;
   const done = state === 'done';
   const counted = useSeconds(state === 'thinking' && turn.thoughtFor === undefined);
-  const [thoughtsOpen, setThoughtsOpen] = useState(false);
-  const [listOpen, setListOpen] = useState(false);
+  // the steps and the sources open one at a time (an accordion): opening one closes the other, so a turn never holds both lists
+  const [thoughtsOpen, setThoughtsOpenRaw] = useState(false);
+  const [listOpen, setListOpenRaw] = useState(false);
+  const setThoughtsOpen = (o: boolean) => { setThoughtsOpenRaw(o); if (o) setListOpenRaw(false); };
+  const setListOpen = (o: boolean) => { setListOpenRaw(o); if (o) setThoughtsOpenRaw(false); };
   // hovering a citation or a source previews it, a click pins it until the next click
   const [hover, setHover] = useState<number | null>(null);
   const [pin, setPin] = useState<number | null>(null);
