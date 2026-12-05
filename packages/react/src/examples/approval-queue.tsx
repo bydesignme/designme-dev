@@ -7,13 +7,15 @@ import { useScript, useStory, useWait } from './useScript';
 /* ---------- Approval queue: approve the publish, retry the failed export, and watch both land in Done ---------- */
 const COLOR: Record<string, string> = { 'Design agent': 'var(--dm-av-l)', 'Build agent': 'var(--dm-av-m)', 'Research agent': 'var(--dm-av-t)', 'Copy agent': 'var(--dm-av-p)', 'QA agent': 'var(--dm-av-b)' };
 const START: InboxRun[] = [
-  { id: 'pub', title: 'Publish the pricing page', agent: 'Design agent', group: 'needs', detail: 'Waiting for your approval' },
-  { id: 'tok', title: 'Export tokens to CSS', agent: 'Build agent', group: 'needs', failed: true, detail: 'Failed: rate limited by Figma', why: 'Figma answered 429 at 10:42. Safe to retry' },
-  { id: 'cards', title: 'Rework the plan cards', agent: 'Design agent', group: 'running', detail: 'Editing frame 3 of 6', seconds: 102 },
-  { id: 'cmp', title: 'Compare 3 competitor pages', agent: 'Research agent', group: 'running', detail: 'Reading page 3 of 3', seconds: 38 },
-  { id: 'copy', title: 'Rewrite plan descriptions', agent: 'Copy agent', group: 'done', ended: '12m ago' },
-  { id: 'aud', title: 'Audit pricing contrast', agent: 'QA agent', group: 'done', ended: '25m ago' }
+  { id: 'pub', title: 'Publish the pricing page', agent: 'Design agent', group: 'needs', detail: 'Waiting for your approval', more: 'Publishes 6 frames to designme.studio/pricing' },
+  { id: 'tok', title: 'Export tokens to CSS', agent: 'Build agent', group: 'needs', failed: true, detail: 'Failed: rate limited by Figma', why: 'Figma answered 429 at 10:42. Safe to retry', more: 'Figma answered 429 at 10:42. Safe to retry' },
+  { id: 'cards', title: 'Rework the plan cards', agent: 'Design agent', group: 'running', detail: 'Editing frame 3 of 6', seconds: 102, more: 'Design agent · Pricing v5 in Figma' },
+  { id: 'cmp', title: 'Compare 3 competitor pages', agent: 'Research agent', group: 'running', detail: 'Reading page 3 of 3', seconds: 38, more: 'Research agent · Stripe, Linear and Notion' },
+  { id: 'copy', title: 'Rewrite plan descriptions', agent: 'Copy agent', group: 'done', ended: '12m ago', more: '3 descriptions rewritten in 2m 10s' },
+  { id: 'aud', title: 'Audit pricing contrast', agent: 'QA agent', group: 'done', ended: '25m ago', more: 'All 14 colour pairs pass AA' }
 ].map(r => ({ ...r, color: COLOR[r.agent] }) as InboxRun);
+// what a run's open line says once it has moved on
+const DONE: Record<string, string> = { pub: '6 frames live on designme.studio/pricing', tok: '42 tokens written to tokens.css', cmp: 'Notes on 3 pages added to the brief' };
 
 export default function ApprovalQueueDemo() {
   const ref = useRef<HTMLDivElement>(null);
@@ -24,13 +26,13 @@ export default function ApprovalQueueDemo() {
 
   // Approve starts the run and Retry tries a failed one again; either runs, then lands in Done
   const start = async (id: string, retry: boolean) => {
-    move(id, { group: 'running', failed: false, seconds: 0, detail: retry ? 'Retrying the export' : 'Publishing to designme.studio/pricing' });
+    move(id, { group: 'running', failed: false, seconds: 0, detail: retry ? 'Retrying the export' : 'Publishing to designme.studio/pricing', more: retry ? 'Retried by you · Build agent' : 'Approved by you · Design agent' });
     await wait(retry ? 5000 : 4000);
-    move(id, { group: 'done', ended: 'Just now' });
+    move(id, { group: 'done', ended: 'Just now', more: DONE[id] });
   };
 
   // the research run finishes on its own while you look
-  useScript(async ({ wait }) => { await wait(6000); move('cmp', { group: 'done', ended: 'Just now' }); });
+  useScript(async ({ wait }) => { await wait(6000); move('cmp', { group: 'done', ended: 'Just now', more: DONE.cmp }); });
 
   // the preview's story: approve the publish, then retry the export
   useStory(ref, async ({ wait, press }) => {

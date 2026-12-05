@@ -27,7 +27,8 @@ export interface AgentLane {
   done?: number;
   /** How far the agent is through the step in hand, from 0 to 1. Leave it out and that step fills part way */
   progress?: number;
-  /** What the agent did, shown when the lane is opened. New entries slide in */
+  /** What the agent did, shown when the lane is opened. New entries slide in, and an open lane eases taller to fit them.
+   *  An open lane with nothing logged yet says "No steps yet" */
   log?: { text: string; time?: string }[];
 }
 
@@ -54,7 +55,8 @@ export interface ParallelAgentsProps {
   onPausedChange?: (paused: boolean) => void;
   /** The handoff to show. Set it back to undefined and its line slides away; the stretch of relay line it crossed stays lit */
   handoff?: AgentHandoff;
-  /** Keys of the lanes that are open. Leave it out to let each row toggle itself */
+  /** Keys of the lanes that are open. Leave it out to let each row toggle itself: a click opens that lane's log and closes the
+   *  one that was open, so one lane is open at a time */
   expanded?: string[];
   defaultExpanded?: string[];
   onExpandedChange?: (keys: string[]) => void;
@@ -111,6 +113,16 @@ function Lane({ lane, paused, open, sent, got, ping, onToggle }: { lane: AgentLa
   const status = paused && lane.status === 'working' ? 'paused' : lane.status;
   const tone = hue(lane), steps = lane.steps ?? 3, done = lane.done ?? 0;
   const live = status === 'working' || status === 'paused';
+  // a step logged while the lane is open opens its room as it comes, so the lane grows smoothly (the first takes the place of
+  // "No steps yet", which is as tall)
+  const det = useRef<HTMLDivElement>(null), logged = lane.log?.length ?? 0, seen = useRef(logged), reduce = useReducedMotion();
+  useLayoutEffect(() => {
+    const was = seen.current; seen.current = logged;
+    const d = det.current?.lastElementChild as HTMLElement | null | undefined;
+    if (!open || reduce || logged <= Math.max(was, 1) || !d) return;
+    const cs = getComputedStyle(d), h = d.getBoundingClientRect().height;
+    d.animate([{ height: '0px', paddingTop: '0px', paddingBottom: '0px' }, { height: h + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }, [logged]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className={cx('dm-aln-lane', sent && 'dm-sent', got && 'dm-got')} data-s={status} data-lane={lane.key} style={{ '--dm-c': `var(--dm-${tone})`, '--dm-cb': `var(--dm-${tone}-bg)`, '--dm-cm': `var(--dm-aln-${tone},var(--dm-${tone}))` } as CSSProperties}>
       <button type="button" className="dm-aln-row dm-mx-press" aria-expanded={open} onClick={onToggle}>
@@ -128,8 +140,9 @@ function Lane({ lane, paused, open, sent, got, ping, onToggle }: { lane: AgentLa
         <span className="dm-aln-st"><StatusTag status={status} /></span>
       </button>
       <Fold open={open}>
-        <div className="dm-aln-det">
-          {lane.log?.map((l, i) => <div key={i} className="dm-enter"><span>{l.text}</span>{l.time && <span className="dm-muted">{l.time}</span>}</div>)}
+        <div className="dm-aln-det" ref={det}>
+          {lane.log?.length ? lane.log.map((l, i) => <div key={i} className="dm-enter"><span>{l.text}</span>{l.time && <span className="dm-muted">{l.time}</span>}</div>)
+            : <div className="dm-aln-none">No steps yet</div>}
         </div>
       </Fold>
     </div>
@@ -152,6 +165,8 @@ export function ParallelAgents({ lanes, title, seconds, paused, defaultPaused = 
   const [relayed, setRelayed] = useState<string[]>([]);
   const [drawing, setDrawing] = useState<string>();
   const [ping, setPing] = useState<string>();
+  const stroke = useRef<{ an: Animation; left: number; at: number; t: number; arrive: () => void }>(undefined);
+  const pausedRef = useRef(isPaused);
   const handKey = hand ? `${hand.from}>${hand.to}` : '';
   // the line opens first, then the relay line draws itself from the sender's badge down to the taker's, in the gap between
   // them, so nothing passes over a badge
@@ -189,9 +204,19 @@ export function ParallelAgents({ lanes, title, seconds, paused, defaultPaused = 
     const arrive = () => { setRelayed(r => r.includes(key) ? r : [...r, key]); setDrawing(d => d === key ? undefined : d); setPing(to); t2 = window.setTimeout(() => setPing(p => p === to ? undefined : p), 950); };
     if (!pk || reduce) { arrive(); return () => clearTimeout(t2); }
     const an = pk.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 800, easing: 'cubic-bezier(.65,0,.35,1)' });
-    an.finished.then(arrive, () => {});
-    return () => { clearTimeout(t2); };
+    // (its arrival is timed here rather than on the animation's end, which waits on the browser drawing frames; Pause all
+    // holds the stroke and its timer together)
+    stroke.current = { an, left: 800, at: performance.now(), t: 0, arrive: () => { stroke.current = undefined; arrive(); } };
+    const k = stroke.current;
+    if (pausedRef.current) an.pause(); else k.t = window.setTimeout(k.arrive, k.left);
+    return () => { clearTimeout(t2); clearTimeout(k.t); if (stroke.current === k) stroke.current = undefined; };
   }, [drawing]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    pausedRef.current = isPaused;
+    const k = stroke.current; if (!k) return;
+    if (isPaused) { clearTimeout(k.t); k.left = Math.max(0, k.left - (performance.now() - k.at)); k.an.pause(); }
+    else { k.at = performance.now(); k.an.play(); k.t = window.setTimeout(k.arrive, k.left); }
+  }, [isPaused]);
 
   const nameOf = (key: string) => lanes.find(l => l.key === key)?.name ?? key;
   const toneOf = (key: string) => hue(lanes.find(l => l.key === key));
@@ -231,7 +256,7 @@ export function ParallelAgents({ lanes, title, seconds, paused, defaultPaused = 
             )}
             <Lane lane={l} paused={isPaused} open={open.includes(l.key)} ping={ping === l.key}
               sent={relayed.some(k => k.startsWith(l.key + '>'))} got={relayed.some(k => k.endsWith('>' + l.key))}
-              onToggle={() => setOpen(open.includes(l.key) ? open.filter(k => k !== l.key) : [...open, l.key])} />
+              onToggle={() => setOpen(open.includes(l.key) ? open.filter(k => k !== l.key) : [l.key])} />
           </Fragment>
         ))}
         {strokes.map(k => {

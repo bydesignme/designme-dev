@@ -53,8 +53,10 @@ export default function DelegationTreeDemo() {
     await wait(1700); set('des3', { status: 'done', task: 'Used accent.500' });
     await wait(300); set('des', { status: 'done', task: 'Cards and tokens done' }); set('cop', { status: 'running', task: 'Writing 3 blurbs' });
     await wait(1200); set('cop', { task: '3 blurbs written' }); join('cop1');
+    // the orchestrator says what the run waits on, as the head does, and goes back to work once the post is approved
+    set('root', { status: 'waiting', task: 'Waiting for you' });
     await new Promise<void>(res => { approved.current = res; });
-    set('cop1', { status: 'done', task: 'Posted to #pricing' });
+    set('cop1', { status: 'done', task: 'Posted to #pricing' }); set('root', { status: 'running', task: '1 agent at work' });
     await wait(350); set('cop', { status: 'done', task: '3 blurbs posted' });
     await wait(300); set('root', { status: 'done', task: 'Run finished' });
   });
