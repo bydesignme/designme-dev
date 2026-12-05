@@ -1,7 +1,7 @@
 'use client';
 // The animated preview from designme.dev, rebuilt from the React component: an example of driving it from your own state.
 import { useEffect, useRef, useState } from 'react';
-import { PlanReview, type PlanPhase, type PlanReviewStep } from '../components/plan-review/PlanReview';
+import { PlanReview, type PlanChange, type PlanPhase, type PlanReviewStep } from '../components/plan-review/PlanReview';
 import { useScript, useStory } from './useScript';
 
 /* ---------- Plan review: rewrite a step, approve, and the agent works through a rate limit to the end ---------- */
@@ -13,6 +13,8 @@ const PLAN: [text: string, done: string][] = [
   ['Write a summary of every change', 'Summary added to Pricing v4']
 ];
 const DONE = new Map(PLAN.map(([text, done], i) => ['s' + i, { text, done }]));
+// the frames each step changes, for See changes: the plan cards (one frame per plan) and the FAQ
+const FRAMES: Record<string, string[]> = { s2: ['Starter card', 'Pro card', 'Team card'], s3: ['FAQ'] };
 const clock = (ms: number) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 export default function PlanReviewDemo() {
@@ -22,6 +24,7 @@ export default function PlanReviewDemo() {
   const [status, setStatus] = useState<string>();
   const [note, setNote] = useState<string>();
   const [ms, setMs] = useState<number>();
+  const [changes, setChanges] = useState<PlanChange[]>([]);
   const live = useRef(steps);
   useEffect(() => { live.current = steps; });
   const stop = useRef(false);
@@ -29,13 +32,19 @@ export default function PlanReviewDemo() {
   useScript(async ({ wait }) => {
     if (phase !== 'running') return;
     const t0 = performance.now(), tick = setInterval(() => setMs(performance.now() - t0), 250); setMs(0);
-    const on = live.current.filter(s => !s.skipped);
+    // a step that hasn't started can still be skipped while the plan runs, so the list is read again before each step
+    // (a step the agent has passed stays as it is: the agent never goes back)
+    let at = -1;
+    const next = () => { const i = live.current.findIndex((s, k) => k > at && !s.skipped && !s.state); if (i < 0) return undefined; at = i; return live.current[i]; };
+    const ran: PlanChange[] = [];
     const mark = (id: string, change: Partial<PlanReviewStep>) => setSteps(ss => ss.map(s => s.id === id ? { ...s, ...change } : s));
     try {
-      for (let i = 0; i < on.length && !stop.current; i++) {
-        const s = on[i], plan = DONE.get(s.id);
+      for (let s = next(); s && !stop.current; s = next()) {
+        // (a step is named by its row in the list, which a finished plan shows as ticks, skipped rows included)
+        const plan = DONE.get(s.id), no = at + 1, left = live.current.filter(x => !x.skipped && x.state !== 'done').length;
         let done = !plan ? 'Done' : s.edited ? 'Done as you wrote it' : plan.done;
-        mark(s.id, { state: 'run' }); setStatus(`About ${Math.max(1, Math.round((on.length - i) * .8))} min left`); await wait(900);
+        live.current = live.current.map(x => x.id === s!.id ? { ...x, state: 'run' } : x);
+        mark(s.id, { state: 'run' }); setStatus(`About ${Math.max(1, Math.round(left * .8))} min left`); await wait(900);
         // the second step hits a rate limit: the agent waits it out, counting down, and tries again
         if (s.id === 's1') {
           for (let k = 3; k > 0 && !stop.current; k--) { mark(s.id, { state: 'retry', detail: `Rate limited by the browser tool. Retrying in ${k}s` }); await wait(1000); }
@@ -44,10 +53,13 @@ export default function PlanReviewDemo() {
           done += ', after 1 retry';
         }
         mark(s.id, { state: 'done', detail: done });
+        (FRAMES[s.id] ?? []).forEach(name => ran.push({ name, step: no }));
       }
     } finally { clearInterval(tick); }
     setMs(performance.now() - t0);
-    setStatus(stop.current ? 'Stopped, progress kept' : `Done in ${clock(performance.now() - t0)}. 4 frames updated`); setPhase('done');
+    const frames = ran.length ? `${ran.length} ${ran.length === 1 ? 'frame' : 'frames'} updated` : 'No frames changed';
+    setChanges(ran);
+    setStatus(stop.current ? `Stopped, progress kept${ran.length ? '. ' + frames : ''}` : `Done in ${clock(performance.now() - t0)}. ${frames}`); setPhase('done');
   }, [phase === 'running']);
 
   // the preview's story: the person rewrites the third step, then approves
@@ -67,7 +79,7 @@ export default function PlanReviewDemo() {
         meta={ms === undefined || phase === 'done' ? undefined : clock(ms)}
         onRequestChanges={() => setNote('Tell the agent what to change in chat')}
         onApprove={() => { stop.current = false; setNote(undefined); setPhase('running'); }}
-        onStop={() => { stop.current = true; }} onSeeChanges={() => {}} />
+        onStop={() => { stop.current = true; }} changes={changes} />
     </div>
   );
 }

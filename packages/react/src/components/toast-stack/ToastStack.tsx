@@ -21,8 +21,8 @@ export interface ToastStackProps {
   className?: string;
 }
 
-// collapsed, the two cards behind the front one peek out 8px each; fanned out, the four in front show, 8px apart
-const PEEK = 8, GAP = 8, FAN = 4;
+// collapsed, the two cards behind the front one peek out 8px each; fanned out, the same three show, 8px apart
+const PEEK = 8, GAP = 8, FAN = 3;
 
 /** Where each card sits, counting from the front: collapsed into a deck (the cards behind take the front one's height and
     peek out above it, a step narrower each), or fanned out into a list, each at its own height */
@@ -75,7 +75,8 @@ export function ToastStack({ toasts, onDismiss, expanded, max = 6, className }: 
     const gone = prev.live.flatMap((t, at): Leaving[] => {
       if (now.has(t.id) || leaving.some(l => l.toast.id === t.id)) return [];
       const was = place(n - 1 - at, prev.fan, prev.hs);
-      return [{ toast: t, at, height: was.height, style: { ...was.style, transform: `${was.style.transform} translateY(8px) scale(.98)`, opacity: 0 } }];
+      // it goes under the cards closing the gap, so no two cards show through each other half-faded
+      return [{ toast: t, at, height: was.height, style: { ...was.style, transform: `${was.style.transform} translateY(8px) scale(.98)`, opacity: 0, zIndex: 0 } }];
     });
     setPrev({ ids, live, fan, hs });
     if (gone.length) setLeaving(l => [...l, ...gone]);
@@ -102,8 +103,25 @@ export function ToastStack({ toasts, onDismiss, expanded, max = 6, className }: 
     return () => clearTimeout(t);
   }, [newsKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // a card closing under the pointer shortens the list, so the stack slides out from under it: it stays open until the pointer
+  // leaves the room the list took before (linger), and doesn't snap shut while the others close the gap
+  const linger = useRef<DOMRect | null>(null), chase = useRef<((e: PointerEvent) => void) | null>(null);
+  const unchase = () => { if (chase.current) { document.removeEventListener('pointermove', chase.current); chase.current = null; } };
+  useEffect(() => unchase, []);
+  const inside = (b: DOMRect | null, e: { clientX: number; clientY: number }) => !!b && e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom;
+  const leave = (e: { clientX: number; clientY: number }) => {
+    if (!inside(linger.current, e)) { linger.current = null; setHover(false); return; }
+    unchase();
+    chase.current = m => {
+      if (root.current && inside(root.current.getBoundingClientRect(), m)) { unchase(); linger.current = null; }
+      else if (!inside(linger.current, m)) { unchase(); linger.current = null; setHover(false); }
+    };
+    document.addEventListener('pointermove', chase.current);
+  };
+
   const close = (id: ToastData['id'], r: ToastDismissReason) => {
     const had = !!root.current?.contains(document.activeElement);
+    if (hover && root.current) linger.current = root.current.getBoundingClientRect();
     setClosed(c => new Set(c).add(id)); onDismiss?.(id, r);
     // the focus goes on to the next card's Close (or Stop)
     if (had) setTimeout(() => { const b = root.current?.querySelectorAll<HTMLElement>('.dm-tst-t:not([inert]) :is(.dm-tst-x,.dm-tst-stop)'); b?.[b.length - 1]?.focus({ preventScroll: true }); }, 0);
@@ -126,7 +144,7 @@ export function ToastStack({ toasts, onDismiss, expanded, max = 6, className }: 
 
   return (
     <div data-dm="" ref={root} className={cx('dm-tsk-stack', className)} role="region" aria-label="Notifications"
-      onPointerEnter={e => { if (e.pointerType === 'mouse') setHover(true); }} onPointerLeave={e => { if (e.pointerType === 'mouse') setHover(false); }}
+      onPointerEnter={e => { if (e.pointerType === 'mouse') { unchase(); linger.current = null; setHover(true); } }} onPointerLeave={e => { if (e.pointerType === 'mouse') leave(e); }}
       onPointerDown={e => { if (e.pointerType !== 'mouse' && !(e.target as Element).closest('button')) setTapped(true); }}
       onFocus={e => { if (e.target.matches(':focus-visible')) setFocused(true); }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false); }}>
       {leaving.slice().sort((a, b) => a.at - b.at).reduce((all, l) => { all.splice(Math.min(l.at, all.length), 0, gone(l)); return all; },

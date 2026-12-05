@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 import { useControllable } from '../../lib/hooks';
 import { Icon } from '../../lib/icons';
-import { Spin, Swap, SwapIcon, Think, Tip, useGrow } from '../../lib/motion';
+import { Fold, Spin, Swap, SwapIcon, Think, Tip, useGrow } from '../../lib/motion';
 import { useHoverGlide } from '../../lib/glide';
 import '../../designme.css';
 import './plan-review.css';
@@ -23,6 +23,14 @@ export interface PlanReviewStep {
 
 export type PlanPhase = 'review' | 'running' | 'done';
 
+/** A frame (or file) the run changed, listed under the steps by See changes */
+export interface PlanChange {
+  /** Like "Pro card" */
+  name: string;
+  /** The step that changed it, like 3 or "3": shown as "Step 3" at the row's end */
+  step?: string | number;
+}
+
 export interface PlanReviewProps {
   /** Like "Plan: redesign the pricing page" */
   title: string;
@@ -41,7 +49,10 @@ export interface PlanReviewProps {
   onApprove?: () => void;
   onRequestChanges?: () => void;
   onStop?: () => void;
-  onSeeChanges?: () => void;
+  /** Called when See changes is pressed (and when Hide changes is, with false) */
+  onSeeChanges?: (open: boolean) => void;
+  /** What the run changed. Pass it and See changes opens them under the steps, as a plain list, and Hide changes shuts them */
+  changes?: PlanChange[];
   /** Draws its own container (the default, as on designme.dev). Set true to sit it flat in a chat thread */
   bare?: boolean;
   className?: string;
@@ -52,7 +63,10 @@ const NOTE: Record<PlanPhase, string> = { review: 'Click a step to edit it', run
 let added = 0;
 
 /** A plan the agent proposes before it starts: edit a step, skip it, add one, then approve. */
-export function PlanReview({ title, steps, defaultSteps = [], onStepsChange, phase = 'review', status, note, meta, onApprove, onRequestChanges, onStop, onSeeChanges, bare = false, className }: PlanReviewProps) {
+export function PlanReview({ title, steps, defaultSteps = [], onStepsChange, phase = 'review', status, note, meta, onApprove, onRequestChanges, onStop, onSeeChanges, changes, bare = false, className }: PlanReviewProps) {
+  // See changes opens what the run changed under the steps; it starts shut each time the plan runs again
+  const [seen, setSeen] = useState(false);
+  useEffect(() => { if (phase !== 'done') setSeen(false); }, [phase]);
   // Studio's one hover glides from step to step
   const listRef = useRef<HTMLOListElement>(null);
   useHoverGlide(listRef, '.dm-plx-s');
@@ -76,6 +90,8 @@ export function PlanReview({ title, steps, defaultSteps = [], onStepsChange, pha
   const update = (id: string, change: Partial<PlanReviewStep>) => setList(live.current.map(s => s.id === id ? { ...s, ...change } : s));
   const included = list.filter(s => !s.skipped);
   const editable = phase === 'review';
+  // the last step the agent has reached: the steps after it can still be skipped while the plan runs
+  const reached = list.map(s => !!s.state).lastIndexOf(true);
   let n = 0;
   // the panel grows with the plan (owner, 17 Nov): its height eases to its content, nothing kept for the final state
   const [growRef, growIn] = useGrow();
@@ -106,13 +122,15 @@ export function PlanReview({ title, steps, defaultSteps = [], onStepsChange, pha
               </span>
               <span className={cx('dm-d', s.detail && 'dm-on', s.state === 'retry' && 'dm-warn')}><Swap className={s.state === 'run' && s.detail ? 'dm-shim' : undefined}>{s.detail ?? ''}</Swap></span>
               </span>
-              {editable && (
+              {/* while the plan runs, a step the agent hasn't reached can still be skipped or put back; once the agent reaches it,
+                  and once the run is over, its button goes (keeping its space), all of them together */}
+              {editable || (phase === 'running' && !s.state && i > reached) ? (
                 <Tip label={s.skipped ? 'Include step' : 'Skip step'}>
                   <button type="button" className="dm-ib dm-plx-x dm-mx-press" aria-label={s.skipped ? 'Include step' : 'Skip step'} onClick={() => update(s.id, { skipped: !s.skipped })}>
                     <SwapIcon id={s.skipped ? 'undo' : 'x'}><Icon name={s.skipped ? 'undo' : 'x'} size="xs" /></SwapIcon>
                   </button>
                 </Tip>
-              )}
+              ) : <button type="button" className="dm-ib dm-plx-x" aria-hidden="true" tabIndex={-1} disabled style={{ visibility: 'hidden' }}><Icon name="x" size="xs" /></button>}
             </li>
           );
         })}
@@ -122,6 +140,15 @@ export function PlanReview({ title, steps, defaultSteps = [], onStepsChange, pha
           <Icon name="plus" size="xs" />Add a step
         </button>
       )}
+      {phase === 'done' && changes && changes.length > 0 && (
+        <Fold open={seen} className="dm-plx-cf">
+          <div className="dm-plx-cw">
+            <ul className={cx('dm-plx-cg dm-mx-rows', seen && 'dm-mx-play')} aria-label="Changed frames">
+              {changes.map((c, i) => <li key={i}><span className="dm-n" aria-hidden="true"><Icon name="hash" size="xs" /></span><span className="dm-t">{c.name}</span>{c.step !== undefined && <span className="dm-s">Step {c.step}</span>}</li>)}
+            </ul>
+          </div>
+        </Fold>
+      )}
       <div className="dm-plx-f" key={phase}>
         <Swap className="dm-muted dm-plx-n">{note ?? NOTE[phase]}</Swap>
         {phase === 'review' && <>
@@ -129,7 +156,8 @@ export function PlanReview({ title, steps, defaultSteps = [], onStepsChange, pha
           <button type="button" className="dm-pill dm-primary dm-sm dm-plx-go" onClick={onApprove}>Approve plan</button>
         </>}
         {phase === 'running' && <button type="button" className="dm-pill dm-ghost dm-sm dm-plx-stop dm-mx-press dm-enter" style={{ animationDelay: '50ms' }} onClick={onStop}><Icon name="stop" size="xs" />Stop</button>}
-        {phase === 'done' && <button type="button" className="dm-pill dm-line dm-sm dm-mx-press dm-enter" onClick={onSeeChanges}><Icon name="eye" size="xs" />See changes</button>}
+        {phase === 'done' && (!changes || changes.length > 0) && <button type="button" className="dm-pill dm-line dm-sm dm-mx-press dm-enter" aria-expanded={changes ? seen : undefined}
+          onClick={() => { const open = !seen; if (changes) setSeen(open); onSeeChanges?.(changes ? open : true); }}><Icon name="eye" size="xs" /><Swap className="dm-mx-w">{changes && seen ? 'Hide changes' : 'See changes'}</Swap></button>}
       </div>
       </div>
     </div>
