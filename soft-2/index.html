@@ -1311,13 +1311,13 @@ th:last-child>.col-rz{display:none}
 :root[data-style="bp"] .atr-cm-b[data-s="fail"] .bg{background-image:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--bad) 14%,transparent) 4px 5px)}
 :root[data-style="bp"] .atr-cm-lg .own{border-radius:0}
 /* ---------- Approval queue ---------- */
-/* every run in one list, grouped by what it needs: Needs you, Running, Done. A run glides to its new group when it moves.
+/* every run in one list, grouped by what it needs: Needs you, Running, Done. A run that moves leaves its place and arrives
+   in its new group, never crossing another row.
    The card sits on two columns (owner, 18 Nov), its content 16px from every edge: the head's neutral mark in a 28px column
    with the agents' marks under it, and the title and each run's words 12px after it; the buttons and the clocks end on the
    content's right edge, and each row shares one centre line. Each group's name and count is a section label on the
    content's left edge, over the marks, so it never reads as another run's words. A run's row is not a button, so it has no
-   hover fill, and one that failed keeps its red words and Retry with no red band behind them; a run that moves glides
-   without lifting */
+   hover fill, and one that failed keeps its red words and Retry with no red band behind them */
 .aib{width:100%;max-width:440px;margin:0 auto;padding:16px 16px var(--s-2)}
 .aib-h{display:flex;align-items:center;gap:12px;padding:0 0 4px}
 .aib-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:var(--r-sm);color:var(--fg2);background:var(--chip)}
@@ -16436,23 +16436,62 @@ DM.def('approval-queue', (r, c) => {
     GR.forEach(([k]) => { const n = R.filter(x => x.g === k).length, sec = $(`.aib-g[data-g="${k}"]`, gs); $('.n', sec).textContent = n; sec.hidden = !n; });
   }
   counts();
-  // a run that moves glides to its place in the new group: rows and group titles are measured before and after, and eased
-  // from where they were; the moving row rides above the rest, and a group that comes back fades in
+  // a run that moves leaves its place and arrives at the top of its new group, one move after another, and never crosses
+  // another row (a row that glided there drew its words over its neighbours' and hid a group's title on the way). It fades
+  // out where it is; then the gap it left closes while a gap opens at the top of its new group, together, on the library's
+  // ease (--t): a group it empties fades its title and folds away, and a group it brings back unfolds with its title fading
+  // in; as its gap opens, the run fades and rises into it (mxOut, mxIn). The card follows every height as it eases (grow()) and
+  // stays centred. With reduced motion it moves at once
   const ease = getComputedStyle(r).getPropertyValue('--ease').trim() || 'ease';
-  const shown = () => $$('.aib-g:not([hidden]) .aib-gh,.aib-g:not([hidden]) .aib-i', gs);
-  function move(x, g){
-    const first = new Map(shown().map(e => [e, e.getBoundingClientRect().top]));
-    x.g = g; update(x); list(g).prepend(x.el); counts();
-    if (REDUCE) return;
-    x.el.classList.add('mv'); c.later(440, () => x.el.classList.remove('mv'));
-    shown().forEach(e => { if (!first.has(e)) return enter(e); const d = first.get(e) - e.getBoundingClientRect().top; if (Math.abs(d) > 1) e.animate([{ transform:`translateY(${d}px)` }, { transform:'none' }], { duration:420, easing:ease }); });
+  // (a step ends when its animation does, or its time is up if the page draws no frames, so a move never waits forever)
+  const settle = (a, ms) => Promise.race([a.finished.catch(() => {}), new Promise(res => setTimeout(res, ms + 80))]);
+  // a height that eases, clipped while it does; it holds its last frame until done() has put things where they end up, so
+  // nothing shows at its old size for a frame
+  function easeH(el, from, to, ms, done){
+    el.style.overflow = 'clip';
+    const a = el.animate([from, to], { duration:ms, easing:ease, fill:'forwards' });
+    return settle(a, ms).then(() => { if (done) done(); a.cancel(); el.style.overflow = ''; });
+  }
+  let moving = Promise.resolve();
+  const move = (x, g) => { moving = moving.then(() => go(x, g)).catch(() => {}); return moving; };
+  async function go(x, g){
+    const el = x.el, from = el.closest('.aib-g'), to = $(`.aib-g[data-g="${g}"]`, gs);
+    if (REDUCE || !el.isConnected){ x.g = g; update(x, true); list(g).prepend(el); counts(); return; }
+    el.classList.add('mv');
+    await mxOut(el);
+    const ms = mxT(r, '--t', 450), h = el.getBoundingClientRect().height, sp = document.createElement('div');
+    sp.className = 'aib-sp'; sp.style.height = h + 'px'; el.replaceWith(sp);
+    const empties = !$('.aib-i', from), back = to.hidden;
+    // (out of sight, the run takes its new words at once and goes to the top of its new group, still faded out)
+    x.g = g; update(x, true); el.style.opacity = '0'; list(g).prepend(el);
+    GR.forEach(([k]) => { const n = R.filter(y => y.g === k).length, ne = $(`.aib-g[data-g="${k}"] .n`, gs); if (n && ne.textContent !== String(n)) swap(ne, String(n)); });
+    const steps = [];
+    if (back){
+      $('.n', to).textContent = R.filter(y => y.g === g).length; to.hidden = false;
+      steps.push(easeH(to, { height:'0px' }, { height:to.getBoundingClientRect().height + 'px' }, ms)); mxIn($('.aib-gh', to));
+    } else {
+      const cs = getComputedStyle(el), h2 = el.getBoundingClientRect().height;
+      steps.push(easeH(el, { height:'0px', paddingTop:'0px', paddingBottom:'0px' }, { height:h2 + 'px', paddingTop:cs.paddingTop, paddingBottom:cs.paddingBottom }, ms));
+    }
+    if (empties){
+      mxOut($('.aib-gh', from));
+      steps.push(easeH(from, { height:from.getBoundingClientRect().height + 'px' }, { height:'0px' }, ms, () => { from.hidden = true; }));
+    } else steps.push(easeH(sp, { height:h + 'px' }, { height:'0px' }, ms, () => sp.remove()));
+    // (it starts to arrive once its gap is nearly open, about half way on the ease, inside the gap's own clip, so the gap is
+    // never seen standing empty)
+    const all = Promise.all(steps);
+    await Promise.race([all, new Promise(res => setTimeout(res, ms * .5))]);
+    el.style.opacity = ''; const shown = mxIn(el);
+    await all; sp.remove(); await shown; el.classList.remove('mv');
   }
   // every running run's clock ticks
   c.every(1000, () => R.forEach(x => { if (x.g === 'run'){ x.sec++; const ck = $('.aib-ck', x.el); if (ck) ck.textContent = clock(x.sec); } }));
   // Approve starts the run and Retry tries a failed one again; either runs, then lands in Done
   function act(x){
+    // (a second press while the run is still on its way does nothing)
+    if (x.acting) return; x.acting = true;
     const retry = !!x.fail; x.fail = false; x.sec = 0; x.doing = retry ? 'Retrying the export' : 'Publishing to designme.studio/pricing';
-    move(x, 'run');
+    move(x, 'run').then(() => { x.acting = false; });
     c.later(retry ? 5000 : 4000, () => { x.ago = 'Just now'; move(x, 'done'); });
   }
   // the research run finishes on its own while you look

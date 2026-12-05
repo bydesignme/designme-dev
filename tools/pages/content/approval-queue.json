@@ -1,5 +1,5 @@
 {
-  "summary": "Approval queue puts every agent run in one list, grouped by what it needs from you: Needs you, Running and Done. A run waiting for you has Approve, a failed one has Retry, and the running ones have live clocks. When a run changes group it glides to its new place, so you can follow it.",
+  "summary": "Approval queue puts every agent run in one list, grouped by what it needs from you: Needs you, Running and Done. A run waiting for you has Approve, a failed one has Retry, and the running ones have live clocks. When a run changes group it fades out of its place and into its new group, so you can follow it.",
   "use": [
     "When several agents run at once and people need one place to see which ones are waiting for them.",
     "When some runs need a person's approval before they go on, like publishing a page.",
@@ -13,13 +13,13 @@
     "A running run spins and its clock counts on from its `seconds`. A finished one shows a green check, when it `ended`, and its agent.",
     "Each row starts with the agent's first letter on its `color`.",
     "A run with `more` opens with a click on its row: one more line shows under its words, like what approving does, why it failed or what it made, and the row keeps a quiet fill while it is open. Opening one closes the one that was open; `open`, `defaultOpen` and `onOpenChange` control it. Approve and Retry work without opening the run.",
-    "When a run moves to another group, every row and group title glides to its new place and the moving row rides above the rest."
+    "When a run moves to another group, it fades out as the gap it leaves closes, then fades and rises into its new group as room opens there, so it never passes over another row or a group title. A group that empties fades its title and folds away."
   ],
   "a11y": [
     "Each group is a labelled `section`, and its runs form a list.",
     "A run with `more` is opened from its title, a button with `aria-expanded` that Enter and Space open and close; a closed line is `inert` and hidden from screen readers.",
     "Approve and Retry are buttons named for their run, like \"Approve Publish the pricing page\".",
-    "With reduced motion the rows move without gliding."
+    "With reduced motion a run moves to its new group at once, with no fade."
   ],
   "faq": [
     {

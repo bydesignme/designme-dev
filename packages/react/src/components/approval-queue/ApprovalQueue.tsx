@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cx';
 import { useControllable, useIsoLayoutEffect, useReducedMotion, useSeconds } from '../../lib/hooks';
 import { Icon } from '../../lib/icons';
-import { avatarInk, enter, Fold, Spin, Swap, Tip, useGrow } from '../../lib/motion';
+import { avatarInk, enter, Fold, mxIn, mxOut, mxT, Spin, Swap, Tip, useGrow } from '../../lib/motion';
 import { useHoverGlide } from '../../lib/glide';
 import '../../designme.css';
 import './approval-queue.css';
@@ -52,9 +52,21 @@ export interface ApprovalQueueProps {
 
 const GROUPS: [InboxGroup, string][] = [['needs', 'Needs you'], ['running', 'Running'], ['done', 'Done']];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+type Gap = { id: string; group: InboxGroup; at: number; h: number; n: number };
+type Move = { id: string; back: boolean; empties: boolean; swapped: boolean };
+const sleep = (ms: number) => new Promise<void>(res => setTimeout(res, ms));
+// a step ends when its animation does, or when its time is up if the page draws no frames, so a move never waits forever
+const settle = (p: Promise<unknown>, ms: number) => Promise.race([p.then(() => {}, () => {}), sleep(ms + 80)]);
+// a height that eases, clipped while it does; a closing one (`hold`) keeps its last frame until it is taken away
+function easeH(el: HTMLElement, from: Keyframe, to: Keyframe, ms: number, ease: string, hold = false) {
+  el.style.overflow = 'clip';
+  const a = el.animate([from, to], { duration: ms, easing: ease, fill: hold ? 'forwards' : 'none' });
+  return settle(a.finished, ms).then(() => { if (!hold) el.style.overflow = ''; });
+}
 
 /** Every agent run in one list, grouped as Needs you, Running and Done, with live clocks on the running ones. Approve
-    starts a run that waits for you and Retry tries a failed one again; a run that changes group glides to its place. A click
+    starts a run that waits for you and Retry tries a failed one again; a run that changes group fades out of its place and
+    into the top of its new group, never crossing another row. A click
     on a run opens one more line under it. */
 export function ApprovalQueue({ runs, onApprove, onRetry, title = 'Inbox', open, defaultOpen = null, onOpenChange, className }: ApprovalQueueProps) {
   const reduce = useReducedMotion();
@@ -77,26 +89,73 @@ export function ApprovalQueue({ runs, onApprove, onRetry, title = 'Inbox', open,
   };
   for (const id of [...base.current.keys()]) if (!runs.some(r => r.id === id && r.group === 'running')) base.current.delete(id);
 
-  // a run that changes group glides there: rows and group titles are measured after each move and eased from where
-  // they were, the moving row rides above the rest, and a group that comes back fades in
-  const where = useRef(new Map<string, number>());
-  const groupOf = useRef(new Map<string, InboxGroup>());
+  // a run that changes group leaves its place and arrives at the top of its new group, one move at a time, and never crosses
+  // another row (a row that glided there drew its words over its neighbours' and hid a group's title on the way). It fades
+  // out where it is; then the gap it left closes while a gap opens in its new group, together, on the library's ease: a group
+  // it empties fades its title and folds away, and a group it brings back unfolds with its title fading in; as its gap opens
+  // it fades and rises into it. Until its move starts, a run is drawn as it was, where it was. With reduced motion it moves
+  // at once
+  const [shown, setShown] = useState<Record<string, InboxGroup>>(() => Object.fromEntries(runs.map(r => [r.id, r.group])));
+  const [gap, setGap] = useState<Gap | null>(null);
+  const [turn, setTurn] = useState(0);
+  const busy = useRef<Move | null>(null);
+  const seen = useRef(new Map<string, { run: InboxRun; after: string | null }>());
+  const groupOf = (r: InboxRun) => shown[r.id] ?? r.group;
+  const waiting = new Set(runs.filter(r => groupOf(r) !== r.group).map(r => r.id));
+  const view = GROUPS.map(([g]) => {
+    const rows = runs.filter(r => groupOf(r) === g && !waiting.has(r.id));
+    for (const r of runs) {
+      if (groupOf(r) !== g || !waiting.has(r.id)) continue;
+      const was = seen.current.get(r.id), i = was?.after ? rows.findIndex(x => x.id === was.after) + 1 : 0;
+      rows.splice(i, 0, was?.run ?? r);
+    }
+    return rows;
+  });
+  view.forEach(rows => rows.forEach((r, i) => { if (!waiting.has(r.id)) seen.current.set(r.id, { run: r, after: i ? rows[i - 1].id : null }); }));
   const sig = runs.map(r => r.id + ':' + r.group).join();
+  useEffect(() => {
+    if (busy.current) return;
+    const r = runs.find(x => shown[x.id] !== undefined && shown[x.id] !== x.group); if (!r) return;
+    const from = shown[r.id], to = r.group, fi = GROUPS.findIndex(([g]) => g === from), ti = GROUPS.findIndex(([g]) => g === to);
+    const el = list.current?.querySelector<HTMLElement>(`[data-k="${r.id}"]`);
+    if (reduce || !el) { setShown(s => ({ ...s, [r.id]: to })); return; }
+    const at = view[fi].findIndex(x => x.id === r.id), n = view[fi].length;
+    busy.current = { id: r.id, back: !view[ti].length, empties: n === 1, swapped: false };
+    void (async () => {
+      el.classList.add('dm-mv');
+      await settle(mxOut([el]), mxT(el, 't-out', 160));
+      setGap({ id: r.id, group: from, at, h: el.getBoundingClientRect().height, n });
+      setShown(s => ({ ...s, [r.id]: to }));
+    })();
+  }, [sig, shown, turn]); // eslint-disable-line react-hooks/exhaustive-deps
   useIsoLayoutEffect(() => {
-    const box = list.current; if (!box) return;
-    const top = box.getBoundingClientRect().top, next = new Map<string, number>();
-    box.querySelectorAll<HTMLElement>('[data-k]').forEach(el => {
-      const k = el.dataset.k!, y = el.getBoundingClientRect().top - top, was = where.current.get(k);
-      next.set(k, y);
-      if (reduce || !where.current.size) return;
-      if (was === undefined) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }); return; }
-      if (Math.abs(was - y) > 1) el.animate([{ transform: `translateY(${was - y}px)` }, { transform: 'none' }], { duration: 420, easing: getComputedStyle(box).getPropertyValue('--dm-ease').trim() || 'ease' });
-      const moved = groupOf.current.get(k), now = runs.find(r => r.id === k)?.group;
-      if (moved && now && moved !== now) { el.classList.add('dm-mv'); setTimeout(() => el.classList.remove('dm-mv'), 440); }
-    });
-    where.current = next;
-    groupOf.current = new Map(runs.map(r => [r.id, r.group]));
-  }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps
+    const m = busy.current, box = list.current; if (!gap || !m || m.swapped || m.id !== gap.id || !box) return;
+    m.swapped = true;
+    const el = box.querySelector<HTMLElement>(`[data-k="${m.id}"]`), sp = box.querySelector<HTMLElement>('.dm-aib-sp');
+    const done = () => { busy.current = null; setTurn(t => t + 1); };
+    if (!el || !sp) { setGap(null); done(); return; }
+    // (out of sight, the run is already in its new group with its new words, still faded out)
+    el.style.opacity = '0'; el.classList.add('dm-mv');
+    const ms = mxT(box, 't', 450), ease = mxT(box, 'ease', 'ease'), steps: Promise<void>[] = [];
+    if (m.back) {
+      const sec = el.closest('section') as HTMLElement;
+      steps.push(easeH(sec, { height: '0px' }, { height: sec.getBoundingClientRect().height + 'px' }, ms, ease)); void mxIn([sec.querySelector('.dm-aib-gh')]);
+    } else {
+      const cs = getComputedStyle(el);
+      steps.push(easeH(el, { height: '0px', paddingTop: '0px', paddingBottom: '0px' }, { height: el.getBoundingClientRect().height + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom }, ms, ease));
+    }
+    if (m.empties) {
+      const sec = sp.closest('section') as HTMLElement;
+      void mxOut([sec.querySelector('.dm-aib-gh')]); steps.push(easeH(sec, { height: sec.getBoundingClientRect().height + 'px' }, { height: '0px' }, ms, ease, true));
+    } else steps.push(easeH(sp, { height: gap.h + 'px' }, { height: '0px' }, ms, ease, true));
+    const all = Promise.all(steps);
+    void (async () => {
+      // (it starts to arrive once its gap is nearly open, about half way on the ease, inside the gap's own clip)
+      await Promise.race([all, sleep(ms * .5)]);
+      el.style.opacity = ''; const arrived = settle(mxIn([el]), mxT(el, 't-in', 360));
+      await all; setGap(null); await arrived; el.classList.remove('dm-mv'); done();
+    })();
+  }, [gap]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div data-dm="" ref={root} className={cx('dm-aib dm-panel dm-growing dm-mx-grow dm-mx-glide', className)}>
@@ -107,34 +166,34 @@ export function ApprovalQueue({ runs, onApprove, onRetry, title = 'Inbox', open,
         <b>{title}</b>
       </div>
       <div ref={list}>
-        {GROUPS.map(([g, name]) => {
-          const rows = runs.filter(r => r.group === g);
-          // a group with nothing in it goes away
-          if (!rows.length) return null;
+        {GROUPS.map(([g, name], gi) => {
+          const rows = view[gi], hole = gap && gap.group === g ? gap : null;
+          // a group with nothing in it goes away (once the gap a run left in it has folded)
+          if (!rows.length && !hole) return null;
+          const items = rows.map(r => {
+            const col = r.color ?? 'var(--dm-accent)', fail = g === 'needs' && !!r.failed;
+            const detail = g === 'done' ? r.agent : r.detail ?? '';
+            const isOpen = opened === r.id && !!r.more, toggle = () => { if (r.more) setOpened(isOpen ? null : r.id); };
+            return (
+              <div key={r.id} data-k={r.id} className={cx('dm-aib-i', fail && 'dm-fail', isOpen && 'dm-open')} role="listitem" inert={waiting.has(r.id) || undefined}
+                onClick={e => { if (!(e.target as HTMLElement).closest('button')) toggle(); }}>
+                <span className="dm-aib-av" style={{ background: col, color: avatarInk(col) ?? (r.color ? '#fff' : 'var(--dm-on-accent)') }} aria-hidden="true">{r.agent.charAt(0)}</span>
+                <span className="dm-aib-t" role={r.more ? 'button' : undefined} tabIndex={r.more ? 0 : undefined} aria-expanded={r.more ? isOpen : undefined} aria-controls={r.more ? `dm-aib-d-${r.id}` : undefined}
+                  onKeyDown={e => { if (r.more && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } }}>
+                  <b>{r.title}</b>
+                  {/* (the open run says in its line what the tooltip says, so the tooltip rests while it is open) */}
+                  {fail && r.why && !isOpen ? <Tip label={r.why}><span><Swap>{detail}</Swap></span></Tip> : <Swap>{detail}</Swap>}
+                </span>
+                <Right key={g + (fail ? '!' : '')} run={r} group={g} fail={fail} secs={g === 'running' ? secs(r) : 0} fresh={ready.current} onApprove={onApprove} onRetry={onRetry} />
+                {r.more && <Fold open={isOpen} className="dm-aib-d"><p id={`dm-aib-d-${r.id}`}><Swap>{r.more}</Swap></p></Fold>}
+              </div>
+            );
+          });
+          if (hole) items.splice(hole.at, 0, <div key="dm-gap" className="dm-aib-sp" style={{ height: hole.h }} aria-hidden="true" />);
           return (
             <section key={g} className="dm-aib-g" aria-label={name}>
-              <div className="dm-aib-gh" data-k={'h:' + g}><span>{name}</span><span className="dm-n">{rows.length}</span></div>
-              <div className="dm-aib-gl" role="list">
-                {rows.map(r => {
-                  const col = r.color ?? 'var(--dm-accent)', fail = g === 'needs' && !!r.failed;
-                  const detail = g === 'done' ? r.agent : r.detail ?? '';
-                  const isOpen = opened === r.id && !!r.more, toggle = () => { if (r.more) setOpened(isOpen ? null : r.id); };
-                  return (
-                    <div key={r.id} data-k={r.id} className={cx('dm-aib-i', fail && 'dm-fail', isOpen && 'dm-open')} role="listitem"
-                      onClick={e => { if (!(e.target as HTMLElement).closest('button')) toggle(); }}>
-                      <span className="dm-aib-av" style={{ background: col, color: avatarInk(col) ?? (r.color ? '#fff' : 'var(--dm-on-accent)') }} aria-hidden="true">{r.agent.charAt(0)}</span>
-                      <span className="dm-aib-t" role={r.more ? 'button' : undefined} tabIndex={r.more ? 0 : undefined} aria-expanded={r.more ? isOpen : undefined} aria-controls={r.more ? `dm-aib-d-${r.id}` : undefined}
-                        onKeyDown={e => { if (r.more && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } }}>
-                        <b>{r.title}</b>
-                        {/* (the open run says in its line what the tooltip says, so the tooltip rests while it is open) */}
-                        {fail && r.why && !isOpen ? <Tip label={r.why}><span><Swap>{detail}</Swap></span></Tip> : <Swap>{detail}</Swap>}
-                      </span>
-                      <Right key={g + (fail ? '!' : '')} run={r} group={g} fail={fail} secs={g === 'running' ? secs(r) : 0} fresh={ready.current} onApprove={onApprove} onRetry={onRetry} />
-                      {r.more && <Fold open={isOpen} className="dm-aib-d"><p id={`dm-aib-d-${r.id}`}><Swap>{r.more}</Swap></p></Fold>}
-                    </div>
-                  );
-                })}
-              </div>
+              <div className="dm-aib-gh"><span>{name}</span><Swap className="dm-n">{String(rows.length || hole?.n || 0)}</Swap></div>
+              <div className="dm-aib-gl" role="list">{items}</div>
             </section>
           );
         })}
