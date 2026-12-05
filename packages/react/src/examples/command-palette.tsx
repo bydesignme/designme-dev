@@ -16,21 +16,25 @@ const COMMANDS: CommandPaletteItem[] = [
   { group: 'Actions', icon: 'palette', label: 'Switch theme', hint: 'Light', tone: 'teal' }
 ];
 
-/* ---------- Command palette: someone types "tok" and runs the token export, then finds the invite and runs it ---------- */
+/* ---------- Command palette: someone types "tok" and runs the token export, opens it again with ⌘K, then finds the invite and runs it ---------- */
 export default function CommandPaletteDemo() {
   const [query, setQuery] = useState('');
   const ref = useRef<HTMLDivElement>(null);
   // clicking, focusing or typing in it takes over, and what it had typed goes
-  useStory(ref, async ({ wait, taken }) => {
+  useStory(ref, async ({ wait, press, taken }) => {
     let typing = false;
     taken(() => { if (typing) setQuery(''); });
     const type = async (text: string) => { typing = true; let typed = ''; for (const ch of text) { typed += ch; setQuery(typed); await wait(180); } typing = false; };
     // Enter in the box runs the highlighted row, as a person pressing it would
     const enter = () => ref.current?.querySelector('input')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    // it closes into its field once a command has run; ⌘K opens it again the first time, a click on the field the second
+    const field = () => ref.current?.querySelector<HTMLButtonElement>('.dm-cpl-tg');
     await wait(1500);
-    await type('tok'); await wait(1000); enter(); await wait(2000);
-    setQuery(''); await wait(500);
-    await type('invi'); await wait(1000); enter();
+    await type('tok'); await wait(1000); enter(); await wait(2600);
+    if (field()) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }));
+    await wait(1000);
+    await type('invi'); await wait(1000); enter(); await wait(3100);
+    press('.dm-cpl-tg');
   });
   return (
     <div ref={ref} style={{ width: '100%' }}>

@@ -5912,6 +5912,25 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 .cpl-f>.cpl-st:last-child{flex:0 1 auto;margin-left:auto}
 .cpl-st .dot{color:var(--ok-mark);margin-right:6px;vertical-align:1px}
 .cpl-empty{padding:30px 10px;text-align:center;font-size:13px;color:var(--muted)}
+/* closed, the palette leaves a search field in its place with the ⌘K key (the Search input's field: its width, height, edge and
+   corners, the words in the interface's type); a click on it, or ⌘K (Ctrl K), opens the palette out of it again. A command
+   that runs closes the palette once the footer has said what ran, and Escape on an empty box closes it. Each is the core's
+   pop: the palette scales and fades out of a slight blur round its centre, where the field sits, and back into it quicker */
+.cpl-tg{display:flex;align-items:center;gap:var(--s-2);width:100%;max-width:var(--field-w);height:var(--field-h);margin:0 auto;padding:0 var(--s-3);border-radius:var(--r-field);background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line) 50%,transparent);color:var(--muted);font-size:13.5px;text-align:left;transition:box-shadow var(--t-fast) var(--ease)}
+@supports (corner-shape:squircle){.cpl-tg{corner-shape:squircle;border-radius:var(--r-field-sq)}}
+.cpl-tg:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line-strong) 50%,transparent)}
+.cpl-tg>svg,.cpl-tg>.kbd{flex:none}
+.cpl-tg>.t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpl-tg[hidden],.cpl.shut{display:none}
+.cpl.in{animation:cplin var(--t-in) var(--ease-pop) both}
+.cpl.out{animation:cplout var(--t-out) var(--ease-io) both;pointer-events:none}
+.cpl-tg.in{animation:cpltgin var(--t-in) var(--ease-pop) both}
+@keyframes cplin{from{opacity:0;transform:scale(.95);filter:blur(var(--blur-in))}}
+@keyframes cplout{to{opacity:0;transform:scale(.95);filter:blur(var(--blur-in))}}
+@keyframes cpltgin{from{opacity:0;transform:scale(.97)}}
+:root[data-style="studio"] .cpl.in{animation-duration:var(--t);animation-timing-function:var(--ease)}
+:root[data-style="studio"] .cpl.out{animation-duration:var(--t-fast);animation-timing-function:var(--ease)}
+@media (prefers-reduced-motion:reduce){.cpl.in,.cpl.out,.cpl-tg.in{animation:none}}
 :root[data-style="bp"] .cpl-i.hl .ic{transform:none}
 /* Studio (owner, 18 Nov): the tiles are one neutral grey with a hairline (the groups' hues carry no meaning here), and the row that
    hands the text to the agent has the ink tile of Studio's primary; the letters a search matches read in the text colour, a step
@@ -13113,8 +13132,9 @@ button.pvb-row:focus-visible{outline-offset:-2px}
   <div class="cpl-in">{search}<input class="cpl-q" placeholder="Search or ask the agent" aria-label="Command" spellcheck="false"><span class="kbd" data-k="Escape">esc</span></div>
   <div class="cpl-list" role="listbox"></div>
   <div class="cpl-f muted mx-foot"><span class="cpl-st"></span><span><span class="kbd" data-k="ArrowUp">↑</span><span class="kbd" data-k="ArrowDown">↓</span> move</span><span><span class="kbd" data-k="Enter">↵</span> run</span></div>
-</div></template>
-  <div class="card-f"><span>Type to filter, arrows and Enter to run</span><span class="sp"></span><button class="replay" aria-label="Replay Command palette"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+</div>
+<button class="cpl-tg" type="button" hidden data-reveal="none" aria-haspopup="listbox" aria-expanded="false" aria-keyshortcuts="Meta+K Control+K">{searchxs}<span class="t">Search or ask the agent</span><span class="kbd" data-k="k">⌘K</span></button></template>
+  <div class="card-f"><span>Type to filter, Enter to run, ⌘K to reopen</span><span class="sp"></span><button class="replay" aria-label="Replay Command palette"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 <article class="card" data-c="agent-settings" id="c-agent-settings">
   <div class="card-h"><div><h3>Agent settings</h3><p>How much the agent may do alone, with a save bar for changes.</p></div></div>
@@ -21278,7 +21298,9 @@ DM.def('terminal-stream', (r, c) => {
     const more = html(`<button class="tmx-more mx-press" aria-expanded="false" hidden>${I('chev-d','xs')}<span></span><i class="sp"></i></button>`), hid = html('<div class="fold shut"><code class="tmx-o"></code></div>'), tail = html('<code class="tmx-o"></code>');
     const inner = hid.firstElementChild; hid.inert = true; el.append(more, hid, tail);
     const label = () => { const n = inner.children.length + $$('.gone', tail).length, open = !hid.classList.contains('shut'); $('span', more).textContent = open ? 'Show fewer lines' : `Show ${n} more line${n > 1 ? 's' : ''}`; more.setAttribute('aria-expanded', open); };
-    more.onclick = () => { hid.inert = hid.classList.toggle('shut'); label(); };
+    // (opening or closing the fold is the reader reading: the log stops following new lines, and the button stays where it was
+    // under the pointer while the lines open or close below it; scrolling back to the end follows again)
+    more.onclick = () => keep(more, () => { hid.inert = hid.classList.toggle('shut'); label(); });
     // (the lines that fold away above the last four close as the new one opens, in the same time and curve, and then move
     // into the folded part; with the fold open, or no easing to an auto height, they move at once, which keeps the height)
     const hidden = () => inner.children.length + $$('.gone', tail).length;
@@ -21307,16 +21329,33 @@ DM.def('terminal-stream', (r, c) => {
     foot.className = 'tmx-f' + (how === 'stopped' ? ' stop' : how === 'failed' ? ' bad' : ''); $('.g', foot).innerHTML = I(how === 'passed' ? 'ok' : how === 'failed' ? 'alert' : 'stop');
     ff.classList.remove('shut');
   }
-  // new output keeps the log on its newest line, unless the person has scrolled up to read; then it stays where they are
-  let pinned = true, till = 0;
-  const stick = () => { if (pinned) body.scrollTop = body.scrollHeight; };
+  // new output keeps the log on its newest line, unless the person has scrolled up to read; then it stays where they are. While a
+  // mouse rests on the log it stays where it is too, so a button in it never slides away from the pointer about to press it, and
+  // it catches up with the newest line once the pointer leaves
+  let pinned = true, till = 0, rest = false;
+  const stick = () => { if (pinned && !rest) body.scrollTop = body.scrollHeight; };
   // (a line that opens its height grows the log frame by frame, so once it scrolls the log stays on it as it opens)
   const OPENS = !REDUCE && CSS.supports('interpolate-size', 'allow-keywords');
   const follow = () => { const go = !till; till = performance.now() + 240; if (go) requestAnimationFrame(function f(t){ stick(); if (t < till && !c.dead) requestAnimationFrame(f); else till = 0; }); };
-  c.on(body, 'scroll', () => { pinned = body.scrollTop + body.clientHeight >= body.scrollHeight - 24; });
+  let held = 0;
+  c.on(body, 'scroll', () => { if (!held) pinned = body.scrollTop + body.clientHeight >= body.scrollHeight - 24; });
+  c.on(body, 'pointerenter', e => { if (e.pointerType === 'mouse') rest = true; });
+  // and while a mouse rests anywhere on the terminal it keeps its size, so nothing under the pointer moves as it grows (the run
+  // goes on, its new lines in the log); it grows to fit, eased, once the pointer leaves
+  const cap = on => { const w = $(':scope>.dm-grow', root); if (w) w.style.maxHeight = on ? w.offsetHeight + 'px' : ''; };
+  c.on(root, 'pointerenter', e => { if (e.pointerType === 'mouse') cap(true); });
+  c.on(root, 'pointerleave', () => cap(false));
+  c.on(body, 'pointerleave', () => { if (!rest) return; rest = false; if (!pinned || held) return;
+    const id = ++held; body.scrollTo({ top:body.scrollHeight, behavior:REDUCE ? 'auto' : 'smooth' }); c.later(450, () => { if (held === id){ held = 0; stick(); } }); });
+  function keep(el, change){
+    const y = el.getBoundingClientRect().top, id = ++held, end = performance.now() + mxT(root, '--t', 300) + 120; pinned = false; change();
+    requestAnimationFrame(function f(t){ if (c.dead || held !== id) return; body.scrollTop += el.getBoundingClientRect().top - y;
+      if (t < end) requestAnimationFrame(f); else { held = 0; pinned = body.scrollTop + body.clientHeight >= body.scrollHeight - 24; } });
+  }
   const mo = new MutationObserver(stick); mo.observe(body, { childList:true, subtree:true }); c.offs.push(() => mo.disconnect());
   const ro = new ResizeObserver(stick); ro.observe(body); c.offs.push(() => ro.disconnect());
-  stop.onclick = () => { halt = true; };
+  // (a finished run can't be stopped: Stop goes as the run ends, and a press that lands as it ends does nothing)
+  stop.onclick = () => { if (!over) halt = true; };
   cp.onclick = () => copied(cp, log.join('\n'));
   root.classList.add('live'); sv.classList.add('shim'); if (OPENS) root.dataset.growFollow = '';
   c.run(async () => {
@@ -21477,7 +21516,7 @@ function cplMark(s, v){
   return h + (open ? '</mark>' : '');
 }
 DM.def('command-palette', (r, c) => {
-  r.innerHTML = r.innerHTML.replace('{search}', I('search'));
+  r.innerHTML = r.innerHTML.replace('{search}', I('search')).replace('{searchxs}', I('search','xs'));
   // Studio's one hover: a highlight that glides from row to row (hoverGlide)
   c.offs.push(hoverGlide($('.cpl-list', r), '.cpl-i'));
   // [group, icon, label, keys, hint]; each group's tiles take its hue
@@ -21525,28 +21564,79 @@ DM.def('command-palette', (r, c) => {
   // a command that runs turns its tile into a spinner for a beat, then the footer says what ran
   // (nothing in it scales when pressed, owner 18 Nov)
   // (its glyph and the spinner crossfade, iconSwap(), and the footer's ↵ dips with it)
-  function run(b){
+  // and then the palette closes into its field (below); from the keyboard, the focus goes to the field
+  function run(b, byKey){
     const ic = $('.ic', b), was = ic.innerHTML; key('Enter'); iconSwap(ic, () => { ic.innerHTML = '<span class="spin"></span>'; }, { inner:true });
-    setTimeout(() => { if (ic.isConnected) iconSwap(ic, () => { ic.innerHTML = was; }, { inner:true }); swap(st, `<span class="dot"></span>${b.dataset.ask ? 'Sent to the agent' : 'Ran: ' + b.dataset.t}`, true); }, REDUCE ? 0 : 650);
+    clearTimeout(shutT);
+    setTimeout(() => { if (ic.isConnected) iconSwap(ic, () => { ic.innerHTML = was; }, { inner:true }); swap(st, `<span class="dot"></span>${b.dataset.ask ? 'Sent to the agent' : 'Ran: ' + b.dataset.t}`, true);
+      if (tg && !c.dead) shutT = setTimeout(() => close(byKey), REDUCE ? 0 : 900); }, REDUCE ? 0 : 650);
   }
   // the key hints answer the keys: the one pressed (↑, ↓, ↵ or esc) dips for a moment, as a key cap does (owner's trial, 26 Nov)
   function key(k){ const el = $(`.kbd[data-k="${k}"]`, r); if (!el) return; el.classList.add('kp'); clearTimeout(el._kp); el._kp = setTimeout(() => el.classList.remove('kp'), 140); }
   q.oninput = paint;
-  q.onkeydown = e => { if (/^(ArrowDown|ArrowUp|Escape)$/.test(e.key)) key(e.key); if (e.key === 'ArrowDown'){ move(1); e.preventDefault(); } else if (e.key === 'ArrowUp'){ move(-1); e.preventDefault(); } else if (e.key === 'Enter' && items[hi]) run(items[hi]); else if (e.key === 'Escape'){ q.value = ''; paint(); } };
+  // Escape clears the box first, and closes the palette once the box is empty
+  q.onkeydown = e => { if (/^(ArrowDown|ArrowUp|Escape)$/.test(e.key)) key(e.key); if (e.key === 'ArrowDown'){ move(1); e.preventDefault(); } else if (e.key === 'ArrowUp'){ move(-1); e.preventDefault(); } else if (e.key === 'Enter' && items[hi]) run(items[hi], true); else if (e.key === 'Escape'){ if (q.value || !tg){ q.value = ''; paint(); } else close(true); } };
   paint();
   // no room is kept for a longer list (owner, 18 Nov): the box is as tall as what it shows and eases to its new height as a
   // search narrows or widens it (grow(), centred in its stage), once its entrance (which scales it) has ended
   const pal = r.classList.contains('cpl') ? r : $('.cpl', r);
-  if (pal && r === c.st) Promise.resolve().then(() => Promise.all(pal.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && pal.isConnected) c.offs.push(grow(pal)); });
+  let growing = false;
+  const growOn = () => { if (!growing || pal._grow || c.dead || !pal.isConnected) return; const w = $(':scope>.dm-grow', pal);
+    if (!w) return c.offs.push(grow(pal));
+    // (opened again, it fits its content from the first frame, as the scale it pops in with has its height already)
+    pal.classList.add('growing'); const stop = growFit(pal, w); pal._grow = () => { stop(); pal._grow = null; pal.classList.remove('growing'); }; c.offs.push(pal._grow); };
+  if (pal && r === c.st) Promise.resolve().then(() => Promise.all(pal.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { growing = true; if (!shut) growOn(); });
+  /* closed, it leaves a field in its place (.cpl-tg) with the ⌘K key: a click on the field, or ⌘K (Ctrl K) while the pointer or
+     the focus is on the component, opens the palette out of it again, its box empty and the full list showing. A command that
+     runs closes it once the footer has said what ran, and Escape on an empty box closes it. The stage keeps it centred, the
+     palette or the field. Placed inside something else, with no field beside it, it stays open */
+  const tg = pal && pal.parentElement && $(':scope>.cpl-tg', pal.parentElement);
+  let shut = false, shutT = 0, ends = null;
+  if (tg) c.on(pal, 'animationend', e => ends && ends(e));
+  function close(focus){
+    if (!tg || shut) return; shut = true; clearTimeout(shutT);
+    const done = () => {
+      if (!shut || c.dead) return;
+      pal.classList.remove('out', 'in'); if (pal._grow) pal._grow(); pal.classList.add('shut');
+      tg.hidden = false; tg.classList.remove('in'); void tg.offsetWidth; tg.classList.add('in'); tg.setAttribute('aria-expanded', 'false');
+      if (focus) tg.focus({ preventScroll:true });
+    };
+    pal.classList.remove('in'); void pal.offsetWidth;
+    if (REDUCE) return done();
+    pal.classList.add('out'); ends = e => { if (e.target === pal && /cplout$/.test(e.animationName)){ ends = null; done(); } };
+  }
+  function open(focus){
+    if (!tg || !shut) return; shut = false; ends = null; clearTimeout(shutT);
+    tg.hidden = true; tg.classList.remove('in'); tg.setAttribute('aria-expanded', 'true');
+    pal.classList.remove('shut', 'out'); growOn();
+    // the box opens empty with the full list, its highlight on the first row at once
+    q.value = ''; items = []; list.scrollTop = 0; hl.style.transition = 'none'; paint(); void hl.offsetWidth; hl.style.transition = '';
+    if (!REDUCE){ void pal.offsetWidth; pal.classList.add('in'); }
+    if (focus) q.focus({ preventScroll:true });
+  }
+  if (tg){
+    tg.onclick = e => open(e.isTrusted);
+    const area = c.st.closest('.stage') || c.st.parentElement || c.st;
+    c.on(document, 'keydown', e => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k' || c.dead || !c.st.isConnected) return;
+      if (!area.matches(':hover') && !c.st.contains(document.activeElement)) return;
+      e.preventDefault(); if (e.isTrusted) c.mine = true;
+      key('k'); if (shut) open(true); else close(true);
+    });
+  }
   // the preview's story: someone types "tok" and runs the token export, then looks for "invi" and runs the invite; clicking,
   // focusing or typing in it takes over, and what it had typed goes
+  // (it closes into its field after each, and opens again: by ⌘K the first time, by a click on the field the second)
   c.story(async s => {
     await s.beat(3);
     await s.type(q, 'tok', { n:.36, each:paint });
-    await s.beat(2); run(items[hi]); await s.beat(4);
-    await s.type(q, '', { n:.36, each:paint, clear:true }); await s.beat(1);
+    await s.beat(2); run(items[hi]);
+    if (tg){ await s.until(() => shut); await s.beat(2); key('k'); open(); await s.beat(2); }
+    else { await s.beat(4); await s.type(q, '', { n:.36, each:paint, clear:true }); await s.beat(1); }
     await s.type(q, 'invi', { n:.36, each:paint });
-    await s.beat(2); run(items[hi]); await s.beat(4);
+    await s.beat(2); run(items[hi]);
+    if (tg){ await s.until(() => shut); await s.beat(3); await s.tap(tg); s.away(); await s.beat(3); }
+    else await s.beat(4);
   });
 });
 /* ---------- Agent settings ---------- */

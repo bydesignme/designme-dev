@@ -36,8 +36,16 @@ export interface CommandPaletteProps {
   onRun?: (item: CommandPaletteItem) => void;
   /** Called with the typed text when the last row, "Ask the agent", runs */
   onAsk?: (query: string) => void;
-  /** Called by Escape when the box is already empty */
+  /** Called when the palette closes: by Escape on an empty box, once a command has run (see `closeOnRun`), or by ⌘K */
   onClose?: () => void;
+  /** Whether the palette is open. Leave it out to let it open and close on its own, starting open (`defaultOpen`) */
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Closes the palette once a command has run and the footer has said what ran. On by default */
+  closeOnRun?: boolean;
+  /** ⌘K (Ctrl K) anywhere on the page opens the palette, and closes it again. On by default */
+  hotkey?: boolean;
   placeholder?: string;
   /** The quiet text at the end of the footer. Defaults to what ran last */
   status?: string;
@@ -64,9 +72,50 @@ const marked = (label: string, q: string) => {
   return out.map((p, i) => p.m ? <mark key={i}>{p.t}</mark> : <Fragment key={i}>{p.t}</Fragment>);
 };
 
-/** Jump anywhere or hand a task to the agent from one box. Type to filter, arrows to move, Enter to run, Escape to clear.
-    Each command has a tile in its hue and a quiet hint; a command that runs spins its tile for a beat. */
-export function CommandPalette({ items, query, defaultQuery = '', onQueryChange, onRun, onAsk, onClose, placeholder = 'Search or ask the agent', status, autoFocus, className }: CommandPaletteProps) {
+type Phase = 'open' | 'out' | 'shut';
+
+/** Jump anywhere or hand a task to the agent from one box. Type to filter, arrows to move, Enter to run, Escape to clear and
+    then to close. Each command has a tile in its hue and a quiet hint; a command that runs spins its tile for a beat, the footer
+    says what ran, and the palette closes. Closed, it leaves a search field in its place with the ⌘K key: a click on it, or ⌘K
+    (Ctrl K), opens the palette out of it again, empty and with the full list. */
+export function CommandPalette({ open, defaultOpen = true, onOpenChange, closeOnRun = true, hotkey = true, onClose, placeholder = 'Search or ask the agent', className, ...rest }: CommandPaletteProps) {
+  const [isOpen, setOpen] = useControllable(open, defaultOpen, onOpenChange);
+  const reduce = useReducedMotion();
+  // open, closing (the palette pops back out of sight) or shut (the field shows); moved means the field or the palette shows
+  // because the other went, so it pops in rather than appearing with the page
+  const [phase, setPhase] = useState<Phase>(isOpen ? 'open' : 'shut');
+  const [moved, setMoved] = useState(false);
+  const [ran, setRan] = useState('');
+  // where the focus goes once the palette or the field shows: there, when a key opened or closed it
+  const focus = useRef<'box' | 'field' | null>(null);
+  const field = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (isOpen && phase !== 'open') { setMoved(true); setPhase('open'); if (rest.query) rest.onQueryChange?.(''); }
+    else if (!isOpen && phase === 'open') { setMoved(true); setPhase(reduce ? 'shut' : 'out'); }
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (phase === 'shut' && focus.current === 'field') field.current?.focus({ preventScroll: true }); }, [phase]);
+  const close = (byKey: boolean) => { focus.current = byKey ? 'field' : null; setOpen(false); onClose?.(); };
+  const show = (byKey: boolean) => { focus.current = byKey ? 'box' : null; setOpen(true); };
+  // ⌘K (Ctrl K) opens it, and closes it again
+  const toggle = useRef(() => {}); toggle.current = () => { if (isOpen) close(true); else show(true); };
+  useEffect(() => {
+    if (!hotkey) return;
+    const k = (e: globalThis.KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); toggle.current(); } };
+    document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
+  }, [hotkey]);
+  if (phase === 'shut') return (
+    <button type="button" ref={field} data-dm="" className={cx('dm-cpl-tg', moved && !reduce && 'dm-in', className)} aria-haspopup="listbox" aria-expanded={false}
+      aria-keyshortcuts={hotkey ? 'Meta+K Control+K' : undefined} onClick={e => show(e.detail === 0)}>
+      <Icon name="search" size="xs" /><span className="dm-t">{placeholder}</span>{hotkey && <span className="dm-kbd">⌘K</span>}
+    </button>
+  );
+  return <Palette {...rest} placeholder={placeholder} ran={ran} onRan={said => setRan(said)} autoFocus={rest.autoFocus || focus.current === 'box'}
+    onDone={byKey => { if (closeOnRun) close(byKey); }} onEmptyEscape={() => close(true)}
+    className={cx(className, phase === 'out' && 'dm-out', phase === 'open' && moved && !reduce && 'dm-in')}
+    onOut={() => setPhase(p => p === 'out' ? 'shut' : p)} />;
+}
+
+function Palette({ items, query, defaultQuery = '', onQueryChange, onRun, onAsk, placeholder, status, autoFocus, className, ran, onRan, onDone, onEmptyEscape, onOut }: Omit<CommandPaletteProps, 'open' | 'defaultOpen' | 'onOpenChange' | 'closeOnRun' | 'hotkey' | 'onClose'> & { ran: string; onRan: (said: string) => void; onDone: (byKey: boolean) => void; onEmptyEscape: () => void; onOut: () => void }) {
   const [q, setQ] = useControllable(query, defaultQuery, onQueryChange);
   const v = q.trim();
   const shown = items.filter(it => matches(it.label, v));
@@ -74,7 +123,6 @@ export function CommandPalette({ items, query, defaultQuery = '', onQueryChange,
   // the highlight goes back to the first row whenever the list changes
   const [hi, setHi] = useState({ at: 0, for: v });
   const at = hi.for === v ? Math.min(hi.at, Math.max(0, rows.length - 1)) : 0;
-  const [ran, setRan] = useState('');
   // the row that just ran spins its tile for a beat before the footer says what ran
   const [busy, setBusy] = useState<string>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -105,21 +153,22 @@ export function CommandPalette({ items, query, defaultQuery = '', onQueryChange,
   useIsoLayoutEffect(edge, [v, rows.length]);
 
   const move = (d: number) => { if (rows.length) setHi({ at: (at + d + rows.length) % rows.length, for: v }); };
-  const run = (i: number) => {
+  const run = (i: number, byKey = false) => {
     const row = rows[i];
     if (row === undefined) return;
     if (row) onRun?.(row); else onAsk?.(v);
     const said = row ? 'Ran: ' + row.label : 'Sent to the agent', k = row ? row.group + row.label : '\u0000ask';
     press('Enter'); setBusy(k); clearTimeout(timer.current);
     // (nothing in it scales when pressed, owner 18 Nov)
-    timer.current = setTimeout(() => { setBusy(b => b === k ? undefined : b); setRan(said); }, reduce ? 0 : 650);
+    // then, once the footer has said what ran, the palette closes (CommandPalette's closeOnRun)
+    timer.current = setTimeout(() => { setBusy(b => b === k ? undefined : b); onRan(said); timer.current = setTimeout(() => onDone(byKey), reduce ? 0 : 900); }, reduce ? 0 : 650);
   };
   const key = (e: KeyboardEvent<HTMLInputElement>) => {
     if (/^(ArrowDown|ArrowUp|Escape)$/.test(e.key)) press(e.key);
     if (e.key === 'ArrowDown') { move(1); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { move(-1); e.preventDefault(); }
-    else if (e.key === 'Enter') run(at);
-    else if (e.key === 'Escape') { if (q) setQ(''); else onClose?.(); }
+    else if (e.key === 'Enter') run(at, true);
+    else if (e.key === 'Escape') { if (q) setQ(''); else onEmptyEscape(); }
   };
 
   // no room is kept for a longer list (owner, 18 Nov): the box is as tall as what it shows and eases to its new height as a
@@ -127,7 +176,8 @@ export function CommandPalette({ items, query, defaultQuery = '', onQueryChange,
   const [box, inner] = useGrow();
   let group = '';
   return (
-    <div data-dm="" ref={box} className={cx('dm-cpl dm-panel dm-growing dm-mx-grow dm-mx-ic', className)}>
+    <div data-dm="" ref={box} className={cx('dm-cpl dm-panel dm-growing dm-mx-grow dm-mx-ic', className)}
+      onAnimationEnd={e => { if (e.target === e.currentTarget && /cplout$/.test(e.animationName)) onOut(); }}>
       <div ref={inner} className="dm-grow">
       <div className="dm-cpl-in">
         <Icon name="search" />

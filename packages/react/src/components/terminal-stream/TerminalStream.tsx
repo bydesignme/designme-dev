@@ -102,11 +102,28 @@ export function TerminalStream({ cwd, entries, status, elapsed, summary, tail = 
   // terminal follows them exactly and never springs behind them (data-grow-follow)
   const [opens] = useState(() => typeof CSS !== 'undefined' && CSS.supports('interpolate-size', 'allow-keywords') && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches));
   const toggle = (i: number) => setOpen(s => { const t = new Set(s); if (t.has(i)) t.delete(i); else t.add(i); return t; });
-  // new output keeps the log on its newest line, unless the reader has scrolled up; then it stays where they are
-  const log = useRef<HTMLDivElement>(null), pinned = useRef(true);
+  // new output keeps the log on its newest line, unless the reader has scrolled up; then it stays where they are. While a mouse
+  // rests on the log it stays where it is too, so a button in it never slides away from the pointer, and it catches up once the
+  // pointer leaves
+  const log = useRef<HTMLDivElement>(null), pinned = useRef(true), rest = useRef(false), held = useRef(0);
+  const atEnd = (el: HTMLElement) => el.scrollTop + el.clientHeight >= el.scrollHeight - 24;
+  // opening or closing a fold is the reader reading: the log stops following new lines, and the button stays where it was under
+  // the pointer while the lines open or close below it; scrolling back to the end follows again
+  const keep = (b: HTMLElement) => {
+    const el = log.current; if (!el) return;
+    const y = b.getBoundingClientRect().top, id = ++held.current, end = performance.now() + 420; pinned.current = false;
+    const f = (t: number) => { if (held.current !== id) return; el.scrollTop += b.getBoundingClientRect().top - y;
+      if (t < end) requestAnimationFrame(f); else { held.current = 0; pinned.current = atEnd(el); } };
+    requestAnimationFrame(f);
+  };
+  const leave = () => {
+    const el = log.current; if (!el || !rest.current) return; rest.current = false; if (!pinned.current || held.current) return;
+    const id = ++held.current; el.scrollTo({ top: el.scrollHeight, behavior: opens ? 'smooth' : 'auto' });
+    setTimeout(() => { if (held.current === id) { held.current = 0; el.scrollTop = el.scrollHeight; } }, 450);
+  };
   useEffect(() => {
     const el = log.current; if (!el) return;
-    const stick = () => { if (pinned.current) el.scrollTop = el.scrollHeight; };
+    const stick = () => { if (pinned.current && !rest.current) el.scrollTop = el.scrollHeight; };
     const mo = new MutationObserver(stick); mo.observe(el, { childList: true, subtree: true, characterData: true });
     const ro = new ResizeObserver(stick); ro.observe(el);
     // a line that arrives opens its height (the CSS), so once the log scrolls it stays on that line as it opens
@@ -123,7 +140,11 @@ export function TerminalStream({ cwd, entries, status, elapsed, summary, tail = 
   const copyAll = () => { const t = text(); copy(t); onCopy?.(t); };
 
   return (
-    <div data-dm="" ref={root} data-grow-follow={running && opens ? '' : undefined} className={cx('dm-tmx dm-panel dm-growing dm-mx-grow dm-mx-ic', running && 'dm-live', className)} style={{ containerType: 'inline-size' }}>
+    // while a mouse rests anywhere on the terminal it keeps its size, so nothing under the pointer moves as it grows (new lines go
+    // on arriving in the log); it grows to fit, eased, once the pointer leaves
+    <div data-dm="" ref={root} data-grow-follow={running && opens ? '' : undefined}
+      onPointerEnter={e => { const w = inner.current; if (e.pointerType === 'mouse' && w) w.style.maxHeight = w.offsetHeight + 'px'; }}
+      onPointerLeave={() => { const w = inner.current; if (w) w.style.maxHeight = ''; }} className={cx('dm-tmx dm-panel dm-growing dm-mx-grow dm-mx-ic', running && 'dm-live', className)} style={{ containerType: 'inline-size' }}>
       <div ref={inner} className="dm-grow">
       <div className="dm-tmx-h">
         <span className="dm-tmx-ic"><Icon name="term" /></span>
@@ -139,7 +160,8 @@ export function TerminalStream({ cwd, entries, status, elapsed, summary, tail = 
         </Tip>
       </div>
       <div ref={log} className="dm-tmx-body" role="log" aria-label="Terminal output" tabIndex={0}
-        onScroll={e => { const el = e.currentTarget; pinned.current = el.scrollTop + el.clientHeight >= el.scrollHeight - 24; }}>
+        onScroll={e => { if (!held.current) pinned.current = atEnd(e.currentTarget); }}
+        onPointerEnter={e => { if (e.pointerType === 'mouse') rest.current = true; }} onPointerLeave={leave}>
         {entries.map((e, i) => {
           // each entry, line and edit opens its own height as it arrives (the CSS), so the log never pulses; the agent's newest
           // note shimmers while the run goes on: it is still working it out
@@ -166,7 +188,7 @@ export function TerminalStream({ cwd, entries, status, elapsed, summary, tail = 
                   {e.duration && <span className="dm-t dm-num">{e.duration}</span>}
                 </span>
               </div>
-              {fold && <button type="button" className="dm-tmx-more dm-mx-press" aria-expanded={isOpen} onClick={() => toggle(i)}><Icon name="chev-d" size="xs" /><span>{isOpen ? L.fewer : L.more(hidden.length)}</span><i className="dm-sp" /></button>}
+              {fold && <button type="button" className="dm-tmx-more dm-mx-press" aria-expanded={isOpen} onClick={e => { keep(e.currentTarget); toggle(i); }}><Icon name="chev-d" size="xs" /><span>{isOpen ? L.fewer : L.more(hidden.length)}</span><i className="dm-sp" /></button>}
               {fold && <Fold open={isOpen}><Lines lines={hidden} /></Fold>}
               {shown.length > 0 && <Lines lines={shown} />}
             </div>
