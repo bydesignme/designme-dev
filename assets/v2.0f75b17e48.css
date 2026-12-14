@@ -195,10 +195,10 @@
    Metric insight's Why holds it while its breakdown is open.
    Studio keeps its own flat secondary (its rules come later and win) */
 .v2 .pill.line.mix-why[aria-expanded="true"]{background:var(--row)}
-@media (hover:hover) and (pointer:fine){.v2 :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill).pill.line:hover{background:var(--row)}}
-@media (hover:hover) and (pointer:fine){:root:not([data-style="soft"],[data-style="studio"]) .v2 :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill).pill.line:hover{background:var(--row);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent)}}
-@media (hover:hover) and (pointer:fine){:root:not([data-style="soft"],[data-style="studio"])[data-theme="dark"] .v2 :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}}
-@media (prefers-color-scheme:dark){@media (hover:hover) and (pointer:fine){:root:not([data-style="soft"],[data-style="studio"]):not([data-theme="light"]) .v2 :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}}}
+@media (hover:hover) and (pointer:fine){.v2 :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover{background:var(--row)}}
+@media (hover:hover) and (pointer:fine){:root:not([data-style="soft"],[data-style="studio"]) .v2 :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover{background:var(--row);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent)}}
+@media (hover:hover) and (pointer:fine){:root:not([data-style="soft"],[data-style="studio"])[data-theme="dark"] .v2 :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}}
+@media (prefers-color-scheme:dark){@media (hover:hover) and (pointer:fine){:root:not([data-style="soft"],[data-style="studio"]):not([data-theme="light"]) .v2 :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}}}
 .v2 .pill.ghost{color:var(--fg2)}@media (hover:hover) and (pointer:fine){.v2 .pill.ghost:hover{background:var(--row);color:var(--fg)}}
 /* the action on a warning notice (owner, 18 Nov): the warning tint with the warning text, as the warning chip (.tag.warn),
    deepening a little under the pointer */
@@ -8432,6 +8432,135 @@
 :root[data-style="studio"] .v2 .atb-fl .chip{transition:background-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .v2 .atb-fl .chip:not(.on):hover{background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pick-line) 50%,transparent),inset 0 0 0 99px var(--row)}}
 :root[data-style="studio"] .v2 .atb-fl .chip.on{background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pick-line) 50%,transparent),inset 0 0 0 99px var(--row-on)}
+/* ---------- Enrichment table ---------- */
+/* a table the agent fills in cell by cell (owner, Dec): the person gives the companies and their sites, and each agent column,
+   marked with the spark before its heading, fills itself in, a few cells at once, with the source behind every value. The card's
+   content is 16px from each edge: the head (its neutral mark, the title and its count on one baseline, Add column ending on the
+   right edge) over a hairline, the table, and the foot under a hairline with the run's progress and Stop ending on the right
+   edge (Studio: an off-white head strip and foot strip). It reads as a table of columns: a hairline after every column but the
+   last, in every style, and the columns resize and move as in a spreadsheet (cols()); Company stays pinned on the left while
+   the table scrolls sideways. A filled cell is a button: it opens its source in a popover that grows out of it */
+.v2 .ent{display:flex;flex-direction:column;width:100%;container:ent/inline-size;
+  --ent-hl:color-mix(in srgb,var(--line) 50%,transparent);
+  --ent-col:color-mix(in srgb,color-mix(in srgb,var(--line),var(--fg) 9%) 50%,transparent);
+  --ent-row:var(--row);--ent-on:var(--row);
+  --ent-pin:rgba(0,0,0,.12)}
+/* the popover is raised above the card: in dark its source tiles and quote rule take a share of the text colour, since the
+   surface tokens (--chip-fill, --line) sit within a step of the raised fill and vanish there */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .v2 .ent{--ent-pin:rgba(0,0,0,.45);--ent-pt:color-mix(in srgb,var(--fg) 9%,transparent);--ent-pq:color-mix(in srgb,var(--fg) 16%,transparent)}}
+:root[data-theme="dark"] .v2 .ent{--ent-pin:rgba(0,0,0,.45);--ent-pt:color-mix(in srgb,var(--fg) 9%,transparent);--ent-pq:color-mix(in srgb,var(--fg) 16%,transparent)}
+.v2.stage-in.wide:has(>.ent){max-width:none}
+.v2 .ent.growing:has(.pop.open){overflow:visible}
+/* the head: the mark, the title and its count on one baseline (the count goes under the title on a phone), Add column */
+.v2 .ent-h{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4);border-bottom:1px solid var(--ent-hl)}
+.v2 .ent-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:var(--r-sm);color:var(--fg2);background:var(--chip)}
+.v2 .ent-ti{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--s-2)}
+.v2 .ent-ti b{font-size:14px;font-weight:500;line-height:20px;white-space:nowrap}
+.v2 .ent-sum{font-size:12.5px;line-height:18px;white-space:nowrap}
+@container ent (max-width:420px){.v2 .ent-sum2{display:none}}
+.v2 .ent-add{flex:none}
+/* the table scrolls sideways in the card once its columns are wider than it; Company stays where it is */
+.v2 .ent-sc{overflow-x:auto;overscroll-behavior-x:contain}
+.v2 .ent-t{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
+.v2 .ent-t th{position:relative;padding:var(--s-2) var(--s-3);text-align:left;font-size:12px;font-weight:500;line-height:18px;color:var(--muted);white-space:nowrap}
+.v2 .ent-t td{padding:var(--s-3);line-height:20px;white-space:nowrap;border-top:1px solid var(--ent-hl)}
+.v2 .ent-t :is(th,td):first-child{padding-left:var(--s-4)}
+.v2 .ent-t :is(th,td):last-child{padding-right:var(--s-4)}
+.v2 .ent-t :is(th,td).r{text-align:right}
+.v2 .ent-t :is(th,td):not(:last-child){box-shadow:inset -1px 0 0 var(--ent-col)}
+.v2 .ent-t th[tabindex]:focus-visible{outline-offset:-2px;border-radius:var(--r-xs)}
+.v2 .ent-t td{overflow:hidden;text-overflow:ellipsis}
+/* an agent column's heading: the spark, then its name */
+/* every header's words on one baseline: the box sits on the line's top, so a spark icon before the words can't lift them */
+.v2 .ent-th{display:inline-flex;align-items:center;gap:6px;vertical-align:top}
+.v2 .ent-th .i{color:var(--accent-mark,var(--accent))}
+/* Company is pinned: it keeps the card's surface under it, and once the table has scrolled it casts a short neutral shade */
+.v2 .ent-t :is(th,td).co{position:sticky;left:0;z-index:1;background:var(--surface)}
+.v2 .ent-t th.co{z-index:2}
+.v2 .ent-sc.sx .ent-t :is(th,td).co{box-shadow:inset -1px 0 0 var(--ent-col),6px 0 10px -6px var(--ent-pin)}
+/* the logo sits centred under the head's 28px tile (2px each side of its 24px) and the name starts where the title does */
+.v2 .ent-co{display:flex;align-items:center;gap:var(--s-3);font-weight:500}
+.v2 .ent-lg{width:24px;height:24px;margin:0 2px;flex:none;border-radius:calc(7px * var(--rk-m,var(--rk)));display:grid;place-items:center;font-size:10px;font-weight:500}
+.v2 .ent-web{color:var(--muted)}
+/* an agent's cell: the cell keeps 2px round a button as tall as the row, so its words start where every column's words start
+   (12px in) and its hover and open fills sit inside the column's lines. Waiting and Not found are muted; working shows the
+   spinner and the loader's sweep; a value fades in with a tiny rise, and the row keeps its height through every state */
+.v2 .ent-t td.ag{padding:2px}
+.v2 .ent-t td.ag:last-child{padding-right:6px}
+.v2 .ent-c{display:flex;align-items:center;gap:var(--s-1);height:40px}
+.v2 .ent-v{flex:1;min-width:0;display:flex;align-items:center;height:40px;padding:0 10px;border-radius:calc(6px * var(--rk-m,var(--rk)));font-size:13px;line-height:20px;text-align:left;color:var(--fg);cursor:default;transition:background-color var(--t-fast) var(--ease)}
+.v2 .ent-t td.r .ent-v{justify-content:flex-end}
+.v2 .ent-v:is([data-s="wait"],[data-s="nf"]){color:var(--muted)}
+.v2 .ent-v[data-s="nf"]{flex:none}
+.v2 .ent-v[data-s="done"]{cursor:pointer}
+@media (hover:hover) and (pointer:fine){.v2 .ent-v[data-s="done"]:hover{background:var(--ent-row)}}
+.v2 .ent-v[data-s="done"][aria-expanded="true"]{background:var(--ent-on)}
+.v2 .ent-v:focus-visible{outline-offset:-2px}
+.v2 .ent-x{min-width:0;display:inline-flex;align-items:center;gap:var(--s-2);overflow:hidden;text-overflow:ellipsis}
+.v2 .ent .ent-x.sw{display:inline-flex}
+.v2 .ent-x .spin{color:var(--accent-mark,var(--accent))}
+.v2 .ent-x .shim{font-size:inherit}
+.v2 .ent-p{display:inline-flex;align-items:center;gap:var(--s-2);min-width:0}
+.v2 .ent-p .muted{font-weight:400}
+.v2 .ent-p .av{line-height:1.5}
+.v2 .ent-rt{flex:none}
+/* Fit: a dash until the row's agent cells are in, then its chip */
+.v2 .ent-fit{display:inline-flex}
+/* the foot: what the agent is doing (the spinner and the sweep), a thin track of how far it is, the time left and Stop, ending on
+   the right edge; stopped, Resume; done, a neutral row with the green tick and no track */
+.v2 .ent-f{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4);border-top:1px solid var(--ent-hl)}
+.v2 .ent-fs{display:flex;align-items:center;gap:var(--s-2);min-width:0;height:28px;font-size:12.5px;line-height:18px;white-space:nowrap}
+.v2 .ent-fi{display:grid;place-items:center;flex:none;width:12px;height:12px}
+.v2 .ent-fi .spin{color:var(--accent-mark,var(--accent))}
+.v2 .ent-fi .i{color:var(--ok-mark)}
+.v2 .ent-fi:empty{display:none}
+.v2 .ent-fw{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.v2 .ent-fw .shim{font-size:inherit}
+.v2 .ent-tr{flex:1;min-width:24px;height:4px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+.v2 .ent-tr b{display:block;width:0;height:100%;border-radius:inherit;background:var(--accent-mark,var(--accent));transition:width var(--t) var(--ease),background-color var(--t-fast) var(--ease)}
+.v2 .ent-f[data-m="stop"] .ent-tr b{background:var(--muted)}
+.v2 .ent-eta{flex:none;font-size:12px;line-height:18px;white-space:nowrap}
+.v2 .ent-stop{flex:none;margin-left:auto}
+.v2 .ent-f[data-m="done"] :is(.ent-tr,.ent-eta,.ent-stop){display:none}
+/* with no button left, the done line is as tall as its words, 16px from the hairline and from the bottom edge */
+.v2 .ent-f[data-m="done"] .ent-fs{height:18px}
+.v2 .ent-f[data-m="stop"] .ent-eta{display:none}
+@container ent (max-width:460px){.v2 .ent-eta{display:none}}
+.v2 .ent-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* a cell's source: what it is, the value, the sentence it came from (plain, behind a thin grey rule), the two pages it read, and
+   Edit and Re-run cell under a hairline. Edit turns the value into a field */
+.v2 .ent-pop{--pop-p:0px;width:300px;max-width:calc(100% - 16px);padding:0;white-space:normal}
+.v2 .ent-pb{display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-4)}
+.v2 .ent-pl{display:block;font-size:12px;line-height:18px;color:var(--muted)}
+.v2 .ent-pv{display:block;margin-top:2px;font-size:14px;font-weight:500;line-height:20px}
+.v2 .ent-q{margin:0;padding-left:10px;border-left:2px solid var(--ent-pq,var(--line));font-size:12.5px;line-height:18px;color:var(--fg2)}
+.v2 .ent-ss{display:flex;flex-direction:column;gap:var(--s-2)}
+.v2 .ent-s{display:flex;align-items:center;gap:var(--s-2);font-size:12.5px;line-height:20px}
+.v2 .ent-s>i{width:20px;height:20px;flex:none;display:grid;place-items:center;border-radius:var(--r-xs);font-size:10px;font-weight:500;font-style:normal;color:var(--fg2);background:var(--ent-pt,var(--chip-fill))}
+.v2 .ent-s>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2 .ent-s>.d{margin-left:auto;flex:none;font-size:12px;color:var(--muted)}
+.v2 .ent-pn{margin:0;font-size:12.5px;line-height:18px;color:var(--muted)}
+.v2 .ent-in{width:100%;height:32px;margin-top:4px;padding:0 10px;border:0;outline:0;border-radius:var(--r-field);background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line) 50%,transparent);font:inherit;font-size:13px;color:var(--fg);transition:box-shadow var(--t-fast)}
+.v2 .ent-in:focus{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line-strong) 50%,transparent)}
+@supports (corner-shape:squircle){.v2 .ent-in{corner-shape:squircle;border-radius:var(--r-field-sq)}}
+.v2 .ent-pf{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-4);border-top:1px solid var(--ent-hl)}
+.v2 .ent-pf .sp{flex:1}
+.v2 .ent-menu .mi .i{color:var(--accent-mark,var(--accent))}
+/* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Studio's ink primary alone presses */
+.v2 .ent :is(.pill,.ib):active{transform:none}
+/* Studio: the head an off-white strip with a hairline under it and the foot one with a hairline over it, their controls 16px from
+   the strips' edges and the card's sides; the marks the quiet grey of Studio's chrome; the hover and the open cell Studio's one
+   hover and its stronger fill; the popover a round card with its actions on its own foot strip */
+:root[data-style="studio"] .v2 .ent{--ent-row:var(--row);--ent-on:var(--row-on)}
+/* (a cell's hover and open fill take Studio's 10px row corners) */
+:root[data-style="studio"] .v2 .ent-v{border-radius:10px}
+:root[data-style="studio"] .v2 .ent-h{padding:var(--strip-y) var(--s-4);background:var(--strip);border-bottom:1px solid var(--line);border-radius:var(--r-card) var(--r-card) 0 0}
+:root[data-style="studio"] .v2 .ent-hi{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px}
+:root[data-style="studio"] .v2 :is(.ent-th,.ent-menu .mi) .i{color:var(--fg2)}
+:root[data-style="studio"] .v2 .ent-f{padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
+:root[data-style="studio"] .v2 .ent-fi .i{color:color-mix(in srgb,var(--ok-mark) 80%,var(--ok))}
+:root[data-style="studio"] .v2 .ent-pf{padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--pop-r) var(--pop-r)}
+:root[data-style="studio"] .v2 .ent-menu{--pop-p:6px}
 /* ---------- Date picker ---------- */
 /* one field, as wide as the other single fields; its script keeps it centred in its stage and glides it up as the calendar opens */
 .v2 .dpk{position:relative;width:100%;max-width:var(--field-w);margin:0 auto}
