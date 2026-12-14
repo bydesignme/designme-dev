@@ -798,10 +798,12 @@ th:last-child>.col-rz{display:none}
 .ent{display:flex;flex-direction:column;width:100%;container:ent/inline-size;
   --dm-ent-hl:color-mix(in srgb,var(--dm-line) 50%,transparent);
   --dm-ent-col:color-mix(in srgb,color-mix(in srgb,var(--dm-line),var(--dm-fg) 9%) 50%,transparent);
-  --dm-ent-row:color-mix(in srgb,var(--dm-fg) 5%,transparent);--dm-ent-on:color-mix(in srgb,var(--dm-fg) 8%,transparent);
+  --dm-ent-row:var(--dm-row);--dm-ent-on:var(--dm-row);
   --dm-ent-pin:rgba(0,0,0,.12)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ent{--dm-ent-pin:rgba(0,0,0,.45)}}
-:root[data-theme="dark"] .ent{--dm-ent-pin:rgba(0,0,0,.45)}
+/* the popover is raised above the card: in dark its source tiles and quote rule take a share of the text colour, since the
+   surface tokens (--dm-chip-fill, --dm-line) sit within a step of the raised fill and vanish there */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ent{--dm-ent-pin:rgba(0,0,0,.45);--dm-ent-pt:color-mix(in srgb,var(--dm-fg) 9%,transparent);--dm-ent-pq:color-mix(in srgb,var(--dm-fg) 16%,transparent)}}
+:root[data-theme="dark"] .ent{--dm-ent-pin:rgba(0,0,0,.45);--dm-ent-pt:color-mix(in srgb,var(--dm-fg) 9%,transparent);--dm-ent-pq:color-mix(in srgb,var(--dm-fg) 16%,transparent)}
 .card.wide .stage-in:has(>.ent){max-width:none}
 .ent.growing:has(.pop.open){overflow:visible}
 /* the head: the mark, the title and its count on one baseline (the count goes under the title on a phone), Add column */
@@ -815,7 +817,7 @@ th:last-child>.col-rz{display:none}
 /* the table scrolls sideways in the card once its columns are wider than it; Company stays where it is */
 .ent-sc{overflow-x:auto;overscroll-behavior-x:contain}
 .ent-t{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
-.ent-t th{position:relative;padding:10px var(--dm-s-3);text-align:left;font-size:12px;font-weight:500;line-height:18px;color:var(--dm-muted);white-space:nowrap}
+.ent-t th{position:relative;padding:var(--dm-s-2) var(--dm-s-3);text-align:left;font-size:12px;font-weight:500;line-height:18px;color:var(--dm-muted);white-space:nowrap}
 .ent-t td{padding:var(--dm-s-3);line-height:20px;white-space:nowrap;border-top:1px solid var(--dm-ent-hl)}
 .ent-t :is(th,td):first-child{padding-left:var(--dm-s-4)}
 .ent-t :is(th,td):last-child{padding-right:var(--dm-s-4)}
@@ -824,14 +826,16 @@ th:last-child>.col-rz{display:none}
 .ent-t th[tabindex]:focus-visible{outline-offset:-2px;border-radius:var(--dm-r-xs)}
 .ent-t td{overflow:hidden;text-overflow:ellipsis}
 /* an agent column's heading: the spark, then its name */
-.ent-th{display:inline-flex;align-items:center;gap:6px}
+/* every header's words on one baseline: the box sits on the line's top, so a spark icon before the words can't lift them */
+.ent-th{display:inline-flex;align-items:center;gap:6px;vertical-align:top}
 .ent-th .i{color:var(--dm-accent-mark,var(--dm-accent))}
 /* Company is pinned: it keeps the card's surface under it, and once the table has scrolled it casts a short neutral shade */
 .ent-t :is(th,td).co{position:sticky;left:0;z-index:1;background:var(--dm-surface)}
 .ent-t th.co{z-index:2}
 .ent-sc.sx .ent-t :is(th,td).co{box-shadow:inset -1px 0 0 var(--dm-ent-col),6px 0 10px -6px var(--dm-ent-pin)}
-.ent-co{display:flex;align-items:center;gap:10px;font-weight:500}
-.ent-lg{width:24px;height:24px;flex:none;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;font-size:10px;font-weight:500}
+/* the logo sits centred under the head's 28px tile (2px each side of its 24px) and the name starts where the title does */
+.ent-co{display:flex;align-items:center;gap:var(--dm-s-3);font-weight:500}
+.ent-lg{width:24px;height:24px;margin:0 2px;flex:none;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;font-size:10px;font-weight:500}
 .ent-web{color:var(--dm-muted)}
 /* an agent's cell: the cell keeps 2px round a button as tall as the row, so its words start where every column's words start
    (12px in) and its hover and open fills sit inside the column's lines. Waiting and Not found are muted; working shows the
@@ -853,6 +857,7 @@ th:last-child>.col-rz{display:none}
 .ent-x .shim{font-size:inherit}
 .ent-p{display:inline-flex;align-items:center;gap:var(--dm-s-2);min-width:0}
 .ent-p .muted{font-weight:400}
+.ent-p .av{line-height:1.5}
 .ent-rt{flex:none}
 /* Fit: a dash until the row's agent cells are in, then its chip */
 .ent-fit{display:inline-flex}
@@ -872,6 +877,8 @@ th:last-child>.col-rz{display:none}
 .ent-eta{flex:none;font-size:12px;line-height:18px;white-space:nowrap}
 .ent-stop{flex:none;margin-left:auto}
 .ent-f[data-m="done"] :is(.ent-tr,.ent-eta,.ent-stop){display:none}
+/* with no button left, the done line is as tall as its words, 16px from the hairline and from the bottom edge */
+.ent-f[data-m="done"] .ent-fs{height:18px}
 .ent-f[data-m="stop"] .ent-eta{display:none}
 @container ent (max-width:460px){.ent-eta{display:none}}
 .ent-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -881,10 +888,10 @@ th:last-child>.col-rz{display:none}
 .ent-pb{display:flex;flex-direction:column;gap:var(--dm-s-3);padding:var(--dm-s-4)}
 .ent-pl{display:block;font-size:12px;line-height:18px;color:var(--dm-muted)}
 .ent-pv{display:block;margin-top:2px;font-size:14px;font-weight:500;line-height:20px}
-.ent-q{margin:0;padding-left:10px;border-left:2px solid var(--dm-line);font-size:12.5px;line-height:18px;color:var(--dm-fg2)}
+.ent-q{margin:0;padding-left:10px;border-left:2px solid var(--dm-ent-pq,var(--dm-line));font-size:12.5px;line-height:18px;color:var(--dm-fg2)}
 .ent-ss{display:flex;flex-direction:column;gap:var(--dm-s-2)}
 .ent-s{display:flex;align-items:center;gap:var(--dm-s-2);font-size:12.5px;line-height:20px}
-.ent-s>i{width:20px;height:20px;flex:none;display:grid;place-items:center;border-radius:var(--dm-r-xs);font-size:10px;font-weight:500;font-style:normal;color:var(--dm-fg2);background:var(--dm-chip-fill)}
+.ent-s>i{width:20px;height:20px;flex:none;display:grid;place-items:center;border-radius:var(--dm-r-xs);font-size:10px;font-weight:500;font-style:normal;color:var(--dm-fg2);background:var(--dm-ent-pt,var(--dm-chip-fill))}
 .ent-s>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ent-s>.d{margin-left:auto;flex:none;font-size:12px;color:var(--dm-muted)}
 .ent-pn{margin:0;font-size:12.5px;line-height:18px;color:var(--dm-muted)}
@@ -900,6 +907,8 @@ th:last-child>.col-rz{display:none}
    the strips' edges and the card's sides; the marks the quiet grey of Studio's chrome; the hover and the open cell Studio's one
    hover and its stronger fill; the popover a round card with its actions on its own foot strip */
 :root[data-style="studio"] .ent,:root [data-style="studio"] .ent,:root [data-style="studio"].ent{--dm-ent-row:var(--dm-row);--dm-ent-on:var(--dm-row-on)}
+/* (a cell's hover and open fill take Studio's 10px row corners) */
+:root[data-style="studio"] .ent-v,:root [data-style="studio"] .ent-v,:root [data-style="studio"].ent-v{border-radius:10px}
 :root[data-style="studio"] .ent-h,:root [data-style="studio"] .ent-h,:root [data-style="studio"].ent-h{padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-bottom:1px solid var(--dm-line);border-radius:var(--dm-r-card) var(--dm-r-card) 0 0}
 :root[data-style="studio"] .ent-hi,:root [data-style="studio"] .ent-hi,:root [data-style="studio"].ent-hi{background:var(--dm-surface);box-shadow:inset 0 0 0 1px var(--dm-hair);border-radius:10px}
 :root[data-style="studio"] :is(.ent-th,.ent-menu .mi) .i,:root [data-style="studio"] :is(.ent-th,.ent-menu .mi) .i,:root [data-style="studio"]:is(.ent-th,.ent-menu .mi) .i{color:var(--dm-fg2)}
@@ -2116,7 +2125,12 @@ DM.def('enrichment-table', (r, c) => {
       news.forEach((el, i) => { const cs = getComputedStyle(el), k = [{ paddingLeft:'0px', paddingRight:'0px' }, { paddingLeft:cs.paddingLeft, paddingRight:cs.paddingRight }];
         if (!i){ k[0].width = '0px'; k[1].width = cs.width; }
         el.animate(k, { duration:T, easing:E }); if (el.firstElementChild) el.firstElementChild.animate([{ opacity:0 }, { opacity:1 }], { duration:T, easing:E }); }); }
-    requestAnimationFrame(() => sc.scrollTo({ left:sc.scrollWidth, behavior:REDUCE ? 'auto' : 'smooth' }));
+    // the table slides along with the column as it opens, so it ends with the new column whole, at the card's edge
+    const until = performance.now() + (REDUCE ? 0 : mxT(R, '--dm-t-in', 360) * 1.4 + 120);
+    const follow = () => { if (c.dead) return; const m = sc.scrollWidth - sc.clientWidth, d = m - sc.scrollLeft;
+      sc.scrollLeft = REDUCE || Math.abs(d) < 4 ? m : sc.scrollLeft + d * .22;
+      const now = performance.now(); if (now < until || (now < until + 800 && Math.abs(sc.scrollWidth - sc.clientWidth - sc.scrollLeft) > 1)) requestAnimationFrame(follow); };
+    requestAnimationFrame(follow);
     stopped = false; pump();
   }
   initCols();
@@ -2127,19 +2141,22 @@ DM.def('enrichment-table', (r, c) => {
   // the preview, as a person would: retry the cell it couldn't find, open a value's source, add a column
   const cellBtn = (id, k) => $('.ent-v', S.get(key(ROWS.find(x => x.id === id), k)).td);
   c.story(async s => {
-    // on a narrow card the cell the story taps can sit past the scroller's edge (or under the pinned Company column):
-    // it slides into view first, so the pointer never lands on a hidden cell or reaches outside the card
+    // on a narrow card what the story taps can sit past the scroller's edge or under the pinned Company column: it slides
+    // into view first (its start just right of Company when it is too wide to show whole), so the pointer never lands on a
+    // hidden cell or reaches outside the card
     const into = async el => {
       const a = sc.getBoundingClientRect(), b = el.getBoundingClientRect(), pin = $('th.co', r).getBoundingClientRect().width;
-      const d = b.right > a.right - 16 ? b.right - a.right + 16 : b.left < a.left + pin + 16 ? b.left - a.left - pin - 16 : 0;
+      const lo = a.left + pin + 16, hi = a.right - 16;
+      const d = b.width > hi - lo || b.left < lo ? b.left - lo : b.right > hi ? b.right - hi : 0;
       if (Math.abs(d) < 1) return; sc.scrollTo({ left:sc.scrollLeft + d, behavior:REDUCE ? 'auto' : 'smooth' }); await s.beat(1);
     };
     const orb = S.get(key(ROWS[4], 'who'));
-    await s.until(() => orb.s === 'nf'); await into(orb.td); await s.beat(2);
+    await s.until(() => orb.s === 'nf'); await into($('.ent-rt', orb.td)); await s.beat(2);
     await s.tap($('.ent-rt', orb.td));
     await s.until(() => mode === 'done'); await s.beat(2);
-    const b = cellBtn('plumline', 'round'); await into(b); await s.tap(b); await s.beat(5);
-    await s.tap(b); await s.beat(1.5);
+    // (the pointer goes to the value's words, which a narrow card shows from their start)
+    const b = cellBtn('plumline', 'round'), w = $('.ent-x', b); await into(w); await s.tap(w); await s.beat(5);
+    await s.tap(w); await s.beat(1.5);
     await s.tap(add); await s.beat(2);
     await s.tap($('.mi[data-k="hire"]', menu));
     await s.until(() => mode === 'done'); await s.beat(2);

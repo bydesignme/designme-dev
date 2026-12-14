@@ -221,7 +221,7 @@ export function EnrichmentTable({
   const table = useColumns<string>(keys, { move: cols.map(c => c.key), min: { _name: 136 }, name: k => k === '_name' ? nameLabel : cols.find(c => c.key === k)?.label ?? k });
   const [scrolled, setScrolled] = useState(false);
   // a column added later opens from nothing to its width, and the table slides to show it
-  const known = useRef(new Set(keys));
+  const known = useRef(new Set(keys)), followRaf = useRef(0);
   useLayoutEffect(() => {
     const added = keys.filter(k => !known.current.has(k)); keys.forEach(k => known.current.add(k));
     if (!added.length || !root.current) return;
@@ -231,8 +231,19 @@ export function EnrichmentTable({
       el.animate([{ paddingLeft: '0px', paddingRight: '0px', ...(head ? { width: '0px' } : {}) }, { paddingLeft: cs.paddingLeft, paddingRight: cs.paddingRight, ...(head ? { width: cs.width } : {}) }], { duration: T, easing: E });
       (el.firstElementChild as HTMLElement | null)?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: T, easing: E });
     }));
-    requestAnimationFrame(() => sc.current?.scrollTo({ left: sc.current.scrollWidth, behavior: reduce ? 'auto' : 'smooth' }));
+    // the table slides along with the column as it opens, so it ends with the new column whole, at the card's edge
+    const until = performance.now() + (reduce ? 0 : T + 120);
+    const follow = () => {
+      const el = sc.current; if (!el) return;
+      const m = el.scrollWidth - el.clientWidth, d = m - el.scrollLeft;
+      el.scrollLeft = reduce || Math.abs(d) < 4 ? m : el.scrollLeft + d * .22;
+      const now = performance.now();
+      if (now < until || (now < until + 800 && Math.abs(el.scrollWidth - el.clientWidth - el.scrollLeft) > 1)) followRaf.current = requestAnimationFrame(follow);
+    };
+    cancelAnimationFrame(followRaf.current); followRaf.current = requestAnimationFrame(follow);
   });
+  // (a re-render while the column opens keeps the slide going; it stops with the table)
+  useEffect(() => () => cancelAnimationFrame(followRaf.current), []);
 
   /* ---------- Add column ---------- */
   const menu = usePopover({ align: 'end' });

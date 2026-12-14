@@ -69,18 +69,19 @@ export default function EnrichmentTableDemo() {
   // under the pointer, as designme.dev's does
   useStory(ref, async ({ wait, press }) => {
     const until = async (sel: string) => { while (!ref.current?.querySelector(sel)) await wait(100); };
-    // on a narrow card a cell can sit past the scroller's edge or under the pinned Company column: slide it into view first
+    // on a narrow card what the story presses can sit past the scroller's edge or under the pinned Company column: it slides
+    // into view first (its start just right of Company when it is too wide to show whole)
     const into = async (sel: string) => {
       const sc = ref.current?.querySelector<HTMLElement>('.dm-ent-sc'), el = ref.current?.querySelector(sel);
       const pin = ref.current?.querySelector('th.dm-co')?.getBoundingClientRect().width ?? 0;
       if (!sc || !el) return;
-      const a = sc.getBoundingClientRect(), b = el.getBoundingClientRect();
-      const d = b.right > a.right - 16 ? b.right - a.right + 16 : b.left < a.left + pin + 16 ? b.left - a.left - pin - 16 : 0;
+      const a = sc.getBoundingClientRect(), b = el.getBoundingClientRect(), lo = a.left + pin + 16, hi = a.right - 16;
+      const d = b.width > hi - lo || b.left < lo ? b.left - lo : b.right > hi ? b.right - hi : 0;
       if (Math.abs(d) < 1) return;
       sc.scrollTo({ left: sc.scrollLeft + d, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       await wait(500);
     };
-    await until('button[data-cell="orbitly|who"][data-s="nf"]'); await into('button[data-cell="orbitly|who"]'); await wait(1000);
+    await until('button[data-cell="orbitly|who"][data-s="nf"]'); await into('button[aria-label="Retry Who to email for Orbitly"]'); await wait(1000);
     press('button[aria-label="Retry Who to email for Orbitly"]');
     await until('.dm-ent-f[data-m="done"]'); await wait(1000);
     await into('button[data-cell="plumline|round"]'); press('button[data-cell="plumline|round"]'); await wait(2500);
