@@ -1,0 +1,50 @@
+{
+  "summary": "Enrichment table is a table your agent fills in cell by cell. A person gives the rows (here, companies and their websites) and the agent fills the columns marked with a spark, a few cells at a time, while the foot shows how far it has got. Every filled cell opens its source: the sentence the value came from and the pages the agent read, with Edit and Re-run cell. Add column asks the agent for one more thing about every row.",
+  "use": [
+    "When an agent researches a list for you, like leads, accounts, vendors or candidates, and fills in what it finds.",
+    "When people need to check where each value came from before they act on it.",
+    "When some values won't be found, and people should see which ones and try again.",
+    "Not for a table that is already complete: Account table and Task table are for data you have."
+  ],
+  "features": [
+    "The first column (Company) shows each row's name on a coloured letter tile and stays pinned on the left while the table scrolls sideways; once it has scrolled, the pinned column casts a short neutral shade. The person's own columns (Website) come next, then the agent's, each with the spark before its heading.",
+    "Each agent cell is Waiting, working (the spinner with words such as \"Searching…\", \"Counting…\" or \"Reading LinkedIn…\" in the loader's sweep), filled, or Not found with a Retry button. A value fades in with a tiny move, and rows keep their height through every state.",
+    "The agent works on three cells at a time (`concurrency` in React), in a wave from the top left. Retry and Re-run cell put a cell at the front of the queue.",
+    "A filled cell is a button: it opens its source in a popover that grows out of the cell, below it or above it when there is no room. It shows the column and row, the value, the sentence it was found in behind a thin grey rule, the two pages it came from with their dates, and Edit and Re-run cell. The open cell keeps a quiet fill in its own shape. Escape, a click outside or the table scrolling under it closes it.",
+    "Edit turns the value into a field with Cancel and Save (Enter saves). An edited cell's source says you edited it, and Re-run cell asks the agent again.",
+    "Values show by column: a coloured tag for Industry (one colour per label), a right-aligned number for Team size, an initials avatar with a name and a muted role for Who to email, and words for the rest.",
+    "Fit shows a dash until the row's first agent columns are in, then its chip: Strong in the green tint, Maybe in the amber tint, Weak as a plain grey chip. It stays once shown.",
+    "Add column opens a menu of suggested columns (Hiring, Tech stack and HQ city in the demo). A pick adds the column at the right end: it opens from nothing to its width, the table slides to show it, its cells start as Waiting and the agent fills them. A column, once added, leaves the menu.",
+    "The foot shows the run: the spinner and \"Enriching 9 of 24 cells\" in the loader's sweep, a thin accent track of how far it is, the time left (\"About 10 sec left\", from the pace so far, rounded up to 5 seconds; \"Estimating time\" until three cells are in) and Stop. Stop puts the cells being worked on back to Waiting and shows \"Stopped · 9 of 24 cells\" with Resume. When every cell is in, it is a neutral row with the green tick, like \"23 cells filled · 1 not found\", with no track and no time.",
+    "It reads as a table of columns: a hairline runs between every two columns, in every style. Drag a header's right edge to resize its column, double-click the edge to set every width back, or drag a header sideways to move its column (Company stays first).",
+    "On a narrow card the time left hides (under 460px) and so does the count of agent columns in the head (under 420px), so the title, the count of rows and Add column share one line.",
+    "Studio gives the head and the foot their off-white strips, the source popover's actions a foot strip, and the marks the quiet grey of its chrome; its open cell takes Studio's stronger selected fill.",
+    "In React, `EnrichmentTable` takes `rows`, `columns` (or `defaultColumns` and `onColumnsChange`), `suggestions` for Add column and `enrich(row, column)`, which resolves with `{ value, quote, sources }` or null for Not found. `onCellChange` reports every change, and a ref gives `stop()`, `resume()` and `retry(rowId, key)`."
+  ],
+  "a11y": [
+    "A filled cell is a button with `aria-haspopup=\"dialog\"`, `aria-expanded` and a label like \"Last round for Plumline: Seed · $6.5M · Jun 2026. Show the source\". Waiting, working and Not found cells are `aria-disabled` and out of the tab order.",
+    "Opened with Enter or Space, the source popover (a `dialog` named after the column and row) takes the focus on Edit; Escape closes it and gives the focus back to the cell.",
+    "Retry is a button labelled with its cell, like \"Retry Who to email for Orbitly\".",
+    "Add column is a menu button: the arrows move through its items, Enter picks, Escape closes.",
+    "Stopping, and the finished count, are read out through a polite live region; the running count is not, so it doesn't talk over everything else.",
+    "Every header but Company takes the focus, and Alt with the left or right arrow moves its column one place. Each resize handle is a focusable `separator` labelled like \"Resize Industry\": the left and right arrows narrow or widen its column by 16px."
+  ],
+  "faq": [
+    {
+      "q": "How do I connect it to my agent?",
+      "a": "In React, pass `enrich(row, column)`: call your agent or API for that cell and resolve with `{ value, quote, sources }`, where `sources` is a list of `{ domain, date }`. Resolve with null, or reject, and the cell shows Not found with Retry. The table decides which cells to ask for and how many at once (`concurrency`, 3 by default)."
+    },
+    {
+      "q": "Can I stop the agent from outside the table?",
+      "a": "Yes. Put a ref on `EnrichmentTable` and call `stop()`, `resume()` or `retry(rowId, key)`. Pass `autoStart={false}` to start it stopped, with Resume in the foot."
+    },
+    {
+      "q": "How do I keep a person's edits?",
+      "a": "`onCellChange(rowId, key, cell)` is called with every change, edits included; an edited cell has `edited: true`. Save it in your own state or send it to your backend."
+    },
+    {
+      "q": "Can I offer my own columns in Add column?",
+      "a": "Yes. Pass `suggestions`, a list of columns like `{ key: 'hire', label: 'Hiring', agent: true, working: 'Reading careers…' }`. Leave `suggestions` out and there is no Add column."
+    }
+  ]
+}

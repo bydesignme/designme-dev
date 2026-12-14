@@ -24938,11 +24938,18 @@ DM.def('enrichment-table', (r, c) => {
   // the preview, as a person would: retry the cell it couldn't find, open a value's source, add a column
   const cellBtn = (id, k) => $('.ent-v', S.get(key(ROWS.find(x => x.id === id), k)).td);
   c.story(async s => {
+    // on a narrow card the cell the story taps can sit past the scroller's edge (or under the pinned Company column):
+    // it slides into view first, so the pointer never lands on a hidden cell or reaches outside the card
+    const into = async el => {
+      const a = sc.getBoundingClientRect(), b = el.getBoundingClientRect(), pin = $('th.co', r).getBoundingClientRect().width;
+      const d = b.right > a.right - 16 ? b.right - a.right + 16 : b.left < a.left + pin + 16 ? b.left - a.left - pin - 16 : 0;
+      if (Math.abs(d) < 1) return; sc.scrollTo({ left:sc.scrollLeft + d, behavior:REDUCE ? 'auto' : 'smooth' }); await s.beat(1);
+    };
     const orb = S.get(key(ROWS[4], 'who'));
-    await s.until(() => orb.s === 'nf'); await s.beat(2);
+    await s.until(() => orb.s === 'nf'); await into(orb.td); await s.beat(2);
     await s.tap($('.ent-rt', orb.td));
     await s.until(() => mode === 'done'); await s.beat(2);
-    const b = cellBtn('plumline', 'round'); await s.tap(b); await s.beat(5);
+    const b = cellBtn('plumline', 'round'); await into(b); await s.tap(b); await s.beat(5);
     await s.tap(b); await s.beat(1.5);
     await s.tap(add); await s.beat(2);
     await s.tap($('.mi[data-k="hire"]', menu));

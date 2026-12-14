@@ -1,0 +1,121 @@
+/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
+/* ---------- Enrichment table ---------- */
+/* a table the agent fills in cell by cell (owner, Dec): the person gives the companies and their sites, and each agent column,
+   marked with the spark before its heading, fills itself in, a few cells at once, with the source behind every value. The card's
+   content is 16px from each edge: the head (its neutral mark, the title and its count on one baseline, Add column ending on the
+   right edge) over a hairline, the table, and the foot under a hairline with the run's progress and Stop ending on the right
+   edge (Studio: an off-white head strip and foot strip). It reads as a table of columns: a hairline after every column but the
+   last, in every style, and the columns resize and move as in a spreadsheet (cols()); Company stays pinned on the left while
+   the table scrolls sideways. A filled cell is a button: it opens its source in a popover that grows out of it */
+.dm-ent{display:flex;flex-direction:column;width:100%;container:ent/inline-size;
+  --dm-ent-hl:color-mix(in srgb,var(--dm-line) 50%,transparent);
+  --dm-ent-col:color-mix(in srgb,color-mix(in srgb,var(--dm-line),var(--dm-fg) 9%) 50%,transparent);
+  --dm-ent-row:color-mix(in srgb,var(--dm-fg) 5%,transparent);--dm-ent-on:color-mix(in srgb,var(--dm-fg) 8%,transparent);
+  --dm-ent-pin:rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dm-ent{--dm-ent-pin:rgba(0,0,0,.45)}}
+:root[data-theme="dark"] .dm-ent{--dm-ent-pin:rgba(0,0,0,.45)}
+.dm-card.dm-wide .dm-stage-in:has(>.dm-ent){max-width:none}
+.dm-ent.dm-growing:has(.dm-pop.dm-open){overflow:visible}
+/* the head: the mark, the title and its count on one baseline (the count goes under the title on a phone), Add column */
+.dm-ent-h{display:flex;align-items:center;gap:var(--dm-s-3);padding:var(--dm-s-4);border-bottom:1px solid var(--dm-ent-hl)}
+.dm-ent-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:var(--dm-r-sm);color:var(--dm-fg2);background:var(--dm-chip)}
+.dm-ent-ti{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--dm-s-2)}
+.dm-ent-ti b{font-size:14px;font-weight:500;line-height:20px;white-space:nowrap}
+.dm-ent-sum{font-size:12.5px;line-height:18px;white-space:nowrap}
+@container ent (max-width:420px){.dm-ent-sum2{display:none}}
+.dm-ent-add{flex:none}
+/* the table scrolls sideways in the card once its columns are wider than it; Company stays where it is */
+.dm-ent-sc{overflow-x:auto;overscroll-behavior-x:contain}
+.dm-ent-t{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
+.dm-ent-t th{position:relative;padding:10px var(--dm-s-3);text-align:left;font-size:12px;font-weight:500;line-height:18px;color:var(--dm-muted);white-space:nowrap}
+.dm-ent-t td{padding:var(--dm-s-3);line-height:20px;white-space:nowrap;border-top:1px solid var(--dm-ent-hl)}
+.dm-ent-t :is(th,td):first-child{padding-left:var(--dm-s-4)}
+.dm-ent-t :is(th,td):last-child{padding-right:var(--dm-s-4)}
+.dm-ent-t :is(th,td).dm-r{text-align:right}
+.dm-ent-t :is(th,td):not(:last-child){box-shadow:inset -1px 0 0 var(--dm-ent-col)}
+.dm-ent-t th[tabindex]:focus-visible{outline-offset:-2px;border-radius:var(--dm-r-xs)}
+.dm-ent-t td{overflow:hidden;text-overflow:ellipsis}
+/* an agent column's heading: the spark, then its name */
+.dm-ent-th{display:inline-flex;align-items:center;gap:6px}
+.dm-ent-th .dm-i{color:var(--dm-accent-mark,var(--dm-accent))}
+/* Company is pinned: it keeps the card's surface under it, and once the table has scrolled it casts a short neutral shade */
+.dm-ent-t :is(th,td).dm-co{position:sticky;left:0;z-index:1;background:var(--dm-surface)}
+.dm-ent-t th.dm-co{z-index:2}
+.dm-ent-sc.dm-sx .dm-ent-t :is(th,td).dm-co{box-shadow:inset -1px 0 0 var(--dm-ent-col),6px 0 10px -6px var(--dm-ent-pin)}
+.dm-ent-co{display:flex;align-items:center;gap:10px;font-weight:500}
+.dm-ent-lg{width:24px;height:24px;flex:none;border-radius:calc(7px * var(--dm-rk-m,var(--dm-rk)));display:grid;place-items:center;font-size:10px;font-weight:500}
+.dm-ent-web{color:var(--dm-muted)}
+/* an agent's cell: the cell keeps 2px round a button as tall as the row, so its words start where every column's words start
+   (12px in) and its hover and open fills sit inside the column's lines. Waiting and Not found are muted; working shows the
+   spinner and the loader's sweep; a value fades in with a tiny rise, and the row keeps its height through every state */
+.dm-ent-t td.dm-ag{padding:2px}
+.dm-ent-t td.dm-ag:last-child{padding-right:6px}
+.dm-ent-c{display:flex;align-items:center;gap:var(--dm-s-1);height:40px}
+.dm-ent-v{flex:1;min-width:0;display:flex;align-items:center;height:40px;padding:0 10px;border-radius:calc(6px * var(--dm-rk-m,var(--dm-rk)));font-size:13px;line-height:20px;text-align:left;color:var(--dm-fg);cursor:default;transition:background-color var(--dm-t-fast) var(--dm-ease)}
+.dm-ent-t td.dm-r .dm-ent-v{justify-content:flex-end}
+.dm-ent-v:is([data-s="wait"],[data-s="nf"]){color:var(--dm-muted)}
+.dm-ent-v[data-s="nf"]{flex:none}
+.dm-ent-v[data-s="done"]{cursor:pointer}
+@media (hover:hover) and (pointer:fine){.dm-ent-v[data-s="done"]:hover{background:var(--dm-ent-row)}}
+.dm-ent-v[data-s="done"][aria-expanded="true"]{background:var(--dm-ent-on)}
+.dm-ent-v:focus-visible{outline-offset:-2px}
+.dm-ent-x{min-width:0;display:inline-flex;align-items:center;gap:var(--dm-s-2);overflow:hidden;text-overflow:ellipsis}
+.dm-ent .dm-ent-x.dm-sw{display:inline-flex}
+.dm-ent-x .dm-spin{color:var(--dm-accent-mark,var(--dm-accent))}
+.dm-ent-x .dm-shim{font-size:inherit}
+.dm-ent-p{display:inline-flex;align-items:center;gap:var(--dm-s-2);min-width:0}
+.dm-ent-p .dm-muted{font-weight:400}
+.dm-ent-rt{flex:none}
+/* Fit: a dash until the row's agent cells are in, then its chip */
+.dm-ent-fit{display:inline-flex}
+/* the foot: what the agent is doing (the spinner and the sweep), a thin track of how far it is, the time left and Stop, ending on
+   the right edge; stopped, Resume; done, a neutral row with the green tick and no track */
+.dm-ent-f{display:flex;align-items:center;gap:var(--dm-s-3);padding:var(--dm-s-4);border-top:1px solid var(--dm-ent-hl)}
+.dm-ent-fs{display:flex;align-items:center;gap:var(--dm-s-2);min-width:0;height:28px;font-size:12.5px;line-height:18px;white-space:nowrap}
+.dm-ent-fi{display:grid;place-items:center;flex:none;width:12px;height:12px}
+.dm-ent-fi .dm-spin{color:var(--dm-accent-mark,var(--dm-accent))}
+.dm-ent-fi .dm-i{color:var(--dm-ok-mark)}
+.dm-ent-fi:empty{display:none}
+.dm-ent-fw{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dm-ent-fw .dm-shim{font-size:inherit}
+.dm-ent-tr{flex:1;min-width:24px;height:4px;border-radius:var(--dm-r-pill);background:var(--dm-line);overflow:hidden}
+.dm-ent-tr b{display:block;width:0;height:100%;border-radius:inherit;background:var(--dm-accent-mark,var(--dm-accent));transition:width var(--dm-t) var(--dm-ease),background-color var(--dm-t-fast) var(--dm-ease)}
+.dm-ent-f[data-m="stop"] .dm-ent-tr b{background:var(--dm-muted)}
+.dm-ent-eta{flex:none;font-size:12px;line-height:18px;white-space:nowrap}
+.dm-ent-stop{flex:none;margin-left:auto}
+.dm-ent-f[data-m="done"] :is(.dm-ent-tr,.dm-ent-eta,.dm-ent-stop){display:none}
+.dm-ent-f[data-m="stop"] .dm-ent-eta{display:none}
+@container ent (max-width:460px){.dm-ent-eta{display:none}}
+.dm-ent-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* a cell's source: what it is, the value, the sentence it came from (plain, behind a thin grey rule), the two pages it read, and
+   Edit and Re-run cell under a hairline. Edit turns the value into a field */
+.dm-ent-pop{--dm-pop-p:0px;width:300px;max-width:calc(100% - 16px);padding:0;white-space:normal}
+.dm-ent-pb{display:flex;flex-direction:column;gap:var(--dm-s-3);padding:var(--dm-s-4)}
+.dm-ent-pl{display:block;font-size:12px;line-height:18px;color:var(--dm-muted)}
+.dm-ent-pv{display:block;margin-top:2px;font-size:14px;font-weight:500;line-height:20px}
+.dm-ent-q{margin:0;padding-left:10px;border-left:2px solid var(--dm-line);font-size:12.5px;line-height:18px;color:var(--dm-fg2)}
+.dm-ent-ss{display:flex;flex-direction:column;gap:var(--dm-s-2)}
+.dm-ent-s{display:flex;align-items:center;gap:var(--dm-s-2);font-size:12.5px;line-height:20px}
+.dm-ent-s>i{width:20px;height:20px;flex:none;display:grid;place-items:center;border-radius:var(--dm-r-xs);font-size:10px;font-weight:500;font-style:normal;color:var(--dm-fg2);background:var(--dm-chip-fill)}
+.dm-ent-s>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-ent-s>.dm-d{margin-left:auto;flex:none;font-size:12px;color:var(--dm-muted)}
+.dm-ent-pn{margin:0;font-size:12.5px;line-height:18px;color:var(--dm-muted)}
+.dm-ent-in{width:100%;height:32px;margin-top:4px;padding:0 10px;border:0;outline:0;border-radius:var(--dm-r-field);background:var(--dm-surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-field-line) 50%,transparent);font:inherit;font-size:13px;color:var(--dm-fg);transition:box-shadow var(--dm-t-fast)}
+.dm-ent-in:focus{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-field-line-strong) 50%,transparent)}
+@supports (corner-shape:squircle){.dm-ent-in{corner-shape:squircle;border-radius:var(--dm-r-field-sq)}}
+.dm-ent-pf{display:flex;align-items:center;gap:var(--dm-s-2);padding:var(--dm-s-4);border-top:1px solid var(--dm-ent-hl)}
+.dm-ent-pf .dm-sp{flex:1}
+.dm-ent-menu .dm-mi .dm-i{color:var(--dm-accent-mark,var(--dm-accent))}
+/* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Studio's ink primary alone presses */
+.dm-ent :is(.dm-pill,.dm-ib):active{transform:none}
+/* Studio: the head an off-white strip with a hairline under it and the foot one with a hairline over it, their controls 16px from
+   the strips' edges and the card's sides; the marks the quiet grey of Studio's chrome; the hover and the open cell Studio's one
+   hover and its stronger fill; the popover a round card with its actions on its own foot strip */
+:root[data-style="studio"] .dm-ent,:root [data-style="studio"] .dm-ent,:root [data-style="studio"].dm-ent{--dm-ent-row:var(--dm-row);--dm-ent-on:var(--dm-row-on)}
+:root[data-style="studio"] .dm-ent-h,:root [data-style="studio"] .dm-ent-h,:root [data-style="studio"].dm-ent-h{padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-bottom:1px solid var(--dm-line);border-radius:var(--dm-r-card) var(--dm-r-card) 0 0}
+:root[data-style="studio"] .dm-ent-hi,:root [data-style="studio"] .dm-ent-hi,:root [data-style="studio"].dm-ent-hi{background:var(--dm-surface);box-shadow:inset 0 0 0 1px var(--dm-hair);border-radius:10px}
+:root[data-style="studio"] :is(.dm-ent-th,.dm-ent-menu .dm-mi) .dm-i,:root [data-style="studio"] :is(.dm-ent-th,.dm-ent-menu .dm-mi) .dm-i,:root [data-style="studio"]:is(.dm-ent-th,.dm-ent-menu .dm-mi) .dm-i{color:var(--dm-fg2)}
+:root[data-style="studio"] .dm-ent-f,:root [data-style="studio"] .dm-ent-f,:root [data-style="studio"].dm-ent-f{padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
+:root[data-style="studio"] .dm-ent-fi .dm-i,:root [data-style="studio"] .dm-ent-fi .dm-i,:root [data-style="studio"].dm-ent-fi .dm-i{color:color-mix(in srgb,var(--dm-ok-mark) 80%,var(--dm-ok))}
+:root[data-style="studio"] .dm-ent-pf,:root [data-style="studio"] .dm-ent-pf,:root [data-style="studio"].dm-ent-pf{padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-pop-r) var(--dm-pop-r)}
+:root[data-style="studio"] .dm-ent-menu,:root [data-style="studio"] .dm-ent-menu,:root [data-style="studio"].dm-ent-menu{--dm-pop-p:6px}

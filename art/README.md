@@ -87,23 +87,23 @@ show people without a photo. The template's installable components never point a
 ## The people in the demos
 
 The people in the component demos on designme.dev (Comments, Notifications, Meeting card, Agenda, Event calendar,
-Kanban, Ticket list, Filter menu, Invite to collaborate, Details panel, Profile menu, Tooltip, Draft review and Social
-sign-in) show faces on the site. They are the owner's own AI-generated headshots, not photos of real people and not from
+Kanban, Ticket list, Filter menu, Invite to collaborate, Details panel, Profile menu, Tooltip, Draft review, Social
+sign-in and Enrichment table) show faces on the site. They are the owner's own AI-generated headshots, not photos of real people and not from
 Pexels, and are used on designme.dev only (owner, 25 Nov). They are not under this repository's MIT licence. Each is a
 head-and-shoulders crop at 160×160 in `people/`, named with the initials it stands in for and its own id (`g01` to `g10`).
 The names are made up; each name always has the same face.
 
 | File | Shown as | Where |
 | --- | --- | --- |
-| `people/MK-g03.jpg` | Maya Kim | Comments, Notifications, Meeting card, Agenda, Event calendar, Kanban, Ticket list, Filter menu, Invite, Details panel, Profile menu, Tooltip, Draft review, Social sign-in |
-| `people/JO-g01.jpg` | Jon Ortiz | Comments, Notifications, Meeting card, Agenda, Event calendar, Ticket list, Invite, Details panel |
+| `people/MK-g03.jpg` | Maya Kim | Comments, Notifications, Meeting card, Agenda, Event calendar, Kanban, Ticket list, Filter menu, Invite, Details panel, Profile menu, Tooltip, Draft review, Social sign-in, Enrichment table |
+| `people/JO-g01.jpg` | Jon Ortiz | Comments, Notifications, Meeting card, Agenda, Event calendar, Ticket list, Invite, Details panel, Enrichment table |
 | `people/AR-g02.jpg` | Ari Reyes | Notifications, Meeting card, Agenda, Event calendar, Invite |
-| `people/SL-g09.jpg` | Sam Lee | Meeting card, Agenda, Invite |
-| `people/DK-g05.jpg` | Dev Kapoor | Agenda |
+| `people/SL-g09.jpg` | Sam Lee | Meeting card, Agenda, Invite, Enrichment table |
+| `people/DK-g05.jpg` | Dev Kapoor | Agenda, Enrichment table |
 | `people/JO-g07.jpg` | Jonas Ortiz | Kanban |
-| `people/LP-g08.jpg` | Lena Park | Kanban |
+| `people/LP-g08.jpg` | Lena Park | Kanban, Enrichment table |
 | `people/LP-g04.jpg` | Leo Park | Filter menu |
-| `people/AR-g06.jpg` | Ana Ruiz | Filter menu |
+| `people/AR-g06.jpg` | Ana Ruiz | Filter menu, Enrichment table |
 | `people/SC-g10.jpg` | Sam Cole | Filter menu |
 
 The installed components draw each person as their initials on their avatar colour. Each avatar in a demo carries
