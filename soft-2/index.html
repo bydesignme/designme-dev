@@ -243,10 +243,10 @@ b,strong{font-weight:500}
    disabled on white (owner, 23 Nov). Its hover in Soft and Blueprint is the quiet --row fill, with no change to its edge, and
    Metric insight's Why holds it while its breakdown is open.
    Studio keeps its own flat secondary (its rules come later and win) */
-:root :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill).pill.line:hover,:root .pill.line.mix-why[aria-expanded="true"]{background:var(--row)}
-:root[data-style="bp"] :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill).pill.line:hover{background:var(--row);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent)}
-:root[data-style="bp"][data-theme="dark"] :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}
-@media (prefers-color-scheme:dark){:root[data-style="bp"]:not([data-theme="light"]) :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}}
+:root :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover,:root .pill.line.mix-why[aria-expanded="true"]{background:var(--row)}
+:root[data-style="bp"] :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover{background:var(--row);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent)}
+:root[data-style="bp"][data-theme="dark"] :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}
+@media (prefers-color-scheme:dark){:root[data-style="bp"]:not([data-theme="light"]) :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}}
 .pill.ghost{color:var(--fg2)}.pill.ghost:hover{background:var(--row);color:var(--fg)}
 /* the action on a warning notice (owner, 18 Nov): the warning tint with the warning text, as the warning chip (.tag.warn),
    deepening a little under the pointer */
@@ -8431,6 +8431,135 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
 :root[data-style="studio"] .atb-fl .chip{transition:background-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
 :root[data-style="studio"] .atb-fl .chip:not(.on):hover{background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pick-line) 50%,transparent),inset 0 0 0 99px var(--row)}
 :root[data-style="studio"] .atb-fl .chip.on{background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pick-line) 50%,transparent),inset 0 0 0 99px var(--row-on)}
+/* ---------- Enrichment table ---------- */
+/* a table the agent fills in cell by cell (owner, Dec): the person gives the companies and their sites, and each agent column,
+   marked with the spark before its heading, fills itself in, a few cells at once, with the source behind every value. The card's
+   content is 16px from each edge: the head (its neutral mark, the title and its count on one baseline, Add column ending on the
+   right edge) over a hairline, the table, and the foot under a hairline with the run's progress and Stop ending on the right
+   edge (Studio: an off-white head strip and foot strip). It reads as a table of columns: a hairline after every column but the
+   last, in every style, and the columns resize and move as in a spreadsheet (cols()); Company stays pinned on the left while
+   the table scrolls sideways. A filled cell is a button: it opens its source in a popover that grows out of it */
+.ent{display:flex;flex-direction:column;width:100%;container:ent/inline-size;
+  --ent-hl:color-mix(in srgb,var(--line) 50%,transparent);
+  --ent-col:color-mix(in srgb,color-mix(in srgb,var(--line),var(--fg) 9%) 50%,transparent);
+  --ent-row:var(--row);--ent-on:var(--row);
+  --ent-pin:rgba(0,0,0,.12)}
+/* the popover is raised above the card: in dark its source tiles and quote rule take a share of the text colour, since the
+   surface tokens (--chip-fill, --line) sit within a step of the raised fill and vanish there */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ent{--ent-pin:rgba(0,0,0,.45);--ent-pt:color-mix(in srgb,var(--fg) 9%,transparent);--ent-pq:color-mix(in srgb,var(--fg) 16%,transparent)}}
+:root[data-theme="dark"] .ent{--ent-pin:rgba(0,0,0,.45);--ent-pt:color-mix(in srgb,var(--fg) 9%,transparent);--ent-pq:color-mix(in srgb,var(--fg) 16%,transparent)}
+.card.wide .stage-in:has(>.ent){max-width:none}
+.ent.growing:has(.pop.open){overflow:visible}
+/* the head: the mark, the title and its count on one baseline (the count goes under the title on a phone), Add column */
+.ent-h{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4);border-bottom:1px solid var(--ent-hl)}
+.ent-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:var(--r-sm);color:var(--fg2);background:var(--chip)}
+.ent-ti{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--s-2)}
+.ent-ti b{font-size:14px;font-weight:500;line-height:20px;white-space:nowrap}
+.ent-sum{font-size:12.5px;line-height:18px;white-space:nowrap}
+@container ent (max-width:420px){.ent-sum2{display:none}}
+.ent-add{flex:none}
+/* the table scrolls sideways in the card once its columns are wider than it; Company stays where it is */
+.ent-sc{overflow-x:auto;overscroll-behavior-x:contain}
+.ent-t{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
+.ent-t th{position:relative;padding:var(--s-2) var(--s-3);text-align:left;font-size:12px;font-weight:500;line-height:18px;color:var(--muted);white-space:nowrap}
+.ent-t td{padding:var(--s-3);line-height:20px;white-space:nowrap;border-top:1px solid var(--ent-hl)}
+.ent-t :is(th,td):first-child{padding-left:var(--s-4)}
+.ent-t :is(th,td):last-child{padding-right:var(--s-4)}
+.ent-t :is(th,td).r{text-align:right}
+.ent-t :is(th,td):not(:last-child){box-shadow:inset -1px 0 0 var(--ent-col)}
+.ent-t th[tabindex]:focus-visible{outline-offset:-2px;border-radius:var(--r-xs)}
+.ent-t td{overflow:hidden;text-overflow:ellipsis}
+/* an agent column's heading: the spark, then its name */
+/* every header's words on one baseline: the box sits on the line's top, so a spark icon before the words can't lift them */
+.ent-th{display:inline-flex;align-items:center;gap:6px;vertical-align:top}
+.ent-th .i{color:var(--accent-mark,var(--accent))}
+/* Company is pinned: it keeps the card's surface under it, and once the table has scrolled it casts a short neutral shade */
+.ent-t :is(th,td).co{position:sticky;left:0;z-index:1;background:var(--surface)}
+.ent-t th.co{z-index:2}
+.ent-sc.sx .ent-t :is(th,td).co{box-shadow:inset -1px 0 0 var(--ent-col),6px 0 10px -6px var(--ent-pin)}
+/* the logo sits centred under the head's 28px tile (2px each side of its 24px) and the name starts where the title does */
+.ent-co{display:flex;align-items:center;gap:var(--s-3);font-weight:500}
+.ent-lg{width:24px;height:24px;margin:0 2px;flex:none;border-radius:calc(7px * var(--rk-m,var(--rk)));display:grid;place-items:center;font-size:10px;font-weight:500}
+.ent-web{color:var(--muted)}
+/* an agent's cell: the cell keeps 2px round a button as tall as the row, so its words start where every column's words start
+   (12px in) and its hover and open fills sit inside the column's lines. Waiting and Not found are muted; working shows the
+   spinner and the loader's sweep; a value fades in with a tiny rise, and the row keeps its height through every state */
+.ent-t td.ag{padding:2px}
+.ent-t td.ag:last-child{padding-right:6px}
+.ent-c{display:flex;align-items:center;gap:var(--s-1);height:40px}
+.ent-v{flex:1;min-width:0;display:flex;align-items:center;height:40px;padding:0 10px;border-radius:calc(6px * var(--rk-m,var(--rk)));font-size:13px;line-height:20px;text-align:left;color:var(--fg);cursor:default;transition:background-color var(--t-fast) var(--ease)}
+.ent-t td.r .ent-v{justify-content:flex-end}
+.ent-v:is([data-s="wait"],[data-s="nf"]){color:var(--muted)}
+.ent-v[data-s="nf"]{flex:none}
+.ent-v[data-s="done"]{cursor:pointer}
+@media (hover:hover) and (pointer:fine){.ent-v[data-s="done"]:hover{background:var(--ent-row)}}
+.ent-v[data-s="done"][aria-expanded="true"]{background:var(--ent-on)}
+.ent-v:focus-visible{outline-offset:-2px}
+.ent-x{min-width:0;display:inline-flex;align-items:center;gap:var(--s-2);overflow:hidden;text-overflow:ellipsis}
+.ent .ent-x.sw{display:inline-flex}
+.ent-x .spin{color:var(--accent-mark,var(--accent))}
+.ent-x .shim{font-size:inherit}
+.ent-p{display:inline-flex;align-items:center;gap:var(--s-2);min-width:0}
+.ent-p .muted{font-weight:400}
+.ent-p .av{line-height:1.5}
+.ent-rt{flex:none}
+/* Fit: a dash until the row's agent cells are in, then its chip */
+.ent-fit{display:inline-flex}
+/* the foot: what the agent is doing (the spinner and the sweep), a thin track of how far it is, the time left and Stop, ending on
+   the right edge; stopped, Resume; done, a neutral row with the green tick and no track */
+.ent-f{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4);border-top:1px solid var(--ent-hl)}
+.ent-fs{display:flex;align-items:center;gap:var(--s-2);min-width:0;height:28px;font-size:12.5px;line-height:18px;white-space:nowrap}
+.ent-fi{display:grid;place-items:center;flex:none;width:12px;height:12px}
+.ent-fi .spin{color:var(--accent-mark,var(--accent))}
+.ent-fi .i{color:var(--ok-mark)}
+.ent-fi:empty{display:none}
+.ent-fw{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ent-fw .shim{font-size:inherit}
+.ent-tr{flex:1;min-width:24px;height:4px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+.ent-tr b{display:block;width:0;height:100%;border-radius:inherit;background:var(--accent-mark,var(--accent));transition:width var(--t) var(--ease),background-color var(--t-fast) var(--ease)}
+.ent-f[data-m="stop"] .ent-tr b{background:var(--muted)}
+.ent-eta{flex:none;font-size:12px;line-height:18px;white-space:nowrap}
+.ent-stop{flex:none;margin-left:auto}
+.ent-f[data-m="done"] :is(.ent-tr,.ent-eta,.ent-stop){display:none}
+/* with no button left, the done line is as tall as its words, 16px from the hairline and from the bottom edge */
+.ent-f[data-m="done"] .ent-fs{height:18px}
+.ent-f[data-m="stop"] .ent-eta{display:none}
+@container ent (max-width:460px){.ent-eta{display:none}}
+.ent-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* a cell's source: what it is, the value, the sentence it came from (plain, behind a thin grey rule), the two pages it read, and
+   Edit and Re-run cell under a hairline. Edit turns the value into a field */
+.ent-pop{--pop-p:0px;width:300px;max-width:calc(100% - 16px);padding:0;white-space:normal}
+.ent-pb{display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-4)}
+.ent-pl{display:block;font-size:12px;line-height:18px;color:var(--muted)}
+.ent-pv{display:block;margin-top:2px;font-size:14px;font-weight:500;line-height:20px}
+.ent-q{margin:0;padding-left:10px;border-left:2px solid var(--ent-pq,var(--line));font-size:12.5px;line-height:18px;color:var(--fg2)}
+.ent-ss{display:flex;flex-direction:column;gap:var(--s-2)}
+.ent-s{display:flex;align-items:center;gap:var(--s-2);font-size:12.5px;line-height:20px}
+.ent-s>i{width:20px;height:20px;flex:none;display:grid;place-items:center;border-radius:var(--r-xs);font-size:10px;font-weight:500;font-style:normal;color:var(--fg2);background:var(--ent-pt,var(--chip-fill))}
+.ent-s>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ent-s>.d{margin-left:auto;flex:none;font-size:12px;color:var(--muted)}
+.ent-pn{margin:0;font-size:12.5px;line-height:18px;color:var(--muted)}
+.ent-in{width:100%;height:32px;margin-top:4px;padding:0 10px;border:0;outline:0;border-radius:var(--r-field);background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line) 50%,transparent);font:inherit;font-size:13px;color:var(--fg);transition:box-shadow var(--t-fast)}
+.ent-in:focus{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line-strong) 50%,transparent)}
+@supports (corner-shape:squircle){.ent-in{corner-shape:squircle;border-radius:var(--r-field-sq)}}
+.ent-pf{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-4);border-top:1px solid var(--ent-hl)}
+.ent-pf .sp{flex:1}
+.ent-menu .mi .i{color:var(--accent-mark,var(--accent))}
+/* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Studio's ink primary alone presses */
+.ent :is(.pill,.ib):active{transform:none}
+/* Studio: the head an off-white strip with a hairline under it and the foot one with a hairline over it, their controls 16px from
+   the strips' edges and the card's sides; the marks the quiet grey of Studio's chrome; the hover and the open cell Studio's one
+   hover and its stronger fill; the popover a round card with its actions on its own foot strip */
+:root[data-style="studio"] .ent{--ent-row:var(--row);--ent-on:var(--row-on)}
+/* (a cell's hover and open fill take Studio's 10px row corners) */
+:root[data-style="studio"] .ent-v{border-radius:10px}
+:root[data-style="studio"] .ent-h{padding:var(--strip-y) var(--s-4);background:var(--strip);border-bottom:1px solid var(--line);border-radius:var(--r-card) var(--r-card) 0 0}
+:root[data-style="studio"] .ent-hi{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px}
+:root[data-style="studio"] :is(.ent-th,.ent-menu .mi) .i{color:var(--fg2)}
+:root[data-style="studio"] .ent-f{padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
+:root[data-style="studio"] .ent-fi .i{color:color-mix(in srgb,var(--ok-mark) 80%,var(--ok))}
+:root[data-style="studio"] .ent-pf{padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--pop-r) var(--pop-r)}
+:root[data-style="studio"] .ent-menu{--pop-p:6px}
 /* ---------- Date picker ---------- */
 /* one field, as wide as the other single fields; its script keeps it centred in its stage and glides it up as the calendar opens */
 .dpk{position:relative;width:100%;max-width:var(--field-w);margin:0 auto}
@@ -13584,6 +13713,18 @@ button.pvb-row:focus-visible{outline-offset:-2px}
 </div></template>
   <div class="card-f"><span>Search, filter by plan, open a row</span><span class="sp"></span><button class="replay" aria-label="Replay Account table"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
+<article class="card wide" data-c="enrichment-table" id="c-enrichment-table">
+  <div class="card-h"><div><h3>Enrichment table</h3><p>A table your agent fills in cell by cell, with the source behind every value.</p></div></div>
+  <div class="stage"><div class="stage-in"></div></div>
+  <template><div class="ent panel mx-grow mx-ic" data-reveal="flat">
+  <div class="ent-h"><span class="ent-hi" aria-hidden="true"><svg class="i xs"><use href="#i-table"/></svg></span><div class="ent-ti"><b>Seed-stage leads</b><span class="muted num ent-sum"></span></div><button class="pill line sm ent-add mx-press" data-pop=".ent-menu" data-pop-align="end" aria-haspopup="menu" aria-expanded="false"><svg class="i xs"><use href="#i-plus"/></svg>Add column</button></div>
+  <div class="ent-sc"><table class="ent-t"><thead><tr></tr></thead><tbody></tbody></table></div>
+  <div class="ent-f" data-m="run"><div class="ent-fs"><span class="ent-fi"></span><span class="ent-fw"></span></div><span class="ent-tr" aria-hidden="true"><b></b></span><span class="muted num ent-eta"></span><button class="pill line sm ent-stop mx-press"><span class="ent-sl mx-w">Stop</span></button><span class="ent-sr" aria-live="polite"></span></div>
+  <div class="pop ent-menu mx-pop mx-rows mx-glide" role="menu" aria-label="Add column"></div>
+  <div class="pop ent-pop mx-pop" role="dialog" aria-label="Cell source"></div>
+</div></template>
+  <div class="card-f"><span>Watch the agent fill the table, open a cell's source, add a column</span><span class="sp"></span><button class="replay" aria-label="Replay Enrichment table"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+</article>
 </div>
 <div class="sec-h" id="s-dates"><h2>Dates</h2><p>Pickers, calendars and agendas.</p></div>
 <div class="grid">
@@ -14822,7 +14963,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 const DM = {
   defs:{},
   // agents at work: their demos keep playing while a mouse rests on them, instead of holding (see mount)
-  PLAYS:new Set(['status-pill','toast','toast-stack','step-loader','thinking','reasoning-trail','parallel-agents','agent-run-timeline','trace-view','delegation-tree','terminal-stream','browser-session','attachment-tray','progress','web-search','thinking-states','run-drawer','live-answer','harness','response-versions','team-memory','tool-connections','knowledge-sources','recurring-jobs','event-calendar','form','comments']),
+  PLAYS:new Set(['enrichment-table','status-pill','toast','toast-stack','step-loader','thinking','reasoning-trail','parallel-agents','agent-run-timeline','trace-view','delegation-tree','terminal-stream','browser-session','attachment-tray','progress','web-search','thinking-states','run-drawer','live-answer','harness','response-versions','team-memory','tool-connections','knowledge-sources','recurring-jobs','event-calendar','form','comments']),
   def(id, fn){ this.defs[id] = fn; },
   /* the markup a card starts from: its <template>, or, when the markup is written out in its stage, what the stage holds
      before it first mounts, kept as a template so Replay starts from it again */
@@ -24603,6 +24744,234 @@ DM.def('account-table', (r, c) => {
   rows.forEach(tr => { const done = e => { if (e.target !== tr) return; tr.classList.remove('enter'); tr.removeEventListener('animationend', done); }; tr.addEventListener('animationend', done); });
   // the preview opens one account's note on its own, unless you take over first
   c.auto(1200, () => { if (!open) toggle('Lumen Labs'); });
+});
+/* ---------- Enrichment table ---------- */
+DM.def('enrichment-table', (r, c) => {
+  const R = $('.ent', r), t = $('.ent-t', r), hr = $('thead tr', r), tb = $('tbody', r), sc = $('.ent-sc', r), pop = $('.ent-pop', r), menu = $('.ent-menu', r), add = $('.ent-add', r);
+  const F = $('.ent-f', r), fi = $('.ent-fi', r), fw = $('.ent-fw', r), bar = $('.ent-tr b', r), eta = $('.ent-eta', r), stopB = $('.ent-stop', r), sl = $('.ent-sl', r), sr = $('.ent-sr', r), sum = $('.ent-sum', r);
+  // the columns: the person's two, the agent's four (what it says while it works) and Fit; Add column offers three more
+  const COLS = [{ k:'co', l:'Company' }, { k:'web', l:'Website' }, { k:'ind', l:'Industry', ag:'Reading the site…' }, { k:'size', l:'Team size', ag:'Counting…', r:1 },
+    { k:'round', l:'Last round', ag:'Searching…' }, { k:'who', l:'Who to email', ag:'Reading LinkedIn…' }, { k:'fit', l:'Fit' }];
+  const MORE = [{ k:'hire', l:'Hiring', ag:'Reading careers…' }, { k:'stack', l:'Tech stack', ag:'Reading job posts…' }, { k:'city', l:'HQ city', ag:'Searching…' }];
+  // each column's width, set so a value arriving never moves the others, and the narrowest a person can make it
+  const WID = { co:160, web:136, ind:152, size:112, round:216, who:184, fit:96, hire:176, stack:176, city:128 }, MIN = { co:136, fit:72 };
+  const TONE = { 'Dev tools':'b', 'AI infra':'l', 'Logistics':'t', 'Fintech':'m', 'Climate':'p' };
+  // what the agent finds for each company, and the sentence it found it in
+  const ROWS = [
+    { id:'kitebase', n:'Kitebase', web:'kitebase.io', lg:'b', fit:'Strong', what:'a toolkit for internal developer platforms', v:{ ind:'Dev tools', size:'14', round:'Seed · $4M · Aug 2026', who:['Sam Lee', 'CEO', 'SL', 'b', 'SL-g09'], hire:'3 open roles', stack:'TypeScript, Go', city:'Berlin' } },
+    { id:'plumline', n:'Plumline', web:'plumline.ai', lg:'l', fit:'Strong', what:'GPU scheduling for AI teams', v:{ ind:'AI infra', size:'22', round:'Seed · $6.5M · Jun 2026', who:['Ana Ruiz', 'CTO', 'AR', 'l', 'AR-g06'], hire:'5 open roles', stack:'Rust, Python', city:'London' } },
+    { id:'fernway', n:'Fernway', web:'fernway.co', lg:'t', fit:'Weak', what:'freight routing for regional carriers', v:{ ind:'Logistics', size:'38', round:'Series A · $12M · Mar 2026', who:['Dev Kapoor', 'COO', 'DK', 't', 'DK-g05'], hire:'None open', stack:'Java, Kotlin', city:'Rotterdam' } },
+    { id:'halden', n:'Halden', web:'halden.dev', lg:'r', fit:'Maybe', what:'a hosted test runner for monorepos', v:{ ind:'Dev tools', size:'9', round:'Pre-seed · $1.8M · Oct 2026', who:['Jon Ortiz', 'CEO', 'JO', 'r', 'JO-g01'], hire:'1 open role', stack:'Go, React', city:'Austin' } },
+    { id:'orbitly', n:'Orbitly', web:'orbitly.app', lg:'m', fit:'Maybe', what:'spend management for small agencies', v:{ ind:'Fintech', size:'17', round:'Seed · $3M · Jan 2026', who:['Lena Park', 'Founder', 'LP', 'm', 'LP-g08'], hire:'2 open roles', stack:'Ruby, React', city:'Toronto' } },
+    { id:'nordvale', n:'Nordvale', web:'nordvale.com', lg:'p', fit:'Maybe', what:'carbon accounting for manufacturers', v:{ ind:'Climate', size:'11', round:null, who:['Maya Kim', 'CEO', 'MK', 'p', 'MK-g03'], hire:'4 open roles', stack:'Python, Vue', city:'Oslo' } }
+  ];
+  const MONTHS = { Jan:'January', Feb:'February', Mar:'March', Apr:'April', May:'May', Jun:'June', Jul:'July', Aug:'August', Sep:'September', Oct:'October', Nov:'November', Dec:'December' };
+  const month = s => s.replace(/^[A-Z][a-z]{2}/, m => MONTHS[m] || m);
+  const DAYS = ['Dec 12', 'Dec 9', 'Nov 28', 'Dec 2', 'Nov 30', 'Dec 11', 'Dec 6'];
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  // the sentence and the two pages behind a value
+  function source(row, k, v){
+    const ri = ROWS.indexOf(row), d = i => DAYS[(ri + i + k.length) % DAYS.length], site = row.web;
+    const S = {
+      ind:[`“${row.n} builds ${row.what}.”`, [site, 'crunchbase.com']],
+      size:[`“${v} people work at ${row.n}.”`, ['linkedin.com', site + '/about']],
+      round:[`“${row.n} raised ${v.split(' · ')[1]} in its ${v.split(' · ')[0].replace(/^(Seed|Pre-seed)$/, w => w.toLowerCase())} round in ${month(v.split(' · ')[2])}.”`, [site + '/blog', 'crunchbase.com']],
+      who:[`“${v[0]}, ${v[1] === 'Founder' ? 'the founder' : 'co-founder and ' + v[1]}, leads the company’s sales.”`, [site + '/team', 'linkedin.com']],
+      hire:[v === 'None open' ? '“There are no open roles right now.”' : `“We’re hiring: ${v}.”`, [site + '/careers', 'linkedin.com']],
+      stack:[`“You’ll work with ${v.replace(', ', ' and ')}.”`, [site + '/careers', 'github.com']],
+      city:[`“Our team is based in ${v}.”`, [site + '/about', 'linkedin.com']]
+    }[k];
+    return { quote:S[0], src:S[1].map((h, i) => ({ h, d:d(i) })) };
+  }
+  let CS = COLS.slice(), stopped = false, t0 = 0, d0 = 0, mode = '', tick = 0;
+  const S = new Map(), key = (row, k) => row.id + '|' + k;
+  const tone = s => TONE[s] || 'blmprykt'[[...s].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 8];
+  // a value as its column shows it: a tag, a number, a person, or words
+  function shown(k, v){
+    if (k === 'ind') return `<span class="tag ${tone(v)}">${esc(v)}</span>`;
+    if (k === 'who'){ const [n, role, ini, cl, pic] = v; return `<span class="ent-p">${AV(ini, `var(--av-${cl})`, pic)}<span>${esc(n)}<span class="muted">, ${esc(role)}</span></span></span>`; }
+    return `<span class="num">${esc(v)}</span>`;
+  }
+  const words = (k, v) => k === 'who' ? `${v[0]}, ${v[1]}` : v;
+  const FIT = { Strong:'ok', Maybe:'warn', Weak:'' };
+  // each row is made once; an agent cell is a button that is only live once it holds a value
+  function cellHtml(col){
+    if (col.k === 'co' || col.k === 'web' || col.k === 'fit') return '';
+    return `<td class="ag${col.r ? ' r' : ''}" data-k="${col.k}"><div class="ent-c"><button class="ent-v" data-s="wait" aria-disabled="true" tabindex="-1"><span class="ent-x">Waiting</span></button></div></td>`;
+  }
+  function th(col){ return `<th data-k="${col.k}" data-l="${col.l}" style="width:${WID[col.k]}px"${col.k === 'co' ? ' class="co"' : col.r ? ' class="r"' : ''}><span class="ent-th">${col.ag ? I('spark', 'xs') : ''}${col.l}</span></th>`; }
+  hr.innerHTML = CS.map(th).join('');
+  ROWS.forEach((row, ri) => {
+    const tr = html(`<tr data-r="${row.id}">${CS.map(col => col.k === 'co' ? `<td class="co"><span class="ent-co"><span class="ent-lg" style="background:var(--av-${row.lg});color:var(--av-${row.lg}-ink)">${row.n[0]}</span>${row.n}</span></td>`
+      : col.k === 'web' ? `<td class="ent-web">${row.web}</td>` : col.k === 'fit' ? `<td data-k="fit"><span class="ent-fit muted">–</span></td>` : cellHtml(col)).join('')}</tr>`);
+    tb.appendChild(tr); row.tr = tr;
+    CS.forEach((col, ci) => { if (col.ag) S.set(key(row, col.k), { row, col, ri, ci, s:'wait', v:null, gen:0, tries:0, ed:false, td:$(`td[data-k="${col.k}"]`, tr) }); });
+  });
+  const cells = () => [...S.values()], agentCols = () => CS.filter(x => x.ag);
+  // (on a phone the count of agent columns goes, so the title, the count of companies and Add column share the head's line)
+  const meta = () => { sum.innerHTML = `<span>${ROWS.length} companies</span><span class="ent-sum2"> · ${agentCols().length} agent columns</span>`; };
+  meta();
+  // a cell's state as you see it: Waiting, working (the spinner and its words), its value, or Not found with Retry
+  function paint(x){
+    const b = $('.ent-v', x.td), xs = $('.ent-x', b), was = b.dataset.s;
+    b.dataset.s = x.s;
+    const live = x.s === 'done';
+    if (live) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
+    b.tabIndex = live ? 0 : -1;
+    if (live){ b.dataset.pop = '.ent-pop'; b.setAttribute('aria-haspopup', 'dialog'); if (!b.hasAttribute('aria-expanded')) b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', `${x.col.l} for ${x.row.n}: ${words(x.col.k, x.v)}. Show the source`); }
+    else { delete b.dataset.pop; b.removeAttribute('aria-haspopup'); b.removeAttribute('aria-expanded'); b.removeAttribute('aria-label'); }
+    const h = x.s === 'wait' ? 'Waiting' : x.s === 'work' ? `<span class="spin" aria-hidden="true"></span><span class="shim">${x.col.ag}</span>` : x.s === 'nf' ? 'Not found' : shown(x.col.k, x.v);
+    if (was === x.s && x.s !== 'done') { if (xs.innerHTML !== h) xs.innerHTML = h; }
+    else swap(xs, h, true);
+    let rt = $('.ent-rt', x.td);
+    if (x.s === 'nf' && !rt){ rt = html(`<button class="pill ghost sm ent-rt mx-press" aria-label="Retry ${x.col.l} for ${x.row.n}">Retry</button>`); $('.ent-c', x.td).appendChild(rt); mxIn(rt, { base:170 }); }
+    else if (x.s !== 'nf' && rt){ if (rt.contains(document.activeElement)) b.focus({ preventScroll:true }); rt.remove(); }
+  }
+  // the agent: three cells at a time, in a wave from the top left; each takes a second or two. Stop puts the cells it was on back
+  // to Waiting; a person's Retry or Re-run goes to the front of the queue
+  const CONC = 3;
+  const queue = () => cells().filter(x => x.s === 'wait').sort((a, b) => (b.pri || 0) - (a.pri || 0) || (a.ri + a.ci) - (b.ri + b.ci) || a.ri - b.ri);
+  function pump(){
+    if (stopped) return;
+    let busy = cells().filter(x => x.s === 'work').length;
+    for (const x of queue()){ if (busy >= CONC) break; start(x); busy++; }
+    foot();
+  }
+  function start(x){
+    x.s = 'work'; x.pri = 0; const g = ++x.gen; paint(x);
+    const ms = 900 + ((x.ri * 7 + x.ci * 13 + x.tries * 5) % 10) * 100;
+    c.later(ms, () => { if (x.gen !== g || x.s !== 'work') return; x.tries++;
+      // what the demo's agent finds: Orbitly's contact only on a second look, and no round for Nordvale
+      const v = x.row.v[x.col.k], miss = v == null || (x.row.id === 'orbitly' && x.col.k === 'who' && x.tries === 1);
+      x.s = miss ? 'nf' : 'done'; x.v = miss ? null : v; x.ed = false; paint(x); fit(x.row); pump(); });
+  }
+  // Fit, once the row's first four agent cells are in; it stays
+  function fit(row){
+    if (row.fitOn || !COLS.filter(q => q.ag).every(q => /^(done|nf)$/.test(S.get(key(row, q.k)).s))) return;
+    row.fitOn = true; const el = $('.ent-fit', row.tr), tn = FIT[row.fit];
+    swap(el, `<span class="tag${tn ? ' ' + tn : ''}">${row.fit}</span>`, true); el.classList.remove('muted');
+  }
+  // the foot: running, stopped or done, with true counts and a time from the pace so far
+  function foot(){
+    const a = cells(), n = a.length, filled = a.filter(x => x.s === 'done').length, nf = a.filter(x => x.s === 'nf').length, d = filled + nf, open = n - d;
+    const m = !open ? 'done' : stopped ? 'stop' : 'run';
+    bar.style.width = (n ? d / n * 100 : 0) + '%';
+    if (m !== mode){
+      const first = !mode; mode = m; F.dataset.m = m;
+      const ic = m === 'run' ? '<span class="spin" aria-hidden="true"></span>' : m === 'done' ? I('check', 'xs') : '';
+      if (first) fi.innerHTML = ic; else iconSwap(fi, () => { fi.innerHTML = ic; });
+      fw.innerHTML = m === 'run' ? '<span class="shim"></span>' : '<span></span>';
+      if (!first) mxIn(fw);
+      if (m !== 'done') swap(sl, m === 'run' ? 'Stop' : 'Resume');
+      if (m === 'run'){ t0 = performance.now(); d0 = d; }
+    }
+    const txt = m === 'run' ? `Enriching ${d} of ${n} cells` : m === 'stop' ? `Stopped · ${d} of ${n} cells` : `${filled} cells filled${nf ? ` · ${nf} not found` : ''}`;
+    fw.firstChild.textContent = txt;
+    if (sr.dataset.m !== m){ sr.dataset.m = m; sr.textContent = m === 'run' ? '' : txt; }
+    if (m === 'run'){ const k = d - d0, ms = performance.now() - t0;
+      if (k < 3) eta.textContent = 'Estimating time';
+      else { const left = open * ms / k / 1000, s5 = Math.max(5, Math.ceil(left / 5) * 5); eta.textContent = s5 >= 90 ? `About ${Math.round(s5 / 60)} min left` : `About ${s5} sec left`; } }
+  }
+  stopB.onclick = () => {
+    if (mode === 'run'){ stopped = true; cells().forEach(x => { if (x.s === 'work'){ x.gen++; x.s = 'wait'; paint(x); } }); foot(); }
+    else if (mode === 'stop'){ stopped = false; pump(); }
+  };
+  // Retry and Re-run go back in the queue at the front; either one starts a stopped run again
+  function again(x){ x.s = 'wait'; x.pri = 1; x.gen++; paint(x); stopped = false; pump(); }
+  c.on(t, 'click', e => {
+    const rt = e.target.closest('.ent-rt'); if (rt){ again(cellOf(rt)); return; }
+    const b = e.target.closest('.ent-v'); if (!b || b.dataset.s !== 'done') return;
+    // another cell's source is open: it closes, and this one's opens from this cell
+    if (openPop && openPop.pop === pop && openPop.btn !== b) closePops();
+    if (!(openPop && openPop.pop === pop)){ fill(cellOf(b)); pop._at = b.getBoundingClientRect().left; if (e.isTrusted && !e.detail) setTimeout(() => { const f = $('.ent-pe', pop); if (pop.classList.contains('open') && f) f.focus({ preventScroll:true }); }); }
+  });
+  const cellOf = el => S.get(key(ROWS.find(x => x.id === el.closest('tr').dataset.r), el.closest('td').dataset.k));
+  // the source: what it is, the value, the sentence it came from, the two pages, and Edit and Re-run cell
+  function fill(x, editing){
+    const s = x.ed ? null : source(x.row, x.col.k, x.v);
+    pop.setAttribute('aria-label', `${x.col.l} for ${x.row.n}`);
+    pop.innerHTML = `<div class="ent-pb"><div><span class="ent-pl">${x.col.l} · ${x.row.n}</span>${editing ? `<input class="ent-in" value="${esc(words(x.col.k, x.v))}" aria-label="${x.col.l}" spellcheck="false">` : `<span class="ent-pv">${esc(words(x.col.k, x.v))}</span>`}</div>`
+      + (s ? `<p class="ent-q">${s.quote}</p><div class="ent-ss">${s.src.map(q => `<div class="ent-s"><i aria-hidden="true">${q.h[0].toUpperCase()}</i><span>${q.h}</span><span class="d">${q.d}</span></div>`).join('')}</div>` : '<p class="ent-pn">You edited this value. Re-run the cell to have the agent look again.</p>')
+      + `</div><div class="ent-pf">${editing ? '<span class="sp"></span><button class="pill line sm ent-pc mx-press">Cancel</button><button class="pill primary sm ent-ps">Save</button>'
+      : `<button class="pill line sm ent-pe mx-press">${I('edit', 'xs')}Edit</button><button class="pill line sm ent-pr mx-press">${I('refresh', 'xs')}Re-run cell</button>`}</div>`;
+    pop._x = x;
+    if (editing){ const f = $('.ent-in', pop); f.focus({ preventScroll:true }); f.select();
+      const save = () => { const t = f.value.trim(); if (!t) return; x.v = x.col.k === 'who' ? [t.split(',')[0].trim(), (t.split(',')[1] || '').trim() || x.v[1], t.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(), x.v[3], null] : t; x.ed = true; paint(x); closePops(); };
+      f.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); save(); } };
+      $('.ent-ps', pop).onclick = save; $('.ent-pc', pop).onclick = () => { fill(x); $('.ent-pe', pop).focus({ preventScroll:true }); }; return; }
+    $('.ent-pe', pop).onclick = () => fill(x, true);
+    $('.ent-pr', pop).onclick = () => { closePops(); again(x); };
+  }
+  // a cell that moves under its open source closes it
+  c.on(sc, 'scroll', () => { sc.classList.toggle('sx', sc.scrollLeft > 0);
+    if (openPop && openPop.pop === pop && Math.abs(openPop.btn.getBoundingClientRect().left - (pop._at ?? 0)) > 1) closePops(); }, { passive:true });
+  // Add column: the suggestions not yet in the table; a pick adds the column at the right end, growing in, and the agent fills it
+  function menuRows(){
+    const left = MORE.filter(m => !CS.some(q => q.k === m.k));
+    menu.innerHTML = '<div class="ph">Suggested columns</div>' + left.map(m => `<button class="mi mx-press" role="menuitem" data-k="${m.k}" data-close>${I('spark', 'xs')}${m.l}</button>`).join('');
+    $$('.mi', menu).forEach(b => b.onclick = () => { closePops(); addCol(MORE.find(m => m.k === b.dataset.k)); });
+  }
+  menuRows();
+  let colsOff = null;
+  function initCols(){
+    if (colsOff){ colsOff(); c.offs.splice(c.offs.indexOf(colsOff), 1); }
+    const cg = $('colgroup', t); if (cg) cg.remove();
+    $$('.col-rz', t).forEach(x => x.remove()); $$('[data-ci]', t).forEach(x => delete x.dataset.ci); t.classList.remove('cols-rz'); t.style.width = '';
+    const hs = [...hr.cells]; hs.forEach((h, i) => { if (i) h.tabIndex = 0; else h.removeAttribute('tabindex'); });
+    colsOff = cols(t, { move:hs.map((_, i) => i).filter(i => i), min:Object.fromEntries(hs.map((h, i) => [i, MIN[h.dataset.k] || 88])), name:h => h.dataset.l });
+    c.offs.push(colsOff);
+  }
+  function addCol(m){
+    if (!m || CS.some(q => q.k === m.k)) return;
+    const ci = CS.length; CS.push(m);
+    const h = html(`<table><tr>${th(m)}</tr></table>`).querySelector('th'); hr.appendChild(h);
+    const news = [h];
+    ROWS.forEach((row, ri) => { const td = html(`<table><tr>${cellHtml(m)}</tr></table>`).querySelector('td'); row.tr.appendChild(td); news.push(td);
+      S.set(key(row, m.k), { row, col:m, ri, ci, s:'wait', v:null, gen:0, tries:0, ed:false, td }); });
+    // (the menu is written again once it has closed, so its rows never change under the pointer)
+    initCols(); meta(); add.disabled = MORE.every(x => CS.some(q => q.k === x.k)); setTimeout(menuRows, 320);
+    // the column opens from nothing to its width, and the table slides to show it
+    // the column opens from nothing to its width (its heading sets it), its padding with it, and its words fade in
+    if (!REDUCE){ const E = mxT(R, '--ease-spring', 'ease'), T = mxT(R, '--t-in', 360) * 1.4;
+      news.forEach((el, i) => { const cs = getComputedStyle(el), k = [{ paddingLeft:'0px', paddingRight:'0px' }, { paddingLeft:cs.paddingLeft, paddingRight:cs.paddingRight }];
+        if (!i){ k[0].width = '0px'; k[1].width = cs.width; }
+        el.animate(k, { duration:T, easing:E }); if (el.firstElementChild) el.firstElementChild.animate([{ opacity:0 }, { opacity:1 }], { duration:T, easing:E }); }); }
+    // the table slides along with the column as it opens, so it ends with the new column whole, at the card's edge
+    const until = performance.now() + (REDUCE ? 0 : mxT(R, '--t-in', 360) * 1.4 + 120);
+    const follow = () => { if (c.dead) return; const m = sc.scrollWidth - sc.clientWidth, d = m - sc.scrollLeft;
+      sc.scrollLeft = REDUCE || Math.abs(d) < 4 ? m : sc.scrollLeft + d * .22;
+      const now = performance.now(); if (now < until || (now < until + 800 && Math.abs(sc.scrollWidth - sc.clientWidth - sc.scrollLeft) > 1)) requestAnimationFrame(follow); };
+    requestAnimationFrame(follow);
+    stopped = false; pump();
+  }
+  initCols();
+  c.offs.push(grow(R));
+  foot();
+  // the agent starts a moment after the table is on screen, and works on whatever the visitor does
+  c.later(700, pump);
+  // the preview, as a person would: retry the cell it couldn't find, open a value's source, add a column
+  const cellBtn = (id, k) => $('.ent-v', S.get(key(ROWS.find(x => x.id === id), k)).td);
+  c.story(async s => {
+    // on a narrow card what the story taps can sit past the scroller's edge or under the pinned Company column: it slides
+    // into view first (its start just right of Company when it is too wide to show whole), so the pointer never lands on a
+    // hidden cell or reaches outside the card
+    const into = async el => {
+      const a = sc.getBoundingClientRect(), b = el.getBoundingClientRect(), pin = $('th.co', r).getBoundingClientRect().width;
+      const lo = a.left + pin + 16, hi = a.right - 16;
+      const d = b.width > hi - lo || b.left < lo ? b.left - lo : b.right > hi ? b.right - hi : 0;
+      if (Math.abs(d) < 1) return; sc.scrollTo({ left:sc.scrollLeft + d, behavior:REDUCE ? 'auto' : 'smooth' }); await s.beat(1);
+    };
+    const orb = S.get(key(ROWS[4], 'who'));
+    await s.until(() => orb.s === 'nf'); await into($('.ent-rt', orb.td)); await s.beat(2);
+    await s.tap($('.ent-rt', orb.td));
+    await s.until(() => mode === 'done'); await s.beat(2);
+    // (the pointer goes to the value's words, which a narrow card shows from their start)
+    const b = cellBtn('plumline', 'round'), w = $('.ent-x', b); await into(w); await s.tap(w); await s.beat(5);
+    await s.tap(w); await s.beat(1.5);
+    await s.tap(add); await s.beat(2);
+    await s.tap($('.mi[data-k="hire"]', menu));
+    await s.until(() => mode === 'done'); await s.beat(2);
+  });
 });
 /* ---------- Date picker ---------- */
 DM.def('date-picker', (r, c) => {
