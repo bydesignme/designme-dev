@@ -220,6 +220,14 @@ export function EnrichmentTable({
   const keys = ['_name', ...cols.map(c => c.key)];
   const table = useColumns<string>(keys, { move: cols.map(c => c.key), min: { _name: 136 }, name: k => k === '_name' ? nameLabel : cols.find(c => c.key === k)?.label ?? k });
   const [scrolled, setScrolled] = useState(false);
+  // there is no scrollbar: the right edge fades while more columns sit past it
+  const [more, setMore] = useState(false);
+  const edge = () => { const el = sc.current; if (el) setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 1); };
+  useEffect(() => {
+    const el = sc.current; if (!el) return; edge();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(edge); ro.observe(el); if (el.firstElementChild) ro.observe(el.firstElementChild); return () => ro.disconnect();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // a column added later opens from nothing to its width, and the table slides to show it
   const known = useRef(new Set(keys)), followRaf = useRef(0);
   useLayoutEffect(() => {
@@ -330,8 +338,8 @@ export function EnrichmentTable({
           <div className="dm-ent-ti"><b>{title}</b><span className="dm-muted dm-num dm-ent-sum"><span>{rows.length} {rows.length === 1 ? noun[0] : noun[1]}</span><span className="dm-ent-sum2"> · {cols.filter(c => c.agent).length} agent columns</span></span></div>
           {suggestions && <button type="button" className="dm-pill dm-line dm-sm dm-ent-add dm-mx-press" {...menu.trigger} disabled={!left.length}><Icon name="plus" size="xs" />Add column</button>}
         </div>
-        <div ref={sc} className={cx('dm-ent-sc', scrolled && 'dm-sx')} onScroll={e => {
-          const el = e.currentTarget; setScrolled(el.scrollLeft > 0);
+        <div ref={sc} className={cx('dm-ent-sc', scrolled && 'dm-sx', more && 'dm-mr')} onScroll={e => {
+          const el = e.currentTarget; setScrolled(el.scrollLeft > 0); edge();
           const b = openBtn(); if (b && Math.abs(b.getBoundingClientRect().left - openX.current) > 1) close(); }}>
           <table {...table.table} className="dm-ent-t">
             {table.colgroup}

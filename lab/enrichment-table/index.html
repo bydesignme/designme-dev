@@ -816,6 +816,11 @@ th:last-child>.col-rz{display:none}
 .ent-add{flex:none}
 /* the table scrolls sideways in the card once its columns are wider than it; Company stays where it is */
 .ent-sc{overflow-x:auto;overscroll-behavior-x:contain}
+/* no scrollbar (it drew a grey bar over the last row): the table still scrolls by trackpad, wheel and keyboard, and its right
+   edge fades while more columns sit past it, as the pinned Company's shade shows there is more to the left */
+.ent-sc{scrollbar-width:none}
+.ent-sc::-webkit-scrollbar{display:none}
+.ent-sc.mr{-webkit-mask-image:linear-gradient(to left,transparent,#000 32px);mask-image:linear-gradient(to left,transparent,#000 32px)}
 .ent-t{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
 .ent-t th{position:relative;padding:var(--dm-s-2) var(--dm-s-3);text-align:left;font-size:12px;font-weight:500;line-height:18px;color:var(--dm-muted);white-space:nowrap}
 .ent-t td{padding:var(--dm-s-3);line-height:20px;white-space:nowrap;border-top:1px solid var(--dm-ent-hl)}
@@ -2092,7 +2097,10 @@ DM.def('enrichment-table', (r, c) => {
     $('.ent-pr', pop).onclick = () => { closePops(); again(x); };
   }
   // a cell that moves under its open source closes it
-  c.on(sc, 'scroll', () => { sc.classList.toggle('sx', sc.scrollLeft > 0);
+  const edge = () => sc.classList.toggle('mr', sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 1);
+  if (window.ResizeObserver){ const ro = new ResizeObserver(edge); ro.observe(sc); ro.observe(t); }
+  edge();
+  c.on(sc, 'scroll', () => { sc.classList.toggle('sx', sc.scrollLeft > 0); edge();
     if (openPop && openPop.pop === pop && Math.abs(openPop.btn.getBoundingClientRect().left - (pop._at ?? 0)) > 1) closePops(); }, { passive:true });
   // Add column: the suggestions not yet in the table; a pick adds the column at the right end, growing in, and the agent fills it
   function menuRows(){

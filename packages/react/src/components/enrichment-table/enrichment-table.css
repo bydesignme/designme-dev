@@ -28,6 +28,11 @@
 .dm-ent-add{flex:none}
 /* the table scrolls sideways in the card once its columns are wider than it; Company stays where it is */
 .dm-ent-sc{overflow-x:auto;overscroll-behavior-x:contain}
+/* no scrollbar (it drew a grey bar over the last row): the table still scrolls by trackpad, wheel and keyboard, and its right
+   edge fades while more columns sit past it, as the pinned Company's shade shows there is more to the left */
+.dm-ent-sc{scrollbar-width:none}
+.dm-ent-sc::-webkit-scrollbar{display:none}
+.dm-ent-sc.dm-mr{-webkit-mask-image:linear-gradient(to left,transparent,#000 32px);mask-image:linear-gradient(to left,transparent,#000 32px)}
 .dm-ent-t{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:13px}
 .dm-ent-t th{position:relative;padding:var(--dm-s-2) var(--dm-s-3);text-align:left;font-size:12px;font-weight:500;line-height:18px;color:var(--dm-muted);white-space:nowrap}
 .dm-ent-t td{padding:var(--dm-s-3);line-height:20px;white-space:nowrap;border-top:1px solid var(--dm-ent-hl)}
