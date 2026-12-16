@@ -249,7 +249,9 @@ function sample(id){
       return l < Infinity && l - b.left >= 6 && b.right - r >= 6; };
     card.querySelectorAll('*').forEach(e => { if (!vis(e) || inStrip(e) || fl(e) || e.closest('.pop,.hand,.tip')) return; const cs = getComputedStyle(e);
       if (cs.position !== 'static') for (const ps of ['::before', '::after']){ const q = getComputedStyle(e, ps); if (q.content === 'none' || q.display === 'none' || q.position !== 'absolute' || +q.opacity < .1 || !fill(q, true)) continue;
-        const eb = e.getBoundingClientRect(), w = parseFloat(q.width), h = parseFloat(q.height), l = eb.left + parseFloat(cs.borderLeftWidth) + parseFloat(q.left) + parseFloat(q.marginLeft), t = eb.top + parseFloat(cs.borderTopWidth) + parseFloat(q.top) + parseFloat(q.marginTop);
+        // (a fill placed by a translate, like the one hover that glides from row to row (hoverGlide()), is measured where it is drawn)
+        const tm = /^matrix\(([^)]+)\)$/.exec(q.transform), tx = tm ? +tm[1].split(',')[4] || 0 : 0, ty = tm ? +tm[1].split(',')[5] || 0 : 0;
+        const eb = e.getBoundingClientRect(), w = parseFloat(q.width), h = parseFloat(q.height), l = eb.left + parseFloat(cs.borderLeftWidth) + parseFloat(q.left) + parseFloat(q.marginLeft) + tx, t = eb.top + parseFloat(cs.borderTopWidth) + parseFloat(q.top) + parseFloat(q.marginTop) + ty;
         if (w > 2 && h > 2 && w < C.width - 4 && [l, t].every(Number.isFinite) && !rowFill(e, { left:l, right:l + w, top:t, bottom:t + h, width:w, height:h }, q, true)) boxes.push(clip(e, { left:l, right:l + w, top:t, bottom:t + h })); }
       const b = e.getBoundingClientRect(); if (b.height <= 2 || b.width <= 2 || b.width > C.width - 4) return;
       if (!fill(cs)){ const g = ring(e); if (g && !A.some(x => x.e === e)) boxes.push(Object.assign(clip(e, { left:b.left - g, right:b.right + g, top:b.top - g, bottom:b.bottom + g }), { alt:clip(e, b) })); return; }
