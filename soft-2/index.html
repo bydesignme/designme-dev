@@ -9616,6 +9616,78 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
 .fmx-done{display:flex;flex-direction:column;align-items:center;gap:6px;padding:var(--s-6) 0;text-align:center;font-size:13px}
 .fmx-done>svg.i{width:28px;height:28px;color:var(--ok-mark)}
 .fmx-done>b{font-weight:500;font-size:14px}
+/* ---------- Paste to fill ---------- */
+/* a form that fills itself from a paste (Dec): an email signature or a message pasted anywhere on the card goes into a quiet
+   Pasted panel over the fields, and each field takes its part, one after another, while the words it used light up in the
+   panel; a line it used nothing from stays muted. The head says how many fields it filled, with Undo. Its content is 16px from
+   each edge: the head (the neutral mark, the title and, once it has filled, the count under it; the hint or Undo ending on the
+   right edge), the panel, whose words sit on the 16px column with its grey reaching 8px out round them, the fields two to a
+   row with their labels over them, and the foot under a hairline with Save contact on the right edge (Studio: its foot strip).
+   The card grows and shrinks with what it holds (grow()) */
+/* (border-box on the card itself too: its height, set by grow(), includes its padding wherever an install puts it) */
+.ptf{display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:440px;margin:0 auto;padding:var(--s-4);outline:0;container:ptf/inline-size;
+  --ptf-hl:color-mix(in srgb,var(--accent) 14%,transparent);
+  --ptf-tint:color-mix(in srgb,var(--accent) 5%,var(--surface));
+  --ptf-edge:color-mix(in srgb,var(--accent-mark,var(--accent)) 30%,transparent)}
+/* the head: the mark, the title with the count easing in under it, the hint or Undo */
+.ptf-h{display:flex;align-items:center;gap:var(--s-3);min-height:28px}
+.ptf-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:calc(8px * var(--rk-m,var(--rk)));color:var(--fg2);background:var(--chip)}
+.ptf-ht{flex:1;min-width:0;display:flex;flex-direction:column}
+/* the title and, at rest, the hint share one baseline, the hint's words and key caps ending on the right edge */
+.ptf-tl{display:flex;align-items:baseline;gap:var(--s-3);min-width:0}
+.ptf-tl b{flex:1;min-width:0;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the count opens its own line, eased, so the title glides up to make room rather than jumping */
+.ptf-sw{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--t) var(--ease)}
+.ptf-sw.on{grid-template-rows:1fr}
+.ptf-sw>span{min-height:0;overflow:hidden}
+.ptf-sub{display:block;font-size:12.5px;line-height:18px;white-space:nowrap;text-overflow:ellipsis}
+.ptf-hint{display:inline-flex;align-items:center;gap:6px;flex:none;height:20px;font-size:12.5px;line-height:18px;white-space:nowrap}
+.ptf-hint[hidden],.ptf-undo[hidden]{display:none}
+.ptf-hint .kbd{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 var(--s-1)}
+.ptf-hint>span:first-child+.kbd{margin-left:2px}
+.ptf-hint .kbd+.kbd{margin-left:-2px}
+.ptf-undo{flex:none}
+@container ptf (max-width:340px){.ptf-hint>span:first-child{display:none}.ptf-sub{white-space:normal;text-wrap:pretty}}
+/* the paste: plain words on the content's column, on a quiet grey that reaches 8px out round them (its corners the card's
+   less that gap). Each part the form used takes a light accent tint as its field fills; a line it used nothing from is muted */
+.ptf-pz{margin:var(--s-4) calc(-1 * var(--s-2)) 0;padding:var(--s-3) var(--s-2);border-radius:max(0px,calc(var(--r-card) - var(--s-2)));background:var(--wash)}
+@supports (corner-shape:squircle){.ptf-pz{corner-shape:squircle}}
+.ptf-pz[hidden]{display:none}
+.ptf-pl{display:block;margin-bottom:var(--s-1);font-size:12px;line-height:18px;color:var(--muted)}
+.ptf-pt{margin:0;max-height:154px;overflow:auto;font-size:13px;line-height:22px;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere}
+.ptf-pt .u{margin:0 -2px;padding:1px 2px;border-radius:var(--r-xs);-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color var(--t-fast) var(--ease)}
+.ptf-pt .u.on{background:var(--ptf-hl)}
+.ptf-pt .ln{display:block;min-height:22px}
+.ptf-pt .x{color:var(--muted)}
+/* the fields, two to a row (the last across both when they are odd), each label over its field on one column */
+.ptf-fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);margin-top:var(--s-4)}
+@container ptf (max-width:300px){.ptf-fs{grid-template-columns:minmax(0,1fr)}}
+.ptf-f{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12.5px;font-weight:500;line-height:18px}
+.ptf-f.w2{grid-column:1/-1}
+.ptf-f input{width:100%;min-width:0;height:var(--field-h);border:0;outline:0;border-radius:var(--r-field);background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line) 50%,transparent);padding:0 var(--s-3);font:inherit;font-size:13.5px;font-weight:400;line-height:20px;color:var(--fg);transition:box-shadow var(--t-fast),background-color var(--t) var(--ease)}
+@supports (corner-shape:squircle){.ptf-f input{corner-shape:squircle;border-radius:var(--r-field-sq)}}
+.ptf-f input::placeholder{color:var(--muted)}
+/* a field the paste filled keeps a faint accent tint until someone edits it; focused, its edge is the stronger grey as any
+   field's is */
+.ptf-f.ai input{background:var(--ptf-tint);box-shadow:inset 0 0 0 1px var(--ptf-edge)}
+.ptf-f input:focus{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line-strong) 50%,transparent)}
+/* the foot sits under a hairline across the card, Save contact 16px under it and 16px from the card's bottom edge */
+.ptf-ft{display:flex;align-items:center;justify-content:flex-end;gap:var(--s-2);margin:var(--s-4) calc(-1 * var(--s-4)) 0;padding:var(--s-4) var(--s-4) 0;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.ptf-go{overflow:hidden}
+.ptf-go .i{color:inherit}
+.ptf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* nothing in it grows or shrinks when pressed but Studio's ink primary */
+.ptf .pill:active{transform:none}
+/* Blueprint: the parts the paste used take its picked tint (the lime in light, its mark in dark) */
+:root[data-style="bp"] .ptf{--ptf-hl:var(--bp-pick);--ptf-tint:color-mix(in srgb,var(--accent-mark,var(--accent)) 6%,var(--surface))}
+/* Studio: the mark's tile has a hairline, as its other tiles do, and the foot is the card's off-white strip, Save contact 16px
+   from its hairline, the card's bottom edge and its side */
+:root[data-style="studio"] .ptf-hi{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px}
+:root[data-style="studio"] .ptf-ft{margin:var(--s-4) calc(-1 * var(--s-4)) calc(-1 * var(--s-4));padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
+:root[data-style="studio"] .ptf-pz{border-radius:calc(var(--r-card) - var(--s-2))}
+/* (in Studio dark the accent is white, so a filled field's tint takes a step more to show on the dark surface) */
+@media (prefers-color-scheme:dark){:root[data-style="studio"]:not([data-theme="light"]) .ptf{--ptf-tint:color-mix(in srgb,var(--accent) 8%,var(--surface))}}
+:root[data-style="studio"][data-theme="dark"] .ptf{--ptf-tint:color-mix(in srgb,var(--accent) 8%,var(--surface))}
 /* ---------- Payment form ---------- */
 .pyx{padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-3);max-width:360px;margin:0 auto;width:100%}
 .pyx-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -13948,6 +14020,24 @@ button.pvb-row:focus-visible{outline-offset:-2px}
   <div class="fmx-ft"><span class="fmx-ms muted"></span><button class="pill primary sm fmx-go" type="submit">Create brief</button></div>
 </form></template>
   <div class="card-f"><span>Fill a field, or let the agent draft</span><span class="sp"></span><button class="replay" aria-label="Replay Form"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+</article>
+<article class="card" data-c="paste-to-fill" id="c-paste-to-fill">
+  <div class="card-h"><div><h3>Paste to fill</h3><p>A form that fills itself from a pasted signature or message.</p></div></div>
+  <div class="stage"><div class="stage-in"></div></div>
+  <template><form class="ptf panel mx-grow" tabindex="-1" aria-label="New contact" novalidate>
+  <div class="ptf-h"><span class="ptf-hi" aria-hidden="true">{user}</span><div class="ptf-ht"><div class="ptf-tl"><b>New contact</b><span class="ptf-hint muted"><span>Paste to fill</span><span class="kbd ptf-mod">⌘</span><span class="kbd">V</span></span></div><span class="ptf-sw"><span><span class="ptf-sub muted mx-w"></span></span></span></div><button type="button" class="pill ghost sm ptf-undo mx-press" hidden>Undo</button></div>
+  <div class="ptf-pz" hidden><span class="ptf-pl">Pasted</span><p class="ptf-pt"></p></div>
+  <div class="ptf-fs">
+    <label class="ptf-f" data-f="name"><span>Name</span><input name="name" autocomplete="off"></label>
+    <label class="ptf-f" data-f="company"><span>Company</span><input name="company" autocomplete="off"></label>
+    <label class="ptf-f" data-f="role"><span>Role</span><input name="role" autocomplete="off"></label>
+    <label class="ptf-f" data-f="phone"><span>Phone</span><input name="phone" type="tel" autocomplete="off"></label>
+    <label class="ptf-f w2" data-f="email"><span>Email</span><input name="email" type="email" autocomplete="off"></label>
+  </div>
+  <div class="ptf-ft"><button class="pill primary sm ptf-go mx-w" type="submit">Save contact</button></div>
+  <span class="ptf-sr" aria-live="polite"></span>
+</form></template>
+  <div class="card-f"><span>Paste a signature or a message onto the card</span><span class="sp"></span><button class="replay" aria-label="Replay Paste to fill"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 <article class="card" data-c="payment-form" id="c-payment-form">
   <div class="card-h"><div><h3>Payment form</h3><p>Card details with live formatting, brand detection and a clear total.</p></div></div>
@@ -25987,6 +26077,154 @@ DM.def('form', (r, c) => {
       // the fields give way to the confirmation, and the card eases to its height
       const into = $(':scope>.dm-grow', form) || form;
       [...into.children].forEach(k => k.hidden = true); const dn = html(`<div class="fmx-done" role="status">${I('ok')}<b>${n.value} created</b><span class="muted">The agent is gathering references now</span></div>`); into.appendChild(dn); stagger([...dn.children], 70); }); };
+});
+/* ---------- Paste to fill ---------- */
+/* reads a pasted signature or message and says which words are which field: { values, spans }. values has name, company,
+   role, phone, email and url, each only where it found one; spans has each value's place in the text ({ field, start, end }),
+   so the words can light up. The email and the phone are found by pattern (a phone has 7 to 15 digits), a web address by its
+   scheme, www. or a common ending; what is left is cut into parts at line ends and separators (| · • , ; and a spaced dash)
+   and read as a name (two to four capitalised words), a role (words like Head, Founder, Director or Engineer, with "at Company"
+   after it taken as the company), and a company (a part beside the role or the name, or one ending in Inc, Ltd, Labs and the
+   like). Greetings and sign-offs ("Thanks", "Sent from my phone") and labels such as "m:" are left out. It never guesses:
+   what it can't find stays out */
+function ptfParse(text){
+  const values = {}, spans = [], taken = [];
+  const free = (a, b) => !taken.some(([x, y]) => a < y && b > x);
+  const put = (field, a, b) => {
+    if (values[field] != null) return false;
+    const raw = text.slice(a, b); let v = raw.trim().replace(/[,;:]+$/, ''); if (/\.$/.test(v) && !/\b(?:inc|ltd|co|corp|jr|sr)\.$/i.test(v)) v = v.slice(0, -1); if (!v) return false;
+    a += raw.indexOf(v); b = a + v.length; values[field] = v; spans.push({ field, start:a, end:b }); taken.push([a, b]); return true;
+  };
+  let m;
+  m = /[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/i.exec(text); if (m) put('email', m.index, m.index + m[0].length);
+  const PH = /(?:\+[ \t]?)?\(?\d[\d \t(). -]{5,}\d/g;
+  while ((m = PH.exec(text))){ const a = m.index, b = a + m[0].length, d = m[0].replace(/\D/g, '');
+    if (d.length >= 7 && d.length <= 15 && !/^\d{4}-\d\d-\d\d$/.test(m[0]) && free(a, b)){ put('phone', a, b); break; } }
+  const WEB = /\b(?:https?:\/\/|www\.)[^\s<>|·•,;]+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|io|ai|co|dev|app|org|net|so|xyz|tech|design|studio)\b(?:\/[^\s<>|·•,;]*)?/gi;
+  while ((m = WEB.exec(text))){ const a = m.index, b = a + m[0].replace(/[.)]+$/, '').length; if (free(a, b) && text[a - 1] !== '@'){ put('url', a, b); break; } }
+  const ROLE = /\b(head|chief|ceo|cto|cfo|coo|cmo|cpo|founder|co-?founder|director|manager|lead|engineer|designer|developer|vp|president|partner|officer|analyst|consultant|owner|principal|associate|specialist|coordinator|recruiter|editor|writer|architect|scientist|researcher|advisor|adviser|producer|strategist|marketer|counsel|attorney|accountant|intern)\b/i;
+  const ORG = /\b(inc|ltd|llc|llp|gmbh|labs?|co|corp|corporation|company|studio|studios|group|agency|ag|sa|bv|plc|pty)\.?$/i;
+  const SKIP = /^(sent from|get outlook|thanks|thank you|many thanks|cheers|best|all the best|regards|kind regards|warm regards|best regards|sincerely|hi|hello|hey|dear|on .+ wrote)\b/i;
+  const LABEL = /^(?:m|t|p|e|w|tel|mob|mobile|phone|cell|email|e-mail|web|site|office|direct)\s*[:.]\s*/i;
+  const NAME = /^[A-ZÀ-Þ][\p{L}'’.-]*(?:\s+(?:(?:de|da|di|du|van|von|der|den|le|la|del|bin|al)\s+)?[A-ZÀ-Þ][\p{L}'’.-]*){1,3}$/u;
+  // the parts: each line cut at separators and at what was already found, with its place in the text
+  const parts = []; let at = 0;
+  text.split('\n').forEach((line, li) => {
+    const re = /[^|·•,;!?\n]+/g; let p;
+    while ((p = re.exec(line))){
+      // a spaced dash and a sentence's full stop also cut a line, as does anything already found
+      const a0 = at + p.index;
+      (p[0].split(/(\s[-–—]\s|\.\s)/)).reduce((o, s, k) => { if (k % 2 === 0) cut(a0 + o, a0 + o + s.length, li); return o + s.length; }, 0);
+    }
+    at += line.length + 1;
+  });
+  function cut(a, b, li){
+    let s = a;
+    for (let i = a; i <= b; i++){ if (i === b || !free(i, i + 1)){ add(s, i, li); s = i + 1; } }
+  }
+  function add(a, b, li){
+    let s = text.slice(a, b); const lead = s.length - s.trimStart().length; s = s.trim(); a += lead; b = a + s.length;
+    const l = LABEL.exec(s); if (l){ a += l[0].length; s = s.slice(l[0].length); }
+    if (!/\p{L}/u.test(s) || SKIP.test(s)) return;
+    parts.push({ a, b, s, li });
+  }
+  const used = new Set(), mark = (p, field, a = p.a, b = p.b) => { if (put(field, a, b)) used.add(p); };
+  // "I'm Lena Park", "this is…", "from Orbitly", "I'm the founder" in a message
+  for (const p of parts){
+    const n = /\b(?:[Ii]['’]m|[Ii] am|[Ii]t['’]s|[Ii]t is|[Tt]his is|[Mm]y name is|[Nn]ame['’]s)\s+([A-Z][\p{L}'’-]+(?:\s+[A-Z][\p{L}'’-]+){1,2})/u.exec(p.s);
+    if (n && NAME.test(n[1])) mark(p, 'name', p.a + n.index + n[0].length - n[1].length, p.a + n.index + n[0].length);
+    const f = /\bfrom\s+([A-Z][\p{L}\d&'’.-]*(?:\s+[A-Z][\p{L}\d&'’.-]*){0,3})/u.exec(p.s);
+    if (f) mark(p, 'company', p.a + f.index + f[0].length - f[1].length, p.a + f.index + f[0].length);
+    const r = /\b(?:i['’]m|i am)\s+(?:the|a|an)\s+([\p{L} -]{2,40})/iu.exec(p.s);
+    if (r && ROLE.test(r[1]) && r[1].trim().split(/\s+/).length <= 5) mark(p, 'role', p.a + r.index + r[0].length - r[1].length, p.a + r.index + r[0].length);
+  }
+  // a part of its own: a role (with "at Company" after it), a name
+  for (const p of parts){
+    if (used.has(p)) continue;
+    const w = p.s.split(/\s+/).length;
+    if (ROLE.test(p.s) && w <= 8 && !/\d/.test(p.s)){
+      const x = /^(.+?)\s+(?:at|@)\s+(.+)$/.exec(p.s);
+      if (x && ROLE.test(x[1])){ mark(p, 'role', p.a, p.a + x[1].length); mark(p, 'company', p.b - x[2].length, p.b); }
+      else mark(p, 'role');
+    }
+    else if (values.name == null && NAME.test(p.s) && !ORG.test(p.s)) mark(p, 'name');
+  }
+  // the company: one that says so (Inc, Labs…), or else the first part left beside the role or the name, or on the line under them
+  const near = new Set(spans.filter(s => s.field === 'role' || s.field === 'name').map(s => parts.find(p => s.start >= p.a && s.end <= p.b)?.li));
+  const left = parts.filter(p => !used.has(p) && p.s.split(/\s+/).length <= 5 && /^[\p{Lu}\d]/u.test(p.s));
+  const co = left.find(p => ORG.test(p.s)) || left.find(p => near.has(p.li)) || left.find(p => near.has(p.li - 1));
+  if (co) mark(co, 'company');
+  return { values, spans:spans.sort((x, y) => x.start - y.start) };
+}
+DM.def('paste-to-fill', (r, c) => {
+  r.innerHTML = r.innerHTML.replace('{user}', I('user', 'xs'));
+  const form = $('.ptf', r), hint = $('.ptf-hint', r), undo = $('.ptf-undo', r), sw = $('.ptf-sw', r), sub = $('.ptf-sub', r), pz = $('.ptf-pz', r), pt = $('.ptf-pt', r), sr = $('.ptf-sr', r), go = $('.ptf-go', r);
+  const F = $$('.ptf-f', r).map(f => ({ key:f.dataset.f, f, el:$('input', f) }));
+  // ⌘ V on a Mac, Ctrl V elsewhere
+  $('.ptf-mod', r).textContent = /Mac|iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
+  // the card grows and shrinks with the paste and the count (grow()), staying centred in its stage
+  c.offs.push(grow(form));
+  const esc = t => t.replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[ch]);
+  const norm = t => t.replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').replace(/^\n+|\n+$/g, '').replace(/\n{3,}/g, '\n\n');
+  // the paste as it came, each part the form used wrapped for its highlight; a line it used nothing from is muted
+  const draw = (t, spans) => { let at = 0; return t.split('\n').map(line => {
+    const a = at, b = at + line.length; at = b + 1;
+    const mine = spans.filter(s => s.start >= a && s.end <= b); if (!mine.length) return `<span class="ln${line ? ' x' : ''}">${esc(line)}</span>`;
+    let o = '', k = a; for (const s of mine){ o += esc(text0.slice(k, s.start)) + `<span class="u" data-f="${s.field}">${esc(text0.slice(s.start, s.end))}</span>`; k = s.end; }
+    return `<span class="ln">${o + esc(text0.slice(k, b))}</span>`; }).join(''); };
+  let text0 = '', run = 0, before = null, owned = new Set();
+  const fillIn = el => { if (!el.animate) return; const col = getComputedStyle(el).color;
+    el.animate(REDUCE ? [{ color:'transparent' }, { color:col }] : [{ color:'transparent', textIndent:'6px' }, { color:col, textIndent:'0px' }], { duration:REDUCE ? 140 : mxT(el, '--t-in', 360), easing:REDUCE ? 'linear' : mxT(el, '--ease-spring', 'ease') }); };
+  const act = show => { if (undo.hidden === !show) return; undo.hidden = !show; hint.hidden = show; mxIn(show ? undo : hint); };
+  const say = t => { sw.classList.toggle('on', !!t); if (t) swap(sub, t); sr.textContent = t; };
+  // fill(): the paste goes into the panel and each field it found takes its part, one after another. A field the person typed
+  // in keeps what they typed; one an earlier paste filled, untouched since, takes the new value
+  async function fill(raw){
+    const t = norm(raw || ''); if (!t) return 0;
+    const { values, spans } = ptfParse(t), go_ = F.filter(x => values[x.key] && (!x.el.value || owned.has(x.key)));
+    if (!go_.length){ say('Nothing in that paste fits these fields'); return 0; }
+    const me = ++run; before = before || Object.fromEntries(F.map(x => [x.key, x.el.value]));
+    text0 = t; pt.innerHTML = draw(t, spans.filter(s => go_.some(x => x.key === s.field))); pt.scrollTop = 0;
+    if (pz.hidden){ pz.hidden = false; mxIn(pz); }
+    const n = go_.length; say(`${n} field${n === 1 ? '' : 's'} filled from your paste`); act(true);
+    for (const x of go_){
+      await c.wait(80); if (me !== run) return n;
+      x.el.value = values[x.key]; x.f.classList.add('ai'); owned.add(x.key); fillIn(x.el);
+      $$(`.u[data-f="${x.key}"]`, pt).forEach(u => u.classList.add('on'));
+    }
+    return n;
+  }
+  // Undo puts back what the fields the paste filled held before it, and takes the panel away; a field the person has edited
+  // since keeps their words
+  function back(){
+    if (!before) return; run++;
+    const had = document.activeElement === undo;
+    F.forEach(x => { if (owned.has(x.key)) x.el.value = before[x.key] || ''; x.f.classList.remove('ai'); });
+    before = null; owned.clear(); say(''); act(false);
+    mxOut(pz).then(() => { if (!before){ pz.hidden = true; pt.innerHTML = ''; } });
+    if (had) F[0].el.focus({ preventScroll:true });
+  }
+  undo.onclick = back;
+  // editing a field makes it the person's: its tint fades and a later paste leaves it as it is
+  F.forEach(x => x.el.addEventListener('input', () => { x.f.classList.remove('ai'); owned.delete(x.key); if (!before) say(''); }));
+  // a paste anywhere on the card fills it; a short one-line paste into a field that holds less than two of its parts is an
+  // ordinary paste into that field
+  c.on(form, 'paste', e => {
+    const t = e.clipboardData && e.clipboardData.getData('text/plain'); if (!t || !t.trim()) return;
+    const inField = e.target.closest && e.target.closest('input,textarea');
+    if (inField && !/\n/.test(t.trim()) && t.trim().length <= 60 && Object.keys(ptfParse(norm(t)).values).length < 2) return;
+    e.preventDefault(); if (e.isTrusted) c.mine = true;
+    c.run(() => fill(t));
+  });
+  // Save contact: the button says Saved with the tick for a moment
+  form.onsubmit = e => { e.preventDefault(); swap(go, I('check', 'xs') + 'Saved', true); c.later(1600, () => swap(go, 'Save contact')); };
+  // the preview: a signature lands on the card, the fields take their parts one by one, then Undo, and again. It holds while
+  // a mouse rests on it, and stops for good once the visitor clicks, types or pastes in it
+  c.story(async s => {
+    await s.beat(2); await s.point(hint, false); await s.beat(1); s.away();
+    await fill('Maya Kim | Head of Growth, Plumline\nm: +1 415 555 0142 · maya@plumline.ai\nSent from my phone');
+    await s.beat(7); await s.tap(undo); await s.beat(2);
+  });
 });
 /* ---------- Payment form ---------- */
 DM.def('payment-form', (r, c) => {

@@ -113,7 +113,9 @@ const NEW = [
   { cid:'c171', id:'zoom-bar', title:'Zoom bar', section:'Workspace', after:'c170', icon:'tune', next:'tool-rail' },
   { cid:'c172', id:'action-cards', title:'Action cards', section:'Review and approve', after:'c9', icon:'stars', next:'proposal-card' },
   // a table the agent fills in cell by cell (Dec): wide, in Workspace after Tools and connections, unlisted until its launch post
-  { cid:'c173', id:'enrichment-table', title:'Enrichment table', section:'Workspace', after:'c110', icon:'grid_on', next:'tool-connections' }
+  { cid:'c173', id:'enrichment-table', title:'Enrichment table', section:'Workspace', after:'c110', icon:'grid_on', next:'tool-connections' },
+  // a form that fills itself from a pasted signature or message (Dec): after Form, unlisted until its launch post
+  { cid:'c176', id:'paste-to-fill', title:'Paste to fill', section:'Forms and inputs', after:'c50', icon:'edit_note' }
 ];
 // a card placed after a new one that isn't there yet goes where that one would have gone
 for (const x of NEW){ let a = NEW.find(y => y.cid === x.after); while (a && !soft.includes(`data-c="${a.id}" id="c-${a.id}"`)){ x.after = a.after; a = NEW.find(y => y.cid === x.after); } }
