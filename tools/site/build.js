@@ -114,6 +114,9 @@ const NEW = [
   { cid:'c172', id:'action-cards', title:'Action cards', section:'Review and approve', after:'c9', icon:'stars', next:'proposal-card' },
   // a table the agent fills in cell by cell (Dec): wide, in Workspace after Tools and connections, unlisted until its launch post
   { cid:'c173', id:'enrichment-table', title:'Enrichment table', section:'Workspace', after:'c110', icon:'grid_on', next:'tool-connections' },
+  // an agent checks a draft claim by claim and marks only the doubtful ones (Dec): in Sources and output after Citation hover card,
+  // whose source card it shows, unlisted until its launch post
+  { cid:'c174', id:'fact-check', title:'Fact check', section:'Sources and output', after:'c68', icon:'check_circle', next:'citation-hover' },
   // a form that fills itself from a pasted signature or message (Dec): after Form, unlisted until its launch post
   { cid:'c176', id:'paste-to-fill', title:'Paste to fill', section:'Forms and inputs', after:'c50', icon:'edit_note' }
 ];
@@ -842,7 +845,7 @@ const REG_CORE_CSS = PRE.css(REG_CORE_CSS_SITE), REG_CORE_JS = PRE.js(REG_CORE_J
 /* a component whose parts are another component's (each toast in Toast stack is a Toast card) brings that one's CSS along, ahead
    of its own, so its HTML and Astro installs need nothing else. The React package imports the other component instead and
    keeps only the component's own section (scripts/sync.mjs cuts at its heading) */
-const MADE_OF = { 'toast-stack':['Toast'] };
+const MADE_OF = { 'toast-stack':['Toast'], 'fact-check':['Citation hover card'] };
 const regOne = id => { const C = CARDS[id], sec = SECTIONS[C.title] || ''; if (!sec) warn.push('no CSS section for ' + C.title);
   const parts = (MADE_OF[id] || []).map(t => { if (!SECTIONS[t]) warn.push(`no CSS section for ${t} (part of ${C.title})`); return `/* ---------- ${t} ---------- */\n` + regCss(SECTIONS[t] || ''); }).join('\n');
   return dmCode({ html:regHtml(id), css:parts + `/* ---------- ${C.title} ---------- */\n` + regCss(sec), js:defOf(id) + '\n' }); };
