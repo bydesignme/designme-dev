@@ -5795,12 +5795,14 @@
      words not reached yet are muted, and each checked claim's dash turns grey
    - result: the dashes take their colours (supported --ok-mark, partly --warn-mark, not supported --bad-mark) and only the
      flagged claims get a fine dotted underline in that mark colour; supported claims get nothing
-   - review: the current claim takes its status's tint, and a popover opens under its paragraph with the status, the suggested
-     wording, its source and Accept and Dismiss under a hairline; the card grows (grow()) to hold it, so it is never cut off
+   - review: the current claim takes its status's tint, and a popover floats over the card from the claim (below its last line,
+     or above its first when there's no room below in the stage, placePop's rule), on the content's 16px column, with the
+     status, the suggested wording, its source and Accept and Dismiss under a hairline. The card keeps its height: the foot
+     stays where it is under the popover, which may hang past the card's edge into the stage as menus do
    - accepted: the words that change fade, the new ones type in on the green tint, which fades to plain text after a moment
    Pointing at a checked claim shows its source in Citation hover card's card. The card grows and shrinks with what it holds */
 .v2 .fck{display:flex;flex-direction:column;width:100%;--fck-hl:color-mix(in srgb,var(--line) 50%,transparent)}
-.v2 .fck.growing:has(.chx-card.show){overflow:visible}
+.v2 .fck.growing:has(:is(.chx-card,.fck-pop).show){overflow:visible}
 /* the head: the shield in a 28px tile, the title over its muted line, and the meter or Undo ending on the right edge */
 .v2 .fck-h{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4) var(--s-4) 0}
 .v2 .fck-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:calc(8px * var(--rk-m,var(--rk)));color:var(--fg2);background:var(--chip)}
@@ -5846,14 +5848,14 @@
 .v2 .fck-old{transition:opacity .16s var(--ease),filter .16s var(--ease)}
 .v2 .fck-c.gone .fck-old{opacity:0;filter:blur(2px)}
 .v2 .fck-c:focus-visible{outline-offset:2px}
-/* room under the text for the popover, so the card grows to hold it */
-.v2 .fck-sp{flex:none;height:0}
 /* the foot: what is left to review and Review, under a hairline, the button 16px from the hairline and the bottom edge */
 .v2 .fck-f{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4);border-top:1px solid var(--fck-hl)}
 .v2 .fck-fn{flex:1;min-width:0;font-size:12.5px;line-height:18px;color:var(--muted)}
-/* the suggestion: a card like Citation hover card's (a panel with the popover's shadow, growing out of its claim), opening under the claim's paragraph; its status and where it is in the list, the new
-   wording, its source, and Accept and Dismiss under a hairline */
+/* the suggestion: a popover like Citation hover card's card (a panel with the popover's shadow), laid over the card and
+   growing out of its claim; its status and where it is in the list, the new wording, its source, and Accept and Dismiss under
+   a hairline. 300px wide, never wider than the content's column */
 .v2 .fck-pop{position:absolute;left:0;top:0;z-index:5;width:300px;max-width:calc(100% - 32px);box-shadow:var(--shadow-pop);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.v2 .fck .fck-pop.mx-pop{transform:none;filter:none}}
 .v2 .fck-pop.show{pointer-events:auto}
 .v2 .fck-pb{display:flex;flex-direction:column;padding:var(--s-4)}
 .v2 .fck-pt{display:flex;align-items:center;gap:var(--s-2);height:18px}
