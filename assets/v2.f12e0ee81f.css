@@ -5785,6 +5785,104 @@
 /* Studio (owner, 17 and 18 Nov): the card's content 16px from each edge; it scales and fades from its citation like Studio's
    menus, and the source's mark is Studio's neutral grey */
 :root[data-style="studio"] .v2 .chx-sh .fv{background:var(--chip)!important;color:var(--fg2)!important;box-shadow:inset 0 0 0 1px var(--hair)}
+/* ---------- Fact check ---------- */
+/* an agent checks a piece of writing claim by claim (the owner's approved mock, Dec): what holds up stays plain text, only the doubtful
+   claims are marked, and they are reviewed one at a time. The card's content is 16px from each edge: the head (its neutral
+   shield, the title over a muted line, and on the right a meter with one short dash per claim, or Undo once the review is
+   done), the text, and a foot under a hairline with what is left to review and Review (Studio: an off-white head strip and
+   foot strip).
+   - reading: a neutral sweep runs through one claim at a time (the loader's highlight, run once over the claim's words), the
+     words not reached yet are muted, and each checked claim's dash turns grey
+   - result: the dashes take their colours (supported --ok-mark, partly --warn-mark, not supported --bad-mark) and only the
+     flagged claims get a fine dotted underline in that mark colour; supported claims get nothing
+   - review: the current claim takes its status's tint, and a popover opens under its paragraph with the status, the suggested
+     wording, its source and Accept and Dismiss under a hairline; the card grows (grow()) to hold it, so it is never cut off
+   - accepted: the words that change fade, the new ones type in on the green tint, which fades to plain text after a moment
+   Pointing at a checked claim shows its source in Citation hover card's card. The card grows and shrinks with what it holds */
+.v2 .fck{display:flex;flex-direction:column;width:100%;--fck-hl:color-mix(in srgb,var(--line) 50%,transparent)}
+.v2 .fck.growing:has(.chx-card.show){overflow:visible}
+/* the head: the shield in a 28px tile, the title over its muted line, and the meter or Undo ending on the right edge */
+.v2 .fck-h{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4) var(--s-4) 0}
+.v2 .fck-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:calc(8px * var(--rk-m,var(--rk)));color:var(--fg2);background:var(--chip)}
+.v2 .fck-ti{flex:0 1 auto;min-width:0;display:flex;flex-direction:column}
+.v2 .fck-ti b{font-size:14px;font-weight:500;line-height:20px}
+.v2 .fck-st{display:flex;align-items:center;gap:6px;min-width:0;height:18px;font-size:12px;line-height:18px;color:var(--muted);white-space:nowrap}
+.v2 .fck-st>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.v2 .fck-st .shim{font-size:inherit}
+.v2 .fck .fck-st.sw{display:flex}
+.v2 .fck-st>.i{color:var(--ok-mark)}
+/* the meter and Undo share one place, one fading out as the other fades in; Undo's words end on the content's right edge
+   (its 28px box reaches 11px past them, its own padding). The words beside them keep their room: on a narrow card the
+   dashes narrow (down to 4px) before the count is cut short */
+.v2 .fck-r{display:grid;grid-template-columns:minmax(0,1fr);justify-items:end;align-items:center;flex:1 1 0}
+.v2 .fck-r>*{grid-area:1/1;transition:opacity var(--t-fast) var(--ease),visibility 0s}
+.v2 .fck-r>[inert]{opacity:0;visibility:hidden;transition:opacity var(--t-fast) var(--ease),visibility 0s var(--t-fast)}
+/* one dash per claim, 14 by 4 with 3px between (the approved mock's: a dash narrower than 14px stops reading as one per claim
+   at six claims, and 3px keeps six of them as wide as the title's first word) */
+.v2 .fck-m{display:flex;justify-content:flex-end;align-items:center;gap:3px;width:100%}
+.v2 .fck-m i{flex:0 1 14px;min-width:4px;height:4px;border-radius:var(--r-tiny,2px);background:var(--hover);transition:background-color var(--t-fast) var(--ease)}
+.v2 .fck-m i[data-s="c"]{background:var(--line-strong)}
+.v2 .fck-m i[data-s="s"]{background:var(--ok-mark)}
+.v2 .fck-m i[data-s="p"]{background:var(--warn-mark)}
+.v2 .fck-m i[data-s="u"]{background:var(--bad-mark)}
+.v2 .fck-undo{margin-right:-11px}
+/* the text, 14px on 24px lines, 12px under the head */
+.v2 .fck-tx{padding:var(--s-3) var(--s-4) var(--s-4);font-size:14px;line-height:24px;color:var(--fg)}
+.v2 .fck-tx p{margin:0}
+.v2 .fck-tx p+p{margin-top:var(--s-2)}
+.v2 .fck-g{transition:color var(--t-fast) var(--ease)}
+.v2 .fck.rd .fck-g:not(.on){color:var(--muted)}
+/* the claim being read: the sweep passes once through its words, the read part ink, the part ahead muted */
+.v2 .fck-c.rdg{text-decoration-line:none;background-image:linear-gradient(90deg,var(--fg) 0 35%,var(--faint) 50%,var(--muted) 65% 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:v2-fck-sw var(--fck-sw,900ms) linear forwards}
+@keyframes v2-fck-sw{to{background-position:0 0}}
+/* a flagged claim: a fine dotted line under its words in its status's mark colour; the claim in review takes its status's tint
+   round its words, line by line */
+.v2 .fck-c{border-radius:var(--r-tiny,3px);-webkit-box-decoration-break:clone;box-decoration-break:clone;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:transparent;
+  transition:color var(--t-fast) var(--ease),text-decoration-color var(--t-fast) var(--ease),background-color .6s var(--ease),box-shadow .6s var(--ease)}
+.v2 .fck-c[data-f="p"]{text-decoration-color:var(--warn-mark);--fck-t:color-mix(in srgb,var(--warn-bg) 70%,transparent)}
+.v2 .fck-c[data-f="u"]{text-decoration-color:var(--bad-mark);--fck-t:color-mix(in srgb,var(--bad-bg) 70%,transparent)}
+.v2 .fck-c.at{background-color:var(--fck-t);box-shadow:0 0 0 3px var(--fck-t);transition-duration:var(--t-fast)}
+.v2 .fck-c.new{--fck-t:color-mix(in srgb,var(--ok-bg) 70%,transparent);background-color:var(--fck-t);box-shadow:0 0 0 3px var(--fck-t);transition-duration:var(--t-fast)}
+.v2 .fck-old{transition:opacity .16s var(--ease),filter .16s var(--ease)}
+.v2 .fck-c.gone .fck-old{opacity:0;filter:blur(2px)}
+.v2 .fck-c:focus-visible{outline-offset:2px}
+/* room under the text for the popover, so the card grows to hold it */
+.v2 .fck-sp{flex:none;height:0}
+/* the foot: what is left to review and Review, under a hairline, the button 16px from the hairline and the bottom edge */
+.v2 .fck-f{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4);border-top:1px solid var(--fck-hl)}
+.v2 .fck-fn{flex:1;min-width:0;font-size:12.5px;line-height:18px;color:var(--muted)}
+/* the suggestion: a card like Citation hover card's (a panel with the popover's shadow, growing out of its claim), opening under the claim's paragraph; its status and where it is in the list, the new
+   wording, its source, and Accept and Dismiss under a hairline */
+.v2 .fck-pop{position:absolute;left:0;top:0;z-index:5;width:300px;max-width:calc(100% - 32px);box-shadow:var(--shadow-pop);pointer-events:none}
+.v2 .fck-pop.show{pointer-events:auto}
+.v2 .fck-pb{display:flex;flex-direction:column;padding:var(--s-4)}
+.v2 .fck-pt{display:flex;align-items:center;gap:var(--s-2);height:18px}
+.v2 .fck-ps{flex:1;min-width:0;font-size:12px;font-weight:500;line-height:18px}
+.v2 .fck-pop[data-s="u"] .fck-ps{color:var(--bad)}
+.v2 .fck-pop[data-s="p"] .fck-ps{color:var(--warn)}
+/* the arrows are the shared icon button, their 30px circles reaching past the 18px line; the last one's glyph box ends on
+   the content's right edge */
+.v2 .fck-nav{display:flex;align-items:center;margin-right:-9px;font-size:12px;line-height:18px;color:var(--muted)}
+.v2 .fck-nav .ib{margin-block:-6px}
+.v2 .fck-nav .ib[disabled]{color:var(--dis);background:none;cursor:default}
+.v2 .fck-sg{margin:var(--s-2) 0 0;font-size:14px;line-height:20px;color:var(--fg)}
+.v2 .fck-by{display:flex;align-items:center;gap:var(--s-2);margin-top:var(--s-2);font-size:12px;line-height:18px;color:var(--muted)}
+.v2 .fck-by>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2 .fck-fv{width:16px;height:16px;flex:none;display:grid;place-items:center;border-radius:calc(4px * var(--rk-s,var(--rk)));font-size:9px;font-weight:500;line-height:1}
+.v2 .fck-pf{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-4);border-top:1px solid var(--fck-hl)}
+.v2 .fck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Studio's ink primary alone presses */
+.v2 .fck :is(.pill,.ib):active{transform:none}
+/* Studio: the head an off-white strip with a hairline under it and the foot one with a hairline over it, their content 16px
+   from the strips' edges and the card's sides; the shield's tile and the sources' marks the quiet grey of Studio's chrome;
+   the suggestion's actions on its own foot strip, with its corners */
+:root[data-style="studio"] .v2 .fck-h{min-height:calc(28px + 2 * var(--strip-y) + 1px);padding:var(--strip-y) var(--s-4);background:var(--strip);border-bottom:1px solid var(--line);border-radius:var(--r-card) var(--r-card) 0 0}
+:root[data-style="studio"] .v2 .fck-hi{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px}
+:root[data-style="studio"] .v2 .fck-tx{padding-top:var(--s-4)}
+:root[data-style="studio"] .v2 .fck-f{padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
+:root[data-style="studio"] .v2 .fck-pf{padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
+:root[data-style="studio"] .v2 .fck-fv{background:var(--chip)!important;color:var(--fg2)!important;box-shadow:inset 0 0 0 1px var(--hair)}
+:root[data-style="studio"] .v2 .fck-st>.i{color:color-mix(in srgb,var(--ok-mark) 80%,var(--ok))}
 /* ---------- Workspace rail ---------- */
 /* a slim rail of icons that pins open into a sidebar with labels. Everything in it sits on one 32px column (owner, 18 Nov):
    the workspace's logo tile, each item's icon, the running agents' marks and the pin are centred in it, 12px in from the
