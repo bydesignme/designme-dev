@@ -5801,6 +5801,104 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 /* Studio (owner, 17 and 18 Nov): the card's content 16px from each edge; it scales and fades from its citation like Studio's
    menus, and the source's mark is Studio's neutral grey */
 :root[data-style="studio"] .chx-sh .fv{background:var(--chip)!important;color:var(--fg2)!important;box-shadow:inset 0 0 0 1px var(--hair)}
+/* ---------- Fact check ---------- */
+/* an agent checks a piece of writing claim by claim (the owner's approved mock, Dec): what holds up stays plain text, only the doubtful
+   claims are marked, and they are reviewed one at a time. The card's content is 16px from each edge: the head (its neutral
+   shield, the title over a muted line, and on the right a meter with one short dash per claim, or Undo once the review is
+   done), the text, and a foot under a hairline with what is left to review and Review (Studio: an off-white head strip and
+   foot strip).
+   - reading: a neutral sweep runs through one claim at a time (the loader's highlight, run once over the claim's words), the
+     words not reached yet are muted, and each checked claim's dash turns grey
+   - result: the dashes take their colours (supported --ok-mark, partly --warn-mark, not supported --bad-mark) and only the
+     flagged claims get a fine dotted underline in that mark colour; supported claims get nothing
+   - review: the current claim takes its status's tint, and a popover opens under its paragraph with the status, the suggested
+     wording, its source and Accept and Dismiss under a hairline; the card grows (grow()) to hold it, so it is never cut off
+   - accepted: the words that change fade, the new ones type in on the green tint, which fades to plain text after a moment
+   Pointing at a checked claim shows its source in Citation hover card's card. The card grows and shrinks with what it holds */
+.fck{display:flex;flex-direction:column;width:100%;--fck-hl:color-mix(in srgb,var(--line) 50%,transparent)}
+.fck.growing:has(.chx-card.show){overflow:visible}
+/* the head: the shield in a 28px tile, the title over its muted line, and the meter or Undo ending on the right edge */
+.fck-h{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4) var(--s-4) 0}
+.fck-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:calc(8px * var(--rk-m,var(--rk)));color:var(--fg2);background:var(--chip)}
+.fck-ti{flex:0 1 auto;min-width:0;display:flex;flex-direction:column}
+.fck-ti b{font-size:14px;font-weight:500;line-height:20px}
+.fck-st{display:flex;align-items:center;gap:6px;min-width:0;height:18px;font-size:12px;line-height:18px;color:var(--muted);white-space:nowrap}
+.fck-st>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fck-st .shim{font-size:inherit}
+.fck .fck-st.sw{display:flex}
+.fck-st>.i{color:var(--ok-mark)}
+/* the meter and Undo share one place, one fading out as the other fades in; Undo's words end on the content's right edge
+   (its 28px box reaches 11px past them, its own padding). The words beside them keep their room: on a narrow card the
+   dashes narrow (down to 4px) before the count is cut short */
+.fck-r{display:grid;grid-template-columns:minmax(0,1fr);justify-items:end;align-items:center;flex:1 1 0}
+.fck-r>*{grid-area:1/1;transition:opacity var(--t-fast) var(--ease),visibility 0s}
+.fck-r>[inert]{opacity:0;visibility:hidden;transition:opacity var(--t-fast) var(--ease),visibility 0s var(--t-fast)}
+/* one dash per claim, 14 by 4 with 3px between (the approved mock's: a dash narrower than 14px stops reading as one per claim
+   at six claims, and 3px keeps six of them as wide as the title's first word) */
+.fck-m{display:flex;justify-content:flex-end;align-items:center;gap:3px;width:100%}
+.fck-m i{flex:0 1 14px;min-width:4px;height:4px;border-radius:var(--r-tiny,2px);background:var(--hover);transition:background-color var(--t-fast) var(--ease)}
+.fck-m i[data-s="c"]{background:var(--line-strong)}
+.fck-m i[data-s="s"]{background:var(--ok-mark)}
+.fck-m i[data-s="p"]{background:var(--warn-mark)}
+.fck-m i[data-s="u"]{background:var(--bad-mark)}
+.fck-undo{margin-right:-11px}
+/* the text, 14px on 24px lines, 12px under the head */
+.fck-tx{padding:var(--s-3) var(--s-4) var(--s-4);font-size:14px;line-height:24px;color:var(--fg)}
+.fck-tx p{margin:0}
+.fck-tx p+p{margin-top:var(--s-2)}
+.fck-g{transition:color var(--t-fast) var(--ease)}
+.fck.rd .fck-g:not(.on){color:var(--muted)}
+/* the claim being read: the sweep passes once through its words, the read part ink, the part ahead muted */
+.fck-c.rdg{text-decoration-line:none;background-image:linear-gradient(90deg,var(--fg) 0 35%,var(--faint) 50%,var(--muted) 65% 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fck-sw var(--fck-sw,900ms) linear forwards}
+@keyframes fck-sw{to{background-position:0 0}}
+/* a flagged claim: a fine dotted line under its words in its status's mark colour; the claim in review takes its status's tint
+   round its words, line by line */
+.fck-c{border-radius:var(--r-tiny,3px);-webkit-box-decoration-break:clone;box-decoration-break:clone;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:transparent;
+  transition:color var(--t-fast) var(--ease),text-decoration-color var(--t-fast) var(--ease),background-color .6s var(--ease),box-shadow .6s var(--ease)}
+.fck-c[data-f="p"]{text-decoration-color:var(--warn-mark);--fck-t:color-mix(in srgb,var(--warn-bg) 70%,transparent)}
+.fck-c[data-f="u"]{text-decoration-color:var(--bad-mark);--fck-t:color-mix(in srgb,var(--bad-bg) 70%,transparent)}
+.fck-c.at{background-color:var(--fck-t);box-shadow:0 0 0 3px var(--fck-t);transition-duration:var(--t-fast)}
+.fck-c.new{--fck-t:color-mix(in srgb,var(--ok-bg) 70%,transparent);background-color:var(--fck-t);box-shadow:0 0 0 3px var(--fck-t);transition-duration:var(--t-fast)}
+.fck-old{transition:opacity .16s var(--ease),filter .16s var(--ease)}
+.fck-c.gone .fck-old{opacity:0;filter:blur(2px)}
+.fck-c:focus-visible{outline-offset:2px}
+/* room under the text for the popover, so the card grows to hold it */
+.fck-sp{flex:none;height:0}
+/* the foot: what is left to review and Review, under a hairline, the button 16px from the hairline and the bottom edge */
+.fck-f{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4);border-top:1px solid var(--fck-hl)}
+.fck-fn{flex:1;min-width:0;font-size:12.5px;line-height:18px;color:var(--muted)}
+/* the suggestion: a card like Citation hover card's (a panel with the popover's shadow, growing out of its claim), opening under the claim's paragraph; its status and where it is in the list, the new
+   wording, its source, and Accept and Dismiss under a hairline */
+.fck-pop{position:absolute;left:0;top:0;z-index:5;width:300px;max-width:calc(100% - 32px);box-shadow:var(--shadow-pop);pointer-events:none}
+.fck-pop.show{pointer-events:auto}
+.fck-pb{display:flex;flex-direction:column;padding:var(--s-4)}
+.fck-pt{display:flex;align-items:center;gap:var(--s-2);height:18px}
+.fck-ps{flex:1;min-width:0;font-size:12px;font-weight:500;line-height:18px}
+.fck-pop[data-s="u"] .fck-ps{color:var(--bad)}
+.fck-pop[data-s="p"] .fck-ps{color:var(--warn)}
+/* the arrows are the shared icon button, their 30px circles reaching past the 18px line; the last one's glyph box ends on
+   the content's right edge */
+.fck-nav{display:flex;align-items:center;margin-right:-9px;font-size:12px;line-height:18px;color:var(--muted)}
+.fck-nav .ib{margin-block:-6px}
+.fck-nav .ib[disabled]{color:var(--dis);background:none;cursor:default}
+.fck-sg{margin:var(--s-2) 0 0;font-size:14px;line-height:20px;color:var(--fg)}
+.fck-by{display:flex;align-items:center;gap:var(--s-2);margin-top:var(--s-2);font-size:12px;line-height:18px;color:var(--muted)}
+.fck-by>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fck-fv{width:16px;height:16px;flex:none;display:grid;place-items:center;border-radius:calc(4px * var(--rk-s,var(--rk)));font-size:9px;font-weight:500;line-height:1}
+.fck-pf{display:flex;align-items:center;gap:var(--s-2);padding:var(--s-4);border-top:1px solid var(--fck-hl)}
+.fck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Studio's ink primary alone presses */
+.fck :is(.pill,.ib):active{transform:none}
+/* Studio: the head an off-white strip with a hairline under it and the foot one with a hairline over it, their content 16px
+   from the strips' edges and the card's sides; the shield's tile and the sources' marks the quiet grey of Studio's chrome;
+   the suggestion's actions on its own foot strip, with its corners */
+:root[data-style="studio"] .fck-h{min-height:calc(28px + 2 * var(--strip-y) + 1px);padding:var(--strip-y) var(--s-4);background:var(--strip);border-bottom:1px solid var(--line);border-radius:var(--r-card) var(--r-card) 0 0}
+:root[data-style="studio"] .fck-hi{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px}
+:root[data-style="studio"] .fck-tx{padding-top:var(--s-4)}
+:root[data-style="studio"] .fck-f{padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
+:root[data-style="studio"] .fck-pf{padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
+:root[data-style="studio"] .fck-fv{background:var(--chip)!important;color:var(--fg2)!important;box-shadow:inset 0 0 0 1px var(--hair)}
+:root[data-style="studio"] .fck-st>.i{color:color-mix(in srgb,var(--ok-mark) 80%,var(--ok))}
 /* ---------- Workspace rail ---------- */
 /* a slim rail of icons that pins open into a sidebar with labels. Everything in it sits on one 32px column (owner, 18 Nov):
    the workspace's logo tile, each item's icon, the running agents' marks and the pin are centred in it, 12px in from the
@@ -12303,6 +12401,7 @@ button.pvb-row:focus-visible{outline-offset:-2px}
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/></symbol>
+<symbol id="i-shield-ok" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></symbol>
 <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 19.5c1-3.3 3.4-5 6.2-5s5.2 1.7 6.2 5M16 5.2a3.4 3.4 0 0 1 0 6.6M17.6 14.6c1.8.6 3 2.2 3.6 4.9"/></symbol>
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
@@ -13221,6 +13320,23 @@ button.pvb-row:focus-visible{outline-offset:-2px}
   <div class="chx-card panel keep mx-pop" role="dialog" aria-label="Source"><div class="chx-in"></div></div>
 </div></template>
   <div class="card-f"><span>Hover or click a citation</span><span class="sp"></span><button class="replay" aria-label="Replay Citation hover card"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+</article>
+<article class="card" data-c="fact-check" id="c-fact-check">
+  <div class="card-h"><div><h3>Fact check</h3><p>Checks each claim in a draft and marks only the ones that don't hold up.</p></div></div>
+  <div class="stage"><div class="stage-in"></div></div>
+  <template><div class="fck panel mx-grow mx-ic rd" data-reveal="flat">
+  <div class="fck-h"><span class="fck-hi" aria-hidden="true"><svg class="i s"><use href="#i-shield"/></svg></span><div class="fck-ti"><b>Fact check</b><span class="fck-st"><span class="shim">Checking 6 claims…</span></span></div><span class="fck-r"><span class="fck-m" role="img" aria-label="Checking 6 claims"><i></i><i></i><i></i><i></i><i></i><i></i></span><button class="pill ghost sm fck-undo mx-press" inert>Undo</button></span></div>
+  <div class="fck-tx">
+    <p><span class="fck-g fck-c" data-i="0" data-k="0">Heat pumps cut a home’s heating emissions by about 70% compared with a gas boiler</span><span class="fck-g" data-k="1">, and </span><span class="fck-g fck-c" data-i="1" data-k="1">they now outsell gas boilers in the US</span><span class="fck-g" data-k="1" data-a>.</span></p>
+    <p><span class="fck-g fck-c" data-i="2" data-k="2">Running costs are lower in every climate</span><span class="fck-g" data-k="3">, and </span><span class="fck-g fck-c" data-i="3" data-k="3">most models stop working below −10°C</span><span class="fck-g" data-k="3" data-a>. </span><span class="fck-g fck-c" data-i="4" data-k="4">Grants of up to $8,000 cover part of the install</span><span class="fck-g" data-k="5">, </span><span class="fck-g fck-c" data-i="5" data-k="5">which typically takes two to three days</span><span class="fck-g" data-k="5" data-a>.</span></p>
+  </div>
+  <div class="fck-sp" aria-hidden="true"></div>
+  <div class="fold shut fck-ff"><div><div class="fck-f"><span class="fck-fn"></span><button class="pill primary sm fck-go mx-press">Review</button></div></div></div>
+  <div class="fck-pop panel mx-pop" role="group" aria-label="Suggestion" inert></div>
+  <div class="chx-card panel keep mx-pop" role="dialog" aria-label="Source"><div class="chx-in"></div></div>
+  <span class="fck-sr" aria-live="polite"></span>
+</div></template>
+  <div class="card-f"><span>Review the flagged claims, point at any claim for its source</span><span class="sp"></span><button class="replay" aria-label="Replay Fact check"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 </div>
 <div class="sec-h" id="s-workspace"><h2>Workspace</h2><p>Navigation, settings, models and automations around the agent.</p></div>
@@ -21589,6 +21705,237 @@ DM.def('citation-hover', (r, c) => {
   // the preview shows one card on its own after the entrance, then puts it away, unless you are already pointing at a citation
   let mine = false; c.on(r, 'pointerover', e => { if (e.isTrusted) mine = true; }, true);
   c.run(async () => { await c.wait(1400); if (mine || cur) return; show(cites[0]); await c.wait(2800); if (!mine && cur === cites[0]) hide(); });
+});
+/* ---------- Fact check ---------- */
+DM.def('fact-check', (r, c) => {
+  const R = $('.fck', r), hi = $('.fck-hi', r), stEl = $('.fck-st', r), meter = $('.fck-m', r), undo = $('.fck-undo', r), tx = $('.fck-tx', r), sp = $('.fck-sp', r);
+  const ff = $('.fck-ff', r), fn = $('.fck-fn', r), go = $('.fck-go', r), pop = $('.fck-pop', r), card = $('.chx-card', r), cin = $('.chx-in', r), sr = $('.fck-sr', r);
+  const els = $$('.fck-c', r), segs = $$('.fck-g', r), dash = $$('.fck-m i', r), N = els.length;
+  // what the agent found for each claim: supported (s), partly (p) or not supported (u), a suggested wording for the last two,
+  // and the source it read: its mark's letter and avatar colour, the place, the page and the passage (the part that matters
+  // marked). The places are made up for the demo
+  const CL = [
+    { s:'s', src:['N', 'b', 'Northfield Energy Lab', 'Home heating field trial, 2025', 'Across 212 homes, switching from a gas boiler to a heat pump <mark>cut heating emissions by 68 to 74%</mark> over two winters.'] },
+    { s:'s', src:['H', 't', 'Harborline Market Report', 'Heating equipment sales, 2026', 'For the third year running, <mark>heat pumps outsold gas boilers and furnaces</mark> across the US.'] },
+    { s:'p', fix:'Running costs are lower in most climates', src:['N', 'b', 'Northfield Energy Lab', 'Running costs by climate zone', 'Heat pumps cost less to run than gas <mark>in five of the seven climate zones</mark> studied; in the two coldest, costs were about even.'] },
+    { s:'u', fix:'cold-climate models keep heating down to −25°C', src:['C', 'p', 'Coldline field study', 'Cold-climate heat pump tests', 'All 14 cold-climate models tested <mark>kept the homes warm at −25°C</mark>, at a lower efficiency.'] },
+    { s:'s', src:['B', 'l', 'Brightfield Housing Trust', 'Home heating grants', 'Homeowners can get <mark>a grant of up to $8,000</mark> toward the cost of a heat pump and its install.'] },
+    { s:'s', src:['M', 'r', 'Meridian installer survey', 'Install times, 2026', 'Most installs <mark>took two to three days</mark>, including the electrical work.'] }
+  ];
+  const WORD = { s:'Supported', p:'Partly supported', u:'Not supported' }, VERDICT = { s:'Supports this claim', p:'Partly supports this claim', u:'Contradicts this claim' };
+  const orig = els.map(e => e.textContent), cap = t => t[0].toUpperCase() + t.slice(1), plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  // the flagged claims in the order they are reviewed: not supported first, then partly, each in reading order
+  const ORDER = CL.map((x, i) => i).filter(i => CL[i].s !== 's').sort((a, b) => (CL[a].s === 'u' ? 0 : 1) - (CL[b].s === 'u' ? 0 : 1) || a - b);
+  // phase: reading, result (flags shown, nothing open), review (the suggestion open), done (nothing left to review)
+  let phase = 'read', cur = -1, acted = false, typing = 0, lastSub = '', lastIc = 'shield';
+  const res = CL.map(() => null);
+  const open = () => ORDER.filter(i => !res[i]), sup = () => CL.filter((x, i) => x.s === 's' || res[i] === 'acc').length, kept = () => res.filter(x => x === 'kept').length;
+  const shown = i => res[i] === 'acc' ? 's' : CL[i].s;
+  const fin = () => phase !== 'read' && !open().length && acted && !typing;
+  // the head, the claims' marks and the foot, from the state
+  function render(){
+    if (phase === 'read') return;
+    const o = open(), f = fin(), s = sup(), k = kept();
+    const h = f && s === N ? `${I('ok', 'xs')}<span>All ${N} claims supported</span>` : `<span>${s} of ${N} claims supported${k ? ` · ${k} kept` : ''}</span>`;
+    if (h !== lastSub && !(typing && !o.length)){ lastSub = h; swap(stEl, h, true); }
+    const ic = f && s === N ? 'shield-ok' : 'shield'; if (ic !== lastIc){ lastIc = ic; iconSwap(hi, () => { hi.innerHTML = I(ic, 's'); }); }
+    if (f && undo.inert && meter.contains(document.activeElement)) undo.focus({ preventScroll:true });
+    meter.inert = f; undo.inert = !f;
+    const n = { s:0, p:0, u:0 }; CL.forEach((x, i) => n[shown(i)]++);
+    meter.setAttribute('aria-label', [[n.s, 'supported'], [n.p, 'partly supported'], [n.u, 'not supported']].filter(x => x[0]).map(x => x.join(' ')).join(', '));
+    const foot = phase === 'result' && o.length > 0; ff.classList.toggle('shut', !foot); ff.inert = !foot;
+    if (o.length) fn.textContent = `${plural(o.length, 'claim')} to review`;
+    els.forEach((e, i) => {
+      const flag = CL[i].s !== 's' && !res[i];
+      if (flag) e.dataset.f = CL[i].s; else delete e.dataset.f;
+      e.setAttribute('aria-description', res[i] === 'acc' ? 'Corrected. Show the source' : res[i] === 'kept' ? `${WORD[CL[i].s]}, kept as written. Show the source` : flag ? `${WORD[CL[i].s]}. Review the suggestion` : 'Supported. Show the source');
+    });
+  }
+  const say = t => { sr.textContent = t; };
+  // reading: one claim at a time, the sweep through its words, then its dash turns grey
+  c.run(async () => {
+    await c.wait(700);
+    for (let i = 0; i < N; i++){
+      segs.filter(g => +g.dataset.k === i && !('a' in g.dataset)).forEach(g => g.classList.add('on'));
+      const e = els[i], ms = Math.round(420 + e.textContent.length * 9);
+      if (!REDUCE){ e.style.setProperty('--fck-sw', ms + 'ms'); e.classList.add('rdg'); }
+      await c.wait(REDUCE ? 240 : ms + 80);
+      e.classList.remove('rdg'); e.style.removeProperty('--fck-sw');
+      segs.filter(g => +g.dataset.k === i && 'a' in g.dataset).forEach(g => g.classList.add('on'));
+      dash[i].dataset.s = 'c';
+    }
+    await c.wait(360);
+    // the result: the dashes take their colours one after another, the flagged claims their dotted lines, the foot opens
+    phase = 'result'; R.classList.remove('rd');
+    els.forEach(e => { e.tabIndex = 0; e.setAttribute('role', 'button'); });
+    dash.forEach((d, i) => { if (REDUCE) d.dataset.s = shown(i); else c.later(i * 60, () => { d.dataset.s = shown(i); }); });
+    render();
+    say(`${sup()} of ${N} claims supported. ${plural(open().length, 'claim')} to review.`);
+  });
+  // the suggestion: under the claim's paragraph, starting where the claim starts (kept 16px inside the card), growing out of the
+  // claim; the card grows to hold it, so the stage never cuts it off
+  let at = null;
+  function place(glide){
+    if (cur < 0) return;
+    const e = els[cur], Rr = R.getBoundingClientRect(), k = Rr.width / R.offsetWidth || 1;
+    const f = e.getClientRects()[0] || e.getBoundingClientRect(), pr = e.closest('p').getBoundingClientRect(), W = pop.offsetWidth;
+    const x0 = (f.left - Rr.left) / k, x = Math.round(Math.max(16, Math.min(x0, R.offsetWidth - 16 - W))), y = Math.round((pr.bottom - Rr.top) / k + 6);
+    pop.style.setProperty('--origin', `${Math.round(Math.max(12, Math.min(x0 - x + 12, W - 12)))}px 0`);
+    const was = at; at = { x, y };
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+    // (the paragraph above it changing height while words type in moves it on the spring, as the card grows)
+    if (was && glide !== false && !REDUCE && pop.classList.contains('show') && (was.x !== x || was.y !== y) && pop.animate)
+      pop.animate([{ left:was.x + 'px', top:was.y + 'px' }, { left:x + 'px', top:y + 'px' }], { duration:mxT(R, '--t-in', 360), easing:mxT(R, '--ease-spring', 'ease') });
+    sp.style.height = Math.max(0, y + pop.offsetHeight + 16 - sp.offsetTop) + 'px';
+  }
+  function fill(i){
+    const o = open(), j = o.indexOf(i), s = CL[i].src;
+    pop.dataset.s = CL[i].s; pop.setAttribute('aria-label', WORD[CL[i].s]);
+    pop.innerHTML = `<div class="fck-pi"><div class="fck-pb"><div class="fck-pt"><span class="fck-ps">${WORD[CL[i].s]}</span><span class="fck-nav"><button class="ib fck-pv" aria-label="Previous claim"${j <= 0 ? ' disabled' : ''}>${I('chev-l', 'xs')}</button><span class="num">${ORDER.indexOf(i) + 1} of ${ORDER.length}</span><button class="ib fck-nx" aria-label="Next claim"${j < 0 || j >= o.length - 1 ? ' disabled' : ''}>${I('chev-r', 'xs')}</button></span></div>`
+      + `<p class="fck-sg">${cap(CL[i].fix)}</p><div class="fck-by"><span class="fck-fv" aria-hidden="true" style="background:var(--av-${s[1]});color:var(--av-${s[1]}-ink)">${s[0]}</span><span>${s[2]}</span></div></div>`
+      + `<div class="fck-pf"><button class="pill primary sm fck-ok">Accept</button><button class="pill ghost sm fck-no mx-press">Dismiss</button></div></div>`;
+  }
+  function show(i, focus){
+    hideSrc(true);
+    const moving = cur >= 0 && cur !== i && pop.classList.contains('show') && !REDUCE;
+    if (cur >= 0) els[cur].classList.remove('at');
+    cur = i; els[i].classList.add('at'); phase = 'review'; render();
+    const focusIn = () => { if (focus) { const b = $('.fck-ok', pop); if (b) b.focus({ preventScroll:true }); } };
+    if (!moving){ fill(i); at = null; place(false); pop.inert = false; pop.classList.add('show'); focusIn(); return; }
+    // moving on to another claim: the old suggestion fades, the popover glides there and eases to its new height as the new
+    // one fades in (as Citation hover card's card moves between citations)
+    const inner = $('.fck-pi', pop), back = pop.contains(document.activeElement), h0 = pop.offsetHeight;
+    mxOut(inner, { ms:80, y:0 }).then(() => {
+      if (cur !== i || c.dead) return;
+      fill(i); place();
+      const h1 = pop.offsetHeight;
+      if (h0 !== h1 && pop.animate){ pop.style.overflow = 'clip'; const a = pop.animate([{ height:h0 + 'px' }, { height:h1 + 'px' }], { duration:mxT(R, '--t-in', 360), easing:mxT(R, '--ease-spring', 'ease') }); a.onfinish = a.oncancel = () => { pop.style.overflow = ''; }; }
+      mxIn($('.fck-pi', pop), { y:0, step:0 });
+      if (back || focus){ const b = $('.fck-ok', pop); if (b) b.focus({ preventScroll:true }); }
+    });
+  }
+  function close(focusBack){
+    const back = pop.contains(document.activeElement);
+    pop.classList.remove('show'); pop.inert = true;
+    if (cur >= 0) els[cur].classList.remove('at');
+    cur = -1; at = null; sp.style.height = '0px';
+    phase = open().length ? 'result' : 'done'; render();
+    if (back || focusBack){ const to = !ff.inert ? go : !undo.inert ? undo : null; if (to) to.focus({ preventScroll:true }); }
+  }
+  // the next claim still open after this one, or the first; none left, the popover closes
+  function onward(i, focus){
+    const o = open(); if (!o.length){ close(focus); return; }
+    show(o.find(x => ORDER.indexOf(x) > ORDER.indexOf(i)) ?? o[0], focus);
+  }
+  // Accept: the old words fade, the new ones type in on the green tint, which fades to plain text after a moment
+  // the words two versions of a claim share at the start and the end, and the words between that differ
+  function diff(a, b){
+    const A = a.split(/(?<= )/), B = b.split(/(?<= )/); let i = 0, j = 0;
+    while (i < A.length - 1 && i < B.length - 1 && A[i] === B[i]) i++;
+    while (j < A.length - i - 1 && j < B.length - i - 1 && A[A.length - 1 - j] === B[B.length - 1 - j]) j++;
+    return [A.slice(0, i).join(''), A.slice(i, A.length - j).join(''), B.slice(i, B.length - j).join(''), A.slice(A.length - j).join('')];
+  }
+  function retype(i, text){
+    const e = els[i], p = e.closest('p'); typing++;
+    c.run(async () => {
+      try {
+        if (!REDUCE){
+          // (the paragraph takes its final height before the words change, so it moves once and not as each line fills)
+          const was = e.textContent; e.textContent = text; p.style.minHeight = p.offsetHeight + 'px'; e.textContent = was;
+          // (only the words that change fold away and type in: the words both share stay where they are)
+          const [pre, old, now, suf] = diff(was, text), o = document.createElement('span'); o.className = 'fck-old'; o.textContent = old;
+          e.replaceChildren(pre, o, suf); void o.offsetWidth; e.classList.add('gone'); await c.wait(170);
+          e.classList.remove('gone');
+          for (let n = 1; n <= now.length; n++){ e.textContent = pre + now.slice(0, n) + suf; if (n === 1) e.classList.add('new'); await c.wait(22); }
+          p.style.minHeight = '';
+        } else { e.textContent = text; e.classList.add('new'); }
+        c.later(1200, () => e.classList.remove('new'));
+      } finally { typing--; if (!c.dead){ if (cur >= 0) place(); render(); if (fin()) say(sup() === N ? `All ${N} claims supported` : `${sup()} of ${N} claims supported, ${plural(kept(), 'claim')} kept as written`); } }
+    });
+  }
+  function accept(i, focus){
+    if (res[i]) return;
+    res[i] = 'acc'; acted = true; dash[i].dataset.s = 's';
+    els[i].classList.remove('at');
+    retype(i, CL[i].fix); onward(i, focus);
+  }
+  function dismiss(i, focus){
+    if (res[i]) return;
+    res[i] = 'kept'; acted = true; els[i].classList.remove('at');
+    onward(i, focus);
+    if (fin()) say(`${sup()} of ${N} claims supported, ${plural(kept(), 'claim')} kept as written`);
+  }
+  // Undo puts the words back as they were and the claims back in review's list
+  function back(){
+    if (typing) return;
+    els.forEach((e, i) => { if (res[i] === 'acc') e.textContent = orig[i]; e.classList.remove('new'); res[i] = null; });
+    dash.forEach((d, i) => { d.dataset.s = CL[i].s; });
+    acted = false; phase = 'result'; render();
+    go.focus({ preventScroll:true, focusVisible:byKey });
+    say(`${sup()} of ${N} claims supported. ${plural(open().length, 'claim')} to review.`);
+  }
+  go.onclick = e => { const o = open(); if (o.length) show(o[0], e.isTrusted && !e.detail); };
+  undo.onclick = back;
+  c.on(pop, 'click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled || cur < 0) return;
+    const key = e.isTrusted && !e.detail, o = open(), j = o.indexOf(cur);
+    if (b.matches('.fck-ok')) accept(cur, key);
+    else if (b.matches('.fck-no')) dismiss(cur, key);
+    else if (b.matches('.fck-pv') && j > 0) show(o[j - 1]);
+    else if (b.matches('.fck-nx') && j < o.length - 1) show(o[j + 1]);
+  });
+  // a flagged claim opens its suggestion; any other claim shows its source (a tap, or Enter or Space from the keyboard)
+  els.forEach((e, i) => {
+    const act = key => { if (phase === 'read') return; if (CL[i].s !== 's' && !res[i]){ if (cur !== i) show(i, key); return; } if (cur === i) return; srcShow(i); if (key){ const a = $('a', card); if (a) a.focus({ preventScroll:true }); } };
+    c.on(e, 'click', ev => act(ev.isTrusted && !ev.detail));
+    c.on(e, 'keydown', ev => { if (ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); act(true); } });
+  });
+  // Escape closes the suggestion (or the source), and the focus goes back to Review; so does a press outside the card
+  c.on(document, 'keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (src !== null && (R.contains(document.activeElement) || R.matches(':hover'))){ const to = card.contains(document.activeElement) && els[src]; hideSrc(true); if (to) to.focus({ preventScroll:true }); return; }
+    if (cur >= 0 && (R.contains(document.activeElement) || R.matches(':hover'))){ e.preventDefault(); close(pop.contains(document.activeElement)); }
+  });
+  c.on(document, 'pointerdown', e => { if (cur >= 0 && e.isTrusted && !R.contains(e.target)) close(); if (src !== null && !card.contains(e.target) && !e.target.closest('.fck-c')) hideSrc(true); });
+  // the paragraph reflowing (words typing in, the card narrowing) keeps the popover under it
+  if (window.ResizeObserver){ const ro = new ResizeObserver(() => { if (cur >= 0) place(); }); ro.observe(tx); c.offs.push(() => ro.disconnect()); }
+  // pointing at a checked claim shows its source in Citation hover card's card: below the claim when it fits, above it when it
+  // doesn't (placePop), kept inside the card's width
+  let src = null, hT = 0, sT = 0;
+  function srcShow(i){
+    clearTimeout(hT); if (src === i) return; src = i;
+    const s = CL[i].src, v = res[i] === 'acc' ? 'Supports the new wording' : VERDICT[CL[i].s];
+    cin.innerHTML = `<div class="chx-sh"><span class="fv" style="background:var(--av-${s[1]});color:var(--av-${s[1]}-ink)">${s[0]}</span><span>${s[2]}</span></div><div class="chx-t">${s[3]}</div><div class="chx-q">${s[4]}</div><div class="chx-f"><span>${v}</span><a href="#" onclick="return false">Open source ${I('ext', 'xs')}</a></div>`;
+    placePop(els[i], card);
+    const x = Math.max(0, Math.min(parseFloat(card.style.left) || 0, R.offsetWidth - card.offsetWidth)); card.style.left = x + 'px';
+    const b = els[i].getBoundingClientRect(), Rr = R.getBoundingClientRect(), k = Rr.width / R.offsetWidth || 1;
+    card.style.setProperty('--origin', `${Math.round((b.left + Math.min(b.width, 60) / 2 - Rr.left) / k - x)}px ${/^bottom/.test(card.style.getPropertyValue('--origin')) ? '100%' : '0'}`);
+    card.classList.add('show');
+  }
+  function hideSrc(now){
+    clearTimeout(hT); clearTimeout(sT);
+    const off = () => { card.classList.remove('show'); src = null; };
+    if (now) off(); else hT = setTimeout(off, 140);
+  }
+  const hover = e => e.pointerType !== 'touch';
+  els.forEach((e, i) => {
+    c.on(e, 'pointerenter', ev => { if (!hover(ev) || phase === 'read' || cur === i) return; clearTimeout(sT); clearTimeout(hT); sT = setTimeout(() => srcShow(i), src !== null ? 0 : 90); });
+    c.on(e, 'pointerleave', ev => { if (!hover(ev)) return; clearTimeout(sT); hideSrc(); });
+    c.on(e, 'focus', () => { if (phase !== 'read' && cur !== i && !(CL[i].s !== 's' && !res[i])) srcShow(i); });
+    c.on(e, 'blur', ev => { if (!card.contains(ev.relatedTarget)) hideSrc(); });
+  });
+  c.on(card, 'pointerenter', () => clearTimeout(hT));
+  c.on(card, 'pointerleave', e => { if (hover(e)) hideSrc(); });
+  c.on(card, 'focusout', e => { if (src !== null && !card.contains(e.relatedTarget) && e.relatedTarget !== els[src]) hideSrc(); });
+  c.offs.push(() => { clearTimeout(hT); clearTimeout(sT); });
+  c.offs.push(grow(R));
+  // the preview, as a person would: once the check is in, Review, and Accept both suggestions
+  c.story(async s => {
+    await s.until(() => phase === 'result'); await s.beat(3);
+    await s.tap(go); await s.beat(4);
+    await s.tap($('.fck-ok', pop)); await s.until(() => !typing && cur >= 0); await s.beat(3);
+    await s.tap($('.fck-ok', pop)); await s.until(() => fin()); await s.beat(3);
+  });
 });
 /* ---------- Workspace rail ---------- */
 DM.def('workspace-rail', (r, c) => {
