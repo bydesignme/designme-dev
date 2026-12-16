@@ -243,10 +243,10 @@ b,strong{font-weight:500}
    disabled on white (owner, 23 Nov). Its hover in Soft and Blueprint is the quiet --row fill, with no change to its edge, and
    Metric insight's Why holds it while its breakdown is open.
    Studio keeps its own flat secondary (its rules come later and win) */
-:root :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover,:root .pill.line.mix-why[aria-expanded="true"]{background:var(--row)}
-:root[data-style="bp"] :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover{background:var(--row);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent)}
-:root[data-style="bp"][data-theme="dark"] :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}
-@media (prefers-color-scheme:dark){:root[data-style="bp"]:not([data-theme="light"]) :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}}
+:root :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill,.ckp .pill).pill.line:hover,:root .pill.line.mix-why[aria-expanded="true"]{background:var(--row)}
+:root[data-style="bp"] :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill,.ckp .pill).pill.line:hover{background:var(--row);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rail) 50%,transparent)}
+:root[data-style="bp"][data-theme="dark"] :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill,.ckp .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}
+@media (prefers-color-scheme:dark){:root[data-style="bp"]:not([data-theme="light"]) :is(.aln-pause,.aln-sw-pause,.aln-sw-live,.ctm-go,.rc-go,.mix-why,.fmx-ai,.ecx-prep,.sbx-imp,.atb-em .pill,.atb-note .pill,.plx-f .pill,.ent .pill,.ckp .pill).pill.line:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,var(--surface))}}
 .pill.ghost{color:var(--fg2)}.pill.ghost:hover{background:var(--row);color:var(--fg)}
 /* the action on a warning notice (owner, 18 Nov): the warning tint with the warning text, as the warning chip (.tag.warn),
    deepening a little under the pointer */
@@ -8565,6 +8565,89 @@ svg.i:has(>use[href$="i-unfold"]){transition:transform .2s cubic-bezier(.22,1,.3
 :root[data-style="studio"] .ent-fi .i{color:color-mix(in srgb,var(--ok-mark) 80%,var(--ok))}
 :root[data-style="studio"] .ent-pf{padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--pop-r) var(--pop-r)}
 :root[data-style="studio"] .ent-menu{--pop-p:6px}
+/* ---------- Checkpoints ---------- */
+/* the agent saves a checkpoint before each change it makes, and the person can go back to before any of them (owner, Dec,
+   from the approved mock). The card's content is 16px from each edge: the head (its neutral mark, the title and the count on
+   one baseline, Redo ending on the right edge once something is undone), then the changes, newest first, on a neutral grey
+   rail. Each row's mark sits centred under the head's tile and its words start where the title's do; Now is the one accent
+   mark. A row opens its files (+ and − in the status text colours) under the pointer or the keyboard's focus, and its Rewind
+   to before ends on the content's right edge over the row's time. Rewinding glides Now down the rail to sit before that
+   change; the later ones go quiet as undone but stay, and Now says what was undone. One hover glides from row to row
+   (.mx-glide), reaching 8px out round the row into the padding, its corners concentric with the card's; the card grows and
+   shrinks with its rows (grow()) */
+.ckp{display:flex;flex-direction:column;padding:var(--s-4) var(--s-4) 6px;container:ckp/inline-size}
+/* (6px under the head and under the last row: a row's own 6px pad above and below its 28px line, whose 20px words sit 4px in,
+   brings the words 16px from the head and from the card's bottom edge) */
+.ckp-h{display:flex;align-items:center;gap:var(--s-3);margin-bottom:6px}
+.ckp-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:calc(8px * var(--rk-m,var(--rk)));color:var(--fg2);background:var(--chip)}
+.ckp-ti{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--s-2)}
+.ckp-ti b{font-size:14px;font-weight:500;line-height:20px;white-space:nowrap}
+.ckp-sum{font-size:12.5px;line-height:18px;white-space:nowrap}
+.ckp-redo{flex:none}
+/* (Redo's words end on the content's right edge, its hover box reaching out round them, as a ghost button's do; in Studio's
+   strip its box ends there, as a strip's controls do) */
+.ckp-redo{margin-right:-11px}
+.ckp-redo[hidden]{display:none}
+/* the list: a rail behind the marks from the first to the last (placed by the script), the rows over it */
+.ckp-list{position:relative;margin:0 calc(-1 * var(--s-2));padding:0;list-style:none}
+.ckp-rail{position:absolute;left:calc(var(--s-2) + 13.25px);top:var(--ckp-t,0px);width:1.5px;height:var(--ckp-h,0px);border-radius:1px;background:var(--rail);pointer-events:none}
+/* (the one hover follows a row's height as its files open, frame by frame, rather than easing after it and lagging behind its
+   edge; it still glides from row to row) */
+.ckp .ckp-list.mx-glide.hg:not(.hg-jump)[data-hg="b"]::before{transition:opacity var(--t-fast) var(--ease),transform var(--t-glide) var(--ease-spring),width var(--t-glide) var(--ease-spring),height 0s,background-color var(--t-fast) var(--ease)}
+:root[data-style="studio"] .ckp .ckp-list.mx-glide.hg:not(.hg-jump)[data-hg="b"]::before{transition:opacity var(--t-fast) var(--ease),transform var(--t-fast) var(--ease),width var(--t-fast) var(--ease),height 0s,border-radius var(--t-fast) var(--ease)}
+.ckp .ckp-list.ckp-mv.hg[data-hg="b"]::before{opacity:0!important;transition:none!important}
+.ckp-r,.ckp-now{position:relative;padding:6px var(--s-2);border-radius:max(0px,calc(var(--r-card) - var(--s-2)))}
+.ckp-l{display:flex;align-items:center;gap:var(--s-3);min-height:28px}
+.ckp-mk{width:28px;height:20px;flex:none;display:grid;place-items:center;position:relative;z-index:1}
+.ckp-mk i{width:9px;height:9px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--faint);transition:box-shadow var(--t) var(--ease)}
+.ckp-now .ckp-mk i{width:10px;height:10px;background:var(--accent-mark,var(--accent));box-shadow:none}
+/* (a mark is a true circle, never a squircle) */
+.ckp-mk i{corner-shape:round}
+.ckp-w{flex:1;min-width:0;display:flex;align-items:baseline;gap:var(--s-3)}
+.ckp-t{flex:1;min-width:0;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color var(--t) var(--ease)}
+.ckp-end{position:relative;flex:none}
+.ckp-ago{font-size:12.5px;line-height:20px;color:var(--muted);white-space:nowrap;transition:opacity var(--t-fast) var(--ease) 60ms,filter .2s var(--ease),transform .25s var(--ease)}
+.ckp-ago.sw{display:block}
+/* Rewind to before lies over the row's time and takes no room at rest, so a title runs on until the row opens; the keyboard
+   reaches it all the same, and reaching it opens the row */
+.ckp-go{position:absolute;right:0;top:50%;translate:0 -50%;opacity:0;pointer-events:none;transition:opacity var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
+.ckp-r:hover .ckp-go{opacity:1;pointer-events:auto;transition-delay:60ms}
+.ckp-r:hover .ckp-ago{opacity:0;transition-delay:0s}
+/* (the time goes first and the button follows it, so the two never show over each other) */
+.ckp-r:is(:focus-within,.hl,.open) .ckp-go{opacity:1;pointer-events:auto;transition-delay:60ms}
+.ckp-r:is(:focus-within,.hl,.open) .ckp-ago{opacity:0;transition-delay:0s}
+@container ckp (max-width:340px){.ckp-go .lg{display:none}}
+/* a change's files: under its words, each path, then its lines added and removed in the status text colours, ending on the
+   content's right edge. They open on the row's height, eased, and the card follows */
+.ckp-fd{display:grid;grid-template-rows:0fr;grid-template-columns:minmax(0,1fr);opacity:0;visibility:hidden;transition:grid-template-rows var(--t) var(--ease),opacity var(--t-fast) var(--ease),visibility 0s var(--t)}
+.ckp-fd>*{min-height:0;overflow:hidden}
+.ckp-r:hover .ckp-fd{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows var(--t) var(--ease),opacity var(--t) var(--ease),visibility 0s}
+.ckp-r:is(:focus-within,.hl,.open) .ckp-fd{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows var(--t) var(--ease),opacity var(--t) var(--ease),visibility 0s}
+.ckp-fs{display:flex;flex-direction:column;gap:2px;margin:0;padding:var(--s-1) 0 2px 40px;list-style:none}
+.ckp-f{display:flex;align-items:center;gap:var(--s-2);font-size:12.5px;line-height:18px;color:var(--fg2)}
+.ckp-p{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ckp-a,.ckp-d{flex:none;min-width:3ch;text-align:right}
+.ckp-a{color:var(--ok)}
+.ckp-d{color:var(--bad)}
+/* an undone change stays in its place, quiet: its words muted, its mark's ring lighter, "undone" where its time was */
+.ckp-r.un .ckp-t{color:var(--muted)}
+.ckp-r.un .ckp-mk i{box-shadow:inset 0 0 0 1.5px var(--rail)}
+/* where Now lands, what was undone, under its words; it opens on its height as Now arrives */
+.ckp-sf{display:grid;grid-template-rows:0fr;grid-template-columns:minmax(0,1fr);opacity:0;transition:grid-template-rows var(--t) var(--ease),opacity var(--t-fast) var(--ease)}
+.ckp-sf>*{min-height:0;overflow:hidden}
+.ckp-now.on .ckp-sf{grid-template-rows:1fr;opacity:1;transition:grid-template-rows var(--t) var(--ease),opacity var(--t) var(--ease)}
+.ckp-st{display:block;padding:0 0 2px 40px;font-size:12.5px;line-height:18px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ckp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the demo's press shows as a press does (.mx-press), a step deeper than the hover; nothing grows or shrinks when pressed */
+.ckp .mx-press.dn{background-color:var(--row-press)}
+.ckp :is(.pill,.ib):active{transform:none}
+/* Studio: the head an off-white strip with a hairline under it, its mark the neutral tile with a hairline, its controls 16px
+   from the strip's edges; the rows' one hover gliding in Studio's time; its flat secondary pressed as it presses */
+:root[data-style="studio"] .ckp{padding-top:0}
+:root[data-style="studio"] .ckp-h{margin:0 calc(-1 * var(--s-4)) 6px;padding:var(--strip-y) var(--s-4);background:var(--strip);border-bottom:1px solid var(--line);border-radius:var(--r-card) var(--r-card) 0 0}
+:root[data-style="studio"] .ckp-redo{margin-right:0}
+:root[data-style="studio"] .ckp-hi{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px}
+:root[data-style="studio"] .ckp .pill.line.dn{box-shadow:var(--btn2-press)}
 /* ---------- Date picker ---------- */
 /* one field, as wide as the other single fields; its script keeps it centred in its stage and glides it up as the calendar opens */
 .dpk{position:relative;width:100%;max-width:var(--field-w);margin:0 auto}
@@ -13001,6 +13084,16 @@ button.pvb-row:focus-visible{outline-offset:-2px}
   <div class="plx-f"><span class="muted plx-n">Click a step to edit it</span><button class="pill ghost sm plx-chg mx-press">Ask for changes</button><button class="pill primary sm plx-go">Approve plan</button></div>
 </div></template>
   <div class="card-f"><span>Edit or skip a step, then approve</span><span class="sp"></span><button class="replay" aria-label="Replay Plan review"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
+</article>
+<article class="card" data-c="checkpoints" id="c-checkpoints">
+  <div class="card-h"><div><h3>Checkpoints</h3><p>Rewind to before any change the agent made, without losing what came after.</p></div></div>
+  <div class="stage"><div class="stage-in"></div></div>
+  <template><div class="ckp panel mx-grow" data-reveal="flat">
+  <div class="ckp-h"><span class="ckp-hi" aria-hidden="true">{history}</span><div class="ckp-ti"><b>Checkpoints</b><span class="muted num ckp-sum mx-w">3 changes this session</span></div><button class="pill ghost sm ckp-redo mx-press" type="button" aria-label="Redo every change" hidden>Redo</button></div>
+  <ol class="ckp-list mx-glide" aria-label="Changes this session, newest first"><li class="ckp-rail" role="none" aria-hidden="true"></li></ol>
+  <span class="ckp-sr" aria-live="polite"></span>
+</div></template>
+  <div class="card-f"><span>Hover a change to see its files, rewind to before it, redo</span><span class="sp"></span><button class="replay" aria-label="Replay Checkpoints"><svg class="i s"><use href="#i-refresh"/></svg>Replay</button></div>
 </article>
 <article class="card wide" data-c="design-tuner" id="c-design-tuner">
   <div class="card-h"><div><h3>Design tuner</h3><p>Tweak a component by hand or let the agent tune it.</p></div></div>
@@ -24979,6 +25072,87 @@ DM.def('enrichment-table', (r, c) => {
     await s.tap(add); await s.beat(2);
     await s.tap($('.mi[data-k="hire"]', menu));
     await s.until(() => mode === 'done'); await s.beat(2);
+  });
+});
+/* ---------- Checkpoints ---------- */
+DM.def('checkpoints', (r, c) => {
+  r.innerHTML = r.innerHTML.replace('{history}', I('history'));
+  // the session's changes, newest first, each with the files it touched: [path, lines added, lines removed]
+  const CH = [
+    { t:'Add VAT to invoice totals', ago:'2 min', f:[['invoice/totals.ts', 18, 4], ['tax/rates.ts', 9, 1]] },
+    { t:'Rename billing fields', ago:'5 min', f:[['billing/fields.ts', 12, 8], ['invoice/totals.ts', 3, 3]] },
+    { t:'Split the invoice page', ago:'9 min', f:[['invoice/page.tsx', 6, 41], ['invoice/summary.tsx', 38, 2]] }
+  ];
+  const root = $('.ckp', r) || r, list = $('.ckp-list', r), sum = $('.ckp-sum', r), redo = $('.ckp-redo', r), sr = $('.ckp-sr', r);
+  const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  // at: how many of the newest changes are undone; Now sits before the oldest of them (0: nothing undone, Now on top)
+  let at = 0;
+  const now = html('<li class="ckp-now" aria-current="step"><div class="ckp-l"><span class="ckp-mk" aria-hidden="true"><i></i></span><span class="ckp-w"><span class="ckp-t">Now</span><span class="ckp-end"><span class="ckp-ago">just now</span></span></span></div><div class="ckp-sf"><div><span class="ckp-st"></span></div></div></li>');
+  const st = $('.ckp-st', now);
+  const row = x => html(`<li class="ckp-r"><div class="ckp-l"><span class="ckp-mk" aria-hidden="true"><i></i></span><span class="ckp-w"><span class="ckp-t">${x.t}</span><span class="ckp-end"><span class="ckp-ago">${x.ago}</span><button class="pill line sm ckp-go mx-press" type="button"></button></span></span></div><div class="ckp-fd"><div><ul class="ckp-fs" aria-label="Files">${x.f.map(f => `<li class="ckp-f"><span class="ckp-p">${f[0]}</span><span class="ckp-a num">+${f[1]}</span><span class="ckp-d num">−${f[2]}</span></li>`).join('')}</ul></div></div></li>`);
+  const rows = CH.map(row);
+  list.append(now, ...rows);
+  // a row's button rewinds to before it, or, once it is undone, brings it back with what came before it; its name says which
+  const label = (el, i) => { const un = i < at, b = $('.ckp-go', el); b.innerHTML = un ? '<span>Redo<span class="lg"> to here</span></span>' : '<span>Rewind<span class="lg"> to before</span></span>'; b.setAttribute('aria-label', (un ? 'Redo to here, ' : 'Rewind to before ') + CH[i].t); };
+  rows.forEach(label);
+  // the rail runs from the first mark to the last, whatever the rows hold open
+  const mid = m => m.parentElement.parentElement.offsetTop + m.offsetTop + m.offsetHeight / 2;
+  const fit = () => { const ms = $$('.ckp-mk', list); if (ms.length < 2) return; const a = mid(ms[0]); list.style.setProperty('--ckp-t', a + 'px'); list.style.setProperty('--ckp-h', (mid(ms[ms.length - 1]) - a) + 'px'); };
+  fit(); if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(fit); ro.observe(list); c.offs.push(() => ro.disconnect()); }
+  // one hover glides from row to row, in every style (.mx-glide)
+  c.offs.push(hoverGlide(list, '.ckp-r'));
+  /* go to n undone: Now glides along the rail to sit before the oldest of them (every row moving to its new place at the
+     style's pace, --t on --ease: 340ms in Studio), the undone ones go quiet with "undone" where their time was, Now says what
+     was undone and the head how many, with Redo; with reduced motion nothing glides, it only fades */
+  function go(n){
+    n = Math.max(0, Math.min(CH.length, n)); if (n === at) return;
+    const all = [now, ...rows], y0 = new Map(all.map(el => [el, el.getBoundingClientRect().top]));
+    all.forEach(el => { if (el._ck){ el._ck.cancel(); el._ck = null; } });
+    at = n; list.insertBefore(now, rows[n] || null);
+    rows.forEach((el, i) => { const un = i < n; if (el.classList.contains('un') !== un){ el.classList.toggle('un', un); swap($('.ckp-ago', el), un ? 'undone' : CH[i].ago); }
+      // a button that stays in view (under the pointer, or holding the focus) takes its new words at once; one fading out with
+      // its row keeps its words until it has gone
+      if (el.matches(':hover') || el.contains(document.activeElement)) label(el, i); else setTimeout(() => { if (!c.dead && !el.matches(':hover') && !el.contains(document.activeElement)) label(el, i); }, mxT(root, '--t-fast', 220) + 40); });
+    const files = new Set(CH.slice(0, n).flatMap(x => x.f.map(f => f[0]))).size, said = `${many(n, 'change')} undone · ${many(files, 'file')} restored`;
+    if (n){ if (now.classList.contains('on')) swap(st, said); else st.textContent = said; }
+    now.classList.toggle('on', n > 0);
+    swap(sum, n ? `Rewound ${many(n, 'change')}` : `${many(CH.length, 'change')} this session`);
+    if (n && redo.hidden){ redo.hidden = false; mxIn(redo, { y:0 }); }
+    else if (!n && !redo.hidden){ const had = redo.contains(document.activeElement); redo.hidden = true; if (had) $('.ckp-go', rows[0]).focus({ preventScroll:true }); }
+    sr.textContent = n ? `Rewound ${many(n, 'change')}. ${many(files, 'file')} restored.` : 'Every change is back.';
+    fit();
+    // (the one hover lets go while the rows change places, so it never lingers where a row was; it comes back on the row under
+    // the pointer once they have settled)
+    const T = mxT(root, '--t', 450), E = mxT(root, '--ease', 'ease');
+    list.classList.add('ckp-mv'); clearTimeout(list._mv); list._mv = setTimeout(() => list.classList.remove('ckp-mv'), REDUCE ? 0 : T);
+    if (REDUCE) return;
+    all.forEach(el => { const dy = y0.get(el) - el.getBoundingClientRect().top; if (Math.abs(dy) > .5) el._ck = el.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], { duration:T, easing:E }); });
+  }
+  c.on(list, 'click', e => { const b = e.target.closest('.ckp-go'); if (!b) return; const i = rows.indexOf(b.closest('.ckp-r'));
+    go(i < at ? i : i + 1);
+    // (a click with the mouse lets the row go, so only the row under the pointer stays open; the keyboard keeps its place)
+    rows.forEach(x => x.classList.remove('open')); if (e.detail) b.blur(); });
+  c.on(redo, 'click', () => go(0));
+  // a touch has no hover: a tap opens a row, and a second tap on its button rewinds
+  c.on(list, 'pointerup', e => { if (e.pointerType === 'mouse') return; const li = e.target.closest('.ckp-r'); if (!li || e.target.closest('button')) return; rows.forEach(x => x.classList.toggle('open', x === li && !x.classList.contains('open'))); });
+  // the card grows and shrinks with its rows (grow()), once its entrance (which scales it) has ended
+  if (root !== r && r === c.st) Promise.resolve().then(() => Promise.all(root.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && root.isConnected) c.offs.push(grow(root)); });
+  // the preview, with no pointer: Rename billing fields lights up and opens its files, Rewind to before is pressed, Now glides
+  // down past it and the two newer changes go quiet; then Redo brings them back, and it plays again. It holds while a mouse
+  // rests on it and stops for good at the visitor's first click, key or focus inside it; what it left lit or pressed goes dark
+  c.taken(() => $$('.dn', r).forEach(x => x.classList.remove('dn')));
+  const press = async b => { b.classList.add('dn'); await c.step(180); b.classList.remove('dn'); };
+  c.run(async () => {
+    for (;;){
+      await c.step(1600);
+      const el = rows[1]; el.classList.add('hl');
+      await c.step(1800);
+      await press($('.ckp-go', el)); el.classList.remove('hl'); go(2);
+      if (REDUCE) return;
+      await c.step(3200);
+      await press(redo); go(0);
+      await c.step(1400);
+    }
   });
 });
 /* ---------- Date picker ---------- */
