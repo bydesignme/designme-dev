@@ -1,0 +1,46 @@
+{
+  "summary": "Paste to fill is a form that fills itself from a paste. Paste an email signature or a message anywhere on the card and it shows what you pasted in a quiet Pasted panel above the fields, then fills each field it found a value for, one after another, lighting up the words it used. The head says how many fields it filled, with Undo to put them back. A field you typed in keeps what you typed.",
+  "use": [
+    "When people copy contact details from an email signature, a chat message or a web page into a form.",
+    "When a form asks for things that usually travel together as one block of text: a name, a role, a company, a phone number and an email.",
+    "When people should see where each filled value came from before they save it.",
+    "Not for documents or long text: it reads the short, line-by-line text of a signature or a message."
+  ],
+  "features": [
+    "Paste anywhere on the card: it takes the focus when you click it, so ⌘ V (Ctrl V on Windows and Linux) lands on it, or paste into any of its fields. A one-line paste of 60 characters or fewer into a field, in which the parser finds fewer than two values (an email address on its own, say), is an ordinary paste into that field.",
+    "What you pasted shows in a Pasted panel on a quiet grey, with its line breaks kept and blank lines trimmed; past seven lines it scrolls. As each field fills, the words it took light up with a light accent tint, and a line nothing was taken from is muted, like \"Sent from my phone\".",
+    "The fields fill one after another, 80ms apart. Each value eases in, and a filled field keeps a faint accent tint and edge until someone edits it.",
+    "The head's line, like \"5 fields filled from your paste\", eases in under the title and counts only the fields it filled; the hint gives way to Undo. Undo puts back what the fields the paste filled held before it and takes the panel away; a field someone edited since keeps their words. A paste with nothing for these fields says \"Nothing in that paste fits these fields\" and changes no field.",
+    "It never overwrites what a person typed: a field they typed in keeps its value. A field an earlier paste filled, and nobody has edited since, takes the new paste's value.",
+    "The parser (`parsePaste` in React) runs in the browser and sends nothing anywhere. It finds the email and the phone number by pattern (a phone number has 7 to 15 digits), and a web address by https://, www. or a common ending such as .com or .ai. It then cuts what is left into parts at line ends and at | · • , ; a spaced dash or a full stop, leaves out greetings, sign-offs (\"Thanks\", \"Best\", \"Sent from my phone\") and labels such as \"m:\" or \"E:\", and reads the parts as a name (two to four capitalised words), a role (a part with a word like Head, Founder, Director, Engineer or CEO, where \"Role at Company\" gives the company too) and a company (a part ending in Inc, Ltd, Labs and the like, or else the part beside the role or the name, or on the line under them). In a message it also reads \"I'm Lena Park\", \"from Orbitly\" and \"I'm the founder\". What it doesn't find stays empty; it never guesses.",
+    "The fields sit two to a row, with the last one across both when their count is odd, and stack in one column when the card's content is under 300px wide, as on a phone. The hint shows ⌘ V on a Mac, iPhone or iPad and Ctrl V elsewhere; when the content is under 340px wide it shows the key caps alone, and the head's line may wrap.",
+    "Save contact says Saved with a tick for a moment after it is pressed (in React, once `onSubmit` has finished).",
+    "Studio gives the foot its off-white strip with the ink Save contact, and the head's mark a hairline tile. In Studio dark, where the accent is white, the highlights and the field tint are neutral greys.",
+    "In React, `PasteToFill` takes `fields` (each `{ name, label, type?, wide? }`; Name, Company, Role, Phone and Email by default), `parse` to read pastes your own way, `onFill(values)` once a paste has filled the fields and `onSubmit(values)`. A ref gives `fill(text)`, which fills the form as a paste would and resolves with how many fields it filled, and `undo()`."
+  ],
+  "a11y": [
+    "Every field is an input inside its own label, with `type=\"tel\"` for Phone and `type=\"email\"` for Email. `autocomplete` is off, since the details are someone else's.",
+    "The line \"5 fields filled from your paste\" is also read out through a polite live region.",
+    "Undo is a button. Pressed from the keyboard, it moves the focus to the first field, since Undo itself goes away.",
+    "The card takes the focus only so a paste can land on it (`tabindex=\"-1\"`): it is not a stop when tabbing, and a click on it never shows a focus ring.",
+    "With reduced motion the panel and the values only fade in, without the glide, and the fields fill 40ms apart."
+  ],
+  "faq": [
+    {
+      "q": "Can I use my own parser?",
+      "a": "Yes. In React pass `parse(text)` and return `{ values, spans }`: `values` by field name, and `spans`, a list of `{ field, start, end }` offsets into the text, for the words to light up (return an empty list for none). Only fields you return a value for are filled. You can call `parsePaste` inside yours and adjust what it found."
+    },
+    {
+      "q": "Can I change the fields?",
+      "a": "Yes. Pass `fields`, like `[{ name: 'name', label: 'Full name' }, { name: 'url', label: 'Website', type: 'url' }]`. The built-in parser fills fields named name, company, role, phone, email and url; others need your own `parse`."
+    },
+    {
+      "q": "Does the paste go anywhere?",
+      "a": "No. The built-in parser runs in the browser. Nothing is sent unless your own `parse` or `onSubmit` sends it."
+    },
+    {
+      "q": "What if someone already typed in a field?",
+      "a": "It keeps what they typed. Only empty fields, and fields an earlier paste filled that nobody has edited, take a value from the paste, and the count says how many did."
+    }
+  ]
+}
