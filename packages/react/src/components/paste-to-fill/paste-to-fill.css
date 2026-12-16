@@ -1,0 +1,73 @@
+/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
+/* ---------- Paste to fill ---------- */
+/* a form that fills itself from a paste (Dec): an email signature or a message pasted anywhere on the card goes into a quiet
+   Pasted panel over the fields, and each field takes its part, one after another, while the words it used light up in the
+   panel; a line it used nothing from stays muted. The head says how many fields it filled, with Undo. Its content is 16px from
+   each edge: the head (the neutral mark, the title and, once it has filled, the count under it; the hint or Undo ending on the
+   right edge), the panel, whose words sit on the 16px column with its grey reaching 8px out round them, the fields two to a
+   row with their labels over them, and the foot under a hairline with Save contact on the right edge (Studio: its foot strip).
+   The card grows and shrinks with what it holds (grow()) */
+/* (border-box on the card itself too: its height, set by grow(), includes its padding wherever an install puts it) */
+.dm-ptf{display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:440px;margin:0 auto;padding:var(--dm-s-4);outline:0;container:ptf/inline-size;
+  --dm-ptf-hl:color-mix(in srgb,var(--dm-accent) 14%,transparent);
+  --dm-ptf-tint:color-mix(in srgb,var(--dm-accent) 5%,var(--dm-surface));
+  --dm-ptf-edge:color-mix(in srgb,var(--dm-accent-mark,var(--dm-accent)) 30%,transparent)}
+/* the head: the mark, the title with the count easing in under it, the hint or Undo */
+.dm-ptf-h{display:flex;align-items:center;gap:var(--dm-s-3);min-height:28px}
+.dm-ptf-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:calc(8px * var(--dm-rk-m,var(--dm-rk)));color:var(--dm-fg2);background:var(--dm-chip)}
+.dm-ptf-ht{flex:1;min-width:0;display:flex;flex-direction:column}
+/* the title and, at rest, the hint share one baseline, the hint's words and key caps ending on the right edge */
+.dm-ptf-tl{display:flex;align-items:baseline;gap:var(--dm-s-3);min-width:0}
+.dm-ptf-tl b{flex:1;min-width:0;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the count opens its own line, eased, so the title glides up to make room rather than jumping */
+.dm-ptf-sw{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--dm-t) var(--dm-ease)}
+.dm-ptf-sw.dm-on{grid-template-rows:1fr}
+.dm-ptf-sw>span{min-height:0;overflow:hidden}
+.dm-ptf-sub{display:block;font-size:12.5px;line-height:18px;white-space:nowrap;text-overflow:ellipsis}
+.dm-ptf-hint{display:inline-flex;align-items:center;gap:6px;flex:none;height:20px;font-size:12.5px;line-height:18px;white-space:nowrap}
+.dm-ptf-hint[hidden],.dm-ptf-undo[hidden]{display:none}
+.dm-ptf-hint .dm-kbd{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 var(--dm-s-1)}
+.dm-ptf-hint>span:first-child+.dm-kbd{margin-left:2px}
+.dm-ptf-hint .dm-kbd+.dm-kbd{margin-left:-2px}
+.dm-ptf-undo{flex:none}
+@container ptf (max-width:340px){.dm-ptf-hint>span:first-child{display:none}.dm-ptf-sub{white-space:normal;text-wrap:pretty}}
+/* the paste: plain words on the content's column, on a quiet grey that reaches 8px out round them (its corners the card's
+   less that gap). Each part the form used takes a light accent tint as its field fills; a line it used nothing from is muted */
+.dm-ptf-pz{margin:var(--dm-s-4) calc(-1 * var(--dm-s-2)) 0;padding:var(--dm-s-3) var(--dm-s-2);border-radius:max(0px,calc(var(--dm-r-card) - var(--dm-s-2)));background:var(--dm-wash)}
+@supports (corner-shape:squircle){.dm-ptf-pz{corner-shape:squircle}}
+.dm-ptf-pz[hidden]{display:none}
+.dm-ptf-pl{display:block;margin-bottom:var(--dm-s-1);font-size:12px;line-height:18px;color:var(--dm-muted)}
+.dm-ptf-pt{margin:0;max-height:154px;overflow:auto;font-size:13px;line-height:22px;color:var(--dm-fg);white-space:pre-wrap;overflow-wrap:anywhere}
+.dm-ptf-pt .dm-u{margin:0 -2px;padding:1px 2px;border-radius:var(--dm-r-xs);-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color var(--dm-t-fast) var(--dm-ease)}
+.dm-ptf-pt .dm-u.dm-on{background:var(--dm-ptf-hl)}
+.dm-ptf-pt .dm-ln{display:block;min-height:22px}
+.dm-ptf-pt .dm-x{color:var(--dm-muted)}
+/* the fields, two to a row (the last across both when they are odd), each label over its field on one column */
+.dm-ptf-fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--dm-s-3);margin-top:var(--dm-s-4)}
+@container ptf (max-width:300px){.dm-ptf-fs{grid-template-columns:minmax(0,1fr)}}
+.dm-ptf-f{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12.5px;font-weight:500;line-height:18px}
+.dm-ptf-f.dm-w2{grid-column:1/-1}
+.dm-ptf-f input{width:100%;min-width:0;height:var(--dm-field-h);border:0;outline:0;border-radius:var(--dm-r-field);background:var(--dm-surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-field-line) 50%,transparent);padding:0 var(--dm-s-3);font:inherit;font-size:13.5px;font-weight:400;line-height:20px;color:var(--dm-fg);transition:box-shadow var(--dm-t-fast),background-color var(--dm-t) var(--dm-ease)}
+@supports (corner-shape:squircle){.dm-ptf-f input{corner-shape:squircle;border-radius:var(--dm-r-field-sq)}}
+.dm-ptf-f input::placeholder{color:var(--dm-muted)}
+/* a field the paste filled keeps a faint accent tint until someone edits it; focused, its edge is the stronger grey as any
+   field's is */
+.dm-ptf-f.dm-ai input{background:var(--dm-ptf-tint);box-shadow:inset 0 0 0 1px var(--dm-ptf-edge)}
+.dm-ptf-f input:focus{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-field-line-strong) 50%,transparent)}
+/* the foot sits under a hairline across the card, Save contact 16px under it and 16px from the card's bottom edge */
+.dm-ptf-ft{display:flex;align-items:center;justify-content:flex-end;gap:var(--dm-s-2);margin:var(--dm-s-4) calc(-1 * var(--dm-s-4)) 0;padding:var(--dm-s-4) var(--dm-s-4) 0;border-top:1px solid color-mix(in srgb,var(--dm-line) 50%,transparent)}
+.dm-ptf-go{overflow:hidden}
+.dm-ptf-go .dm-i{color:inherit}
+.dm-ptf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* nothing in it grows or shrinks when pressed but Studio's ink primary */
+.dm-ptf .dm-pill:active{transform:none}
+/* Blueprint: the parts the paste used take its picked tint (the lime in light, its mark in dark) */
+:root:not([data-style="soft"],[data-style="studio"]) .dm-ptf:not(:where([data-style="soft"],[data-style="soft"] *,[data-style="studio"],[data-style="studio"] *)){--dm-ptf-hl:var(--dm-bp-pick);--dm-ptf-tint:color-mix(in srgb,var(--dm-accent-mark,var(--dm-accent)) 6%,var(--dm-surface))}
+/* Studio: the mark's tile has a hairline, as its other tiles do, and the foot is the card's off-white strip, Save contact 16px
+   from its hairline, the card's bottom edge and its side */
+:root[data-style="studio"] .dm-ptf-hi,:root [data-style="studio"] .dm-ptf-hi,:root [data-style="studio"].dm-ptf-hi{background:var(--dm-surface);box-shadow:inset 0 0 0 1px var(--dm-hair);border-radius:10px}
+:root[data-style="studio"] .dm-ptf-ft,:root [data-style="studio"] .dm-ptf-ft,:root [data-style="studio"].dm-ptf-ft{margin:var(--dm-s-4) calc(-1 * var(--dm-s-4)) calc(-1 * var(--dm-s-4));padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
+:root[data-style="studio"] .dm-ptf-pz,:root [data-style="studio"] .dm-ptf-pz,:root [data-style="studio"].dm-ptf-pz{border-radius:calc(var(--dm-r-card) - var(--dm-s-2))}
+/* (in Studio dark the accent is white, so a filled field's tint takes a step more to show on the dark surface) */
+@media (prefers-color-scheme:dark){:root[data-style="studio"]:not([data-theme="light"]) .dm-ptf,:root:not([data-theme="light"]) [data-style="studio"] .dm-ptf,:root:not([data-theme="light"]) [data-style="studio"].dm-ptf{--dm-ptf-tint:color-mix(in srgb,var(--dm-accent) 8%,var(--dm-surface))}}
+:root[data-style="studio"][data-theme="dark"] .dm-ptf,:root[data-theme="dark"] [data-style="studio"] .dm-ptf,:root[data-theme="dark"] [data-style="studio"].dm-ptf{--dm-ptf-tint:color-mix(in srgb,var(--dm-accent) 8%,var(--dm-surface))}
