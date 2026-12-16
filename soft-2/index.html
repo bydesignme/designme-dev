@@ -21727,7 +21727,7 @@ DM.def('fact-check', (r, c) => {
   // the flagged claims in the order they are reviewed: not supported first, then partly, each in reading order
   const ORDER = CL.map((x, i) => i).filter(i => CL[i].s !== 's').sort((a, b) => (CL[a].s === 'u' ? 0 : 1) - (CL[b].s === 'u' ? 0 : 1) || a - b);
   // phase: reading, result (flags shown, nothing open), review (the suggestion open), done (nothing left to review)
-  let phase = 'read', cur = -1, acted = false, typing = 0, lastSub = '', lastIc = 'shield';
+  let phase = 'read', cur = -1, acted = false, typing = 0, lastSub = '', lastIc = 'shield', toUndo = false;
   const res = CL.map(() => null);
   const open = () => ORDER.filter(i => !res[i]), sup = () => CL.filter((x, i) => x.s === 's' || res[i] === 'acc').length, kept = () => res.filter(x => x === 'kept').length;
   const shown = i => res[i] === 'acc' ? 's' : CL[i].s;
@@ -21741,6 +21741,7 @@ DM.def('fact-check', (r, c) => {
     const ic = f && s === N ? 'shield-ok' : 'shield'; if (ic !== lastIc){ lastIc = ic; iconSwap(hi, () => { hi.innerHTML = I(ic, 's'); }); }
     if (f && undo.inert && meter.contains(document.activeElement)) undo.focus({ preventScroll:true });
     meter.inert = f; undo.inert = !f;
+    if (f && toUndo){ toUndo = false; const a = document.activeElement; if (!a || a === document.body || R.contains(a)) undo.focus({ preventScroll:true }); }
     const n = { s:0, p:0, u:0 }; CL.forEach((x, i) => n[shown(i)]++);
     meter.setAttribute('aria-label', [[n.s, 'supported'], [n.p, 'partly supported'], [n.u, 'not supported']].filter(x => x[0]).map(x => x.join(' ')).join(', '));
     const foot = phase === 'result' && o.length > 0; ff.classList.toggle('shut', !foot); ff.inert = !foot;
@@ -21820,7 +21821,8 @@ DM.def('fact-check', (r, c) => {
     if (cur >= 0) els[cur].classList.remove('at');
     cur = -1; at = null; sp.style.height = '0px';
     phase = open().length ? 'result' : 'done'; render();
-    if (back || focusBack){ const to = !ff.inert ? go : !undo.inert ? undo : null; if (to) to.focus({ preventScroll:true }); }
+    // (while the last accepted words still type in, Undo isn't there yet: the focus goes to it when it comes)
+    if (back || focusBack){ const to = !ff.inert ? go : !undo.inert ? undo : null; if (to) to.focus({ preventScroll:true }); else toUndo = true; }
   }
   // the next claim still open after this one, or the first; none left, the popover closes
   function onward(i, focus){
