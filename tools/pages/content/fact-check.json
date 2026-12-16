@@ -1,0 +1,46 @@
+{
+  "summary": "Fact check shows an agent checking a draft one claim at a time. A light sweep moves through each claim as it is read, and a meter of small dashes in the head fills in as the claims are checked. Once the check is done, only the claims that don't hold up are marked, with a dotted underline: orange for partly supported, red for not supported. Review opens each one under its paragraph with a suggested wording and its source. Accept writes the new words in, and Dismiss keeps your own.",
+  "use": [
+    "When an agent drafts or edits writing that states facts, like a report, an article, a product page or an answer, and a person should see which claims it could back up.",
+    "When only the doubtful claims should draw attention, and the rest of the text should stay easy to read.",
+    "When the person decides: they accept a corrected wording or keep their own, and can undo it afterwards.",
+    "Not for showing where an answer came from. For that, use Source stack or Citation hover card."
+  ],
+  "features": [
+    "Pass the `text` and the `claims` in it, each written exactly as it appears and in the order it appears. A blank line in `text` starts a new paragraph. `check(claim, index)` is called for one claim at a time, in order, and resolves with a `status` (`supported`, `partly` or `unsupported`), an optional `suggestion` and a `source`.",
+    "While a claim is being read, a neutral highlight sweeps through its words. Text the check hasn't reached yet is muted, and the head says \"Checking 6 claims…\" in the loader's sweep. Each claim's dash in the meter turns grey once it has been checked.",
+    "Once every claim is in, the dashes take their colours one after another (green for supported, orange for partly supported, red for not supported), and the head shows how many are supported, like \"4 of 6 claims supported\". Only partly supported and unsupported claims are underlined. Under a hairline, the foot shows how many claims are left to review, with a Review button.",
+    "Review starts with the unsupported claims, then the partly supported ones, each in reading order. The current claim takes a soft tint in its status colour, and its suggestion opens under its paragraph, where it never covers the words being changed. The suggestion shows the status, \"1 of 2\" with previous and next buttons, the suggested wording, the source on one line, and Accept and Dismiss. The card grows to make room for it, and the foot hides while you review.",
+    "Accept fades out only the words that change. The new words type in on a green tint that fades to plain text after a moment, and the claim's dash turns green. The suggestion then glides to the next open claim. Dismiss keeps your words, removes the underline and counts the claim as kept, like \"5 of 6 claims supported · 1 kept\". A claim with no `suggestion` shows only Dismiss.",
+    "When none are left, the suggestion closes. If every claim is supported, the head shows a green tick, \"All 6 claims supported\" and a shield with a check. Undo replaces the meter in the head. It puts the original words back and brings the review back. In React, `onChange` gets the whole text each time Accept puts a suggestion in and each time Undo puts the original words back.",
+    "After the check, pointing at any checked claim (or tabbing to a supported or reviewed one) shows its source in Citation hover card's card. The card shows the source's name, its page and the quoted passage when you pass them (wrap the part that matters in `<mark>`), whether it supports the claim, and an Open source link. It opens below the claim, or above it when there's no room below.",
+    "If a `check` call fails, its claim isn't marked and is counted as not checked, like \"4 of 6 claims supported · 1 not checked\". The counts always match the dashes and the underlines.",
+    "A ref gives `review()`, which opens the first open claim as Review does, and `undo()`. In each style it uses the library's look: square in Blueprint, soft in Soft, and in Studio with its head, foot and the suggestion's buttons on off-white strips."
+  ],
+  "a11y": [
+    "After the check, each claim is a button you can reach with Tab. Its description says what was found, like \"Not supported. Review the suggestion\" or \"Supported. Show the source\". Enter or Space opens a flagged claim's suggestion, or another claim's source.",
+    "The meter is an image labelled with the counts, like \"4 supported, 1 partly supported, 1 not supported\".",
+    "When Review is pressed from the keyboard, the focus moves to Accept (or to Dismiss when there is no suggestion). It follows the suggestion from claim to claim, and goes back to Review or Undo when the review closes. Previous and next are labelled buttons, and they are disabled at either end.",
+    "Escape closes the source card or the suggestion. So does pressing anywhere outside the component.",
+    "A polite live region reads the result once the check is in, like \"4 of 6 claims supported. 2 claims to review.\", and reads the outcome when the review ends.",
+    "With reduced motion turned on, there is no sweep and no typing: each claim's dash turns grey as soon as it is checked, accepted words appear at once, and the suggestion moves without gliding."
+  ],
+  "faq": [
+    {
+      "q": "How do I connect it to my own checker?",
+      "a": "Pass `check`, an async function that takes one claim and returns `{ status, suggestion, source }`. It is called once per claim, in order, so the sweep follows your checker's real progress: a claim's dash turns grey when its call resolves, or when its sweep finishes, whichever comes later."
+    },
+    {
+      "q": "Why are only some claims underlined?",
+      "a": "Supported claims stay plain text, so the draft is still easy to read and the underlines point to the claims that need a decision. Point at any claim to see its source."
+    },
+    {
+      "q": "How do I keep my edited text?",
+      "a": "Use `onChange`. It gets the whole text with the accepted wording each time Accept puts a suggestion in, and the original text again when Undo is pressed. Changing `text` or `claims` starts a new check."
+    },
+    {
+      "q": "What if a claim isn't found in the text?",
+      "a": "It is skipped: it isn't read or marked, its dash stays empty, and it isn't counted as supported. Write each claim exactly as it appears in `text`, in the same order."
+    }
+  ]
+}
