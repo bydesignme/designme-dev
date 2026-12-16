@@ -9,10 +9,11 @@
      words not reached yet are muted, and each checked claim's dash turns grey
    - result: the dashes take their colours (supported --dm-ok-mark, partly --dm-warn-mark, not supported --dm-bad-mark) and only the
      flagged claims get a fine dotted underline in that mark colour; supported claims get nothing
-   - review: the current claim takes its status's tint, and a popover floats over the card from the claim (below its last line,
-     or above its first when there's no room below in the stage, placePop's rule), on the content's 16px column, with the
-     status, the suggested wording, its source and Accept and Dismiss under a hairline. The card keeps its height: the foot
-     stays where it is under the popover, which may hang past the card's edge into the stage as menus do
+   - review: the current claim takes its status's tint, and a popover floats over the card under the claim's paragraph (in the
+     gap after its last line; above the paragraph only when the stage has no room below, placePop's rule, and never over the
+     head), on the content's 16px column, with the status, the suggested wording, its source and Accept and Dismiss under a
+     hairline. The card keeps its height: the foot keeps its room while its words and Review fade out, and the popover may
+     hang past the card's edge into the stage as menus do
    - accepted: the words that change fade, the new ones type in on the green tint, which fades to plain text after a moment
    Pointing at a checked claim shows its source in Citation hover card's card. The card grows and shrinks with what it holds */
 .dm-fck{display:flex;flex-direction:column;width:100%;--dm-fck-hl:color-mix(in srgb,var(--dm-line) 50%,transparent)}
@@ -65,6 +66,10 @@
 /* the foot: what is left to review and Review, under a hairline, the button 16px from the hairline and the bottom edge */
 .dm-fck-f{display:flex;align-items:center;gap:var(--dm-s-3);padding:var(--dm-s-4);border-top:1px solid var(--dm-fck-hl)}
 .dm-fck-fn{flex:1;min-width:0;font-size:12.5px;line-height:18px;color:var(--dm-muted)}
+/* while the suggestion is open, the foot's words and Review fade out (the foot keeps its room, so the card keeps its height)
+   and fade back when it closes: only one set of actions shows at a time */
+.dm-fck-f>*{transition:opacity var(--dm-t-fast) var(--dm-ease)}
+.dm-fck.dm-rv .dm-fck-f>*{opacity:0}
 /* the suggestion: a popover like Citation hover card's card (a panel with the popover's shadow), laid over the card and
    growing out of its claim; its status and where it is in the list, the new wording, its source, and Accept and Dismiss under
    a hairline. 300px wide, never wider than the content's column */

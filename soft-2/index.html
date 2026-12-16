@@ -5811,10 +5811,11 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
      words not reached yet are muted, and each checked claim's dash turns grey
    - result: the dashes take their colours (supported --ok-mark, partly --warn-mark, not supported --bad-mark) and only the
      flagged claims get a fine dotted underline in that mark colour; supported claims get nothing
-   - review: the current claim takes its status's tint, and a popover floats over the card from the claim (below its last line,
-     or above its first when there's no room below in the stage, placePop's rule), on the content's 16px column, with the
-     status, the suggested wording, its source and Accept and Dismiss under a hairline. The card keeps its height: the foot
-     stays where it is under the popover, which may hang past the card's edge into the stage as menus do
+   - review: the current claim takes its status's tint, and a popover floats over the card under the claim's paragraph (in the
+     gap after its last line; above the paragraph only when the stage has no room below, placePop's rule, and never over the
+     head), on the content's 16px column, with the status, the suggested wording, its source and Accept and Dismiss under a
+     hairline. The card keeps its height: the foot keeps its room while its words and Review fade out, and the popover may
+     hang past the card's edge into the stage as menus do
    - accepted: the words that change fade, the new ones type in on the green tint, which fades to plain text after a moment
    Pointing at a checked claim shows its source in Citation hover card's card. The card grows and shrinks with what it holds */
 .fck{display:flex;flex-direction:column;width:100%;--fck-hl:color-mix(in srgb,var(--line) 50%,transparent)}
@@ -5867,6 +5868,10 @@ button.dtp-v:hover,button.dtp-v[aria-expanded="true"]{background:var(--row)}
 /* the foot: what is left to review and Review, under a hairline, the button 16px from the hairline and the bottom edge */
 .fck-f{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4);border-top:1px solid var(--fck-hl)}
 .fck-fn{flex:1;min-width:0;font-size:12.5px;line-height:18px;color:var(--muted)}
+/* while the suggestion is open, the foot's words and Review fade out (the foot keeps its room, so the card keeps its height)
+   and fade back when it closes: only one set of actions shows at a time */
+.fck-f>*{transition:opacity var(--t-fast) var(--ease)}
+.fck.rv .fck-f>*{opacity:0}
 /* the suggestion: a popover like Citation hover card's card (a panel with the popover's shadow), laid over the card and
    growing out of its claim; its status and where it is in the list, the new wording, its source, and Accept and Dismiss under
    a hairline. 300px wide, never wider than the content's column */
@@ -21930,7 +21935,8 @@ DM.def('fact-check', (r, c) => {
     const n = { s:0, p:0, u:0 }; CL.forEach((x, i) => n[shown(i)]++);
     meter.setAttribute('aria-label', [[n.s, 'supported'], [n.p, 'partly supported'], [n.u, 'not supported']].filter(x => x[0]).map(x => x.join(' ')).join(', '));
     // (the foot stays while the suggestion is open over it, so the card keeps its height through the review)
-    const foot = (phase === 'result' || phase === 'review') && o.length > 0; ff.classList.toggle('shut', !foot); ff.inert = !foot;
+    const foot = (phase === 'result' || phase === 'review') && o.length > 0; ff.classList.toggle('shut', !foot); ff.inert = !foot || phase === 'review';
+    R.classList.toggle('rv', phase === 'review');
     if (o.length) fn.textContent = `${plural(o.length, 'claim')} to review`;
     els.forEach((e, i) => {
       const flag = CL[i].s !== 's' && !res[i];
@@ -21959,35 +21965,29 @@ DM.def('fact-check', (r, c) => {
     render();
     say(`${sup()} of ${N} claims supported. ${plural(open().length, 'claim')} to review.`);
   });
-  // the suggestion floats over the card from its claim: below the claim's last line when it fits in the stage, above its first
-  // line when it doesn't (placePop's rule: popRoom's stage and window, never cut off), and it may hang past the card's edge
-  // as a menu does. It sits on the content's 16px column, so every claim's suggestion starts on the same left edge. Once a
-  // side is taken for a claim it keeps it (the words under it don't jump about), unless that side runs out of room; and it
-  // never covers words that are typing in (Accept's new wording): it takes the other side
-  let at = null, side = null;
-  const typed = new Map();
-  const lineBox = r => { const lh = parseFloat(getComputedStyle(tx).lineHeight) || 24, d = Math.max(0, (lh - r.height) / 2); return { top:r.top - d, bottom:r.bottom + d, left:r.left, right:r.right }; };
+  // the suggestion floats over the card under the paragraph that holds its claim, in the gap after the paragraph's last line,
+  // so it never slices through a line of text; it may hang past the card's edge into the stage as a menu does. Only when the
+  // stage has no room below (placePop's rule: popRoom's stage and window) does it open above the paragraph, its bottom edge in
+  // the gap above it, and never over the card's head; when neither side fits that way, it stays below. It sits on the
+  // content's 16px column, so every claim's suggestion starts on the same left edge, and claims in one paragraph share one
+  // place: moving between them only swaps what it says
+  let at = null;
   function place(glide){
     if (cur < 0) return;
-    const e = els[cur], Rr = R.getBoundingClientRect(), k = Rr.width / R.offsetWidth || 1, rs = [...e.getClientRects()];
+    const e = els[cur], p = e.closest('p') || e, Rr = R.getBoundingClientRect(), k = Rr.width / R.offsetWidth || 1, rs = [...e.getClientRects()];
     if (!rs.length) return;
-    const first = lineBox(rs[0]), last = lineBox(rs[rs.length - 1]), W = pop.offsetWidth, H = pop.offsetHeight * k, gap = 6 * k;
-    const room = popRoom(e), x = 16, left = Rr.left + x * k, right = left + W * k;
-    const box = s => s === 'down' ? { top:last.bottom + gap, bottom:last.bottom + gap + H } : { top:first.top - gap - H, bottom:first.top - gap };
+    const pr = p.getBoundingClientRect(), W = pop.offsetWidth, H = pop.offsetHeight * k, gap = 6 * k, x = 16;
+    const room = popRoom(p), head = $('.fck-h', R).getBoundingClientRect().bottom;
+    const box = s => s === 'down' ? { top:pr.bottom + gap, bottom:pr.bottom + gap + H } : { top:pr.top - gap - H, bottom:pr.top - gap };
     const fits = s => { const q = box(s); return q.top >= room.top + gap && q.bottom <= room.bottom - gap; };
-    const covers = s => { const q = box(s); for (const [j, t] of typed){ if (j === cur) continue; for (const r of t) if (r.left * k + Rr.left < right && r.right * k + Rr.left > left && r.top * k + Rr.top < q.bottom && r.bottom * k + Rr.top > q.top) return true; } return false; };
-    const other = s => s === 'down' ? 'up' : 'down';
-    // placePop's choice: below when it fits; above when it doesn't and fits above, or has more room there
-    const pick = () => fits('down') || !(fits('up') || first.top - room.top > room.bottom - last.bottom) ? 'down' : 'up';
-    let sd = side && fits(side) ? side : pick();
-    if (covers(sd) && !covers(other(sd)) && (fits(other(sd)) || !fits(sd))) sd = other(sd);
-    side = sd;
+    const sd = fits('down') || !fits('up') || box('up').top < head ? 'down' : 'up';
     const q = box(sd), y = Math.round((q.top - Rr.top) / k);
     pop.style.setProperty('--origin', `${Math.round(Math.max(12, Math.min((rs[0].left - Rr.left) / k - x + 12, W - 12)))}px ${sd === 'down' ? '0' : '100%'}`);
-    const was = at; at = { x, y };
+    const was = at; at = { x, y, p };
     pop.style.left = x + 'px'; pop.style.top = y + 'px';
-    // moving to another claim, or the words under it reflowing, it glides there (the style's move: --t on --ease, 340ms in Studio)
-    if (was && glide !== false && !REDUCE && pop.classList.contains('show') && was.y !== y && pop.animate)
+    // moving to a claim in another paragraph, it glides there (the style's move: --t on --ease, 340ms in Studio); in the same
+    // paragraph it stays put, and follows the paragraph's own edge when the words in it reflow
+    if (was && was.p !== p && glide !== false && !REDUCE && pop.classList.contains('show') && was.y !== y && pop.animate)
       pop.animate([{ top:was.y + 'px' }, { top:y + 'px' }], { duration:mxT(R, '--t', 340), easing:mxT(R, '--ease', 'ease') });
   }
   function fill(i){
@@ -22001,7 +22001,6 @@ DM.def('fact-check', (r, c) => {
     hideSrc(true);
     const moving = cur >= 0 && cur !== i && pop.classList.contains('show') && !REDUCE;
     if (cur >= 0) els[cur].classList.remove('at');
-    if (cur !== i) side = null;
     cur = i; els[i].classList.add('at'); phase = 'review'; render();
     const focusIn = () => { if (focus) { const b = $('.fck-ok', pop); if (b) b.focus({ preventScroll:true }); } };
     if (!moving){ fill(i); at = null; place(false); pop.inert = false; pop.classList.add('show'); focusIn(); return; }
@@ -22021,7 +22020,7 @@ DM.def('fact-check', (r, c) => {
     const back = pop.contains(document.activeElement);
     pop.classList.remove('show'); pop.inert = true;
     if (cur >= 0) els[cur].classList.remove('at');
-    cur = -1; at = null; side = null;
+    cur = -1; at = null;
     phase = open().length ? 'result' : 'done'; render();
     // (while the last accepted words still type in, Undo isn't there yet: the focus goes to it when it comes)
     if (back || focusBack){ const to = !ff.inert ? go : !undo.inert ? undo : null; if (to) to.focus({ preventScroll:true }); else toUndo = true; }
@@ -22045,11 +22044,7 @@ DM.def('fact-check', (r, c) => {
       try {
         if (!REDUCE){
           // (the paragraph takes its final height before the words change, so it moves once and not as each line fills)
-          // (and where the new words will sit, so the suggestion stays clear of them while they type in)
-          const was = e.textContent; e.textContent = text; p.style.minHeight = p.offsetHeight + 'px';
-          const Rr = R.getBoundingClientRect(), k = Rr.width / R.offsetWidth || 1;
-          typed.set(i, [...e.getClientRects()].map(q => { const b = lineBox(q); return { left:(b.left - Rr.left) / k, right:(b.right - Rr.left) / k, top:(b.top - Rr.top) / k, bottom:(b.bottom - Rr.top) / k }; }));
-          e.textContent = was;
+          const was = e.textContent; e.textContent = text; p.style.minHeight = p.offsetHeight + 'px'; e.textContent = was;
           // (only the words that change fold away and type in: the words both share stay where they are)
           const [pre, old, now, suf] = diff(was, text), o = document.createElement('span'); o.className = 'fck-old'; o.textContent = old;
           e.replaceChildren(pre, o, suf); void o.offsetWidth; e.classList.add('gone'); await c.wait(170);
@@ -22058,7 +22053,7 @@ DM.def('fact-check', (r, c) => {
           p.style.minHeight = '';
         } else { e.textContent = text; e.classList.add('new'); }
         c.later(1200, () => e.classList.remove('new'));
-      } finally { typing--; typed.delete(i); if (!c.dead){ if (cur >= 0) place(); render(); if (fin()) say(sup() === N ? `All ${N} claims supported` : `${sup()} of ${N} claims supported, ${plural(kept(), 'claim')} kept as written`); } }
+      } finally { typing--; if (!c.dead){ if (cur >= 0) place(); render(); if (fin()) say(sup() === N ? `All ${N} claims supported` : `${sup()} of ${N} claims supported, ${plural(kept(), 'claim')} kept as written`); } }
     });
   }
   function accept(i, focus){
