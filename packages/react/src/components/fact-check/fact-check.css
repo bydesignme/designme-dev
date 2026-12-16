@@ -1,0 +1,99 @@
+/* Generated from designme.dev by scripts/sync.mjs. Edit the site, then sync. */
+/* ---------- Fact check ---------- */
+/* an agent checks a piece of writing claim by claim (the owner's approved mock, Dec): what holds up stays plain text, only the doubtful
+   claims are marked, and they are reviewed one at a time. The card's content is 16px from each edge: the head (its neutral
+   shield, the title over a muted line, and on the right a meter with one short dash per claim, or Undo once the review is
+   done), the text, and a foot under a hairline with what is left to review and Review (Studio: an off-white head strip and
+   foot strip).
+   - reading: a neutral sweep runs through one claim at a time (the loader's highlight, run once over the claim's words), the
+     words not reached yet are muted, and each checked claim's dash turns grey
+   - result: the dashes take their colours (supported --dm-ok-mark, partly --dm-warn-mark, not supported --dm-bad-mark) and only the
+     flagged claims get a fine dotted underline in that mark colour; supported claims get nothing
+   - review: the current claim takes its status's tint, and a popover opens under its paragraph with the status, the suggested
+     wording, its source and Accept and Dismiss under a hairline; the card grows (grow()) to hold it, so it is never cut off
+   - accepted: the words that change fade, the new ones type in on the green tint, which fades to plain text after a moment
+   Pointing at a checked claim shows its source in Citation hover card's card. The card grows and shrinks with what it holds */
+.dm-fck{display:flex;flex-direction:column;width:100%;--dm-fck-hl:color-mix(in srgb,var(--dm-line) 50%,transparent)}
+.dm-fck.dm-growing:has(.dm-chx-card.dm-show){overflow:visible}
+/* the head: the shield in a 28px tile, the title over its muted line, and the meter or Undo ending on the right edge */
+.dm-fck-h{display:flex;align-items:center;gap:var(--dm-s-3);padding:var(--dm-s-4) var(--dm-s-4) 0}
+.dm-fck-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:calc(8px * var(--dm-rk-m,var(--dm-rk)));color:var(--dm-fg2);background:var(--dm-chip)}
+.dm-fck-ti{flex:0 1 auto;min-width:0;display:flex;flex-direction:column}
+.dm-fck-ti b{font-size:14px;font-weight:500;line-height:20px}
+.dm-fck-st{display:flex;align-items:center;gap:6px;min-width:0;height:18px;font-size:12px;line-height:18px;color:var(--dm-muted);white-space:nowrap}
+.dm-fck-st>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dm-fck-st .dm-shim{font-size:inherit}
+.dm-fck .dm-fck-st.dm-sw{display:flex}
+.dm-fck-st>.dm-i{color:var(--dm-ok-mark)}
+/* the meter and Undo share one place, one fading out as the other fades in; Undo's words end on the content's right edge
+   (its 28px box reaches 11px past them, its own padding). The words beside them keep their room: on a narrow card the
+   dashes narrow (down to 4px) before the count is cut short */
+.dm-fck-r{display:grid;grid-template-columns:minmax(0,1fr);justify-items:end;align-items:center;flex:1 1 0}
+.dm-fck-r>*{grid-area:1/1;transition:opacity var(--dm-t-fast) var(--dm-ease),visibility 0s}
+.dm-fck-r>[inert]{opacity:0;visibility:hidden;transition:opacity var(--dm-t-fast) var(--dm-ease),visibility 0s var(--dm-t-fast)}
+/* one dash per claim, 14 by 4 with 3px between (the approved mock's: a dash narrower than 14px stops reading as one per claim
+   at six claims, and 3px keeps six of them as wide as the title's first word) */
+.dm-fck-m{display:flex;justify-content:flex-end;align-items:center;gap:3px;width:100%}
+.dm-fck-m i{flex:0 1 14px;min-width:4px;height:4px;border-radius:var(--dm-r-tiny,2px);background:var(--dm-hover);transition:background-color var(--dm-t-fast) var(--dm-ease)}
+.dm-fck-m i[data-s="c"]{background:var(--dm-line-strong)}
+.dm-fck-m i[data-s="s"]{background:var(--dm-ok-mark)}
+.dm-fck-m i[data-s="p"]{background:var(--dm-warn-mark)}
+.dm-fck-m i[data-s="u"]{background:var(--dm-bad-mark)}
+.dm-fck-undo{margin-right:-11px}
+/* the text, 14px on 24px lines, 12px under the head */
+.dm-fck-tx{padding:var(--dm-s-3) var(--dm-s-4) var(--dm-s-4);font-size:14px;line-height:24px;color:var(--dm-fg)}
+.dm-fck-tx p{margin:0}
+.dm-fck-tx p+p{margin-top:var(--dm-s-2)}
+.dm-fck-g{transition:color var(--dm-t-fast) var(--dm-ease)}
+.dm-fck.dm-rd .dm-fck-g:not(.dm-on){color:var(--dm-muted)}
+/* the claim being read: the sweep passes once through its words, the read part ink, the part ahead muted */
+.dm-fck-c.dm-rdg{text-decoration-line:none;background-image:linear-gradient(90deg,var(--dm-fg) 0 35%,var(--dm-faint) 50%,var(--dm-muted) 65% 100%);background-size:300% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:dm-fck-sw var(--dm-fck-sw,900ms) linear forwards}
+@keyframes dm-fck-sw{to{background-position:0 0}}
+/* a flagged claim: a fine dotted line under its words in its status's mark colour; the claim in review takes its status's tint
+   round its words, line by line */
+.dm-fck-c{border-radius:var(--dm-r-tiny,3px);-webkit-box-decoration-break:clone;box-decoration-break:clone;text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:transparent;
+  transition:color var(--dm-t-fast) var(--dm-ease),text-decoration-color var(--dm-t-fast) var(--dm-ease),background-color .6s var(--dm-ease),box-shadow .6s var(--dm-ease)}
+.dm-fck-c[data-f="p"]{text-decoration-color:var(--dm-warn-mark);--dm-fck-t:color-mix(in srgb,var(--dm-warn-bg) 70%,transparent)}
+.dm-fck-c[data-f="u"]{text-decoration-color:var(--dm-bad-mark);--dm-fck-t:color-mix(in srgb,var(--dm-bad-bg) 70%,transparent)}
+.dm-fck-c.dm-at{background-color:var(--dm-fck-t);box-shadow:0 0 0 3px var(--dm-fck-t);transition-duration:var(--dm-t-fast)}
+.dm-fck-c.dm-new{--dm-fck-t:color-mix(in srgb,var(--dm-ok-bg) 70%,transparent);background-color:var(--dm-fck-t);box-shadow:0 0 0 3px var(--dm-fck-t);transition-duration:var(--dm-t-fast)}
+.dm-fck-old{transition:opacity .16s var(--dm-ease),filter .16s var(--dm-ease)}
+.dm-fck-c.dm-gone .dm-fck-old{opacity:0;filter:blur(2px)}
+.dm-fck-c:focus-visible{outline-offset:2px}
+/* room under the text for the popover, so the card grows to hold it */
+.dm-fck-sp{flex:none;height:0}
+/* the foot: what is left to review and Review, under a hairline, the button 16px from the hairline and the bottom edge */
+.dm-fck-f{display:flex;align-items:center;gap:var(--dm-s-3);padding:var(--dm-s-4);border-top:1px solid var(--dm-fck-hl)}
+.dm-fck-fn{flex:1;min-width:0;font-size:12.5px;line-height:18px;color:var(--dm-muted)}
+/* the suggestion: a card like Citation hover card's (a panel with the popover's shadow, growing out of its claim), opening under the claim's paragraph; its status and where it is in the list, the new
+   wording, its source, and Accept and Dismiss under a hairline */
+.dm-fck-pop{position:absolute;left:0;top:0;z-index:5;width:300px;max-width:calc(100% - 32px);box-shadow:var(--dm-shadow-pop);pointer-events:none}
+.dm-fck-pop.dm-show{pointer-events:auto}
+.dm-fck-pb{display:flex;flex-direction:column;padding:var(--dm-s-4)}
+.dm-fck-pt{display:flex;align-items:center;gap:var(--dm-s-2);height:18px}
+.dm-fck-ps{flex:1;min-width:0;font-size:12px;font-weight:500;line-height:18px}
+.dm-fck-pop[data-s="u"] .dm-fck-ps{color:var(--dm-bad)}
+.dm-fck-pop[data-s="p"] .dm-fck-ps{color:var(--dm-warn)}
+/* the arrows are the shared icon button, their 30px circles reaching past the 18px line; the last one's glyph box ends on
+   the content's right edge */
+.dm-fck-nav{display:flex;align-items:center;margin-right:-9px;font-size:12px;line-height:18px;color:var(--dm-muted)}
+.dm-fck-nav .dm-ib{margin-block:-6px}
+.dm-fck-nav .dm-ib[disabled]{color:var(--dm-dis);background:none;cursor:default}
+.dm-fck-sg{margin:var(--dm-s-2) 0 0;font-size:14px;line-height:20px;color:var(--dm-fg)}
+.dm-fck-by{display:flex;align-items:center;gap:var(--dm-s-2);margin-top:var(--dm-s-2);font-size:12px;line-height:18px;color:var(--dm-muted)}
+.dm-fck-by>span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dm-fck-fv{width:16px;height:16px;flex:none;display:grid;place-items:center;border-radius:calc(4px * var(--dm-rk-s,var(--dm-rk)));font-size:9px;font-weight:500;line-height:1}
+.dm-fck-pf{display:flex;align-items:center;gap:var(--dm-s-2);padding:var(--dm-s-4);border-top:1px solid var(--dm-fck-hl)}
+.dm-fck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* nothing in it grows or shrinks when it is pressed (owner, 18 Nov); Studio's ink primary alone presses */
+.dm-fck :is(.dm-pill,.dm-ib):active{transform:none}
+/* Studio: the head an off-white strip with a hairline under it and the foot one with a hairline over it, their content 16px
+   from the strips' edges and the card's sides; the shield's tile and the sources' marks the quiet grey of Studio's chrome;
+   the suggestion's actions on its own foot strip, with its corners */
+:root[data-style="studio"] .dm-fck-h,:root [data-style="studio"] .dm-fck-h,:root [data-style="studio"].dm-fck-h{min-height:calc(28px + 2 * var(--dm-strip-y) + 1px);padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-bottom:1px solid var(--dm-line);border-radius:var(--dm-r-card) var(--dm-r-card) 0 0}
+:root[data-style="studio"] .dm-fck-hi,:root [data-style="studio"] .dm-fck-hi,:root [data-style="studio"].dm-fck-hi{background:var(--dm-surface);box-shadow:inset 0 0 0 1px var(--dm-hair);border-radius:10px}
+:root[data-style="studio"] .dm-fck-tx,:root [data-style="studio"] .dm-fck-tx,:root [data-style="studio"].dm-fck-tx{padding-top:var(--dm-s-4)}
+:root[data-style="studio"] .dm-fck-f,:root [data-style="studio"] .dm-fck-f,:root [data-style="studio"].dm-fck-f{padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
+:root[data-style="studio"] .dm-fck-pf,:root [data-style="studio"] .dm-fck-pf,:root [data-style="studio"].dm-fck-pf{padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-top:1px solid var(--dm-line);border-radius:0 0 var(--dm-r-card) var(--dm-r-card)}
+:root[data-style="studio"] .dm-fck-fv,:root [data-style="studio"] .dm-fck-fv,:root [data-style="studio"].dm-fck-fv{background:var(--dm-chip)!important;color:var(--dm-fg2)!important;box-shadow:inset 0 0 0 1px var(--dm-hair)}
+:root[data-style="studio"] .dm-fck-st>.dm-i,:root [data-style="studio"] .dm-fck-st>.dm-i,:root [data-style="studio"].dm-fck-st>.dm-i{color:color-mix(in srgb,var(--dm-ok-mark) 80%,var(--dm-ok))}
