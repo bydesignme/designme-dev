@@ -205,7 +205,7 @@ export function FactCheck({ text, claims, check, onChange, title = 'Fact check',
     later(1200).then(ok => { if (ok) setFresh(f => f.filter(x => x !== i)); });
   }
 
-  const wantFocus = useRef(false), h0 = useRef(0);
+  const wantFocus = useRef(false), h0 = useRef(0), toUndo = useRef(false);
   // review: the claim takes its status's tint and its suggestion opens under its paragraph; moving on to another claim, the
   // old suggestion fades, and the popover glides there and eases to its new height as the new one fades in
   function show(i: number, focus = false) {
@@ -221,7 +221,11 @@ export function FactCheck({ text, claims, check, onChange, title = 'Fact check',
     const back = focusBack || !!popEl.current?.contains(document.activeElement);
     setCur(-1); at.current = null;
     if (sp.current) sp.current.style.height = '0px';
-    if (back) setTimeout(() => (goEl.current && !goEl.current.closest('[inert]') ? goEl.current : undoEl.current)?.focus({ preventScroll: true }));
+    // (while the last accepted words still type in, Undo isn't there yet: the focus goes to it when it comes)
+    if (back) setTimeout(() => {
+      const ok = (b: HTMLButtonElement | null) => b && !b.closest('[inert]') ? b : null, to = ok(goEl.current) || ok(undoEl.current);
+      if (to) to.focus({ preventScroll: true }); else toUndo.current = true;
+    });
   }
   // the next claim still open after this one, or the first; none left, the popover closes
   function onward(i: number, left: number[], focus: boolean) {
@@ -247,6 +251,12 @@ export function FactCheck({ text, claims, check, onChange, title = 'Fact check',
     changeRef.current?.(full(claims));
   }
   useImperativeHandle(ref, () => ({ review: () => review(false), undo }));
+  useEffect(() => {
+    if (!fin || !toUndo.current) return;
+    toUndo.current = false;
+    const a = document.activeElement;
+    if (!a || a === document.body || root.current?.contains(a)) undoEl.current?.focus({ preventScroll: true });
+  }, [fin]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // what is read out: the result once the check is in, and the end of the review
   useEffect(() => { if (done) setSay(`${subNow}. ${plural(open.length, 'claim')} to review.`); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
