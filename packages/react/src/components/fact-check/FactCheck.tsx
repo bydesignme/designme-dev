@@ -78,6 +78,15 @@ function diff(a: string, b: string): [string, string, string, string] {
   return [A.slice(0, i).join(''), A.slice(i, A.length - j).join(''), B.slice(i, B.length - j).join(''), A.slice(A.length - j).join('')];
 }
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** The room a popover may open into: the window, cut by any box round the target that clips what spills out of it */
+function roomOf(el: HTMLElement) {
+  let top = 0, bottom = innerHeight;
+  for (let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+    if (getComputedStyle(a).overflowY === 'visible') continue;
+    const r = a.getBoundingClientRect(); top = Math.max(top, r.top); bottom = Math.min(bottom, r.bottom);
+  }
+  return { top, bottom };
+}
 
 /** the text as paragraphs of pieces: words, each knowing the claim before it, and claims. A claim not found where it should be
     is left out */
@@ -107,7 +116,7 @@ export function FactCheck({ text, claims, check, onChange, title = 'Fact check',
   const N = claims.length;
   const reduce = useReducedMotion();
   const [root, inner] = useGrow();
-  const popEl = useRef<HTMLDivElement>(null), card = useRef<HTMLDivElement>(null), sp = useRef<HTMLDivElement>(null), txt = useRef<HTMLDivElement>(null);
+  const popEl = useRef<HTMLDivElement>(null), card = useRef<HTMLDivElement>(null), txt = useRef<HTMLDivElement>(null);
   const goEl = useRef<HTMLButtonElement>(null), undoEl = useRef<HTMLButtonElement>(null);
   const cl = useRef<(HTMLSpanElement | null)[]>([]);
 
@@ -175,6 +184,13 @@ export function FactCheck({ text, claims, check, onChange, title = 'Fact check',
   const full = (w: string[]) => paras.map(p => p.map(x => 't' in x ? x.t : w[x.c]).join('')).join('\n\n');
   const wordsRef = useRef(words); wordsRef.current = words;
 
+  const wantFocus = useRef(false), h0 = useRef(0), toUndo = useRef(false);
+  // where words being typed in will sit once typed (in the card's own px), and a line of text's box, its full line height tall
+  const typed = useRef(new Map<number, { left: number; right: number; top: number; bottom: number }[]>());
+  const lineBox = (r: DOMRect) => {
+    const lh = (txt.current && parseFloat(getComputedStyle(txt.current).lineHeight)) || 24, d = Math.max(0, (lh - r.height) / 2);
+    return { top: r.top - d, bottom: r.bottom + d, left: r.left, right: r.right };
+  };
   // Accept: the old words fade, the new ones type in on the green tint, which fades to plain text after a moment
   async function retype(i: number, to: string) {
     setTyping(n => n + 1);
@@ -188,7 +204,14 @@ export function FactCheck({ text, claims, check, onChange, title = 'Fact check',
         const k = p.cloneNode(true) as HTMLElement, at = [...p.querySelectorAll('.dm-fck-c')].indexOf(e);
         Object.assign(k.style, { position: 'absolute', visibility: 'hidden', width: p.getBoundingClientRect().width + 'px', minHeight: '' });
         const ke = k.querySelectorAll('.dm-fck-c')[at]; if (ke) ke.textContent = to;
-        p.after(k); p.style.minHeight = k.offsetHeight + 'px'; k.remove();
+        p.after(k); p.style.minHeight = k.offsetHeight + 'px';
+        // (where the new words will sit once typed: the popover keeps off them while they type in)
+        const R = root.current, Rr = R?.getBoundingClientRect(), kk = Rr && R ? Rr.width / R.offsetWidth || 1 : 1, ke2 = k.querySelectorAll('.dm-fck-c')[at];
+        if (R && Rr && ke2) {
+          const pr = p.getBoundingClientRect(), kr = k.getBoundingClientRect(), dy = pr.top - kr.top, dx = pr.left - kr.left;
+          typed.current.set(i, [...ke2.getClientRects()].map(q => { const b = lineBox(q); return { left: (b.left + dx - Rr.left) / kk, right: (b.right + dx - Rr.left) / kk, top: (b.top + dy - Rr.top) / kk, bottom: (b.bottom + dy - Rr.top) / kk }; }));
+        }
+        k.remove();
       }
       // (only the words that change fold away and type in: the words both share stay where they are)
       const [pre, was, now, suf] = diff(wordsRef.current[i], to);
@@ -200,18 +223,19 @@ export function FactCheck({ text, claims, check, onChange, title = 'Fact check',
       for (let n = 1; n <= now.length; n++) { put(pre + now.slice(0, n) + suf); if (!await later(22)) return; }
       if (p) p.style.minHeight = '';
     } else { put(to); setFresh(f => [...f, i]); }
+    typed.current.delete(i);
     setTyping(n => n - 1);
     changeRef.current?.(full(wordsRef.current.map((x, j) => j === i ? to : x)));
     later(1200).then(ok => { if (ok) setFresh(f => f.filter(x => x !== i)); });
   }
 
-  const wantFocus = useRef(false), h0 = useRef(0), toUndo = useRef(false);
-  // review: the claim takes its status's tint and its suggestion opens under its paragraph; moving on to another claim, the
+  // review: the claim takes its status's tint and its suggestion floats beside it; moving on to another claim, the
   // old suggestion fades, and the popover glides there and eases to its new height as the new one fades in
   function show(i: number, focus = false) {
     hideSrc(true);
     wantFocus.current = focus || !!popEl.current?.contains(document.activeElement);
     const moving = cur >= 0 && cur !== i && !still();
+    if (cur !== i) side.current = null;
     setCur(i);
     if (!moving) { h0.current = 0; setShown(i); return; }
     h0.current = popEl.current?.offsetHeight ?? 0;
@@ -219,8 +243,7 @@ export function FactCheck({ text, claims, check, onChange, title = 'Fact check',
   }
   function close(focusBack = false) {
     const back = focusBack || !!popEl.current?.contains(document.activeElement);
-    setCur(-1); at.current = null;
-    if (sp.current) sp.current.style.height = '0px';
+    setCur(-1); at.current = null; side.current = null;
     // (while the last accepted words still type in, Undo isn't there yet: the focus goes to it when it comes)
     if (back) setTimeout(() => {
       const ok = (b: HTMLButtonElement | null) => b && !b.closest('[inert]') ? b : null, to = ok(goEl.current) || ok(undoEl.current);
@@ -262,20 +285,36 @@ export function FactCheck({ text, claims, check, onChange, title = 'Fact check',
   useEffect(() => { if (done) setSay(`${subNow}. ${plural(open.length, 'claim')} to review.`); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (fin) setSay(sup === N ? `All ${N} claims supported` : `${subNow}`); }, [fin]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // the suggestion sits under the claim's paragraph, starting where the claim starts (kept 16px inside the card), and the card
-  // grows to hold it; the paragraph changing height while words type in moves it on the spring
-  const at = useRef<{ x: number; y: number } | null>(null);
+  // the suggestion floats over the card on its 16px column, below the claim's last line when it fits in the room it may open
+  // into and above its first line when it doesn't (placePop's choice); the card keeps its height, and the popover may hang past
+  // its edge, as menus do. It stays on the side it took while the words under it reflow, and keeps off words that are typing in
+  const at = useRef<{ x: number; y: number } | null>(null), side = useRef<'down' | 'up' | null>(null);
   const place = (glide = true) => {
-    const R = root.current, pop = popEl.current, e = cl.current[cur], s = sp.current; if (!R || !pop || !e || !s || cur < 0) return;
-    const Rr = R.getBoundingClientRect(), k = Rr.width / R.offsetWidth || 1;
-    const f = e.getClientRects()[0] || e.getBoundingClientRect(), pr = (e.closest('p') || e).getBoundingClientRect(), W = pop.offsetWidth;
-    const x0 = (f.left - Rr.left) / k, x = Math.round(Math.max(16, Math.min(x0, R.offsetWidth - 16 - W))), y = Math.round((pr.bottom - Rr.top) / k + 6);
-    pop.style.setProperty('--dm-origin', `${Math.round(Math.max(12, Math.min(x0 - x + 12, W - 12)))}px 0`);
+    const R = root.current, pop = popEl.current, e = cl.current[cur]; if (!R || !pop || !e || cur < 0) return;
+    const Rr = R.getBoundingClientRect(), k = Rr.width / R.offsetWidth || 1, rs = [...e.getClientRects()];
+    if (!rs.length) return;
+    const first = lineBox(rs[0]), last = lineBox(rs[rs.length - 1]), W = pop.offsetWidth, H = pop.offsetHeight * k, gap = 6 * k;
+    const room = roomOf(e), x = 16, left = Rr.left + x * k, right = left + W * k;
+    type Side = 'down' | 'up';
+    const box = (s: Side) => s === 'down' ? { top: last.bottom + gap, bottom: last.bottom + gap + H } : { top: first.top - gap - H, bottom: first.top - gap };
+    const fits = (s: Side) => { const q = box(s); return q.top >= room.top + gap && q.bottom <= room.bottom - gap; };
+    const covers = (s: Side) => {
+      const q = box(s);
+      for (const [j, t] of typed.current) { if (j === cur) continue; for (const r of t) if (r.left * k + Rr.left < right && r.right * k + Rr.left > left && r.top * k + Rr.top < q.bottom && r.bottom * k + Rr.top > q.top) return true; }
+      return false;
+    };
+    const other = (s: Side): Side => s === 'down' ? 'up' : 'down';
+    const pick = (): Side => fits('down') || !(fits('up') || first.top - room.top > room.bottom - last.bottom) ? 'down' : 'up';
+    let sd: Side = side.current && fits(side.current) ? side.current : pick();
+    if (covers(sd) && !covers(other(sd)) && (fits(other(sd)) || !fits(sd))) sd = other(sd);
+    side.current = sd;
+    const q = box(sd), y = Math.round((q.top - Rr.top) / k);
+    pop.style.setProperty('--dm-origin', `${Math.round(Math.max(12, Math.min((rs[0].left - Rr.left) / k - x + 12, W - 12)))}px ${sd === 'down' ? '0' : '100%'}`);
     const was = at.current; at.current = { x, y };
     pop.style.left = x + 'px'; pop.style.top = y + 'px';
-    if (was && glide && !still() && (was.x !== x || was.y !== y) && typeof pop.animate === 'function')
-      pop.animate([{ left: was.x + 'px', top: was.y + 'px' }, { left: x + 'px', top: y + 'px' }], { duration: mxT(R, 't-in', 360), easing: mxT(R, 'ease-spring', 'ease') });
-    s.style.height = Math.max(0, y + pop.offsetHeight + 16 - s.offsetTop) + 'px';
+    // moving to another claim, or the words under it reflowing, it glides there (the style's move: --dm-t on --dm-ease)
+    if (was && glide && !still() && was.y !== y && typeof pop.animate === 'function')
+      pop.animate([{ top: was.y + 'px' }, { top: y + 'px' }], { duration: mxT(R, 't', 340), easing: mxT(R, 'ease', 'ease') });
   };
   const placeRef = useRef(place); placeRef.current = place;
   useIsoLayoutEffect(() => {
@@ -391,14 +430,13 @@ export function FactCheck({ text, claims, check, onChange, title = 'Fact check',
         <div ref={txt} className="dm-fck-tx">
           {paras.map((p, k) => <p key={k}>{p.map((x, j) => 't' in x ? <span key={j} className={cx('dm-fck-g', reading > x.after && 'dm-on')}>{x.t}</span> : claim(x.c))}</p>)}
         </div>
-        <div ref={sp} className="dm-fck-sp" aria-hidden="true" />
-        <Fold open={phase === 'result'} className="dm-fck-ff">
+        <Fold open={phase === 'result' || phase === 'review'} className="dm-fck-ff">
           <div className="dm-fck-f">
             <span className="dm-fck-fn">{plural(Math.max(open.length, 1), 'claim')} to review</span>
             <button type="button" ref={goEl} className="dm-pill dm-primary dm-sm dm-fck-go dm-mx-press" onClick={e => review(e.nativeEvent.isTrusted && e.detail === 0)}>Review</button>
           </div>
         </Fold>
-        <div ref={popEl} className={cx('dm-fck-pop dm-panel dm-mx-pop', cur >= 0 && shown >= 0 && 'dm-show')} data-s={sg ? CODE[sg.status] : undefined} role="group" aria-label={sg ? WORD[CODE[sg.status]] : 'Suggestion'} inert={cur < 0}>
+        <div ref={popEl} className={cx('dm-fck-pop dm-panel dm-mx-pop', cur >= 0 && shown >= 0 && 'dm-show')} data-s={sg ? CODE[sg.status] : undefined} role="dialog" aria-label={sg ? WORD[CODE[sg.status]] : 'Suggestion'} inert={cur < 0}>
           {sg && (
             <div className="dm-fck-pi">
               <div className="dm-fck-pb">
