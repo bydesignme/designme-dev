@@ -1,0 +1,41 @@
+{
+  "summary": "Checkpoints lists the changes your agent made in a session, newest first on a grey rail, with the checkpoint it saved before each one. Point at a change to see the files it touched and rewind to before it: Now glides down the rail to sit before that change, the newer changes go quiet as undone but stay in the list, and Redo brings them back.",
+  "use": [
+    "When an agent edits code, documents or settings and people need a safe way back from any one of its changes.",
+    "When people should see what a change touched before they undo it.",
+    "When undoing should keep the later work around, so it can come back with one click.",
+    "Not for a log of everything the agent did: Agent run timeline and Trace view are for that."
+  ],
+  "features": [
+    "The head names the card with the count beside it on one baseline, like \"3 changes this session\". After a rewind it reads \"Rewound 2 changes\", its words easing to their new width, and Redo appears at its right end.",
+    "Each change shows its name and how long ago it was made. Now, the one accent mark on the rail, sits at the top until something is undone. The rail and the changes' marks are neutral grey.",
+    "Pointing at a change, or reaching its button with the keyboard, opens its files on the row's height: each path, then its lines added and removed in the green and red text colours. Rewind to before appears over the change's time, at the right end of the row. On a touch screen a tap opens the change and a second tap on its button rewinds.",
+    "Rewind to before a change undoes it and every newer change. Now glides along the rail to sit before it while the rows move to their new places, at the style's own pace (340ms in Studio); with reduced motion nothing glides, the change only fades.",
+    "Undone changes stay in their places with their words muted, a lighter ring on their mark and \"undone\" where their time was. Now says what was undone, like \"2 changes undone · 3 files restored\": the count of changes and of the different files they touched, worked out from the data.",
+    "An undone change's button is Redo to here: it brings back that change and the older ones under it. Redo in the head brings every change back.",
+    "One hover glides from row to row, reaching a little past the row's words, with corners that follow the card's. The card grows and shrinks with what its rows hold open, smoothly, and stays centred where it is placed.",
+    "Studio gives the head its off-white strip and the mark its outlined tile; its Rewind to before is Studio's flat secondary button and Now turns white in dark mode, as Studio's accent does.",
+    "In React, `Checkpoints` takes `checkpoints` (each `{ id, title, time, files: [{ path, add, del }] }`, newest first) and `at`, the id of the change Now sits before, or null; leave `at` out and use `defaultAt` to let the card keep its own. `onRewind(id)` and `onRedo()` report each move."
+  ],
+  "a11y": [
+    "The changes are an ordered list labelled \"Changes this session, newest first\", and Now is marked `aria-current=\"step\"`.",
+    "Each change's button is in the tab order even while it is hidden; reaching it opens the change's files. Its name says what it does, like \"Rewind to before Rename billing fields\" or \"Redo to here, Rename billing fields\".",
+    "Redo is labelled \"Redo every change\". When the keyboard presses it, the focus moves to the first change's button, since Redo goes away.",
+    "Each rewind and redo is read out through a polite live region, like \"Rewound 2 changes. 3 files restored.\"",
+    "A click with the mouse leaves no focus ring, and the keyboard's focus keeps the quiet grey ring."
+  ],
+  "faq": [
+    {
+      "q": "How do I connect it to my agent's checkpoints?",
+      "a": "In React, pass the session's changes as `checkpoints` and keep `at` in your own state. When `onRewind(id)` is called, restore your files to the checkpoint saved before that change, then set `at` to the id; when `onRedo()` is called, put the newer changes back and set `at` to null."
+    },
+    {
+      "q": "Does rewinding delete the newer changes?",
+      "a": "No. They stay in the list as undone until your agent makes a new change from the rewound state, which is yours to decide: drop the undone ones from `checkpoints` then, as most editors do."
+    },
+    {
+      "q": "What does the count of restored files include?",
+      "a": "Every different path among the undone changes' files. A file two undone changes both touched counts once."
+    }
+  ]
+}
