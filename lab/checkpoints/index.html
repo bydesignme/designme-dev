@@ -789,19 +789,25 @@ th:last-child>.col-rz{display:none}
 
 /* ---------- Checkpoints ---------- */
 /* the agent saves a checkpoint before each change it makes, and the person can go back to before any of them (owner, Dec,
-   from the approved mock). The card's content is 16px from each edge: the head (its neutral mark, the title and the count on
-   one baseline, Redo ending on the right edge once something is undone), then the changes, newest first, on a neutral grey
-   rail. Each row's mark sits centred under the head's tile and its words start where the title's do; Now is the one accent
-   mark. A row opens its files (+ and − in the status text colours) under the pointer or the keyboard's focus, and its Rewind
-   to before ends on the content's right edge over the row's time. Rewinding glides Now down the rail to sit before that
-   change; the later ones go quiet as undone but stay, and Now says what was undone. One hover glides from row to row
-   (.mx-glide), reaching 8px out round the row into the padding, its corners concentric with the card's; the card grows and
-   shrinks with its rows (grow()) */
+   from the approved mock; the rewind's motion approved later in Dec). The card's content is 16px from each edge: the head (its
+   clock, the title and the count on one baseline, Redo ending on the right edge once something is undone), then the changes,
+   newest first, over the session's start, on a rail. The rail is a progress line: filled in the accent (--dm-accent-mark) from the
+   session's start up to the change the work is at, grey above it; each change that is in has a solid mark, each undone one a
+   hollow ring. A small Now tag (the accent tint) sits after the current change's words. A row opens its files (+ and − in the
+   status text colours) under the pointer or the keyboard's focus, with Rewind to before on the content's right edge over its
+   time. Rewinding never moves a row: the clock's hand turns back, the line pulls back down the rail, each change going quiet
+   as undone as the line's head passes its mark, the files' lines count back to 0 and take a tick, and Now settles where the
+   line stops, with what was undone under it. One hover glides from row to row (.mx-glide), reaching 8px out round the row
+   into the padding, its corners concentric with the card's; the card grows and shrinks with what opens (grow()) */
 .ckp{display:flex;flex-direction:column;padding:var(--dm-s-4) var(--dm-s-4) 6px;container:ckp/inline-size}
+/* (the line travels on the library's in-and-out ease for a move, so it sets off and settles softly; Studio's on its own ease) */
+.ckp{--dm-ckp-ease:var(--dm-ease-io,var(--dm-ease))}
 /* (6px under the head and under the last row: a row's own 6px pad above and below its 28px line, whose 20px words sit 4px in,
    brings the words 16px from the head and from the card's bottom edge) */
 .ckp-h{display:flex;align-items:center;gap:var(--dm-s-3);margin-bottom:6px}
 .ckp-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:calc(8px * var(--dm-rk-m,var(--dm-rk)));color:var(--dm-fg2);background:var(--dm-chip)}
+/* (the clock's hand turns about the clock's centre) */
+.ckp-hand{transform-box:view-box;transform-origin:12px 12px}
 .ckp-ti{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--dm-s-2)}
 .ckp-ti b{font-size:14px;font-weight:500;line-height:20px;white-space:nowrap}
 .ckp-sum{font-size:12.5px;line-height:18px;white-space:nowrap}
@@ -810,25 +816,32 @@ th:last-child>.col-rz{display:none}
    strip its box ends there, as a strip's controls do) */
 .ckp-redo{margin-right:-11px}
 .ckp-redo[hidden]{display:none}
-/* the list: a rail behind the marks from the first to the last (placed by the script), the rows over it */
+/* the list: the rail behind the marks from the first to the session's start, and the accent line over it from the start up to
+   the line's head (both placed by the script), the rows over them */
 .ckp-list{position:relative;margin:0 calc(-1 * var(--dm-s-2));padding:0;list-style:none}
-.ckp-rail{position:absolute;left:calc(var(--dm-s-2) + 13.25px);top:var(--dm-ckp-t,0px);width:1.5px;height:var(--dm-ckp-h,0px);border-radius:1px;background:var(--dm-rail);pointer-events:none}
+.ckp-rail,.ckp-fill{position:absolute;left:calc(var(--dm-s-2) + 13.25px);width:1.5px;border-radius:1px;pointer-events:none}
+.ckp-rail{top:var(--dm-ckp-t,0px);height:var(--dm-ckp-h,0px);background:var(--dm-rail)}
+.ckp-fill{top:var(--dm-ckp-ft,0px);height:var(--dm-ckp-fh,0px);background:var(--dm-accent-mark,var(--dm-accent))}
 /* (the one hover follows a row's height as its files open, frame by frame, rather than easing after it and lagging behind its
    edge; it still glides from row to row) */
 .ckp .ckp-list.mx-glide.hg:not(.hg-jump)[data-hg="b"]::before{transition:opacity var(--dm-t-fast) var(--dm-ease),transform var(--dm-t-glide) var(--dm-ease-spring),width var(--dm-t-glide) var(--dm-ease-spring),height 0s,background-color var(--dm-t-fast) var(--dm-ease)}
 :root[data-style="studio"] .ckp .ckp-list.mx-glide.hg:not(.hg-jump)[data-hg="b"]::before,:root [data-style="studio"] .ckp .ckp-list.mx-glide.hg:not(.hg-jump)[data-hg="b"]::before,:root [data-style="studio"].ckp .ckp-list.mx-glide.hg:not(.hg-jump)[data-hg="b"]::before{transition:opacity var(--dm-t-fast) var(--dm-ease),transform var(--dm-t-fast) var(--dm-ease),width var(--dm-t-fast) var(--dm-ease),height 0s,border-radius var(--dm-t-fast) var(--dm-ease)}
-.ckp .ckp-list.ckp-mv.hg[data-hg="b"]::before{opacity:0!important;transition:none!important}
-.ckp-r,.ckp-now{position:relative;padding:6px var(--dm-s-2);border-radius:max(0px,calc(var(--dm-r-card) - var(--dm-s-2)))}
+.ckp-r,.ckp-s0{position:relative;padding:6px var(--dm-s-2);border-radius:max(0px,calc(var(--dm-r-card) - var(--dm-s-2)))}
 .ckp-l{display:flex;align-items:center;gap:var(--dm-s-3);min-height:28px}
 .ckp-mk{width:28px;height:20px;flex:none;display:grid;place-items:center;position:relative;z-index:1}
-.ckp-mk i{width:9px;height:9px;border-radius:50%;background:var(--dm-surface);box-shadow:inset 0 0 0 1.5px var(--dm-faint);transition:box-shadow var(--dm-t) var(--dm-ease)}
-.ckp-now .ckp-mk i{width:10px;height:10px;background:var(--dm-accent-mark,var(--dm-accent));box-shadow:none}
+/* a change that is in: a solid mark on the line; one undone: a hollow ring on the grey rail */
+.ckp-mk i{width:9px;height:9px;border-radius:50%;background:var(--dm-accent-mark,var(--dm-accent));box-shadow:inset 0 0 0 1.5px var(--dm-accent-mark,var(--dm-accent));transition:background-color var(--dm-t-fast) var(--dm-ease),box-shadow var(--dm-t-fast) var(--dm-ease)}
+.ckp-r.un .ckp-mk i{background:var(--dm-surface);box-shadow:inset 0 0 0 1.5px var(--dm-faint)}
 /* (a mark is a true circle, never a squircle) */
 .ckp-mk i{corner-shape:round}
-.ckp-w{flex:1;min-width:0;display:flex;align-items:baseline;gap:var(--dm-s-3)}
-.ckp-t{flex:1;min-width:0;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color var(--dm-t) var(--dm-ease)}
-.ckp-end{position:relative;flex:none}
-.ckp-ago{font-size:12.5px;line-height:20px;color:var(--dm-muted);white-space:nowrap;transition:opacity var(--dm-t-fast) var(--dm-ease) 60ms,filter .2s var(--dm-ease),transform .25s var(--dm-ease)}
+.ckp-w{flex:1;min-width:0;display:flex;align-items:baseline;gap:var(--dm-s-2)}
+.ckp-t{flex:0 1 auto;min-width:0;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color var(--dm-t-fast) var(--dm-ease)}
+.ckp-s0 .ckp-t{color:var(--dm-fg2)}
+/* Now: the accent tint tag after the current change's words; it fades out as the line leaves and in where it stops */
+.ckp-nw.tag{flex:none;background:var(--dm-sel);color:var(--dm-accent-fg,var(--dm-accent))}
+.ckp-nw.out{opacity:0;transition:opacity var(--dm-t-fast) var(--dm-ease)}
+.ckp-end{position:relative;flex:none;margin-left:auto;padding-left:var(--dm-s-1)}
+.ckp-ago{font-size:12.5px;line-height:20px;color:var(--dm-muted);white-space:nowrap;text-align:right;transition:opacity var(--dm-t-fast) var(--dm-ease) 60ms,filter .2s var(--dm-ease),transform .25s var(--dm-ease)}
 .ckp-ago.sw{display:block}
 /* Rewind to before lies over the row's time and takes no room at rest, so a title runs on until the row opens; the keyboard
    reaches it all the same, and reaching it opens the row */
@@ -840,7 +853,8 @@ th:last-child>.col-rz{display:none}
 .ckp-r:is(:focus-within,.hl,.open) .ckp-ago{opacity:0;transition-delay:0s}
 @container ckp (max-width:340px){.ckp-go .lg{display:none}}
 /* a change's files: under its words, each path, then its lines added and removed in the status text colours, ending on the
-   content's right edge. They open on the row's height, eased, and the card follows */
+   content's right edge. They open on the row's height, eased, and the card follows. Rewinding counts them back to 0, and a
+   file whose lines are all back takes a tick, in the room the path leaves, so the counts never move */
 .ckp-fd{display:grid;grid-template-rows:0fr;grid-template-columns:minmax(0,1fr);opacity:0;visibility:hidden;transition:grid-template-rows var(--dm-t) var(--dm-ease),opacity var(--dm-t-fast) var(--dm-ease),visibility 0s var(--dm-t)}
 .ckp-fd>*{min-height:0;overflow:hidden}
 @media (hover:hover) and (pointer:fine){.ckp-r:hover .ckp-fd{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows var(--dm-t) var(--dm-ease),opacity var(--dm-t) var(--dm-ease),visibility 0s}}
@@ -848,24 +862,27 @@ th:last-child>.col-rz{display:none}
 .ckp-fs{display:flex;flex-direction:column;gap:2px;margin:0;padding:var(--dm-s-1) 0 2px 40px;list-style:none}
 .ckp-f{display:flex;align-items:center;gap:var(--dm-s-2);font-size:12.5px;line-height:18px;color:var(--dm-fg2)}
 .ckp-p{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ckp-ok{flex:none;display:grid;place-items:center;width:0;margin-right:calc(-1 * var(--dm-s-2));overflow:hidden;opacity:0;color:var(--dm-ok-mark);transition:width var(--dm-t-fast) var(--dm-ease),margin var(--dm-t-fast) var(--dm-ease),opacity var(--dm-t-fast) var(--dm-ease)}
+.ckp-ok .i{width:12px;height:12px;stroke-width:2}
+.ckp-f.z .ckp-ok{width:12px;margin-right:0;opacity:1}
 .ckp-a,.ckp-d{flex:none;min-width:3ch;text-align:right}
 .ckp-a{color:var(--dm-ok)}
 .ckp-d{color:var(--dm-bad)}
-/* an undone change stays in its place, quiet: its words muted, its mark's ring lighter, "undone" where its time was */
+/* an undone change stays in its place, quiet: its words muted, "undone" where its time was */
 .ckp-r.un .ckp-t{color:var(--dm-muted)}
-.ckp-r.un .ckp-mk i{box-shadow:inset 0 0 0 1.5px var(--dm-rail)}
-/* where Now lands, what was undone, under its words; it opens on its height as Now arrives */
+/* where the line stops, what was undone, under its words; it opens on its height as Now arrives, its numbers counting up */
 .ckp-sf{display:grid;grid-template-rows:0fr;grid-template-columns:minmax(0,1fr);opacity:0;transition:grid-template-rows var(--dm-t) var(--dm-ease),opacity var(--dm-t-fast) var(--dm-ease)}
 .ckp-sf>*{min-height:0;overflow:hidden}
-.ckp-now.on .ckp-sf{grid-template-rows:1fr;opacity:1;transition:grid-template-rows var(--dm-t) var(--dm-ease),opacity var(--dm-t) var(--dm-ease)}
-.ckp-st{display:block;padding:0 0 2px 40px;font-size:12.5px;line-height:18px;color:var(--dm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ckp-sf.on{grid-template-rows:1fr;opacity:1;transition:grid-template-rows var(--dm-t) var(--dm-ease),opacity var(--dm-t) var(--dm-ease)}
+/* (on a narrow card it wraps to a second line rather than losing its end) */
+.ckp-st{display:block;padding:0 0 2px 40px;font-size:12.5px;line-height:18px;color:var(--dm-muted);text-wrap:pretty}
 .ckp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* the demo's press shows as a press does (.mx-press), a step deeper than the hover; nothing grows or shrinks when pressed */
 .ckp .mx-press.dn{background-color:var(--dm-row-press)}
 .ckp :is(.pill,.ib):active{transform:none}
-/* Studio: the head an off-white strip with a hairline under it, its mark the neutral tile with a hairline, its controls 16px
+/* Studio: the head an off-white strip with a hairline under it, its clock the neutral tile with a hairline, its controls 16px
    from the strip's edges; the rows' one hover gliding in Studio's time; its flat secondary pressed as it presses */
-:root[data-style="studio"] .ckp,:root [data-style="studio"] .ckp,:root [data-style="studio"].ckp{padding-top:0}
+:root[data-style="studio"] .ckp,:root [data-style="studio"] .ckp,:root [data-style="studio"].ckp{padding-top:0;--dm-ckp-ease:var(--dm-ease)}
 :root[data-style="studio"] .ckp-h,:root [data-style="studio"] .ckp-h,:root [data-style="studio"].ckp-h{margin:0 calc(-1 * var(--dm-s-4)) 6px;padding:var(--dm-strip-y) var(--dm-s-4);background:var(--dm-strip);border-bottom:1px solid var(--dm-line);border-radius:var(--dm-r-card) var(--dm-r-card) 0 0}
 :root[data-style="studio"] .ckp-redo,:root [data-style="studio"] .ckp-redo,:root [data-style="studio"].ckp-redo{margin-right:0}
 :root[data-style="studio"] .ckp-hi,:root [data-style="studio"] .ckp-hi,:root [data-style="studio"].ckp-hi{background:var(--dm-surface);box-shadow:inset 0 0 0 1px var(--dm-hair);border-radius:10px}
@@ -895,8 +912,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1200px;
 <section class="lab-c"><h2>Checkpoints</h2><div class="card" data-c="checkpoints">
   <div class="stage-in">
     <div class="ckp panel mx-grow" data-reveal="flat">
-      <div class="ckp-h"><span class="ckp-hi" aria-hidden="true"><svg class="i s"><use href="#i-history"/></svg></span><div class="ckp-ti"><b>Checkpoints</b><span class="muted num ckp-sum mx-w">3 changes this session</span></div><button class="pill ghost sm ckp-redo mx-press" type="button" aria-label="Redo every change" hidden>Redo</button></div>
-      <ol class="ckp-list mx-glide" aria-label="Changes this session, newest first"><li class="ckp-rail" role="none" aria-hidden="true"></li></ol>
+      <div class="ckp-h"><span class="ckp-hi" aria-hidden="true"><svg class="i s" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4"/><path class="ckp-hand" d="M12 7.5V12l3 2"/></svg></span><div class="ckp-ti"><b>Checkpoints</b><span class="muted num ckp-sum mx-w">3 changes this session</span></div><button class="pill ghost sm ckp-redo mx-press" type="button" aria-label="Redo every change" hidden>Redo</button></div>
+      <ol class="ckp-list mx-glide" aria-label="Changes this session, newest first"><li class="ckp-rail" role="none" aria-hidden="true"></li><li class="ckp-fill" role="none" aria-hidden="true"></li></ol>
       <span class="ckp-sr" aria-live="polite"></span>
     </div>
   </div>
@@ -1888,58 +1905,80 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 DM.def('checkpoints', (r, c) => {
-  r.innerHTML = r.innerHTML.replace('{history}', I('history'));
   // the session's changes, newest first, each with the files it touched: [path, lines added, lines removed]
   const CH = [
     { t:'Add VAT to invoice totals', ago:'2 min', f:[['invoice/totals.ts', 18, 4], ['tax/rates.ts', 9, 1]] },
     { t:'Rename billing fields', ago:'5 min', f:[['billing/fields.ts', 12, 8], ['invoice/totals.ts', 3, 3]] },
     { t:'Split the invoice page', ago:'9 min', f:[['invoice/page.tsx', 6, 41], ['invoice/summary.tsx', 38, 2]] }
   ];
-  const root = $('.ckp', r) || r, list = $('.ckp-list', r), sum = $('.ckp-sum', r), redo = $('.ckp-redo', r), sr = $('.ckp-sr', r);
+  const root = $('.ckp', r) || r, list = $('.ckp-list', r), sum = $('.ckp-sum', r), redo = $('.ckp-redo', r), sr = $('.ckp-sr', r), hand = $('.ckp-hand', r);
   const many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  // at: how many of the newest changes are undone; Now sits before the oldest of them (0: nothing undone, Now on top)
-  let at = 0;
-  const now = html('<li class="ckp-now" aria-current="step"><div class="ckp-l"><span class="ckp-mk" aria-hidden="true"><i></i></span><span class="ckp-w"><span class="ckp-t">Now</span><span class="ckp-end"><span class="ckp-ago">just now</span></span></span></div><div class="ckp-sf"><div><span class="ckp-st"></span></div></div></li>');
-  const st = $('.ckp-st', now);
-  const row = x => html(`<li class="ckp-r"><div class="ckp-l"><span class="ckp-mk" aria-hidden="true"><i></i></span><span class="ckp-w"><span class="ckp-t">${x.t}</span><span class="ckp-end"><span class="ckp-ago">${x.ago}</span><button class="pill line sm ckp-go mx-press" type="button"></button></span></span></div><div class="ckp-fd"><div><ul class="ckp-fs" aria-label="Files">${x.f.map(f => `<li class="ckp-f"><span class="ckp-p">${f[0]}</span><span class="ckp-a num">+${f[1]}</span><span class="ckp-d num">−${f[2]}</span></li>`).join('')}</ul></div></div></li>`);
+  const filesOf = n => new Set(CH.slice(0, n).flatMap(x => x.f.map(f => f[0]))).size;
+  const SF = '<div class="ckp-sf"><div><span class="ckp-st"></span></div></div>';
+  const row = x => html(`<li class="ckp-r"><div class="ckp-l"><span class="ckp-mk" aria-hidden="true"><i></i></span><span class="ckp-w"><span class="ckp-t">${x.t}</span><span class="ckp-end"><span class="ckp-ago">${x.ago}</span><button class="pill line sm ckp-go mx-press" type="button"></button></span></span></div><div class="ckp-fd"><div><ul class="ckp-fs" aria-label="Files">${x.f.map(f => `<li class="ckp-f"><span class="ckp-p">${f[0]}</span><span class="ckp-ok" aria-hidden="true">${I('check','xs')}</span><span class="ckp-a num">+${f[1]}</span><span class="ckp-d num">−${f[2]}</span></li>`).join('')}</ul></div></div>${SF}</li>`);
   const rows = CH.map(row);
-  list.append(now, ...rows);
+  // the session's start, under the oldest change: rewinding to before that one brings the line all the way down to it
+  const s0 = html(`<li class="ckp-s0"><div class="ckp-l"><span class="ckp-mk" aria-hidden="true"><i></i></span><span class="ckp-w"><span class="ckp-t">Session start</span></span></div>${SF}</li>`);
+  const pts = [...rows, s0], tag = html('<span class="tag ckp-nw">Now</span>');
+  list.append(...pts);
+  // at: how many of the newest changes are undone, so the work is at pts[at]; f: where the line's head is on its way there,
+  // as a place on the list (0 the newest change's mark, CH.length the session's start)
+  let at = 0, f = 0, run = null;
   // a row's button rewinds to before it, or, once it is undone, brings it back with what came before it; its name says which
   const label = (el, i) => { const un = i < at, b = $('.ckp-go', el); b.innerHTML = un ? '<span>Redo<span class="lg"> to here</span></span>' : '<span>Rewind<span class="lg"> to before</span></span>'; b.setAttribute('aria-label', (un ? 'Redo to here, ' : 'Rewind to before ') + CH[i].t); };
   rows.forEach(label);
-  // the rail runs from the first mark to the last, whatever the rows hold open
+  // the rail runs from the first mark to the session's start; the line from the start up to f, between the two marks it lies
+  // between, whatever the rows hold open
   const mid = m => m.parentElement.parentElement.offsetTop + m.offsetTop + m.offsetHeight / 2;
-  const fit = () => { const ms = $$('.ckp-mk', list); if (ms.length < 2) return; const a = mid(ms[0]); list.style.setProperty('--dm-ckp-t', a + 'px'); list.style.setProperty('--dm-ckp-h', (mid(ms[ms.length - 1]) - a) + 'px'); };
-  fit(); if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(fit); ro.observe(list); c.offs.push(() => ro.disconnect()); }
+  const fit = () => { const ys = $$('.ckp-mk', list).map(mid), a = ys[0], z = ys[ys.length - 1], k = Math.min(ys.length - 2, Math.floor(f)), y = ys[k] + (ys[k + 1] - ys[k]) * (f - k);
+    list.style.setProperty('--dm-ckp-t', a + 'px'); list.style.setProperty('--dm-ckp-h', (z - a) + 'px'); list.style.setProperty('--dm-ckp-ft', y + 'px'); list.style.setProperty('--dm-ckp-fh', (z - y) + 'px'); };
+  /* everything follows the line's head: a change goes quiet as undone (hollow mark, muted words, "undone" for its time) once
+     the head has passed its mark, and its files' lines count back to 0 as the head travels on to the next mark, a file taking
+     its tick as its count reaches 0; going back up, each comes back as the head reaches it */
+  const paint = () => {
+    rows.forEach((el, i) => {
+      const un = f > i + .02, g = Math.max(0, Math.min(1, f - i));
+      if (el.classList.contains('un') !== un){ el.classList.toggle('un', un); swap($('.ckp-ago', el), un ? 'undone' : CH[i].ago); }
+      $$('.ckp-f', el).forEach((li, k) => { const [, a, d] = CH[i].f[k], x = Math.round(a * (1 - g)), y = Math.round(d * (1 - g)), A = '+' + x, D = '−' + y;
+        if (li.children[2].textContent !== A) li.children[2].textContent = A; if (li.children[3].textContent !== D) li.children[3].textContent = D; li.classList.toggle('z', !x && !y); });
+    });
+    fit();
+  };
+  const settle = el => { el.querySelector('.ckp-t').after(tag); pts.forEach(p => p.removeAttribute('aria-current')); el.setAttribute('aria-current', 'step'); };
+  settle(rows[0]); paint();
+  if (typeof ResizeObserver === 'function'){ const ro = new ResizeObserver(fit); ro.observe(list); c.offs.push(() => ro.disconnect()); }
   // one hover glides from row to row, in every style (.mx-glide)
   c.offs.push(hoverGlide(list, '.ckp-r'));
-  /* go to n undone: Now glides along the rail to sit before the oldest of them (every row moving to its new place at the
-     style's pace, --t on --ease: 340ms in Studio), the undone ones go quiet with "undone" where their time was, Now says what
-     was undone and the head how many, with Redo; with reduced motion nothing glides, it only fades */
+  // where the line stops: Now settles there, and under it what was undone, counting up; the head says how many, with Redo
+  function land(){
+    const el = pts[at], files = filesOf(at);
+    settle(el); tag.classList.remove('out'); if (!REDUCE) tag.animate([{ opacity:0 }, { opacity:1 }], { duration:mxT(root, '--dm-t', 450), easing:mxT(root, '--dm-ease', 'ease') });
+    if (at){ const st = $('.ckp-st', el), say = v => { st.textContent = `${many(Math.round(at * v), 'change')} undone · ${many(Math.round(files * v), 'file')} restored`; };
+      say(REDUCE ? 1 : 0); $('.ckp-sf', el).classList.add('on'); if (!REDUCE) tween(0, 1, mxT(root, '--dm-t', 450), say); }
+    swap(sum, at ? `Rewound ${many(at, 'change')}` : `${many(CH.length, 'change')} this session`);
+    if (at && redo.hidden){ redo.hidden = false; mxIn(redo, { y:0 }); }
+    else if (!at && !redo.hidden){ const had = redo.contains(document.activeElement); redo.hidden = true; if (had) $('.ckp-go', rows[0]).focus({ preventScroll:true }); }
+    rows.forEach(label);
+  }
+  /* go to n undone: the clock's hand turns back (or on, for a redo) once; the line pulls back down the rail (or fills back up)
+     at the style's ease, everything following its head (paint()); Now settles where it stops. Nothing changes place. With
+     reduced motion nothing turns, travels or counts: it crossfades to where it ends */
   function go(n){
     n = Math.max(0, Math.min(CH.length, n)); if (n === at) return;
-    const all = [now, ...rows], y0 = new Map(all.map(el => [el, el.getBoundingClientRect().top]));
-    all.forEach(el => { if (el._ck){ el._ck.cancel(); el._ck = null; } });
-    at = n; list.insertBefore(now, rows[n] || null);
-    rows.forEach((el, i) => { const un = i < n; if (el.classList.contains('un') !== un){ el.classList.toggle('un', un); swap($('.ckp-ago', el), un ? 'undone' : CH[i].ago); }
-      // a button that stays in view (under the pointer, or holding the focus) takes its new words at once; one fading out with
-      // its row keeps its words until it has gone
-      if (el.matches(':hover') || el.contains(document.activeElement)) label(el, i); else setTimeout(() => { if (!c.dead && !el.matches(':hover') && !el.contains(document.activeElement)) label(el, i); }, mxT(root, '--dm-t-fast', 220) + 40); });
-    const files = new Set(CH.slice(0, n).flatMap(x => x.f.map(f => f[0]))).size, said = `${many(n, 'change')} undone · ${many(files, 'file')} restored`;
-    if (n){ if (now.classList.contains('on')) swap(st, said); else st.textContent = said; }
-    now.classList.toggle('on', n > 0);
-    swap(sum, n ? `Rewound ${many(n, 'change')}` : `${many(CH.length, 'change')} this session`);
-    if (n && redo.hidden){ redo.hidden = false; mxIn(redo, { y:0 }); }
-    else if (!n && !redo.hidden){ const had = redo.contains(document.activeElement); redo.hidden = true; if (had) $('.ckp-go', rows[0]).focus({ preventScroll:true }); }
-    sr.textContent = n ? `Rewound ${many(n, 'change')}. ${many(files, 'file')} restored.` : 'Every change is back.';
-    fit();
-    // (the one hover lets go while the rows change places, so it never lingers where a row was; it comes back on the row under
-    // the pointer once they have settled)
-    const T = mxT(root, '--dm-t', 450), E = mxT(root, '--dm-ease', 'ease');
-    list.classList.add('ckp-mv'); clearTimeout(list._mv); list._mv = setTimeout(() => list.classList.remove('ckp-mv'), REDUCE ? 0 : T);
-    if (REDUCE) return;
-    all.forEach(el => { const dy = y0.get(el) - el.getBoundingClientRect().top; if (Math.abs(dy) > .5) el._ck = el.animate([{ transform:`translateY(${dy}px)` }, { transform:'none' }], { duration:T, easing:E }); });
+    const back = n > at; at = n;
+    if (run){ run.cancel(); run = null; }
+    sr.textContent = n ? `Rewound ${many(n, 'change')}. ${many(filesOf(n), 'file')} restored.` : 'Every change is back.';
+    pts.forEach(p => $('.ckp-sf', p).classList.remove('on'));
+    if (REDUCE){ f = n; paint(); land(); return; }
+    const E = mxT(root, '--dm-ease', 'ease');
+    hand.animate([{ transform:'rotate(0deg)' }, { transform:`rotate(${back ? -360 : 360}deg)` }], { duration:500, easing:E });
+    tag.classList.add('out');
+    const f0 = f, a = run = list.animate(null, { duration:720, easing:mxT(root, '--dm-ckp-ease', E), fill:'forwards' });
+    const step = () => { if (run !== a || c.dead) return; const p = a.effect.getComputedTiming().progress; f = f0 + (n - f0) * (p === null ? 1 : p); paint(); if (a.playState !== 'finished') requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    a.finished.then(() => { if (run !== a || c.dead) return; run = null; a.cancel(); f = n; paint(); land(); }, () => {});
   }
+  c.offs.push(() => { if (run) run.cancel(); });
   c.on(list, 'click', e => { const b = e.target.closest('.ckp-go'); if (!b) return; const i = rows.indexOf(b.closest('.ckp-r'));
     go(i < at ? i : i + 1);
     // (a click with the mouse lets the row go, so only the row under the pointer stays open; the keyboard keeps its place)
@@ -1947,11 +1986,12 @@ DM.def('checkpoints', (r, c) => {
   c.on(redo, 'click', () => go(0));
   // a touch has no hover: a tap opens a row, and a second tap on its button rewinds
   c.on(list, 'pointerup', e => { if (e.pointerType === 'mouse') return; const li = e.target.closest('.ckp-r'); if (!li || e.target.closest('button')) return; rows.forEach(x => x.classList.toggle('open', x === li && !x.classList.contains('open'))); });
-  // the card grows and shrinks with its rows (grow()), once its entrance (which scales it) has ended
+  // the card grows and shrinks with what opens (grow()), once its entrance (which scales it) has ended
   if (root !== r && r === c.st) Promise.resolve().then(() => Promise.all(root.getAnimations().map(a => a.finished.catch(() => {})))).then(() => { if (!c.dead && root.isConnected) c.offs.push(grow(root)); });
-  // the preview, with no pointer: Rename billing fields lights up and opens its files, Rewind to before is pressed, Now glides
-  // down past it and the two newer changes go quiet; then Redo brings them back, and it plays again. It holds while a mouse
-  // rests on it and stops for good at the visitor's first click, key or focus inside it; what it left lit or pressed goes dark
+  // the preview, with no pointer: Rename billing fields lights up and opens its files, Rewind to before is pressed, the line
+  // pulls back past it and its lines count back to 0; then Redo fills the line back up, and it plays again. It holds while a
+  // mouse rests on it and stops for good at the visitor's first click, key or focus inside it; what it left lit or pressed goes
+  // dark then
   c.taken(() => $$('.dn', r).forEach(x => x.classList.remove('dn')));
   const press = async b => { b.classList.add('dn'); await c.step(180); b.classList.remove('dn'); };
   c.run(async () => {
@@ -1959,11 +1999,13 @@ DM.def('checkpoints', (r, c) => {
       await c.step(1600);
       const el = rows[1]; el.classList.add('hl');
       await c.step(1800);
-      await press($('.ckp-go', el)); el.classList.remove('hl'); go(2);
+      await press($('.ckp-go', el)); go(2);
       if (REDUCE) return;
-      await c.step(3200);
+      await c.step(2000);
+      el.classList.remove('hl');
+      await c.step(2000);
       await press(redo); go(0);
-      await c.step(1400);
+      await c.step(2200);
     }
   });
 });

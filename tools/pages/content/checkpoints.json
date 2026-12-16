@@ -1,5 +1,5 @@
 {
-  "summary": "Checkpoints lists the changes your agent made in a session, newest first on a grey rail, with the checkpoint it saved before each one. Point at a change to see the files it touched and rewind to before it: Now glides down the rail to sit before that change, the newer changes go quiet as undone but stay in the list, and Redo brings them back.",
+  "summary": "Checkpoints lists the changes your agent made in a session, newest first, with the checkpoint it saved before each one. The rail beside them is a progress line, filled in the accent colour up to the change the work is at, with a Now tag beside it. Point at a change to see the files it touched and rewind to before it: no row moves, the line pulls back down the rail, the changes it passes go quiet as undone, their lines count back to 0, and Redo fills the line back up.",
   "use": [
     "When an agent edits code, documents or settings and people need a safe way back from any one of its changes.",
     "When people should see what a change touched before they undo it.",
@@ -8,17 +8,18 @@
   ],
   "features": [
     "The head names the card with the count beside it on one baseline, like \"3 changes this session\". After a rewind it reads \"Rewound 2 changes\", its words easing to their new width, and Redo appears at its right end.",
-    "Each change shows its name and how long ago it was made. Now, the one accent mark on the rail, sits at the top until something is undone. The rail and the changes' marks are neutral grey.",
+    "Each change shows its name and how long ago it was made, and the list ends with the session's start. The rail is filled in the accent colour from the session's start up to the change the work is at, and stays grey above it. Each change that is in has a solid mark; a small Now tag in the accent tint follows the current change's words.",
     "Pointing at a change, or reaching its button with the keyboard, opens its files on the row's height: each path, then its lines added and removed in the green and red text colours. Rewind to before appears over the change's time, at the right end of the row. On a touch screen a tap opens the change and a second tap on its button rewinds.",
-    "Rewind to before a change undoes it and every newer change. Now glides along the rail to sit before it while the rows move to their new places, at the style's own pace (340ms in Studio); with reduced motion nothing glides, the change only fades.",
-    "Undone changes stay in their places with their words muted, a lighter ring on their mark and \"undone\" where their time was. Now says what was undone, like \"2 changes undone · 3 files restored\": the count of changes and of the different files they touched, worked out from the data.",
-    "An undone change's button is Redo to here: it brings back that change and the older ones under it. Redo in the head brings every change back.",
-    "One hover glides from row to row, reaching a little past the row's words, with corners that follow the card's. The card grows and shrinks with what its rows hold open, smoothly, and stays centred where it is placed.",
-    "Studio gives the head its off-white strip and the mark its outlined tile; its Rewind to before is Studio's flat secondary button and Now turns white in dark mode, as Studio's accent does.",
-    "In React, `Checkpoints` takes `checkpoints` (each `{ id, title, time, files: [{ path, add, del }] }`, newest first) and `at`, the id of the change Now sits before, or null; leave `at` out and use `defaultAt` to let the card keep its own. `onRewind(id)` and `onRedo()` report each move."
+    "Rewind to before a change undoes it and every newer change, and takes about a second. The clock in the head turns its hand back once. The accent line pulls back down the rail to the point before that change; as its head passes each change's mark, the mark goes hollow, the words go muted and \"undone\" fades in where the time was. The change's files count their lines back to 0, each taking a green tick when it gets there. Now fades in beside the point the line stopped at, with what was undone under it, its numbers counting up.",
+    "No row changes order or place: only the line under Now opens and closes, and the card grows and shrinks with it, smoothly, staying centred. The line travels on the style's own ease; with reduced motion nothing turns, travels or counts: the card goes straight to where it ends.",
+    "Undone changes stay in their places, muted, with \"undone\" for their time. The line under Now says what was undone, like \"2 changes undone · 3 files restored\": the count of changes and of the different files they touched, worked out from the data.",
+    "An undone change's button is Redo to here: it brings back that change and the older ones under it. Redo in the head brings every change back. A redo runs the rewind forwards: the clock's hand turns on, the line fills back up, each mark goes solid and its words come back as the line reaches it, and the counts climb back to their values.",
+    "One hover glides from row to row, reaching a little past the row's words, with corners that follow the card's.",
+    "Studio gives the head its off-white strip and the clock its outlined tile; its Rewind to before is Studio's flat secondary button, and in dark mode the line, the marks and Now turn white, as Studio's accent does.",
+    "In React, `Checkpoints` takes `checkpoints` (each `{ id, title, time, files: [{ path, add, del }] }`, newest first) and `at`, the id of the oldest change that is undone, or null; leave `at` out and use `defaultAt` to let the card keep its own. `onRewind(id)` and `onRedo()` report each move, and `start` names the point under the oldest change (\"Session start\" by default). The line, the changes' state and the counts all follow one animation value, so they stay in step."
   ],
   "a11y": [
-    "The changes are an ordered list labelled \"Changes this session, newest first\", and Now is marked `aria-current=\"step\"`.",
+    "The changes are an ordered list labelled \"Changes this session, newest first\", and the point the work is at is marked `aria-current=\"step\"`.",
     "Each change's button is in the tab order even while it is hidden; reaching it opens the change's files. Its name says what it does, like \"Rewind to before Rename billing fields\" or \"Redo to here, Rename billing fields\".",
     "Redo is labelled \"Redo every change\". When the keyboard presses it, the focus moves to the first change's button, since Redo goes away.",
     "Each rewind and redo is read out through a polite live region, like \"Rewound 2 changes. 3 files restored.\"",
