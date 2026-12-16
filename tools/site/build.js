@@ -117,9 +117,11 @@ const NEW = [
   // an agent checks a draft claim by claim and marks only the doubtful ones (Dec): in Sources and output after Citation hover card,
   // whose source card it shows, unlisted until its launch post
   { cid:'c174', id:'fact-check', title:'Fact check', section:'Sources and output', after:'c68', icon:'check_circle', next:'citation-hover' },
+  // a form that fills itself from a pasted signature or message (Dec): after Form, unlisted until its launch post
+  { cid:'c176', id:'paste-to-fill', title:'Paste to fill', section:'Forms and inputs', after:'c50', icon:'edit_note' },
   // the agent's checkpoints, one before each change it makes, with a rewind to before any of them (Dec): in Review and approve
   // after Plan review, unlisted until its launch post
-  { cid:'c176', id:'checkpoints', title:'Checkpoints', section:'Review and approve', after:'c105', icon:'history', next:'plan-review' }
+  { cid:'c177', id:'checkpoints', title:'Checkpoints', section:'Review and approve', after:'c105', icon:'history', next:'plan-review' }
 ];
 // a card placed after a new one that isn't there yet goes where that one would have gone
 for (const x of NEW){ let a = NEW.find(y => y.cid === x.after); while (a && !soft.includes(`data-c="${a.id}" id="c-${a.id}"`)){ x.after = a.after; a = NEW.find(y => y.cid === x.after); } }

@@ -9801,6 +9801,78 @@
 .v2 .fmx-done{display:flex;flex-direction:column;align-items:center;gap:6px;padding:var(--s-6) 0;text-align:center;font-size:13px}
 .v2 .fmx-done>svg.i{width:28px;height:28px;color:var(--ok-mark)}
 .v2 .fmx-done>b{font-weight:500;font-size:14px}
+/* ---------- Paste to fill ---------- */
+/* a form that fills itself from a paste (Dec): an email signature or a message pasted anywhere on the card goes into a quiet
+   Pasted panel over the fields, and each field takes its part, one after another, while the words it used light up in the
+   panel; a line it used nothing from stays muted. The head says how many fields it filled, with Undo. Its content is 16px from
+   each edge: the head (the neutral mark, the title and, once it has filled, the count under it; the hint or Undo ending on the
+   right edge), the panel, whose words sit on the 16px column with its grey reaching 8px out round them, the fields two to a
+   row with their labels over them, and the foot under a hairline with Save contact on the right edge (Studio: its foot strip).
+   The card grows and shrinks with what it holds (grow()) */
+/* (border-box on the card itself too: its height, set by grow(), includes its padding wherever an install puts it) */
+.v2 .ptf{display:flex;flex-direction:column;box-sizing:border-box;width:100%;max-width:440px;margin:0 auto;padding:var(--s-4);outline:0;container:ptf/inline-size;
+  --ptf-hl:color-mix(in srgb,var(--accent) 14%,transparent);
+  --ptf-tint:color-mix(in srgb,var(--accent) 5%,var(--surface));
+  --ptf-edge:color-mix(in srgb,var(--accent-mark,var(--accent)) 30%,transparent)}
+/* the head: the mark, the title with the count easing in under it, the hint or Undo */
+.v2 .ptf-h{display:flex;align-items:center;gap:var(--s-3);min-height:28px}
+.v2 .ptf-hi{width:28px;height:28px;display:grid;place-items:center;flex:none;border-radius:calc(8px * var(--rk-m,var(--rk)));color:var(--fg2);background:var(--chip)}
+.v2 .ptf-ht{flex:1;min-width:0;display:flex;flex-direction:column}
+/* the title and, at rest, the hint share one baseline, the hint's words and key caps ending on the right edge */
+.v2 .ptf-tl{display:flex;align-items:baseline;gap:var(--s-3);min-width:0}
+.v2 .ptf-tl b{flex:1;min-width:0;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the count opens its own line, eased, so the title glides up to make room rather than jumping */
+.v2 .ptf-sw{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--t) var(--ease)}
+.v2 .ptf-sw.on{grid-template-rows:1fr}
+.v2 .ptf-sw>span{min-height:0;overflow:hidden}
+.v2 .ptf-sub{display:block;font-size:12.5px;line-height:18px;white-space:nowrap;text-overflow:ellipsis}
+.v2 .ptf-hint{display:inline-flex;align-items:center;gap:6px;flex:none;height:20px;font-size:12.5px;line-height:18px;white-space:nowrap}
+.v2 .ptf-hint[hidden],.v2 .ptf-undo[hidden]{display:none}
+.v2 .ptf-hint .kbd{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 var(--s-1)}
+.v2 .ptf-hint>span:first-child+.kbd{margin-left:2px}
+.v2 .ptf-hint .kbd+.kbd{margin-left:-2px}
+.v2 .ptf-undo{flex:none}
+@container ptf (max-width:340px){.v2 .ptf-hint>span:first-child{display:none}.v2 .ptf-sub{white-space:normal;text-wrap:pretty}}
+/* the paste: plain words on the content's column, on a quiet grey that reaches 8px out round them (its corners the card's
+   less that gap). Each part the form used takes a light accent tint as its field fills; a line it used nothing from is muted */
+.v2 .ptf-pz{margin:var(--s-4) calc(-1 * var(--s-2)) 0;padding:var(--s-3) var(--s-2);border-radius:max(0px,calc(var(--r-card) - var(--s-2)));background:var(--wash)}
+@supports (corner-shape:squircle){.v2 .ptf-pz{corner-shape:squircle}}
+.v2 .ptf-pz[hidden]{display:none}
+.v2 .ptf-pl{display:block;margin-bottom:var(--s-1);font-size:12px;line-height:18px;color:var(--muted)}
+.v2 .ptf-pt{margin:0;max-height:154px;overflow:auto;font-size:13px;line-height:22px;color:var(--fg);white-space:pre-wrap;overflow-wrap:anywhere}
+.v2 .ptf-pt .u{margin:0 -2px;padding:1px 2px;border-radius:var(--r-xs);-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color var(--t-fast) var(--ease)}
+.v2 .ptf-pt .u.on{background:var(--ptf-hl)}
+.v2 .ptf-pt .ln{display:block;min-height:22px}
+.v2 .ptf-pt .x{color:var(--muted)}
+/* the fields, two to a row (the last across both when they are odd), each label over its field on one column */
+.v2 .ptf-fs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3);margin-top:var(--s-4)}
+@container ptf (max-width:300px){.v2 .ptf-fs{grid-template-columns:minmax(0,1fr)}}
+.v2 .ptf-f{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:12.5px;font-weight:500;line-height:18px}
+.v2 .ptf-f.w2{grid-column:1/-1}
+.v2 .ptf-f input{width:100%;min-width:0;height:var(--field-h);border:0;outline:0;border-radius:var(--r-field);background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line) 50%,transparent);padding:0 var(--s-3);font:inherit;font-size:13.5px;font-weight:400;line-height:20px;color:var(--fg);transition:box-shadow var(--t-fast),background-color var(--t) var(--ease)}
+@supports (corner-shape:squircle){.v2 .ptf-f input{corner-shape:squircle;border-radius:var(--r-field-sq)}}
+.v2 .ptf-f input::placeholder{color:var(--muted)}
+/* a field the paste filled keeps a faint accent tint until someone edits it; focused, its edge is the stronger grey as any
+   field's is */
+.v2 .ptf-f.ai input{background:var(--ptf-tint);box-shadow:inset 0 0 0 1px var(--ptf-edge)}
+.v2 .ptf-f input:focus{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line-strong) 50%,transparent)}
+/* the foot sits under a hairline across the card, Save contact 16px under it and 16px from the card's bottom edge */
+.v2 .ptf-ft{display:flex;align-items:center;justify-content:flex-end;gap:var(--s-2);margin:var(--s-4) calc(-1 * var(--s-4)) 0;padding:var(--s-4) var(--s-4) 0;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+.v2 .ptf-go{overflow:hidden}
+.v2 .ptf-go .i{color:inherit}
+.v2 .ptf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* nothing in it grows or shrinks when pressed but Studio's ink primary */
+.v2 .ptf .pill:active{transform:none}
+/* Blueprint: the parts the paste used take its picked tint (the lime in light, its mark in dark) */
+:root:not([data-style="soft"],[data-style="studio"]) .v2 .ptf{--ptf-hl:var(--bp-pick);--ptf-tint:color-mix(in srgb,var(--accent-mark,var(--accent)) 6%,var(--surface))}
+/* Studio: the mark's tile has a hairline, as its other tiles do, and the foot is the card's off-white strip, Save contact 16px
+   from its hairline, the card's bottom edge and its side */
+:root[data-style="studio"] .v2 .ptf-hi{background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair);border-radius:10px}
+:root[data-style="studio"] .v2 .ptf-ft{margin:var(--s-4) calc(-1 * var(--s-4)) calc(-1 * var(--s-4));padding:var(--strip-y) var(--s-4);background:var(--strip);border-top:1px solid var(--line);border-radius:0 0 var(--r-card) var(--r-card)}
+:root[data-style="studio"] .v2 .ptf-pz{border-radius:calc(var(--r-card) - var(--s-2))}
+/* (in Studio dark the accent is white, so a filled field's tint takes a step more to show on the dark surface) */
+@media (prefers-color-scheme:dark){:root[data-style="studio"]:not([data-theme="light"]) .v2 .ptf{--ptf-tint:color-mix(in srgb,var(--accent) 8%,var(--surface))}}
+:root[data-style="studio"][data-theme="dark"] .v2 .ptf{--ptf-tint:color-mix(in srgb,var(--accent) 8%,var(--surface))}
 /* ---------- Payment form ---------- */
 .v2 .pyx{padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-3);max-width:360px;margin:0 auto;width:100%}
 .v2 .pyx-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
