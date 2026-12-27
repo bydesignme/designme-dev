@@ -3838,6 +3838,11 @@ th:last-child>.col-rz{display:none}
 .mpk-m i{flex:1;border-radius:var(--r-tiny,2px);background:var(--rail);transition:background .32s}
 .mpk-m i.on{background:var(--fg2)}
 .mpk-o[aria-checked="true"]:not(.busy) .mpk-m i.on{background:var(--accent-mark,var(--accent))}
+/* hover a model and its filled steps rise one after another, across speed, quality and cost, and settle (owner, 27 Dec) */
+.mpk-m:nth-child(4){--mpm:1}.mpk-m:nth-child(5){--mpm:2}
+.mpk-m i:nth-child(2){--mpi:1}.mpk-m i:nth-child(3){--mpi:2}.mpk-m i:nth-child(4){--mpi:3}.mpk-m i:nth-child(5){--mpi:4}
+@keyframes mpkwave{45%{transform:scaleY(1.6)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.mpk-o:hover .mpk-m i.on{animation:mpkwave .3s var(--ease);animation-delay:calc((var(--mpm,0) * 5 + var(--mpi,0)) * 24ms)}}
 /* the way out when a model can't take the request: wait for it, or a close match that starts now. A warning notice (owner,
    18 Nov): a faint warning tint as wide as the rows' fills, the filled warning sign in the rows' tile column, the words in
    the text colour on the names' column, and the action in its status tint (.pill.warn), ending where the meters end */
@@ -3914,6 +3919,8 @@ th:last-child>.col-rz{display:none}
 :root[data-style="studio"] .mpk-o[aria-checked="true"] .mpk-m i:not(.on){background:var(--faint)}
 :root[data-style="studio"] .mpk-o[aria-checked="true"]:not(.busy) .mpk-m i.on{background:var(--fg)}
 :root[data-style="studio"] .mpk-fold:not(.shut) .mpk-m i.on{animation:mpkpip .36s var(--ease) backwards;animation-delay:calc(140ms + var(--mpr,0) * 70ms + var(--mpm,0) * 110ms + var(--mpi,0) * 35ms)}
+/* the hover wave runs alongside the opening fill, which keeps its own timing */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){:root[data-style="studio"] .mpk-fold:not(.shut) .mpk-o:hover .mpk-m i.on{animation:mpkpip .36s var(--ease) backwards,mpkwave .3s var(--ease);animation-delay:calc(140ms + var(--mpr,0) * 70ms + var(--mpm,0) * 110ms + var(--mpi,0) * 35ms),calc((var(--mpm,0) * 5 + var(--mpi,0)) * 24ms)}}
 :root[data-style="studio"] .mpk-o:nth-child(2){--mpr:1}
 :root[data-style="studio"] .mpk-o:nth-child(3){--mpr:2}
 :root[data-style="studio"] .mpk-o:nth-child(n+4){--mpr:3}

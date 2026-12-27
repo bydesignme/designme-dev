@@ -38,6 +38,11 @@
 .dm-mpk-m i{flex:1;border-radius:var(--dm-r-tiny,2px);background:var(--dm-rail);transition:background .32s}
 .dm-mpk-m i.dm-on{background:var(--dm-fg2)}
 .dm-mpk-o[aria-checked="true"]:not(.dm-busy) .dm-mpk-m i.dm-on{background:var(--dm-accent-mark,var(--dm-accent))}
+/* hover a model and its filled steps rise one after another, across speed, quality and cost, and settle (owner, 27 Dec) */
+.dm-mpk-m:nth-child(4){--dm-mpm:1}.dm-mpk-m:nth-child(5){--dm-mpm:2}
+.dm-mpk-m i:nth-child(2){--dm-mpi:1}.dm-mpk-m i:nth-child(3){--dm-mpi:2}.dm-mpk-m i:nth-child(4){--dm-mpi:3}.dm-mpk-m i:nth-child(5){--dm-mpi:4}
+@keyframes dm-mpkwave{45%{transform:scaleY(1.6)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.dm-mpk-o:hover .dm-mpk-m i.dm-on{animation:dm-mpkwave .3s var(--dm-ease);animation-delay:calc((var(--dm-mpm,0) * 5 + var(--dm-mpi,0)) * 24ms)}}
 /* the way out when a model can't take the request: wait for it, or a close match that starts now. A warning notice (owner,
    18 Nov): a faint warning tint as wide as the rows' fills, the filled warning sign in the rows' tile column, the words in
    the text colour on the names' column, and the action in its status tint (.pill.warn), ending where the meters end */
@@ -115,6 +120,8 @@
 :root[data-style="studio"] .dm-mpk-o[aria-checked="true"] .dm-mpk-m i:not(.dm-on),:root [data-style="studio"] .dm-mpk-o[aria-checked="true"] .dm-mpk-m i:not(.dm-on),:root [data-style="studio"].dm-mpk-o[aria-checked="true"] .dm-mpk-m i:not(.dm-on){background:var(--dm-faint)}
 :root[data-style="studio"] .dm-mpk-o[aria-checked="true"]:not(.dm-busy) .dm-mpk-m i.dm-on,:root [data-style="studio"] .dm-mpk-o[aria-checked="true"]:not(.dm-busy) .dm-mpk-m i.dm-on,:root [data-style="studio"].dm-mpk-o[aria-checked="true"]:not(.dm-busy) .dm-mpk-m i.dm-on{background:var(--dm-fg)}
 :root[data-style="studio"] .dm-mpk-fold:not(.dm-shut) .dm-mpk-m i.dm-on,:root [data-style="studio"] .dm-mpk-fold:not(.dm-shut) .dm-mpk-m i.dm-on,:root [data-style="studio"].dm-mpk-fold:not(.dm-shut) .dm-mpk-m i.dm-on{animation:dm-mpkpip .36s var(--dm-ease) backwards;animation-delay:calc(140ms + var(--dm-mpr,0) * 70ms + var(--dm-mpm,0) * 110ms + var(--dm-mpi,0) * 35ms)}
+/* the hover wave runs alongside the opening fill, which keeps its own timing */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){:root[data-style="studio"] .dm-mpk-fold:not(.dm-shut) .dm-mpk-o:hover .dm-mpk-m i.dm-on,:root [data-style="studio"] .dm-mpk-fold:not(.dm-shut) .dm-mpk-o:hover .dm-mpk-m i.dm-on,:root [data-style="studio"].dm-mpk-fold:not(.dm-shut) .dm-mpk-o:hover .dm-mpk-m i.dm-on{animation:dm-mpkpip .36s var(--dm-ease) backwards,dm-mpkwave .3s var(--dm-ease);animation-delay:calc(140ms + var(--dm-mpr,0) * 70ms + var(--dm-mpm,0) * 110ms + var(--dm-mpi,0) * 35ms),calc((var(--dm-mpm,0) * 5 + var(--dm-mpi,0)) * 24ms)}}
 :root[data-style="studio"] .dm-mpk-o:nth-child(2),:root [data-style="studio"] .dm-mpk-o:nth-child(2),:root [data-style="studio"].dm-mpk-o:nth-child(2){--dm-mpr:1}
 :root[data-style="studio"] .dm-mpk-o:nth-child(3),:root [data-style="studio"] .dm-mpk-o:nth-child(3),:root [data-style="studio"].dm-mpk-o:nth-child(3){--dm-mpr:2}
 :root[data-style="studio"] .dm-mpk-o:nth-child(n+4),:root [data-style="studio"] .dm-mpk-o:nth-child(n+4),:root [data-style="studio"].dm-mpk-o:nth-child(n+4){--dm-mpr:3}
