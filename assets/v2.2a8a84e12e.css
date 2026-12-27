@@ -8801,14 +8801,14 @@
 :root[data-style="studio"] .v2 .dpk>.dpk-pop{border-radius:var(--r-card)}
 /* Studio (owner, 21 Nov: "date picker studio is not its style, its soft with rounded corners, change it more"). The field is a
    flat dropdown trigger (an off-white fill under a hairline that deepens on hover and while it is open). The popover opens
-   from it with Studio's scale and fade; its head is an off-white strip under a hairline (its background, 92px tall) holding the
+   from it with Studio's scale and fade; its head is an off-white strip under a hairline (its background, 130px tall) holding the
    typed date and the quick picks as flat hairline pills. The days are circles: the picked one filled with the accent (white
    with dark words in dark), today a small dot under its number, and the hover a neutral circle that glides from day to day
    (hoverGlide). The weekday letters are muted at 12px, ‹ and › ghost buttons, and a new month slides in with Studio's ease */
 :root[data-style="studio"] .v2 :is(.dpk-f){background:var(--strip);box-shadow:var(--btn2-depth);transition:box-shadow var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .v2 :is(.dpk-f):hover{background:var(--chip);box-shadow:var(--btn2-hover)}}
 :root[data-style="studio"] .v2 :is(.dpk-f):is(:focus-visible,[aria-expanded="true"]){background:var(--chip);box-shadow:var(--btn2-hover)}
-:root[data-style="studio"] .v2 .dpk>.dpk-pop{padding:12px 16px 16px;background:linear-gradient(var(--strip) 0 92px,var(--line) 92px 93px,var(--surface) 93px)}
+:root[data-style="studio"] .v2 .dpk>.dpk-pop{padding:12px 16px 16px;background:linear-gradient(var(--strip) 0 130px,var(--line) 130px 131px,var(--surface) 131px)}
 :root[data-style="studio"] .v2 .dpk .dpk-qk{margin:8px 0 0}
 :root[data-style="studio"] .v2 .dpk .dpk-qk .chip{height:28px;padding:0 12px;font-size:12.5px;color:var(--fg);background:linear-gradient(180deg,var(--btn2-1),var(--btn2-2));box-shadow:var(--btn2-depth);transition:box-shadow var(--t-fast) var(--ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .v2 .dpk .dpk-qk .chip:hover{background:linear-gradient(180deg,var(--btn2-1),var(--btn2-2));box-shadow:var(--btn2-hover)}}
@@ -8819,6 +8819,10 @@
 :root[data-style="studio"] .v2 .dpk .dpk-d.t::after{bottom:3px;width:3px;height:3px;margin-left:-1.5px}
 :root[data-style="studio"] .v2 .dpk .dpk-g.in-l{animation:v2-clpkl var(--t) var(--ease) both}
 :root[data-style="studio"] .v2 .dpk .dpk-g.in-r{animation:v2-clpkr var(--t) var(--ease) both}
+/* a range in Studio: the band is one pill from end to end, so its days fill their columns, round only where the band ends */
+:root[data-style="studio"] .v2 .dpk .dpk-d:is(.ja,.jb){width:100%;border-radius:16px}
+:root[data-style="studio"] .v2 .dpk .dpk-d.ja{border-start-end-radius:0;border-end-end-radius:0}
+:root[data-style="studio"] .v2 .dpk .dpk-d.jb{border-start-start-radius:0;border-end-start-radius:0}
 @keyframes v2-clpkl{from{opacity:0;transform:translateX(-16px)}}
 @keyframes v2-clpkr{from{opacity:0;transform:translateX(16px)}}
 .v2 .dpk-nl{width:100%;height:32px;border:0;outline:0;border-radius:var(--r-field);background:var(--surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line) 50%,transparent);padding:0 10px;font:inherit;font-size:13px;color:var(--fg);transition:box-shadow var(--t-fast)}
@@ -8850,6 +8854,22 @@
 /* on the picked day the inside ring would sit on the accent fill: a surface gap inside it keeps it seen */
 .v2 .dpk-d.s:focus-visible{box-shadow:inset 0 0 0 3.5px var(--surface)}
 @keyframes v2-dpks{from{transform:scale(.8)}}
+/* a range (owner, 27 Dec): Single date or Range on the segmented switch over the typed date. The range's two ends take the
+   picked day's fill, the days between sit on the accent's tint, and while its end is open the band runs on to the day under the
+   pointer, ringed in the accent's mark. The band joins across a week, square where it joins and round where it ends. In the
+   field, "End date" waits in the muted grey, and a whole range has a × beside the chevron to clear it */
+.v2 .dpk-md{margin-bottom:var(--s-2)}
+.v2 .dpk-d:is(.rs,.re){background:var(--accent);color:var(--on-accent,#fff)}
+.v2 .dpk-d:is(.rs,.re)::after{background:var(--on-accent,#fff)}
+.v2 .dpk-d:is(.in,.pv){background:var(--accent-bg);color:var(--fg)}
+.v2 .dpk-d.pv{box-shadow:inset 0 0 0 1.5px var(--accent-mark,var(--accent))}
+.v2 .dpk-d.ja{border-start-end-radius:0;border-end-end-radius:0}
+.v2 .dpk-d.jb{border-start-start-radius:0;border-end-start-radius:0}
+.v2 .dpk-d:is(.rs,.re):focus-visible{box-shadow:inset 0 0 0 3.5px var(--surface)}
+.v2 .dpk-end{color:var(--muted)}
+.v2 .dpk-x{position:absolute;top:calc((var(--field-h) - 24px) / 2);right:calc(var(--s-3) + 20px);width:24px;height:24px;color:var(--muted)}
+.v2 .dpk-x[hidden]{display:none}
+.v2 .dpk-f.has-x .dpk-val{padding-right:28px}
 /* ---------- Segmented control ---------- */
 /* one choice from a few views of the same thing: the picked one sits on a white knob that slides to it. It is a tab
    list, so the arrow keys move along it and the panel under it changes with it. The demo (owner, 28 Nov) is a month of a

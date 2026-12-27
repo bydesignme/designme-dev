@@ -22,14 +22,14 @@
 :root[data-style="studio"] .dpk>.dpk-pop,:root [data-style="studio"] .dpk>.dpk-pop,:root [data-style="studio"].dpk>.dpk-pop{border-radius:var(--dm-r-card)}
 /* Studio (owner, 21 Nov: "date picker studio is not its style, its soft with rounded corners, change it more"). The field is a
    flat dropdown trigger (an off-white fill under a hairline that deepens on hover and while it is open). The popover opens
-   from it with Studio's scale and fade; its head is an off-white strip under a hairline (its background, 92px tall) holding the
+   from it with Studio's scale and fade; its head is an off-white strip under a hairline (its background, 130px tall) holding the
    typed date and the quick picks as flat hairline pills. The days are circles: the picked one filled with the accent (white
    with dark words in dark), today a small dot under its number, and the hover a neutral circle that glides from day to day
    (hoverGlide). The weekday letters are muted at 12px, ‹ and › ghost buttons, and a new month slides in with Studio's ease */
 :root[data-style="studio"] :is(.dpk-f),:root [data-style="studio"] :is(.dpk-f),:root [data-style="studio"]:is(.dpk-f){background:var(--dm-strip);box-shadow:var(--dm-btn2-depth);transition:box-shadow var(--dm-t-fast) var(--dm-ease),background-color var(--dm-t-fast) var(--dm-ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] :is(.dpk-f):hover,:root [data-style="studio"] :is(.dpk-f):hover,:root [data-style="studio"]:is(.dpk-f):hover{background:var(--dm-chip);box-shadow:var(--dm-btn2-hover)}}
 :root[data-style="studio"] :is(.dpk-f):is(:focus-visible,[aria-expanded="true"]),:root [data-style="studio"] :is(.dpk-f):is(:focus-visible,[aria-expanded="true"]),:root [data-style="studio"]:is(.dpk-f):is(:focus-visible,[aria-expanded="true"]){background:var(--dm-chip);box-shadow:var(--dm-btn2-hover)}
-:root[data-style="studio"] .dpk>.dpk-pop,:root [data-style="studio"] .dpk>.dpk-pop,:root [data-style="studio"].dpk>.dpk-pop{padding:12px 16px 16px;background:linear-gradient(var(--dm-strip) 0 92px,var(--dm-line) 92px 93px,var(--dm-surface) 93px)}
+:root[data-style="studio"] .dpk>.dpk-pop,:root [data-style="studio"] .dpk>.dpk-pop,:root [data-style="studio"].dpk>.dpk-pop{padding:12px 16px 16px;background:linear-gradient(var(--dm-strip) 0 130px,var(--dm-line) 130px 131px,var(--dm-surface) 131px)}
 :root[data-style="studio"] .dpk .dpk-qk,:root [data-style="studio"] .dpk .dpk-qk,:root [data-style="studio"].dpk .dpk-qk{margin:8px 0 0}
 :root[data-style="studio"] .dpk .dpk-qk .chip,:root [data-style="studio"] .dpk .dpk-qk .chip,:root [data-style="studio"].dpk .dpk-qk .chip{height:28px;padding:0 12px;font-size:12.5px;color:var(--dm-fg);background:linear-gradient(180deg,var(--dm-btn2-1),var(--dm-btn2-2));box-shadow:var(--dm-btn2-depth);transition:box-shadow var(--dm-t-fast) var(--dm-ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .dpk .dpk-qk .chip:hover,:root [data-style="studio"] .dpk .dpk-qk .chip:hover,:root [data-style="studio"].dpk .dpk-qk .chip:hover{background:linear-gradient(180deg,var(--dm-btn2-1),var(--dm-btn2-2));box-shadow:var(--dm-btn2-hover)}}
@@ -40,6 +40,10 @@
 :root[data-style="studio"] .dpk .dpk-d.t::after,:root [data-style="studio"] .dpk .dpk-d.t::after,:root [data-style="studio"].dpk .dpk-d.t::after{bottom:3px;width:3px;height:3px;margin-left:-1.5px}
 :root[data-style="studio"] .dpk .dpk-g.in-l,:root [data-style="studio"] .dpk .dpk-g.in-l,:root [data-style="studio"].dpk .dpk-g.in-l{animation:clpkl var(--dm-t) var(--dm-ease) both}
 :root[data-style="studio"] .dpk .dpk-g.in-r,:root [data-style="studio"] .dpk .dpk-g.in-r,:root [data-style="studio"].dpk .dpk-g.in-r{animation:clpkr var(--dm-t) var(--dm-ease) both}
+/* a range in Studio: the band is one pill from end to end, so its days fill their columns, round only where the band ends */
+:root[data-style="studio"] .dpk .dpk-d:is(.ja,.jb),:root [data-style="studio"] .dpk .dpk-d:is(.ja,.jb),:root [data-style="studio"].dpk .dpk-d:is(.ja,.jb){width:100%;border-radius:16px}
+:root[data-style="studio"] .dpk .dpk-d.ja,:root [data-style="studio"] .dpk .dpk-d.ja,:root [data-style="studio"].dpk .dpk-d.ja{border-start-end-radius:0;border-end-end-radius:0}
+:root[data-style="studio"] .dpk .dpk-d.jb,:root [data-style="studio"] .dpk .dpk-d.jb,:root [data-style="studio"].dpk .dpk-d.jb{border-start-start-radius:0;border-end-start-radius:0}
 @keyframes clpkl{from{opacity:0;transform:translateX(-16px)}}
 @keyframes clpkr{from{opacity:0;transform:translateX(16px)}}
 .dpk-nl{width:100%;height:32px;border:0;outline:0;border-radius:var(--dm-r-field);background:var(--dm-surface);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dm-field-line) 50%,transparent);padding:0 10px;font:inherit;font-size:13px;color:var(--dm-fg);transition:box-shadow var(--dm-t-fast)}
@@ -71,3 +75,19 @@
 /* on the picked day the inside ring would sit on the accent fill: a surface gap inside it keeps it seen */
 .dpk-d.s:focus-visible{box-shadow:inset 0 0 0 3.5px var(--dm-surface)}
 @keyframes dpks{from{transform:scale(.8)}}
+/* a range (owner, 27 Dec): Single date or Range on the segmented switch over the typed date. The range's two ends take the
+   picked day's fill, the days between sit on the accent's tint, and while its end is open the band runs on to the day under the
+   pointer, ringed in the accent's mark. The band joins across a week, square where it joins and round where it ends. In the
+   field, "End date" waits in the muted grey, and a whole range has a × beside the chevron to clear it */
+.dpk-md{margin-bottom:var(--dm-s-2)}
+.dpk-d:is(.rs,.re){background:var(--dm-accent);color:var(--dm-on-accent)}
+.dpk-d:is(.rs,.re)::after{background:var(--dm-on-accent)}
+.dpk-d:is(.in,.pv){background:var(--dm-accent-bg);color:var(--dm-fg)}
+.dpk-d.pv{box-shadow:inset 0 0 0 1.5px var(--dm-accent-mark,var(--dm-accent))}
+.dpk-d.ja{border-start-end-radius:0;border-end-end-radius:0}
+.dpk-d.jb{border-start-start-radius:0;border-end-start-radius:0}
+.dpk-d:is(.rs,.re):focus-visible{box-shadow:inset 0 0 0 3.5px var(--dm-surface)}
+.dpk-end{color:var(--dm-muted)}
+.dpk-x{position:absolute;top:calc((var(--dm-field-h) - 24px) / 2);right:calc(var(--dm-s-3) + 20px);width:24px;height:24px;color:var(--dm-muted)}
+.dpk-x[hidden]{display:none}
+.dpk-f.has-x .dpk-val{padding-right:28px}

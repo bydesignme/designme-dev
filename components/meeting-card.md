@@ -374,7 +374,7 @@ export function MeetingCard({ title, subtitle, start, end, now, from, to, people
 
 ## More in Dates
 
-- [Date picker](https://designme.dev/components/date-picker.md): A field that opens a calendar, with quick picks and natural language.
+- [Date picker](https://designme.dev/components/date-picker.md): A field that opens a calendar for a day or a range, with quick picks and natural language.
 - [Segmented control](https://designme.dev/components/segmented-control.md): Switch between views of the same thing, with a sliding indicator.
 - [Event calendar](https://designme.dev/components/event-calendar.md): A week view where the agent finds a free slot for you.
 

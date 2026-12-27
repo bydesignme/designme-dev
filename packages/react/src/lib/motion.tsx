@@ -89,18 +89,21 @@ export function SwapIcon({ id, children, className, style }: { id: string; child
 
 /* ---------- text that changes ---------- */
 /** Text that blurs out and back in when it changes. With the dm-mx-w class its box eases to the new words' width as they
-    arrive, so what sits beside it glides instead of jumping */
-export function Swap({ children, className, style }: { children: string; className?: string; style?: CSSProperties }) {
-  const [shown, setShown] = useState(children);
+    arrive, so what sits beside it glides instead of jumping. Children that aren't plain text (words with a muted part) pass
+    swapKey, which changes when they do */
+export function Swap({ children, className, style, swapKey }: { children: ReactNode; className?: string; style?: CSSProperties; swapKey?: string }) {
+  const key = swapKey ?? String(children);
+  const [shown, setShownState] = useState<{ key: string; node: ReactNode }>({ key, node: children });
   const [out, setOut] = useState(false);
   const reduce = useReducedMotion();
   const ref = useRef<Mx>(null), w0 = useRef(0);
+  const next = useRef(children); next.current = children;
   useEffect(() => {
-    if (children === shown) { setOut(false); return; }
+    if (key === shown.key) { setOut(false); return; }
     setOut(true);
-    const t = setTimeout(() => { const el = ref.current; w0.current = el && !reduce && el.classList.contains('dm-mx-w') ? el.offsetWidth : 0; setShown(children); setOut(false); }, reduce ? 0 : 170);
+    const t = setTimeout(() => { const el = ref.current; w0.current = el && !reduce && el.classList.contains('dm-mx-w') ? el.offsetWidth : 0; setShownState({ key, node: next.current }); setOut(false); }, reduce ? 0 : 170);
     return () => clearTimeout(t);
-  }, [children, shown, reduce]);
+  }, [key, shown.key, reduce]);
   useIsoLayoutEffect(() => {
     const el = ref.current, was = w0.current; w0.current = 0; if (!el || !was) return;
     el._mw?.cancel(); const w1 = el.offsetWidth; if (Math.abs(w1 - was) < 1 || typeof el.animate !== 'function') return;
@@ -108,7 +111,7 @@ export function Swap({ children, className, style }: { children: string; classNa
     const a = el._mw = el.animate([{ width: was + 'px' }, { width: w1 + 'px' }], { duration: mxT(el, 't-in', 360), easing: mxT(el, 'ease-spring', 'ease') });
     a.onfinish = a.oncancel = () => { if (el._mw === a) { el._mw = null; el.style.overflow = ''; } };
   }, [shown]);
-  return <span ref={ref} className={cx('dm-sw', out && 'dm-out', className)} style={style}>{shown}</span>;
+  return <span ref={ref} className={cx('dm-sw', out && 'dm-out', className)} style={style}>{shown.key === key ? children : shown.node}</span>;
 }
 
 /* ---------- layout ---------- */
