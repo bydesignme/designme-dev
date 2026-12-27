@@ -8801,18 +8801,19 @@
 :root[data-style="studio"] .v2 .dpk>.dpk-pop{border-radius:var(--r-card)}
 /* Studio (owner, 21 Nov: "date picker studio is not its style, its soft with rounded corners, change it more"). The field is a
    flat dropdown trigger (an off-white fill under a hairline that deepens on hover and while it is open). The popover opens
-   from it with Studio's scale and fade; its head is an off-white strip under a hairline (its background, 130px tall) holding the
+   from it with Studio's scale and fade; its head is an off-white strip under a hairline (.dpk-hd, as tall as what it holds, so the quick picks can wrap on a phone) holding the
    typed date and the quick picks as flat hairline pills. The days are circles: the picked one filled with the accent (white
    with dark words in dark), today a small dot under its number, and the hover a neutral circle that glides from day to day
    (hoverGlide). The weekday letters are muted at 12px, ‹ and › ghost buttons, and a new month slides in with Studio's ease */
 :root[data-style="studio"] .v2 :is(.dpk-f){background:var(--strip);box-shadow:var(--btn2-depth);transition:box-shadow var(--t-fast) var(--ease),background-color var(--t-fast) var(--ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .v2 :is(.dpk-f):hover{background:var(--chip);box-shadow:var(--btn2-hover)}}
 :root[data-style="studio"] .v2 :is(.dpk-f):is(:focus-visible,[aria-expanded="true"]){background:var(--chip);box-shadow:var(--btn2-hover)}
-:root[data-style="studio"] .v2 .dpk>.dpk-pop{padding:12px 16px 16px;background:linear-gradient(var(--strip) 0 130px,var(--line) 130px 131px,var(--surface) 131px)}
+:root[data-style="studio"] .v2 .dpk>.dpk-pop{padding:12px 16px 16px;background:var(--surface)}
+:root[data-style="studio"] .v2 .dpk .dpk-hd{margin:-12px -16px 0;padding:12px 16px;background:var(--strip);border-bottom:1px solid var(--line);border-radius:var(--pop-r) var(--pop-r) 0 0}
 :root[data-style="studio"] .v2 .dpk .dpk-qk{margin:8px 0 0}
-:root[data-style="studio"] .v2 .dpk .dpk-qk .chip{height:28px;padding:0 12px;font-size:12.5px;color:var(--fg);background:linear-gradient(180deg,var(--btn2-1),var(--btn2-2));box-shadow:var(--btn2-depth);transition:box-shadow var(--t-fast) var(--ease)}
+:root[data-style="studio"] .v2 .dpk .dpk-qk .chip{height:28px;padding:0 10px;font-size:12.5px;color:var(--fg);background:linear-gradient(180deg,var(--btn2-1),var(--btn2-2));box-shadow:var(--btn2-depth);transition:box-shadow var(--t-fast) var(--ease)}
 @media (hover:hover) and (pointer:fine){:root[data-style="studio"] .v2 .dpk .dpk-qk .chip:hover{background:linear-gradient(180deg,var(--btn2-1),var(--btn2-2));box-shadow:var(--btn2-hover)}}
-:root[data-style="studio"] .v2 .dpk>.dpk-pop .dpk-mh{margin:25px 0 4px;padding-inline:calc((100% / 7 - 28px) / 2)}
+:root[data-style="studio"] .v2 .dpk>.dpk-pop .dpk-mh{margin:12px 0 4px;padding-inline:calc((100% / 7 - 28px) / 2)}
 :root[data-style="studio"] .v2 .dpk .dpk-mh .ib{width:28px;height:28px;border-radius:50%}
 :root[data-style="studio"] .v2 .dpk .dpk-wd{font-size:12px;line-height:20px;margin-bottom:4px}
 :root[data-style="studio"] .v2 .dpk .dpk-d{width:32px;height:32px;justify-self:center;border-radius:50%;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
@@ -8829,7 +8830,7 @@
 @supports (corner-shape:squircle){.v2 .dpk-nl{corner-shape:squircle;border-radius:var(--r-field-sq)}}
 .v2 .dpk-nl::placeholder{color:var(--muted)}
 .v2 .dpk-nl:focus{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--field-line-strong) 50%,transparent)}
-.v2 .dpk-qk{display:flex;gap:var(--s-1);margin:var(--s-2) 0}
+.v2 .dpk-qk{display:flex;flex-wrap:wrap;gap:var(--s-1);margin:var(--s-2) 0}
 .v2 .dpk-mh{display:flex;align-items:center;justify-content:space-between;margin:var(--s-1) 0}
 .v2 .dpk-mh b{font-weight:500;font-size:13px}
 .v2 .dpk-mh .ib{width:26px;height:26px}

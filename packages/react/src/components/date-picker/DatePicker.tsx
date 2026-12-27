@@ -199,14 +199,16 @@ export function DatePicker({
       </button>
       {canClear && <button type="button" className="dm-ib dm-dpk-x" aria-label="Clear the dates" onClick={() => { setSpan(NO_RANGE); setHov(null); }}><Icon name="x" size="xs" /></button>}
       <div {...menu.pop} className={cx(menu.pop.className, 'dm-dpk-pop')} role="dialog" aria-label="Choose a date">
-        {modes.length > 1 && <Seg className="dm-dpk-md" label="Pick a day or a range" value={mode} onChange={m => { setMode(m); setHov(null); }}
-          options={modes.map(m => ({ value: m, label: m === 'single' ? 'Single date' : 'Range' }))} />}
-        <input className="dm-dpk-nl" placeholder={queryPlaceholder} spellCheck={false} aria-label="Type a date" value={text}
-          onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (isRange ? span.from && span.to : picked)) menu.setOpen(false); }} />
-        <div className="dm-dpk-qk">
-          {isRange
-            ? rangePresets.map(p => <button type="button" key={p.label} className="dm-chip dm-sm" onClick={() => { const [f, t] = p.range(now); setRange(f, t); }}>{p.label}</button>)
-            : presets.map(p => <button type="button" key={p.label} className="dm-chip dm-sm" onClick={() => pick(addDays(now, p.days))}>{p.label}</button>)}
+        <div className="dm-dpk-hd">
+          {modes.length > 1 && <Seg className="dm-dpk-md" label="Pick a day or a range" value={mode} onChange={m => { setMode(m); setHov(null); }}
+            options={modes.map(m => ({ value: m, label: m === 'single' ? 'Single date' : 'Range' }))} />}
+          <input className="dm-dpk-nl" placeholder={queryPlaceholder} spellCheck={false} aria-label="Type a date" value={text}
+            onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && (isRange ? span.from && span.to : picked)) menu.setOpen(false); }} />
+          <div className="dm-dpk-qk">
+            {isRange
+              ? rangePresets.map(p => <button type="button" key={p.label} className="dm-chip dm-sm" onClick={() => { const [f, t] = p.range(now); setRange(f, t); }}>{p.label}</button>)
+              : presets.map(p => <button type="button" key={p.label} className="dm-chip dm-sm" onClick={() => pick(addDays(now, p.days))}>{p.label}</button>)}
+          </div>
         </div>
         <div className="dm-dpk-mh">
           <button type="button" className="dm-ib dm-dpk-pv" aria-label="Previous month" onClick={() => setView(startOfMonth(new Date(view.getFullYear(), view.getMonth() - 1, 1)))}><Icon name="chev-l" size="xs" /></button>
